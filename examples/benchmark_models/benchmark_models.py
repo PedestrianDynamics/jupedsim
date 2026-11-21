@@ -2,10 +2,12 @@
 """Benchmark suite: compare all operational models on three scenarios.
 
 Scenarios: bidirectional corridor, bottleneck, crossing.
-Models: CollisionFreeSpeedModel, AnticipationVelocityModel,
-        SocialForceModel, WarpDriverModel.
+Models: CollisionFreeSpeedModel, CollisionFreeSpeedModelTordeux2016,
+        MotivationCollisionFreeSpeedModel, AnticipationVelocityModel,
+        GeneralizedCentrifugalForceModel, SocialForceModel,
+        WarpDriverModel.
 
-Produces HDF5 trajectory files and a 4-column plot of trajectories.
+Produces HDF5 trajectory files and a multi-column plot of trajectories.
 """
 
 from __future__ import annotations
@@ -43,6 +45,18 @@ MODELS = {
         "state_kwargs": {},
         "dt": 0.01,
     },
+    "CFSMTordeux2016": {
+        "factory": lambda: jps.CollisionFreeSpeedModelTordeux2016(),
+        "state_cls": jps.CollisionFreeSpeedModelTordeux2016State,
+        "state_kwargs": {},
+        "dt": 0.01,
+    },
+    "MotivationCFSM": {
+        "factory": lambda: jps.MotivationCollisionFreeSpeedModel(),
+        "state_cls": jps.MotivationCollisionFreeSpeedModelState,
+        "state_kwargs": {},
+        "dt": 0.01,
+    },
     "AVM": {
         "factory": lambda: jps.AnticipationVelocityModel(),
         "state_cls": jps.AnticipationVelocityModelState,
@@ -53,6 +67,12 @@ MODELS = {
             "anticipation_time": 1.0,  # look-ahead for neighbor prediction [s]
             "reaction_time": 0.3,  # velocity relaxation time [s]
         },
+        "dt": 0.01,
+    },
+    "GCFM": {
+        "factory": lambda: jps.GeneralizedCentrifugalForceModel(),
+        "state_cls": jps.GeneralizedCentrifugalForceModelState,
+        "state_kwargs": {},
         "dt": 0.01,
     },
     "SocialForce": {
@@ -79,11 +99,18 @@ MODELS = {
     },
 }
 
-_HAS_ORIENTATION = {jps.WarpDriverModelState}
+_HAS_ORIENTATION = {
+    jps.MotivationCollisionFreeSpeedModelState,
+    jps.GeneralizedCentrifugalForceModelState,
+    jps.WarpDriverModelState,
+}
 
 
 def _make_state(state_cls, orientation=None, state_kwargs=None):
-    kwargs = dict(desired_speed=1.2, radius=0.15)
+    if state_cls is jps.GeneralizedCentrifugalForceModelState:
+        kwargs = dict(desired_speed=1.2, a_min=0.15, b_min=0.15, b_max=0.30)
+    else:
+        kwargs = dict(desired_speed=1.2, radius=0.15)
     if state_cls in _HAS_ORIENTATION and orientation is not None:
         kwargs["orientation"] = orientation
     if state_kwargs:
