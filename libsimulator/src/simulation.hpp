@@ -88,6 +88,8 @@ class Simulation
     /// out of scope. Every entry point that changes the simulation starts with this, whether or
     /// not it runs callbacks itself.
     [[nodiscard]] ReentrancyGuard enter(const char* operation);
+    /// Throws NotFoundError if the geometry has no region @p region_id.
+    void check_region(std::size_t region_id) const;
     /// Throws unless @p location lies on this simulation's geometry.
     void check_on_own_geometry(const Location& location, const char* what) const;
     /// Throws unless @p location lies on this simulation's geometry, where the floor field can
