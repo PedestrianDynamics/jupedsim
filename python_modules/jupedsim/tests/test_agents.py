@@ -59,6 +59,70 @@ def test_an_agent_follows_its_route_and_is_recorded_on_the_way():
         r.sim.agent("anna")
 
 
+def test_an_unnamed_agent_has_the_empty_name():
+    r = _Room()
+    agent = r.sim.add_agent(r.at(5, 5), route=r.route)
+    assert agent.name == ""
+    assert repr(agent) == f"Agent(id={agent.id})"
+
+
+@pytest.mark.parametrize("name", ["anna", ""])
+def test_a_removed_agent_is_shown_by_its_id_alone(name):
+    r = _Room()
+    agent = r.sim.add_agent(r.at(5, 5), route=r.route, name=name)
+    r.sim.mark_agent_for_removal(agent)
+    r.sim.iterate()
+    assert repr(agent) == f"Agent(id={agent.id})"
+    assert f"{[agent]}" == f"[Agent(id={agent.id})]"
+
+
+def test_the_empty_name_names_no_agent():
+    r = _Room()
+    r.sim.add_agent(r.at(5, 5), route=r.route, name="")
+    r.sim.add_agent(r.at(5, 7), route=r.route, name="")
+    with pytest.raises(KeyError, match="no agent named ''"):
+        r.sim.agent("")
+
+
+@pytest.mark.parametrize("name, got", [(None, "NoneType"), (7, "int")])
+def test_the_name_of_an_agent_has_to_be_a_string(name, got):
+    r = _Room()
+    for where in ({"route": r.route}, {"steer_to": r.at(5, 8)}):
+        with pytest.raises(
+            TypeError, match=f'^name must be a str, "" for no name, got {got}$'
+        ):
+            r.sim.add_agent(r.at(5, 5), name=name, **where)
+    assert r.sim.agent_count() == 0
+
+
+def test_a_foreign_unnamed_agent_is_named_by_its_id_alone():
+    r, other = _Room(), _Room()
+    foreign = other.sim.add_agent(other.at(5, 5), route=other.route)
+    with pytest.raises(
+        ValueError, match=rf"^Agent {foreign.id} belongs to another simulation"
+    ):
+        r.sim.mark_agent_for_removal(foreign)
+
+
+def test_a_foreign_agent_that_left_is_named_by_its_id_alone():
+    r, other = _Room(), _Room()
+    foreign = other.sim.add_agent(
+        other.at(5, 5), route=other.route, name="anna"
+    )
+    with pytest.raises(
+        ValueError,
+        match=rf"^Agent {foreign.id} \(anna\) belongs to another simulation",
+    ):
+        r.sim.mark_agent_for_removal(foreign)
+
+    other.sim.mark_agent_for_removal(foreign)
+    other.sim.iterate()
+    with pytest.raises(
+        ValueError, match=rf"^Agent {foreign.id} belongs to another simulation"
+    ):
+        r.sim.mark_agent_for_removal(foreign)
+
+
 def test_records_cover_all_iterations_of_one_iterate_call():
     r = _Room()
     for x, y in ((3.1, 4.5), (3.3, 5.5)):
