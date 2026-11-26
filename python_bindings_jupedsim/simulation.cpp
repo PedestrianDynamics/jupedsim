@@ -302,6 +302,18 @@ void init_simulation(py::module_& m)
                 }
                 return removals;
             })
+        .def(
+            "check_can_enter",
+            [](const Simulation& sim, const std::string& operation) {
+                sim.check_can_enter(operation.c_str());
+            },
+            py::arg("operation"))
+        .def(
+            "check_not_running",
+            [](const Simulation& sim, const std::string& operation) {
+                sim.check_not_running(operation.c_str());
+            },
+            py::arg("operation"))
         .def("iterate", [](Simulation& sim) { sim.iterate(); })
         .def("close", [](Simulation& sim) { sim.close(); })
         .def("agent_count", [](const Simulation& sim) { return sim.agent_count(); })
