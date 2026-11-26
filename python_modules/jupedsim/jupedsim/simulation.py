@@ -28,6 +28,7 @@ from jupedsim.pyjupedsim import (
     MotivationCollisionFreeSpeedModelState,
     OperationalModel,
     Region,
+    SimulationError,
     SocialForceModel,
     SocialForceModelState,
     SpeedGrid,
@@ -254,7 +255,7 @@ class Simulation:
             | WarpDriverModelState
             | Any
         ) = None,
-        name: str | None = None,
+        name: str = "",
     ) -> Agent:
         """Add an agent to the simulation.
 
@@ -279,20 +280,29 @@ class Simulation:
                 whatever type your :class:`~jupedsim.CustomOperationalModel` expects;
                 required. When adding agents with invalid parameters, or too close to
                 the boundary or other agents, this will cause an error.
-            name: Unique among the agents of this simulation, if given; free again
-                once its agent has left. Used in :meth:`agent`.
+            name: Unique among the agents of this simulation, unless empty, which
+                means no name; free again once its agent has left. Used in
+                :meth:`agent`.
 
         Returns:
             Handle to the new agent.
 
         Raises:
-            TypeError: if ``location`` is not a :class:`~jupedsim.Location`.
+            TypeError: if ``location`` is not a :class:`~jupedsim.Location`, or
+                ``name`` is not a ``str``, e.g. ``None``.
             ValueError: if neither or both of ``route`` and ``steer_to`` are given,
                 or a handle belongs to another simulation.
             SimulationError: if ``first_target`` is not part of the route, a location
                 belongs to another geometry, or the name is already used.
         """
         location = self._checked_location(location, "location")
+        # The bindings reject anything else with a list of their overloads that
+        # never mentions the name. None is the likely one: it means "no name"
+        # for targets, routes and regions.
+        if not isinstance(name, str):
+            raise TypeError(
+                f'name must be a str, "" for no name, got {type(name).__name__}'
+            )
         if state is None:
             if self._default_state is None:
                 raise ValueError(
@@ -764,9 +774,13 @@ class Simulation:
             )
         if handle._simulation is not self:
             word = "Target" if kind is RouteTarget else kind.__name__
-            raise ValueError(
-                f"{word} {id_and_name(handle)} belongs to another simulation"
-            )
+            try:
+                label = id_and_name(handle)
+            except SimulationError:
+                # The name of an agent that has left its simulation cannot be
+                # read any more; whose handle it is still has to be said.
+                label = str(handle.id)
+            raise ValueError(f"{word} {label} belongs to another simulation")
         return handle
 
     def _region_id(self, region: object) -> int:
