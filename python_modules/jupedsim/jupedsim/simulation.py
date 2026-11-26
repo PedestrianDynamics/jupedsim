@@ -559,6 +559,9 @@ class Simulation:
         Args:
             count: Number of iterations to advance
         """
+        # Before the writer and the records are touched: called from a model
+        # callback, iterate is rejected and must leave them as they are.
+        self._obj.check_can_enter("iterate")
         if self._writer and self.iteration_count() == 0:
             self._writer.begin_writing(self)
             self._writer.write_iteration_state(self)
@@ -597,6 +600,8 @@ class Simulation:
         The simulation cannot be used afterwards: any further use raises a
         SimulationError.
         """
+        # Before the writer is closed, see iterate. Closing twice is fine.
+        self._obj.check_not_running("close")
         try:
             if self._writer:
                 self._writer.close()
