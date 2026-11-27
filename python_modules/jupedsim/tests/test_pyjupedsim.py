@@ -221,6 +221,15 @@ def test_get_agent_non_existing_agent_from_simulation():
     with pytest.raises(KeyError, match="no agent with id 1000"):
         simulation.agent(1000)
 
+    simulation.mark_agent_for_removal(agent)
+    simulation.iterate()
+    with pytest.raises(jps.SimulationError, match="unknown Agent"):
+        agent.state  # noqa: B018
+
+    simulation.close()
+    with pytest.raises(jps.SimulationError, match="in state Closed"):
+        simulation.agent(agent.id)
+
 
 def test_agent_can_be_removed_from_simulation():
     messages = []

@@ -27,7 +27,6 @@ from jupedsim.pyjupedsim import (
     MotivationCollisionFreeSpeedModelState,
     OperationalModel,
     Region,
-    SimulationError,
     SocialForceModel,
     SocialForceModelState,
     SpeedGrid,
@@ -128,6 +127,7 @@ class Simulation:
                 f"{type(model).__name__}"
             )
         self._writer = trajectory_writer
+        self.__uses_custom_model = isinstance(model, CustomOperationalModel)
         self._default_state = _STATE_TYPES.get(type(model))
         if floorfield_options is None:
             floorfield_options = FloorfieldOptions()
@@ -687,12 +687,9 @@ class Simulation:
             raise TypeError(
                 f"key must be an agent id or name, got {type(key).__name__}"
             )
-        # Fails on a closed simulation with its own error, unlike the lookup below.
-        self._obj.agent_count()
-        try:
-            self._obj.agent(key)
-        except SimulationError:
-            raise KeyError(f"no agent with id {key}") from None
+        # Fails on a closed simulation with its own error.
+        if not self._obj.has_agent(key):
+            raise KeyError(f"no agent with id {key}")
         return Agent(self, key)
 
     def target(self, key: int | str) -> RouteTarget:
@@ -718,6 +715,10 @@ class Simulation:
     def routes(self) -> list[Route]:
         """All routes, in the order they were added."""
         return [Route(self, i) for i in self._obj.route_ids()]
+
+    @property
+    def _uses_custom_model(self) -> bool:
+        return self.__uses_custom_model
 
     def _lookup(
         self, key: int | str, handles: list[_Handle], kind: str

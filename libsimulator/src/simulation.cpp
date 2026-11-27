@@ -462,6 +462,12 @@ const std::vector<TargetReachedRecord>& Simulation::reached_targets() const
     return _reached_targets;
 }
 
+bool Simulation::has_agent(GenericAgent::ID id) const
+{
+    throw_if_state(State::Closed, "has_agent");
+    return find_agent(_agents, id) != _agents.end();
+}
+
 const GenericAgent& Simulation::agent(GenericAgent::ID id) const
 {
     throw_if_state(State::Closed, "agent");

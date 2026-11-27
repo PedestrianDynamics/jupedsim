@@ -241,6 +241,10 @@ void init_simulation(py::module_& m)
             },
             py::arg("name"))
         .def(
+            "has_agent",
+            [](const Simulation& sim, uint64_t agent_id) { return sim.has_agent(agent_id); },
+            py::arg("agent_id"))
+        .def(
             "reroute",
             [](Simulation& sim,
                uint64_t agent_id,
