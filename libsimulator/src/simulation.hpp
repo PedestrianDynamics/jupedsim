@@ -177,6 +177,8 @@ public:
     std::optional<GenericAgent::ID> agent_named(const std::string& name) const;
     /// See `Geometry::get_location`.
     Location get_location(double x, double y, std::size_t region_id) const;
+    /// Whether agent @p id is in the simulation.
+    bool has_agent(GenericAgent::ID id) const;
     const GenericAgent& agent(GenericAgent::ID id) const;
     GenericAgent& agent(GenericAgent::ID id);
     AgentContainer<GenericAgent>& agents();
