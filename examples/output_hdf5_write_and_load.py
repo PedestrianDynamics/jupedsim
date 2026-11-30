@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-"""Example: HDF5 trajectory writer.
+"""Shows: how to write trajectories to HDF5 and read them back.
 
 Runs a short simulation, writes the trajectory to an HDF5 file, then reads
 the file back with ``Hdf5TrajectoryLoader`` and plots the trajectories on top
@@ -10,8 +10,10 @@ Extra dependencies for this example (beyond JuPedSim itself):
 
     pip install matplotlib
 
-The script writes ``example_traj.h5`` and ``example_traj.png`` to the
+The script writes ``output_hdf5_write_and_load.h5`` and ``.png`` to the
 current working directory.
+
+Run: python examples/output_hdf5_write_and_load.py
 """
 
 import pathlib
@@ -31,7 +33,7 @@ def main() -> None:
     region = geo_builder.add_region(
         polygon=corridor.union(room1.union(room2)), height=0.0
     )
-    out = pathlib.Path("example_traj.h5")
+    out = pathlib.Path("output_hdf5_write_and_load.h5")
     with jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=4) as writer:
         sim = jps.Simulation(
             model=jps.CollisionFreeSpeedModel(),
