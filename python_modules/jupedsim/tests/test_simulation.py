@@ -17,7 +17,7 @@ def rect(x0, y0, x1, y1):
 
 
 def u_stair(**simulation_args):
-    """The U-stair of examples/example_3d.py, without the small holes.
+    """The U-stair of examples/geometry_multi_level.py.
 
     Returns a simulation on it, and the region ids of its ground and upper floor.
     """
