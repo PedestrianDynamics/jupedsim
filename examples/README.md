@@ -43,6 +43,7 @@ documentation.
 | `routing_nearest_area.py` | A target with several areas; agents take the nearest |
 | `routing_speed_fields.py` | A speed field that makes agents route around a slow area |
 | `routing_custom_speed_field.py` | A speed field for one target only, `FloorfieldOptions` |
+| `routing_travel_times.py` | The floor field: `travel_times`, `travel_time`, saving it to HDF5 |
 | **Models** | |
 | `models_collision_free_speed.py` | Collision-free speed model and its agent parameters |
 | `models_collision_free_speed_tordeux2016.py` | Collision-free speed model as published in 2016 |
