@@ -84,6 +84,10 @@ argument gives you access to all required data:
     * - ``simulation.agents()``
       - Iterator over all :class:`~jupedsim.agent.Agent` objects
 
+    * - ``simulation.agent_locations()``
+      - Ids, positions and region ids of all agents as numpy arrays; faster
+        than reading ``agent.location`` per agent
+
     * - ``simulation.agent_count()``
       - Number of agents currently in the simulation
 
@@ -161,15 +165,14 @@ Here is a complete example that writes trajectory data to a CSV file:
                 return
 
             frame = iteration // self._every_nth_frame
-            for agent in simulation.agents():
-                self._csv_writer.writerow([
-                    frame,
-                    agent.id,
-                    agent.location.x,
-                    agent.location.y,
-                    agent.location.z,
-                    agent.location.region_id,
-                ])
+            # Batch read: all agent locations as numpy arrays.
+            ids, xyz, region_ids = simulation.agent_locations()
+            self._csv_writer.writerows(
+                [frame, agent_id, x, y, z, region_id]
+                for agent_id, (x, y, z), region_id in zip(
+                    ids.tolist(), xyz.tolist(), region_ids.tolist()
+                )
+            )
 
         def every_nth_frame(self) -> int:
             return self._every_nth_frame

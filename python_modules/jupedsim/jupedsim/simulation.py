@@ -4,6 +4,7 @@ import types
 from collections.abc import Iterator, Sequence
 from typing import Any, Self, TypeVar
 
+import numpy as np
 import numpy.typing as npt
 import shapely
 
@@ -658,6 +659,32 @@ class Simulation:
             exists.
         """
         return (Agent(self, agent_id) for agent_id in self._obj.agent_ids())
+
+    def agent_locations(
+        self,
+    ) -> tuple[
+        npt.NDArray[np.uint64], npt.NDArray[np.float64], npt.NDArray[np.uint64]
+    ]:
+        """Ids, positions and region ids of all agents as numpy arrays.
+
+        Reads all agents in one call, which is much faster than reading
+        ``agent.location`` for each agent from :func:`agents`, for example in
+        trajectory writers or plotting loops. The arrays are a copy taken when
+        this method is called; they do not change when the simulation advances.
+        Row ``i`` of all three arrays belongs to the same agent; the order of
+        the agents is unspecified.
+
+        .. code:: python
+
+            ids, xyz, region_ids = sim.agent_locations()
+            plt.scatter(xyz[:, 0], xyz[:, 1])
+
+        Returns:
+            ``(ids, xyz, region_ids)``: the agent ids with shape ``(n,)``, the
+            positions ``x, y, z`` with shape ``(n, 3)`` and the region ids with
+            shape ``(n,)``.
+        """
+        return self._obj.agent_locations()
 
     def agent(self, key: int | str) -> Agent:
         """Look an agent up by id or by name.
