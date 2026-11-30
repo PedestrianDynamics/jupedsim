@@ -121,13 +121,12 @@ class DensityDependentSpeed:
     def density(self, sim):
         """Smoothed density in persons/m² per region, at this instant."""
         counts = {r: np.zeros_like(g.values) for r, g in self._base.items()}
-        for agent in sim.agents():
-            r = agent.location.region
-            g = self._base[r]
-            x, y = agent.location.xy
-            row = int((y - g.origin[1]) / g.cell_size)
-            col = int((x - g.origin[0]) / g.cell_size)
-            counts[r][row, col] += 1.0
+        _, xyz, region_ids = sim.agent_locations()
+        for r, g in self._base.items():
+            here = xyz[region_ids == r.id]
+            rows = ((here[:, 1] - g.origin[1]) / g.cell_size).astype(int)
+            cols = ((here[:, 0] - g.origin[0]) / g.cell_size).astype(int)
+            np.add.at(counts[r], (rows, cols), 1.0)
         return {
             r: np.where(
                 self._walkable[r],
@@ -240,9 +239,10 @@ def main():
 
     def report():
         near = sum(door == "near" for door in door_of.values())
+        _, xyz, _ = simulation.agent_locations()
         print(
             f"t = {simulation.elapsed_time():6.1f} s  "
-            f"in room: {sum(a.location.xy[0] < WALL[1] for a in simulation.agents()):4d}  "
+            f"in room: {(xyz[:, 0] < WALL[1]).sum():4d}  "
             f"through near door: {near:4d}  "
             f"through far door: {len(door_of) - near:4d}"
         )
@@ -257,12 +257,12 @@ def main():
         if iteration % REPORT_INTERVAL == 0:
             report()
         simulation.iterate()
-        for agent in simulation.agents():
-            if agent.id not in door_of and agent.location.xy[0] > WALL[1]:
-                door_of[agent.id] = (
-                    "near"
-                    if agent.location.xy[1] < (NEAR_DOOR_Y + FAR_DOOR_Y) / 2
-                    else "far"
+        ids, xyz, _ = simulation.agent_locations()
+        outside = xyz[:, 0] > WALL[1]
+        for agent_id, y in zip(ids[outside].tolist(), xyz[outside, 1].tolist()):
+            if agent_id not in door_of:
+                door_of[agent_id] = (
+                    "near" if y < (NEAR_DOOR_Y + FAR_DOOR_Y) / 2 else "far"
                 )
     report()
     writer.close()

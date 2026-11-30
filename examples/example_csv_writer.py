@@ -7,7 +7,8 @@
 Demonstrates how to implement a custom TrajectoryWriter that outputs
 agent trajectory data to a CSV file instead of the built-in HDF5 format.
 Each row holds z and the region besides (x, y): on floors stacked above
-each other, (x, y) alone does not say where an agent is.
+each other, (x, y) alone does not say where an agent is. The writer reads
+all agents at once with ``Simulation.agent_locations()``.
 """
 
 import csv
@@ -47,17 +48,14 @@ class CsvTrajectoryWriter(TrajectoryWriter):
             return
 
         frame = iteration // self._every_nth_frame
-        for agent in simulation.agents():
-            self._csv_writer.writerow(
-                [
-                    frame,
-                    agent.id,
-                    agent.location.x,
-                    agent.location.y,
-                    agent.location.z,
-                    agent.location.region_id,
-                ]
+        # Batch read: all agent locations as numpy arrays.
+        ids, xyz, region_ids = simulation.agent_locations()
+        self._csv_writer.writerows(
+            [frame, agent_id, x, y, z, region_id]
+            for agent_id, (x, y, z), region_id in zip(
+                ids.tolist(), xyz.tolist(), region_ids.tolist()
             )
+        )
 
     def every_nth_frame(self) -> int:
         return self._every_nth_frame

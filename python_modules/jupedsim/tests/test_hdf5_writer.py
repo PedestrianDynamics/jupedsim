@@ -82,6 +82,59 @@ def test_payload_shape_and_values(square_simulation):
     assert (data["region_id"] == 0).all()
 
 
+def test_rows_match_the_agents_across_buffer_flushes(
+    tmp_path, u_stair_geometry
+):
+    out_filename = tmp_path / "traj.h5"
+    writer = jps.Hdf5TrajectoryWriter(
+        output_file=out_filename, every_nth_frame=1
+    )
+    sim = jps.Simulation(
+        model=jps.CollisionFreeSpeedModel(),
+        geometry=u_stair_geometry,
+        trajectory_writer=writer,
+    )
+    ground = u_stair_geometry.region(0)
+    upper = u_stair_geometry.region(1)
+    exit_ = sim.add_target(
+        jps.Exit([(shapely.box(3.5, 12.5, 4.5, 13.5), upper)])
+    )
+    route = sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
+    # Two agents per floor, so z and region_id differ between rows.
+    for region, (x, y) in [
+        (ground, (2, 2)),
+        (upper, (17, 2)),
+        (ground, (2, 4)),
+        (upper, (17, 4)),
+    ]:
+        sim.add_agent(region.at(x, y), route=route)
+
+    def rows(frame):
+        return [
+            (frame, a.id, *a.location.xy, a.location.z, a.location.region_id)
+            for a in sim.agents()
+        ]
+
+    # 4 agents do not divide the buffer, so frames straddle its flushes.
+    assert writer._records_to_cache % 4 != 0
+    frame_count = writer._records_to_cache // 4 + 10
+    expected = rows(0)
+    for frame in range(1, frame_count):
+        sim.iterate()
+        expected += rows(frame)
+    writer.close()
+
+    with h5py.File(out_filename, "r") as hf:
+        data = hf["trajectory"][:]
+    assert data.shape == (frame_count * 4,)
+    expected = np.array(expected, dtype=writer.trajectory_dtype())
+    by_frame_and_id = ["frame", "id"]
+    assert (
+        np.sort(data, order=by_frame_and_id)
+        == np.sort(expected, order=by_frame_and_id)
+    ).all()
+
+
 def test_metadata_attributes(square_simulation):
     with h5py.File(square_simulation, "r") as hf:
         for key in (
