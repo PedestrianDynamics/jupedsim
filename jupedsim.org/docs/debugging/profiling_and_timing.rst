@@ -64,23 +64,24 @@ The default is ``1`` (General).
 Built-in timer keys
 ===================
 
-The C++ core automatically times these regions during every call to
-:meth:`~jupedsim.simulation.Simulation.iterate`:
+The simulation records these timers if their level is at most the timer log level:
 
-* ``"Total Simulation Time"`` — running total since the simulation was created
-* ``"Total Iteration"`` — cumulative time spent inside ``iterate()``
-* ``"Agent Removal System"``
-* ``"Neighborhood Search"``
-* ``"Strategical Decision System"``
-* ``"Tactical Decision System"``
-* ``"Operational Decision System"``
-
-and these in the calls that set up or query the simulation:
-
-* ``"Add Target"``
-* ``"Add Route"``
-* ``"Add Agent"``
-* ``"Agents in Range"`` and ``"Agents in Polygon"`` — recorded only at the Debug level
+========  =================================  ===============================
+Level     Key                                Recorded in
+========  =================================  ===============================
+always    ``"Total Simulation Time"``        (total time since creation of the simulation)
+General   ``"Total Iteration"``              ``iterate()``
+General   ``"Strategical Decision System"``  ``iterate()``
+General   ``"Tactical Decision System"``     ``iterate()``
+General   ``"Operational Decision System"``  ``iterate()``
+Detailed  ``"Agent Removal System"``         ``iterate()``
+Detailed  ``"Neighborhood Search"``          ``iterate()``
+Detailed  ``"Add Target"``                   ``add_target()``
+Detailed  ``"Add Route"``                    ``add_route()``
+Detailed  ``"Add Agent"``                    ``add_agent()``
+Debug     ``"Agents in Range"``              ``agents_in_range()``
+Debug     ``"Agents in Polygon"``            ``agents_in_polygon()``
+========  =================================  ===============================
 
 Python timer API
 ================
@@ -189,7 +190,6 @@ Example output::
     JuPedSim Timings:
     -----------------------------------------------------
     Total Iteration               |    12.34 s (98.72%)
-    Neighborhood Search           |     3.21 s (25.69%)
     Operational Decision System   |     8.10 s (64.82%)
     Strategical Decision System   |     0.02 s ( 0.16%)
     -----------------------------------------------------
