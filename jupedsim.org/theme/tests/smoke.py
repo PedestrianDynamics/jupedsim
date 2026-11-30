@@ -321,7 +321,7 @@ def visited_contrast(browser):
 
 
 def anchor_below_bar(browser):
-    targets = [CONCEPT + "#stages"]
+    targets = [CONCEPT + "#targets"]
     probe = browser.new_page()
     probe.goto(BASE + API)
     sig = probe.evaluate(
