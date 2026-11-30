@@ -22,6 +22,7 @@ documentation.
 | `basics_minimal_simulation.py` | The smallest complete simulation: room, exit, route, agents, loop |
 | `basics_time_and_output.py` | Time step `dt`, `every_nth_frame`, stopping after a fixed time |
 | `basics_log_messages.py` | Receiving JuPedSim's log messages in Python's `logging` |
+| `basics_errors.py` | The errors JuPedSim raises (`SimulationError`, `AgentNumberError`) |
 | **Geometry** | |
 | `geometry_obstacles.py` | Building a walkable area with shapely: joined rooms, an obstacle |
 | `geometry_from_wkt.py` | Loading a walkable area from a WKT file in `geometry/` |
