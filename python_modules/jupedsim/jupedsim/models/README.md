@@ -61,6 +61,4 @@ the installed package. It shows how to:
 4. Add a test and a short usage example for the model.
 5. State known limitations and deviations from the original publication.
 
-Further tests of the model implementations, which compare them with the
-results of their source papers, are available at
-[A_bunch_of_models](https://github.com/ThoChat/A_bunch_of_models).
+Further tests of the model implementations and comparisons with results of the source papers are available at [A_bunch_of_models](https://github.com/ThoChat/A_bunch_of_models).
