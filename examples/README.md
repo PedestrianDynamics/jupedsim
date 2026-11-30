@@ -38,6 +38,7 @@ documentation.
 | `routing_round_robin.py` | `RoundRobinTransition`: split agents over exits by weight |
 | `routing_least_targeted.py` | `LeastTargetedTransition`: the exit fewest agents head for |
 | `routing_reroute.py` | `agent.reroute()`: change an agent's route during the run |
+| `routing_first_target.py` | `first_target=`: join a route midway or jump ahead, `current_target` |
 | `routing_direct_steering.py` | `steer_to`: send an agent to a location without a route |
 | `routing_nearest_area.py` | A target with several areas; agents take the nearest |
 | `routing_speed_fields.py` | A speed field that makes agents route around a slow area |
