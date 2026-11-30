@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from jupedsim.pyjupedsim import Location, _CustomModelState
+from jupedsim.pyjupedsim import Location
 from jupedsim.route import Route
 from jupedsim.target import RouteTarget
 
@@ -167,10 +167,13 @@ class Agent:
         ``agent.state.desired_speed = 1.5``. For custom Python models this
         returns the user supplied state object.
         """
-        raw_state = self._resolve().state
-        if isinstance(raw_state, _CustomModelState):
-            return raw_state.model
-        return _ModelStateHandle(self._simulation, self._id)
+        sim = self._simulation
+        if sim._uses_custom_model:
+            return self._resolve().state.model
+        if not sim._obj.has_agent(self._id):
+            # Raises the same error as for custom models.
+            self._resolve()
+        return _ModelStateHandle(sim, self._id)
 
     def reroute(
         self,

@@ -3,6 +3,7 @@
 import gc
 
 import jupedsim as jps
+import numpy as np
 import pytest
 
 # The two stacked floors of the U-stair, and an (x, y) that both carry.
@@ -416,3 +417,49 @@ def test_a_geometry_is_shared_not_consumed():
     path = engine.get_shortest_path((1, 1, 0), (9, 9, 0))
     assert path[0] == pytest.approx((1, 1, 0))
     assert path[-1] == pytest.approx((9, 9, 0))
+
+
+def test_agent_locations_of_empty_simulation():
+    sim, _, _ = u_stair()
+    ids, xyz, region_ids = sim.agent_locations()
+    assert ids.shape == (0,)
+    assert xyz.shape == (0, 3)
+    assert region_ids.shape == (0,)
+
+
+def test_agent_locations_match_the_agents():
+    sim, ground, upper = u_stair()
+    route = route_to_upper_exit(sim, upper)
+    for region in (ground, upper):
+        sim.add_agent(region.at(*STACKED_XY), route=route)
+    sim.iterate()
+
+    ids, xyz, region_ids = sim.agent_locations()
+    agents = {a.id: a for a in sim.agents()}
+    assert sorted(ids.tolist()) == sorted(agents)
+    assert dict(zip(region_ids.tolist(), xyz[:, 2].tolist())) == pytest.approx(
+        {ground.id: GROUND_Z, upper.id: UPPER_Z}
+    )
+    for agent_id, position, region_id in zip(
+        ids.tolist(), xyz.tolist(), region_ids.tolist()
+    ):
+        location = agents[agent_id].location
+        assert tuple(position) == (*location.xy, location.z)
+        assert region_id == location.region_id
+
+
+def test_agent_locations_is_a_snapshot():
+    sim, ground, upper = u_stair()
+    sim.add_agent(ground.at(*STACKED_XY), route=route_to_upper_exit(sim, upper))
+    _, xyz, _ = sim.agent_locations()
+    before = xyz.copy()
+    sim.iterate()
+    np.testing.assert_array_equal(xyz, before)
+    assert not np.array_equal(sim.agent_locations()[1], before)
+
+
+def test_agent_locations_raises_on_closed_simulation():
+    sim, _, _ = u_stair()
+    sim.close()
+    with pytest.raises(jps.SimulationError, match="in state Closed"):
+        sim.agent_locations()

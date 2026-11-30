@@ -182,15 +182,8 @@ class SimulationViewer:
             )
 
     def _agent_points(self) -> np.ndarray:
-        pts = [
-            (ag.location.x, ag.location.y, ag.location.z)
-            for ag in self._sim.agents()
-        ]
-        return (
-            np.asarray(pts, dtype=float)
-            if pts
-            else np.empty((0, 3), dtype=float)
-        )
+        _, xyz, _ = self._sim.agent_locations()
+        return xyz
 
     def _draw_agents(self) -> None:
         pts = self._agent_points()
