@@ -1,0 +1,289 @@
+{
+  "project_version": "2.0",
+  "config": {
+    "simulation_settings": {
+      "simulationParams": {
+        "max_simulation_time": 500,
+        "model_type": "CollisionFreeSpeedModel",
+        "strength_neighbor_repulsion": 2.6,
+        "range_neighbor_repulsion": 0.1,
+        "gcfm_strength_neighbor_repulsion": 0.3,
+        "gcfm_strength_geometry_repulsion": 0.2,
+        "gcfm_max_neighbor_interaction_distance": 2,
+        "gcfm_max_geometry_interaction_distance": 2,
+        "gcfm_max_neighbor_repulsion_force": 9,
+        "gcfm_max_geometry_repulsion_force": 3,
+        "mass": 80,
+        "tau": 0.5,
+        "a_v": 1,
+        "a_min": 0.2,
+        "b_min": 0.2,
+        "b_max": 0.4,
+        "relaxation_time": 0.5,
+        "agent_strength": 2000,
+        "agent_range": 0.08,
+        "T": 1,
+        "s0": 0.5
+      },
+      "numberOfSimulations": 1,
+      "baseSeed": 42
+    },
+    "ui_state": {
+      "useShortestPaths": false
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.671080800303548,
+          -11.853189414211716
+        ],
+        [
+          14.503415017185537,
+          -11.853189414211716
+        ],
+        [
+          14.503415017185537,
+          -14.59969532149122
+        ],
+        [
+          11.671080800303548,
+          -14.59969532149122
+        ],
+        [
+          11.671080800303548,
+          -11.853189414211716
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -14.420725318851751,
+          -11.509876175801775
+        ],
+        [
+          -11.502562792367277,
+          -11.509876175801775
+        ],
+        [
+          -11.502562792367277,
+          -14.59969532149122
+        ],
+        [
+          -14.420725318851751,
+          -14.59969532149122
+        ],
+        [
+          -14.420725318851751,
+          -11.509876175801775
+        ]
+      ],
+      "parameters": {
+        "number": 100,
+        "radius": 0.15,
+        "v0": 1.2,
+        "use_flow_spawning": true,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "gaussian",
+        "v0_std": 0.2
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_0",
+          "weight": 100.0
+        }
+      ]
+    }
+  },
+  "checkpoints": {
+    "jps-checkpoints_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -14.469068877551019,
+          14.540816326530612
+        ],
+        [
+          -10.833864795918366,
+          14.540816326530612
+        ],
+        [
+          -10.833864795918366,
+          12.579719387755102
+        ],
+        [
+          -14.469068877551019,
+          12.579719387755102
+        ],
+        [
+          -14.469068877551019,
+          14.540816326530612
+        ]
+      ],
+      "waiting_time": 0,
+      "waiting_time_distribution": "constant",
+      "waiting_time_std": 1,
+      "enable_throughput_throttling": false,
+      "max_throughput": 1,
+      "speed_factor": 1
+    },
+    "jps-checkpoints_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          10.97735969387755,
+          14.612563775510202
+        ],
+        [
+          14.612563775510205,
+          14.612563775510202
+        ],
+        [
+          14.612563775510205,
+          12.651466836734691
+        ],
+        [
+          10.97735969387755,
+          12.651466836734691
+        ],
+        [
+          10.97735969387755,
+          14.612563775510202
+        ]
+      ],
+      "waiting_time": 0,
+      "waiting_time_distribution": "constant",
+      "waiting_time_std": 1,
+      "enable_throughput_throttling": false,
+      "max_throughput": 1,
+      "speed_factor": 1
+    },
+    "jps-checkpoints_2": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -10.917436415471478,
+          -3.846310345327877
+        ],
+        [
+          -6.909451157486221,
+          -3.846310345327877
+        ],
+        [
+          -6.909451157486221,
+          -6.195818944836477
+        ],
+        [
+          -10.917436415471478,
+          -6.195818944836477
+        ],
+        [
+          -10.917436415471478,
+          -3.846310345327877
+        ]
+      ],
+      "waiting_time": 0,
+      "waiting_time_distribution": "constant",
+      "waiting_time_std": 1,
+      "enable_throughput_throttling": false,
+      "max_throughput": 1,
+      "speed_factor": 1
+    },
+    "jps-checkpoints_3": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -15,
+          -7.326611683742054
+        ],
+        [
+          -11.079838609450956,
+          -7.211999897231246
+        ],
+        [
+          -11.079838609450956,
+          -9.561508496739846
+        ],
+        [
+          -15,
+          -9.539553087025936
+        ],
+        [
+          -15,
+          -7.326611683742054
+        ]
+      ],
+      "waiting_time": 0,
+      "waiting_time_distribution": "constant",
+      "waiting_time_std": 1,
+      "enable_throughput_throttling": false,
+      "max_throughput": 1,
+      "speed_factor": 1
+    },
+    "jps-checkpoints_4": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          7.699607355921003,
+          -3.7066291203256556
+        ],
+        [
+          11.707592613906261,
+          -3.7066291203256556
+        ],
+        [
+          11.707592613906261,
+          -6.056137719834255
+        ],
+        [
+          7.699607355921003,
+          -6.056137719834255
+        ],
+        [
+          7.699607355921003,
+          -3.7066291203256556
+        ]
+      ],
+      "waiting_time": 0,
+      "waiting_time_distribution": "constant",
+      "waiting_time_std": 1,
+      "enable_throughput_throttling": false,
+      "max_throughput": 1,
+      "speed_factor": 1
+    }
+  },
+  "zones": {},
+  "journeys_v2": [
+    {
+      "id": "journey_0",
+      "name": "journey_0",
+      "color": "#888888",
+      "sequence": [
+        "jps-checkpoints_3",
+        "jps-checkpoints_2",
+        "jps-checkpoints_0",
+        "jps-checkpoints_4",
+        "jps-checkpoints_1",
+        "jps-exits_0"
+      ]
+    }
+  ],
+  "walkable_area_wkt": "POLYGON((-11.000000000000002 -15, -15 -15, -15 15, 15 15, 15 -15, 11 -15, 11 -7, -10.986592232297253 -7, -11.000000000000002 -15), (10.476628030191378 -3.1641218323253737, -10.289208884785904 -3.1641218323253737, -10.289208884785904 11.461458807026883, 10.469492182016555 11.461458807026883, 10.476628030191378 -3.1641218323253737))"
+}
