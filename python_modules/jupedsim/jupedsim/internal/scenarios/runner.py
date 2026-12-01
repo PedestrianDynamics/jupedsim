@@ -67,10 +67,12 @@ from .direct_steering_runtime import (
 )
 from .population import reject_mix_owned_params
 from .simulation_init import (
+    MODEL_CLASSES,
     _find_nearest_exit,
     _random_point_in_polygon,
+    add_steered_agent,
     build_agent_path_state,
-    create_agent_parameters,
+    create_agent_state,
     dry_run_static_placement,
     initialize_simulation_from_json,
     sample_flow_arrival,
@@ -145,15 +147,21 @@ def _merge_override_map(params: dict[str, Any], overrides: dict) -> None:
 # ---------------------------------------------------------------------------
 
 _MODEL_BUILDERS = {
-    "CollisionFreeSpeedModel": lambda p: jps.CollisionFreeSpeedModel(
+    "CollisionFreeSpeedModel": lambda p: MODEL_CLASSES[
+        "CollisionFreeSpeedModel"
+    ](
         strength_neighbor_repulsion=p.get("strength_neighbor_repulsion", 2.6),
         range_neighbor_repulsion=p.get("range_neighbor_repulsion", 0.1),
     ),
-    # V2 takes its repulsion params per-agent (CollisionFreeSpeedModelV2AgentParameters,
-    # set in simulation_init), so the operational model itself takes no args.
-    "CollisionFreeSpeedModelV2": lambda _: jps.CollisionFreeSpeedModelV2(),
-    "CollisionFreeSpeedModelV3": lambda _: jps.CollisionFreeSpeedModelV3(),
-    "WarpDriverModel": lambda p: jps.WarpDriverModel(
+    # V2 and V3 take their repulsion params per agent (their <Model>State,
+    # set in simulation_init), so the operational model takes no args.
+    "CollisionFreeSpeedModelV2": lambda _: MODEL_CLASSES[
+        "CollisionFreeSpeedModelV2"
+    ](),
+    "CollisionFreeSpeedModelV3": lambda _: MODEL_CLASSES[
+        "CollisionFreeSpeedModelV3"
+    ](),
+    "WarpDriverModel": lambda p: MODEL_CLASSES["WarpDriverModel"](
         time_horizon=p.get("wd_time_horizon", 2.0),
         step_size=p.get("wd_step_size", 0.5),
         sigma=p.get("wd_sigma", 0.3),
@@ -161,34 +169,31 @@ _MODEL_BUILDERS = {
         velocity_uncertainty_x=p.get("wd_velocity_uncertainty_x", 0.2),
         velocity_uncertainty_y=p.get("wd_velocity_uncertainty_y", 0.2),
     ),
-    "AnticipationVelocityModel": lambda _: jps.AnticipationVelocityModel(
-        # strength_neighbor_repulsion=p.get("strength_neighbor_repulsion", 2.6),
-        # range_neighbor_repulsion=p.get("range_neighbor_repulsion", 0.1),
-        # anticipation_time=p.get("anticipation_time", 1.0)
+    "AnticipationVelocityModel": lambda _: MODEL_CLASSES[
+        "AnticipationVelocityModel"
+    ](),
+    "GeneralizedCentrifugalForceModel": lambda p: MODEL_CLASSES[
+        "GeneralizedCentrifugalForceModel"
+    ](
+        strength_neighbor_repulsion=p.get(
+            "gcfm_strength_neighbor_repulsion", 0.3
+        ),
+        # 1.4 called this strength_geometry_repulsion.
+        strength_wall_repulsion=p.get("gcfm_strength_geometry_repulsion", 0.2),
+        max_neighbor_interaction_distance=p.get(
+            "gcfm_max_neighbor_interaction_distance", 2.0
+        ),
+        max_geometry_interaction_distance=p.get(
+            "gcfm_max_geometry_interaction_distance", 2.0
+        ),
+        max_neighbor_repulsion_force=p.get(
+            "gcfm_max_neighbor_repulsion_force", 9.0
+        ),
+        max_geometry_repulsion_force=p.get(
+            "gcfm_max_geometry_repulsion_force", 3.0
+        ),
     ),
-    "GeneralizedCentrifugalForceModel": lambda p: (
-        jps.GeneralizedCentrifugalForceModel(
-            strength_neighbor_repulsion=p.get(
-                "gcfm_strength_neighbor_repulsion", 0.3
-            ),
-            strength_geometry_repulsion=p.get(
-                "gcfm_strength_geometry_repulsion", 0.2
-            ),
-            max_neighbor_interaction_distance=p.get(
-                "gcfm_max_neighbor_interaction_distance", 2.0
-            ),
-            max_geometry_interaction_distance=p.get(
-                "gcfm_max_geometry_interaction_distance", 2.0
-            ),
-            max_neighbor_repulsion_force=p.get(
-                "gcfm_max_neighbor_repulsion_force", 9.0
-            ),
-            max_geometry_repulsion_force=p.get(
-                "gcfm_max_geometry_repulsion_force", 3.0
-            ),
-        )
-    ),
-    "SocialForceModel": lambda p: jps.SocialForceModel(
+    "SocialForceModel": lambda p: MODEL_CLASSES["SocialForceModel"](
         body_force=p.get("sfm_body_force", 120000),
         friction=p.get("sfm_friction", 240000),
     ),
@@ -2012,13 +2017,10 @@ def _try_spawn_one_flow_agent(
         position = starting_positions[pos_index]
 
         try:
-            agent_parameters = create_agent_parameters(
-                model_type=spawning_info["model_type"],
-                position=position,
-                params=flow_params,
-                global_params=spawning_info["global_parameters"],
-                journey_id=None,
-                stage_id=None,
+            agent_state = create_agent_state(
+                spawning_info["model_type"],
+                flow_params,
+                spawning_info["global_parameters"],
             )
 
             if flow_dist.get("journey_info"):
@@ -2026,11 +2028,11 @@ def _try_spawn_one_flow_agent(
                     flow_dist["journey_info"], flow_variant_rng
                 )
                 selected_variant = selected_variant_info["variant_data"]
-                journey_id, stage_id = _resolve_variant_stage(
+                # Raises when the variant has no entry stage; the stage id
+                # itself only names an exit below.
+                _journey_id, stage_id = _resolve_variant_stage(
                     selected_variant, spawning_info, direct_steering_info
                 )
-                agent_parameters.journey_id = journey_id
-                agent_parameters.stage_id = stage_id
             else:
                 nearest_exit_stage_id = _find_nearest_exit(
                     position,
@@ -2045,10 +2047,12 @@ def _try_spawn_one_flow_agent(
                     raise ValueError(
                         f"Missing exit journey mapping for stage {nearest_exit_stage_id}"
                     )
-                agent_parameters.journey_id = nearest_journey_id
-                agent_parameters.stage_id = nearest_exit_stage_id
+                stage_id = nearest_exit_stage_id
 
-            agent_id = simulation.add_agent(agent_parameters)
+            # The first target needs the agent id (it seeds the target
+            # draw); until the path state below assigns it in this tick,
+            # the agent is steered to where it stands.
+            agent_id = add_steered_agent(simulation, position, agent_state)
             agent_radii[agent_id] = flow_params.get("radius", 0.2)
 
             if (
@@ -2080,7 +2084,7 @@ def _try_spawn_one_flow_agent(
                 stage_id_to_exit = {
                     v: k for k, v in spawning_info.get("stage_map", {}).items()
                 }
-                exit_id = stage_id_to_exit.get(agent_parameters.stage_id)
+                exit_id = stage_id_to_exit.get(stage_id)
                 if exit_id and exit_id in direct_steering_info:
                     agent_wait_info[agent_id] = _exit_wait_info(
                         exit_id=exit_id,
