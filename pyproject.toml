@@ -45,6 +45,18 @@ classifiers = [
     "Intended Audience :: Science/Research",
 ]
 
+[project.optional-dependencies]
+vv = [
+    "pandas~=2.2",
+    "pedpy~=1.5",
+    "matplotlib~=3.11",
+    "scipy~=1.18",
+    "joblib~=1.6",
+    "nbclient~=0.11",
+    "nbformat~=5.11",
+    "ipykernel~=7.4",
+]
+
 [project.urls]
 Homepage = "https://www.jupedsim.org"
 Documentation = "https://www.jupedsim.org"

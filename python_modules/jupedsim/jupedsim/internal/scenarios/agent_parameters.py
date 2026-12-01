@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 """Per-agent parameter fields, their settings keys, bounds and overrides.
 
 A spawn area may carry ``agent_parameter_overrides``, shaped
@@ -47,14 +48,21 @@ PER_AGENT_FIELDS: dict[str, dict[str, tuple[tuple[str, ...], float]]] = {
         "time_gap": (("time_gap",), 1.0),
         "strength_neighbor_repulsion": (("strength_neighbor_repulsion",), 2.6),
         "range_neighbor_repulsion": (("range_neighbor_repulsion",), 0.1),
-        "strength_geometry_repulsion": (("v2_strength_geometry_repulsion",), 5.0),
+        "strength_geometry_repulsion": (
+            ("v2_strength_geometry_repulsion",),
+            5.0,
+        ),
         "range_geometry_repulsion": (("v2_range_geometry_repulsion",), 0.02),
     },
     "CollisionFreeSpeedModelV3": {
-        field: ((f"v3_{field}",), default) for field, default in _V3_AGENT_DEFAULTS.items()
+        field: ((f"v3_{field}",), default)
+        for field, default in _V3_AGENT_DEFAULTS.items()
     },
     "AnticipationVelocityModel": {
-        **{field: ((f"avm_{field}",), default) for field, default in _AVM_AGENT_DEFAULTS.items()},
+        **{
+            field: ((f"avm_{field}",), default)
+            for field, default in _AVM_AGENT_DEFAULTS.items()
+        },
         "anticipation_time": (("anticipation_time", "T"), 1.0),
         "reaction_time": (("reaction_time", "s0"), 0.3),
     },
@@ -154,7 +162,9 @@ def settings_key_fields(model_type: str) -> dict[str, str]:
     """Map each settings key of ``model_type`` to the field it sets."""
     return {
         key: field
-        for field, (keys, _fallback) in PER_AGENT_FIELDS.get(model_type, {}).items()
+        for field, (keys, _fallback) in PER_AGENT_FIELDS.get(
+            model_type, {}
+        ).items()
         for key in keys
     }
 
@@ -169,7 +179,9 @@ class AgentParameterError(ValueError):
 
 def _is_number(value) -> bool:
     """A real number (numpy scalars included), never a boolean."""
-    return isinstance(value, numbers.Real) and not isinstance(value, (bool, np.bool_))
+    return isinstance(value, numbers.Real) and not isinstance(
+        value, (bool, np.bool_)
+    )
 
 
 def _area_label(key: str, entry: dict) -> str:
@@ -188,7 +200,9 @@ def _area_params(entry: dict) -> dict:
     return params
 
 
-def overriding_area_labels(distributions, model_type: str, field: str) -> list[str]:
+def overriding_area_labels(
+    distributions, model_type: str, field: str
+) -> list[str]:
     """Labels of the spawn areas whose ``model_type`` overrides set ``field``."""
     return [
         _area_label(key, entry)
@@ -252,7 +266,9 @@ def _check_known_fields(overrides: dict, model_type: str, fail) -> None:
             raise fail(f'{model_type} has no per-agent field "{field}"')
 
 
-def _lower_edge(agent, model_type: str, field: str, bound: Bound) -> float | None:
+def _lower_edge(
+    agent, model_type: str, field: str, bound: Bound
+) -> float | None:
     """Lower edge of ``field``; GCFM ``b_max`` uses the effective ``b_min``."""
     if model_type != "GeneralizedCentrifugalForceModel" or field != "b_max":
         return bound.lo
@@ -263,35 +279,49 @@ def _lower_edge(agent, model_type: str, field: str, bound: Bound) -> float | Non
 def _inherited_setting(model_type: str, field: str, global_params) -> str:
     """Settings key ``field`` inherits from: the first one set, else the first."""
     keys = PER_AGENT_FIELDS[model_type][field][0]
-    is_set = (key for key in keys if getattr(global_params, key, None) is not None)
+    is_set = (
+        key for key in keys if getattr(global_params, key, None) is not None
+    )
     return next(is_set, keys[0])
 
 
-def _inherited_note(model_type, field, overridden, global_params, prefix="") -> str:
+def _inherited_note(
+    model_type, field, overridden, global_params, prefix=""
+) -> str:
     if field in overridden:
         return ""
     key = _inherited_setting(model_type, field, global_params)
     return f' ({prefix}inherited from setting "{key}")'
 
 
-def _is_cross_field(model_type: str, field: str, value, lo, bound: Bound) -> bool:
+def _is_cross_field(
+    model_type: str, field: str, value, lo, bound: Bound
+) -> bool:
     """GCFM ``b_max`` fails against the effective ``b_min``, not its own bound."""
     if lo is None or lo == bound.lo:
         return False
     return model_type == "GeneralizedCentrifugalForceModel" and value < lo
 
 
-def _failure_note(agent, model_type, field, overridden, global_params, bound) -> str:
+def _failure_note(
+    agent, model_type, field, overridden, global_params, bound
+) -> str:
     """Name the inherited settings behind a failing field."""
     note = _inherited_note(model_type, field, overridden, global_params)
     value = getattr(agent, field)
     lo = _lower_edge(agent, model_type, field, bound)
-    if _is_number(value) and _is_cross_field(model_type, field, value, lo, bound):
-        note += _inherited_note(model_type, "b_min", overridden, global_params, "b_min ")
+    if _is_number(value) and _is_cross_field(
+        model_type, field, value, lo, bound
+    ):
+        note += _inherited_note(
+            model_type, "b_min", overridden, global_params, "b_min "
+        )
     return note
 
 
-def _check_effective_values(agent, model_type: str, fail, overridden, global_params) -> None:
+def _check_effective_values(
+    agent, model_type: str, fail, overridden, global_params
+) -> None:
     """Check 4: every resolved per-agent field lies within its bounds."""
     bounds = FIELD_BOUNDS.get(model_type, {})
     for field in PER_AGENT_FIELDS.get(model_type, {}):
@@ -301,7 +331,9 @@ def _check_effective_values(agent, model_type: str, fail, overridden, global_par
         lo = _lower_edge(agent, model_type, field, bound)
         problem = _bound_problem(getattr(agent, field), bound, lo)
         if problem:
-            note = _failure_note(agent, model_type, field, overridden, global_params, bound)
+            note = _failure_note(
+                agent, model_type, field, overridden, global_params, bound
+            )
             raise fail(f'{model_type} {problem} "{field}"{note}')
 
 
@@ -317,12 +349,16 @@ def _validate_area(key, entry: dict, model_type: str, global_params) -> None:
     if overrides is not None:
         _check_map_shape(overrides, fail)
         _check_known_fields(overrides, model_type, fail)
-    agent = create_agent_parameters(model_type, (0.0, 0.0), params, global_params)
+    agent = create_agent_parameters(
+        model_type, (0.0, 0.0), params, global_params
+    )
     overridden = active_overrides(params, model_type)
     _check_effective_values(agent, model_type, fail, overridden, global_params)
 
 
-def validate_agent_parameters(data: dict, model_type: str, global_params) -> None:
+def validate_agent_parameters(
+    data: dict, model_type: str, global_params
+) -> None:
     """Reject invalid agent parameters of every spawn area before placement.
 
     Covers explicit overrides and inherited settings alike, because each

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 """Population mixes: validation and resolution of per-area profile shares.
 
 A spawn area may carry ``parameters.population_mix``, a list of
@@ -29,7 +30,7 @@ class PopulationMixError(ValueError):
 def load_population_presets() -> dict:
     """The packaged population presets."""
     text = (
-        resources.files("jupedsim_scenarios")
+        resources.files("jupedsim.internal.scenarios")
         .joinpath("assets/population_presets.json")
         .read_text(encoding="utf-8")
     )
@@ -69,15 +70,21 @@ def _check_profile_field(profile_id: str, profile: dict, field: str) -> None:
             f"{prefix}{field} distribution '{name}' is not supported (constant, gaussian)"
         )
     if not _finite(spec["mean"]) or spec["mean"] <= 0:
-        raise PopulationMixError(f"{prefix}{field}.mean must be a finite number above 0")
+        raise PopulationMixError(
+            f"{prefix}{field}.mean must be a finite number above 0"
+        )
     std = spec.get("std")
     if name == "gaussian" and std is not None and (not _finite(std) or std < 0):
-        raise PopulationMixError(f"{prefix}{field}.std must be a finite number of at least 0")
+        raise PopulationMixError(
+            f"{prefix}{field}.std must be a finite number of at least 0"
+        )
 
 
 def _check_profile(profile_id: str, profile) -> None:
     if not isinstance(profile, dict):
-        raise PopulationMixError(f"population profile '{profile_id}': radius is missing")
+        raise PopulationMixError(
+            f"population profile '{profile_id}': radius is missing"
+        )
     for field in _PROFILE_FIELDS:
         _check_profile_field(profile_id, profile, field)
 
@@ -98,7 +105,9 @@ def _check_mix(label: str, mix, profiles: dict) -> None:
                 "each share must be a whole number of at least 1"
             )
         if profile_id not in profiles:
-            raise PopulationMixError(f"{label}: unknown population profile '{profile_id}'")
+            raise PopulationMixError(
+                f"{label}: unknown population profile '{profile_id}'"
+            )
         if profile_id in seen:
             raise PopulationMixError(
                 f"{label}: population profile '{profile_id}' is listed more than once"
@@ -106,7 +115,9 @@ def _check_mix(label: str, mix, profiles: dict) -> None:
         seen.add(profile_id)
         total += share
     if total != 100:
-        raise PopulationMixError(f"{label}: population shares total {total} %, must be 100 %")
+        raise PopulationMixError(
+            f"{label}: population shares total {total} %, must be 100 %"
+        )
 
 
 def _mixes(data: dict):

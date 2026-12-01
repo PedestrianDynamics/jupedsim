@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 """Monte Carlo sweep over scenario parameters and seeds.
 
 `run_sweep` walks the cartesian product of one or more named *axes* and
@@ -70,7 +71,9 @@ def _run_trial(
     """
     apply_quiet_from_env()
     try:
-        return run_scenario(scenario, seed=seed, dt=dt, every_nth_frame=every_nth_frame)
+        return run_scenario(
+            scenario, seed=seed, dt=dt, every_nth_frame=every_nth_frame
+        )
     except Exception as exc:
         return ScenarioResult(
             metrics={
@@ -276,7 +279,9 @@ def _iter_axis_combinations(axes: Mapping[str, Sequence[Any]]):
 _MISSING = object()
 
 
-def _changed_keys(sim_params: Mapping[str, Any], reference: Mapping[str, Any]) -> list[str]:
+def _changed_keys(
+    sim_params: Mapping[str, Any], reference: Mapping[str, Any]
+) -> list[str]:
     return [k for k, v in sim_params.items() if reference.get(k, _MISSING) != v]
 
 
@@ -352,7 +357,9 @@ def run_sweep(
     SweepResult
     """
     if workers < 0:
-        raise ValueError(f"workers must be >= 0 (0 = all CPUs), got {workers!r}")
+        raise ValueError(
+            f"workers must be >= 0 (0 = all CPUs), got {workers!r}"
+        )
 
     started = time.perf_counter()
     axes = dict(axes or {})
@@ -361,7 +368,9 @@ def run_sweep(
 
     seeds_list = list(seeds)
     if not seeds_list:
-        raise ValueError("`seeds` must contain at least one value (use [None] for the scenario's own seed).")
+        raise ValueError(
+            "`seeds` must contain at least one value (use [None] for the scenario's own seed)."
+        )
 
     combinations = list(_iter_axis_combinations(axes))
     total = len(combinations) * len(seeds_list)
@@ -389,7 +398,10 @@ def run_sweep(
                 apply[name](trial_scenario, value)
             plan.append((trial_index, dict(combo), seed, trial_scenario))
     _log_precedence_warnings(
-        ((sc, _changed_keys(sc.sim_params, scenario.sim_params)) for *_, sc in plan),
+        (
+            (sc, _changed_keys(sc.sim_params, scenario.sim_params))
+            for *_, sc in plan
+        ),
         collected,
     )
 
@@ -406,7 +418,9 @@ def run_sweep(
         results: Iterable[ScenarioResult] = Parallel(
             n_jobs=effective_workers, backend="loky", return_as="generator"
         )(
-            delayed(_run_trial)(sc, seed=seed, dt=dt, every_nth_frame=every_nth_frame)
+            delayed(_run_trial)(
+                sc, seed=seed, dt=dt, every_nth_frame=every_nth_frame
+            )
             for (_idx, _combo, seed, sc) in plan
         )
     else:
@@ -416,7 +430,9 @@ def run_sweep(
         ]
 
     trials: list[Trial] = []
-    for (trial_index, combo, seed, _sc), result in zip(plan, results, strict=True):
+    for (trial_index, combo, seed, _sc), result in zip(
+        plan, results, strict=True
+    ):
         if progress is not None:
             payload = dict(combo)
             payload["seed"] = seed
@@ -449,7 +465,9 @@ def run_sweep(
 # fresh Scenario or a (Scenario, extras) tuple. `extras` is opaque to the
 # library — geometry, labels, anything the caller wants to keep around
 # next to the result.
-ScenarioFactoryFn = Callable[[Mapping[str, Any]], "Scenario | tuple[Scenario, Any]"]
+ScenarioFactoryFn = Callable[
+    [Mapping[str, Any]], "Scenario | tuple[Scenario, Any]"
+]
 
 
 def _normalize_factory_return(returned: Any) -> tuple[Scenario, Any]:
@@ -514,7 +532,9 @@ def run_sweep_from_factory(
     SweepResult
     """
     if workers < 0:
-        raise ValueError(f"workers must be >= 0 (0 = all CPUs), got {workers!r}")
+        raise ValueError(
+            f"workers must be >= 0 (0 = all CPUs), got {workers!r}"
+        )
 
     seeds_list = list(seeds)
     if not seeds_list:
@@ -525,7 +545,9 @@ def run_sweep_from_factory(
 
     trials_list = [dict(t) for t in trials]
     if not trials_list:
-        raise ValueError("`trials` must contain at least one trial-parameters mapping.")
+        raise ValueError(
+            "`trials` must contain at least one trial-parameters mapping."
+        )
 
     out_dir: pathlib.Path | None = None
     if output_dir is not None:
@@ -548,7 +570,10 @@ def run_sweep_from_factory(
     swept = {
         k
         for *_, sc, _x in plan
-        for k in (*_changed_keys(sc.sim_params, first), *_changed_keys(first, sc.sim_params))
+        for k in (
+            *_changed_keys(sc.sim_params, first),
+            *_changed_keys(first, sc.sim_params),
+        )
     }
     _log_precedence_warnings(((sc, swept) for *_, sc, _x in plan), collected)
 

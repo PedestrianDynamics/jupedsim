@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 """Start-area capacity rule shared with the web app.
 
 The app refuses to place more agents in a start area than the area can
@@ -40,7 +41,9 @@ def distribution_walkable_area(scenario: Scenario, dist_id: str) -> float:
     polygon = Polygon(dist.get("coordinates", []))
     if polygon.is_empty:
         return 0.0
-    holes = [Polygon(interior) for interior in scenario.walkable_polygon.interiors]
+    holes = [
+        Polygon(interior) for interior in scenario.walkable_polygon.interiors
+    ]
     if not holes:
         return float(polygon.area)
     return float(polygon.difference(unary_union(holes)).area)
@@ -51,10 +54,14 @@ def max_agents_for_distribution(scenario: Scenario, dist_id: str) -> int:
     params = scenario.distributions[dist_id].get("parameters", {})
     mix = params.get(MIX_KEY)
     if mix:
-        groups = resolve_groups(mix, scenario.raw.get("population_profiles") or {})
+        groups = resolve_groups(
+            mix, scenario.raw.get("population_profiles") or {}
+        )
         radius = _get_max_agent_radius({GROUPS_KEY: groups})
     else:
-        radius = float(params.get("radius", DEFAULT_AGENT_RADIUS) or DEFAULT_AGENT_RADIUS)
+        radius = float(
+            params.get("radius", DEFAULT_AGENT_RADIUS) or DEFAULT_AGENT_RADIUS
+        )
     area = distribution_walkable_area(scenario, dist_id)
     theoretical = area / (math.pi * radius * radius)
     return max(0, math.floor(theoretical * PRACTICAL_PACKING_FACTOR))

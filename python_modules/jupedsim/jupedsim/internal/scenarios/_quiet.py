@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 """Keep the CLI's terminal output to its own lines.
 
 Some dependencies (PedPy 1.5 for one) install a root logging handler at
@@ -14,7 +15,7 @@ import logging
 import os
 
 QUIET_ENV = "JPS_SCENARIOS_QUIET"
-_LIBRARY_LOGGER = "jupedsim_scenarios"
+_LIBRARY_LOGGER = "jupedsim.internal.scenarios"
 
 
 def quiet_library_logging() -> None:
