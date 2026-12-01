@@ -8,12 +8,12 @@ analysis functions.
 
 from __future__ import annotations
 
+import pedpy
 import pytest
 from jupedsim.internal.scenarios import run_scenario
 
 
 def test_as_pedpy_trajectory_returns_pedpy_object(corridor_scenario):
-    pedpy = pytest.importorskip("pedpy")
     result = run_scenario(corridor_scenario, seed=42)
     try:
         traj = result.as_pedpy_trajectory()
@@ -30,9 +30,10 @@ def test_as_pedpy_trajectory_returns_pedpy_object(corridor_scenario):
         result.cleanup()
 
 
-def test_as_pedpy_trajectory_raises_without_sqlite(corridor_scenario):
-    pytest.importorskip("pedpy")
+def test_as_pedpy_trajectory_raises_without_trajectory_file(
+    corridor_scenario,
+):
     result = run_scenario(corridor_scenario, seed=42)
-    result.cleanup()  # deletes the sqlite file
+    result.cleanup()  # deletes the trajectory file
     with pytest.raises(FileNotFoundError):
         result.as_pedpy_trajectory()

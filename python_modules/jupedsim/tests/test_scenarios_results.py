@@ -149,6 +149,7 @@ def test_orientation_of_standing_agent():
         ),
         ("pandas", "SweepResult(trials=[]).to_dataframe()"),
         ("joblib", "run_sweep(scenario, seeds=[1, 2], workers=2)"),
+        ("matplotlib", "scenario.plot()"),
     ],
 )
 def test_missing_vv_dependency_names_extra(tmp_path, module, call):
@@ -178,6 +179,28 @@ except ImportError as exc:
     assert "IMPORTERROR" in proc.stdout, proc.stdout
     assert 'pip install "jupedsim[vv]"' in proc.stdout
     assert module in proc.stdout
+
+
+def test_require_keeps_import_error_of_installed_package(tmp_path, monkeypatch):
+    # An installed package that fails to import is not reported as
+    # "not installed": its own error reaches the caller unchanged.
+    from jupedsim.internal.scenarios._deps import require
+
+    pkg = tmp_path / "vv_broken_pkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("import vv_missing_subdependency\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    with pytest.raises(ModuleNotFoundError) as excinfo:
+        require("vv_broken_pkg")
+    assert excinfo.value.name == "vv_missing_subdependency"
+    assert "jupedsim[vv]" not in str(excinfo.value)
+
+
+def test_require_names_extra_for_missing_package():
+    from jupedsim.internal.scenarios._deps import require
+
+    with pytest.raises(ImportError, match=r"jupedsim\[vv\]"):
+        require("vv_not_installed_pkg.sub")
 
 
 def test_import_internal_scenarios_needs_no_vv_dependency():
