@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 
+#include "agent_generations.hpp"
 #include "agent_view.hpp"
 #include "environment_query.hpp"
 #include "generic_agent.hpp"
@@ -11,15 +12,12 @@
 #include "operational_model_state.hpp"
 #include "operational_model_type.hpp"
 
-#include <cstddef>
-#include <iterator>
 #include <memory>
 #include <utility>
 
 class OperationalDecisionSystem
 {
     std::unique_ptr<OperationalModel> _model{};
-    AgentContainer<GenericAgent> _next{};
 
 public:
     OperationalDecisionSystem(std::unique_ptr<OperationalModel>&& model) : _model(std::move(model))
@@ -38,26 +36,17 @@ public:
         double /*t_in_sec*/,
         const NeighborhoodSearch<GenericAgent>& neighborhood_search,
         const Geometry& geometry,
-        AgentContainer<GenericAgent>& agents)
+        AgentGenerations& agents)
     {
         const EnvironmentQuery env_query{geometry, neighborhood_search};
-        // Assigned into the generation before, kept from the last step: its elements are
-        // overwritten in place, so an agent's name and whatever else of it owns memory reuse
-        // what they hold, where clearing and copying anew would allocate for each agent in
-        // every step.
-        _next.assign(std::begin(agents), std::end(agents));
-        for(size_t index = 0; index < agents.size(); ++index) {
-            const auto& current = agents[index];
-            auto& next = _next[index];
+        // No caller retains pointers/references to agents across an iteration (Python-side agent
+        // handles resolve per access), and Simulation::iterate rebuilds the neighborhood grid right
+        // after this step.
+        agents.step([&](const GenericAgent& current, GenericAgent& next) {
             const AgentStep step{env_query, current, dt};
             const Vector movement = _model->compute_next_state(current.state, next.state, step);
             next.location.move_on_surface(movement);
-        }
-        // Swap in the computed generation. This is safe because no caller retains
-        // pointers/references across an iteration (Python-side agent handles resolve per
-        // access) and Simulation::iterate rebuilds the neighborhood grid right after this
-        // step.
-        agents.swap(_next);
+        });
     }
 
     void validate_agent(

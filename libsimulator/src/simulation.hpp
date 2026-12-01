@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 
+#include "agent_generations.hpp"
 #include "agent_removal_system.hpp"
 #include "destination.hpp"
 #include "floorfield_routing_engine.hpp"
@@ -62,7 +63,7 @@ class Simulation
     NeighborhoodSearch<GenericAgent> _neighborhood_search{2.2};
     std::shared_ptr<const Geometry> _geometry{};
     std::unique_ptr<RoutingEngine> _routing_engine{};
-    AgentContainer<GenericAgent> _agents;
+    AgentGenerations _agents;
     /// Agents that reached an exit or were marked, removed at the beginning of the next
     /// iteration.
     std::vector<RemovalRecord> _marked_for_removal;
