@@ -1,0 +1,647 @@
+{
+  "project_version": "2.0",
+  "config": {
+    "simulation_settings": {
+      "simulationParams": {
+        "max_simulation_time": 300,
+        "dt": null,
+        "model_type": "WarpDriverModel",
+        "strength_neighbor_repulsion": 2.6,
+        "range_neighbor_repulsion": 0.1,
+        "gcfm_strength_neighbor_repulsion": 0.3,
+        "gcfm_strength_geometry_repulsion": 0.2,
+        "gcfm_max_neighbor_interaction_distance": 2,
+        "gcfm_max_geometry_interaction_distance": 2,
+        "gcfm_max_neighbor_repulsion_force": 9,
+        "gcfm_max_geometry_repulsion_force": 3,
+        "mass": 80,
+        "tau": 0.5,
+        "a_v": 1,
+        "a_min": 0.2,
+        "b_min": 0.2,
+        "b_max": 0.4,
+        "relaxation_time": 0.5,
+        "agent_strength": 2000,
+        "agent_range": 0.08,
+        "sfm_obstacle_scale": 2000,
+        "sfm_body_force": 120000,
+        "sfm_friction": 240000,
+        "T": 1,
+        "s0": 0.5
+      },
+      "numberOfSimulations": 1,
+      "baseSeed": 420
+    },
+    "ui_state": {
+      "useShortestPaths": false,
+      "boundaries": [
+        {
+          "mode": "manual"
+        }
+      ]
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -8.088317376885147,
+          10.800000000000072
+        ],
+        [
+          -4.688317376885059,
+          10.800000000000072
+        ],
+        [
+          -4.688317376885059,
+          9.137413178149144
+        ],
+        [
+          -8.088317376885147,
+          9.137413178149144
+        ],
+        [
+          -8.088317376885147,
+          10.800000000000072
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    },
+    "jps-exits_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          17.640911081909636,
+          1.1980601964832687
+        ],
+        [
+          19.66866904449053,
+          1.1980601964832687
+        ],
+        [
+          19.66866904449053,
+          -1.6003379012577597
+        ],
+        [
+          17.640911081909636,
+          -1.6003379012577597
+        ],
+        [
+          17.640911081909636,
+          1.1980601964832687
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -14.369609421455378,
+          7.671572109760863
+        ],
+        [
+          -14.369609421455378,
+          1.4715721097608168
+        ],
+        [
+          -19.16960942145533,
+          1.4715721097608168
+        ],
+        [
+          -19.16960942145533,
+          7.671572109760863
+        ],
+        [
+          -14.369609421455378,
+          7.671572109760863
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -8.454467991580257,
+          8.14141363043439
+        ],
+        [
+          -8.346263071669226,
+          1.9423579204645904
+        ],
+        [
+          -13.145532008419876,
+          1.8585863695656173
+        ],
+        [
+          -13.253736928330907,
+          8.057642079535416
+        ],
+        [
+          -8.454467991580257,
+          8.14141363043439
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_2": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -14.419743559234801,
+          -2.1119372189372103
+        ],
+        [
+          -14.31153863932377,
+          -8.31099292890701
+        ],
+        [
+          -19.110807576074418,
+          -8.394764479805984
+        ],
+        [
+          -19.219012495985453,
+          -2.195708769836185
+        ],
+        [
+          -14.419743559234801,
+          -2.1119372189372103
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_3": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -8.497872186607081,
+          -2.3272779961235943
+        ],
+        [
+          -8.38966726669605,
+          -8.526333706093395
+        ],
+        [
+          -13.1889362034467,
+          -8.610105256992368
+        ],
+        [
+          -13.297141123357731,
+          -2.411049547022569
+        ],
+        [
+          -8.497872186607081,
+          -2.3272779961235943
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_4": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -2.387577633941416,
+          -2.1119372189372103
+        ],
+        [
+          -2.2793727140303846,
+          -8.31099292890701
+        ],
+        [
+          -7.078641650781035,
+          -8.394764479805984
+        ],
+        [
+          -7.186846570692066,
+          -2.195708769836185
+        ],
+        [
+          -2.387577633941416,
+          -2.1119372189372103
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_5": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          4.045728084504165,
+          -1.9773492331956932
+        ],
+        [
+          4.153933004415197,
+          -8.176404943165492
+        ],
+        [
+          -0.6453359323354534,
+          -8.260176494064465
+        ],
+        [
+          -0.7535408522464849,
+          -2.0611207840946677
+        ],
+        [
+          4.045728084504165,
+          -1.9773492331956932
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_6": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          4.072645681652605,
+          7.686068143046786
+        ],
+        [
+          4.1808506015636375,
+          1.487012433076987
+        ],
+        [
+          -0.6184183351870133,
+          1.4032408821780138
+        ],
+        [
+          -0.7266232550980449,
+          7.6022965921478125
+        ],
+        [
+          4.072645681652605,
+          7.686068143046786
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_7": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -1.978396812594835,
+          7.660137915269505
+        ],
+        [
+          -1.9875147332334082,
+          1.5298836320017728
+        ],
+        [
+          -4.600000000000133,
+          1.3999999999999788
+        ],
+        [
+          -4.4436180298252985,
+          7.567110699524964
+        ],
+        [
+          -1.978396812594835,
+          7.660137915269505
+        ]
+      ],
+      "parameters": {
+        "number": 5,
+        "radius": 0.2,
+        "v0": 1.3,
+        "radius_distribution": "gaussian",
+        "radius_std": 0.05,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "v0_distribution": "constant"
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_8": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          10.182940234318725,
+          -2.1926900103820772
+        ],
+        [
+          10.291145154229756,
+          -8.391745720351876
+        ],
+        [
+          5.491876217479106,
+          -8.47551727125085
+        ],
+        [
+          5.383671297568073,
+          -2.2764615612810517
+        ],
+        [
+          10.182940234318725,
+          -2.1926900103820772
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_9": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          16.050976412649792,
+          -2.2465252046787314
+        ],
+        [
+          16.159181332560824,
+          -8.445580914648529
+        ],
+        [
+          11.359912395810174,
+          -8.529352465547502
+        ],
+        [
+          11.251707475899142,
+          -2.330296755577703
+        ],
+        [
+          16.050976412649792,
+          -2.2465252046787314
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_10": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          16.02405881550158,
+          7.793738531639864
+        ],
+        [
+          16.13226373541261,
+          1.5946828216700653
+        ],
+        [
+          11.33299479866196,
+          1.5109112707710908
+        ],
+        [
+          11.22478987875093,
+          7.709966980740891
+        ],
+        [
+          16.02405881550158,
+          7.793738531639864
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_11": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          10.182940234318725,
+          7.712985740194998
+        ],
+        [
+          10.291145154229756,
+          1.5139300302251997
+        ],
+        [
+          5.491876217479106,
+          1.4301584793262265
+        ],
+        [
+          5.383671297568073,
+          7.629214189296025
+        ],
+        [
+          10.182940234318725,
+          7.712985740194998
+        ]
+      ],
+      "parameters": {
+        "number": 9,
+        "radius": 0.2,
+        "v0": 1.3,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "gaussian",
+        "v0_distribution": "constant",
+        "radius_std": 0.05
+      },
+      "journey_weights": []
+    }
+  },
+  "checkpoints": {},
+  "zones": {},
+  "journeys": [],
+  "transitions": [],
+  "obstacles": {
+    "jps-obstacles_0": {
+      "height": 3
+    },
+    "jps-obstacles_1": {
+      "height": 3
+    },
+    "jps-obstacles_2": {
+      "height": 3
+    }
+  },
+  "journeys_v2": [],
+  "walkable_area_wkt": "POLYGON ((20 11.000000000000112, 19.799999999999958 -11.000000000000112, -20 -10.999999999999885, -20 11.000000000000112, 20 11.000000000000112), (14.612271784901626 -1.3376160657711553, 14.614000000000036 -1.199999999999929, 16.799999999999958 -1.199999999999929, 16.799999999999958 -9.19999999999993, -19.800000000000182 -9.19999999999993, -19.800000000000182 -1.199999999999929, -17.600000000000133 -1.199999999999929, -17.59952356627218 -1.299285073756093, -19.654950991990518 -1.3068325428836234, -19.600000000000136 -9.000000000000112, -13.80000000000018 -9.000000000000112, -13.797570813494074 -1.308238378864526, -15.908190367275436 -1.3115783694887555, -15.90755686930015 -1.185093216468316, -11.58523826401847 -1.2063294311798203, -11.58407400722558 -1.3070079318900953, -13.66645788512278 -1.3070079318900953, -13.600000000000131 -9.000000000000112, -7.800000000000179 -9.000000000000112, -7.799999999999954 -1.3399999999998002, -9.907349326321308 -1.3520811760002958, -9.908533484045163 -1.1996485249711655, -5.600000000000133 -1.199999999999929, -5.599999999999906 -1.359999999999782, -7.662701769626664 -1.3340518783562616, -7.600000000000133 -9.000000000000112, -1.31638899889185 -8.960444781824092, -1.361462243002049 -1.3160225807122274, -3.948666454935161 -1.3250372295343569, -3.9498132455664727 -1.140260656945766, 0.9102292601587614 -1.1267149554488456, 0.9012146113366296 -1.2799639854239317, -1.1451106712722747 -1.3160225807122274, -1.2000000000000428 -9.000000000000112, 4.599999999999911 -9.000000000000112, 4.642293872494523 -1.3070079318900953, 2.5869539410634874 -1.3070079318900953, 2.5999999999999113 -1.199999999999929, 6.886941429189168 -1.1717881995592705, 6.895956078011299 -1.2979932830681904, 4.804557551291968 -1.2979932830681904, 4.799999999999957 -9.000000000000112, 10.599999999999913 -9.000000000000112, 10.644918057770157 -1.298513631379474, 8.572680758916025 -1.2979932830681904, 8.56934343926196 -1.2004261880009595, 12.87432003913273 -1.1960367203392905, 12.872668247041933 -1.2979932830681904, 10.790284369144505 -1.2979932830681904, 10.799999999999958 -9.000000000000112, 16.599999999999913 -9.000000000000112, 16.620000000000122 -1.3399999999998002, 14.612271784901626 -1.3376160657711553), (-17.600000000000133 0.6000000000000256, -19.800000000000182 0.6000000000000256, -19.800000000000182 8.800000000000072, -7.600000000000133 8.800000000000072, -7.600000000000133 0.6000000000000256, -9.999999999999998 0.6000000000000256, -9.999999999999998 0.9999999999998892, -7.9999999999999964 0.9999999999998892, -7.9999999999999964 8.39999999999998, -13.600000000000131 8.39999999999998, -13.600000000000131 0.8000000000000711, -11.600000000000135 0.8000000000000711, -11.600000000000135 0.6000000000000256, -15.999999999999998 0.6000000000000256, -15.999999999999998 0.8000000000000711, -13.80000000000018 0.8000000000000711, -13.80000000000018 8.39999999999998, -19.600000000000136 8.39999999999998, -19.600000000000136 0.8000000000000711, -17.600000000000133 0.8000000000000711, -17.600000000000133 0.6000000000000256), (-3.9999999999999973 0.6000000000000256, -5.40000000000009 0.6000000000000256, -5.40000000000009 8.800000000000072, 16.799999999999958 8.800000000000072, 16.799999999999958 0.6000000000000256, 14.599999999999913 0.6000000000000256, 14.599999999999913 0.9999999999998892, 16.599999999999913 0.9999999999998892, 16.599999999999913 8.39999999999998, 10.799999999999958 8.39999999999998, 10.799999999999958 0.9999999999998892, 13.000000000000004 0.9999999999998892, 13.000000000000004 0.6000000000000256, 8.599999999999913 0.6000000000000256, 8.599999999999913 0.9999999999998892, 10.599999999999913 0.9999999999998892, 10.599999999999913 8.39999999999998, 5.0000000000000036 8.39999999999998, 5.0000000000000036 0.9999999999998892, 7.0000000000000036 0.9999999999998892, 7.0000000000000036 0.6000000000000256, 2.5999999999999113 0.6000000000000256, 2.5999999999999113 0.9999999999998892, 4.599999999999911 0.9999999999998892, 4.599999999999911 8.39999999999998, -0.9999999999999972 8.39999999999998, -0.9999999999999972 0.8000000000000711, 1.0000000000000033 0.8000000000000711, 1.0000000000000033 0.6000000000000256, -2.6000000000001338 0.6000000000000256, -2.6000000000001338 0.8000000000000711, -1.4000000000000883 0.8000000000000711, -1.4000000000000883 8.39999999999998, -5.200000000000043 8.39999999999998, -5.200000000000043 0.8000000000000711, -3.9999999999999973 0.8000000000000711, -3.9999999999999973 0.6000000000000256))"
+}
