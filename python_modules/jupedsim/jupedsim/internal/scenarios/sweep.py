@@ -44,8 +44,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, overload
 
-from joblib import Parallel, delayed
-
+from ._deps import require
 from ._quiet import apply_quiet_from_env
 from .runner import (
     Scenario,
@@ -164,7 +163,7 @@ class SweepResult:
         ``total_agents``, ``agents_evacuated``, ``agents_remaining``,
         ``trajectory_path``.
         """
-        import pandas as pd
+        pd = require("pandas")
 
         rows = []
         for t in self.trials:
@@ -415,10 +414,11 @@ def run_sweep(
         # input order, matching the sequential path, and lets the loop
         # below report progress as each trial completes instead of once
         # every trial is in.
-        results: Iterable[ScenarioResult] = Parallel(
+        joblib = require("joblib")
+        results: Iterable[ScenarioResult] = joblib.Parallel(
             n_jobs=effective_workers, backend="loky", return_as="generator"
         )(
-            delayed(_run_trial)(
+            joblib.delayed(_run_trial)(
                 sc, seed=seed, dt=dt, every_nth_frame=every_nth_frame
             )
             for (_idx, _combo, seed, sc) in plan
@@ -584,10 +584,11 @@ def run_sweep_from_factory(
     if use_parallel:
         # Ordered generator so ``progress`` fires per completed trial
         # (see run_sweep).
-        results: Iterable[ScenarioResult] = Parallel(
+        joblib = require("joblib")
+        results: Iterable[ScenarioResult] = joblib.Parallel(
             n_jobs=effective_workers, backend="loky", return_as="generator"
         )(
-            delayed(_run_trial)(sc, seed=seed)
+            joblib.delayed(_run_trial)(sc, seed=seed)
             for (_idx, _params, seed, sc, _extras) in plan
         )
     else:
