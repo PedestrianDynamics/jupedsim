@@ -46,6 +46,7 @@ import numpy as np
 from shapely import wkt
 from shapely.ops import unary_union
 
+from ._deps import require
 from .agent_parameters import (
     OVERRIDES_KEY,
     AgentParameterError,
@@ -1581,6 +1582,29 @@ class Scenario:
         self.stages[checkpoint_id]["waiting_time"] = waiting_time
 
 
+def _with_orientation(df):
+    """Add ``ori_x``/``ori_y`` derived from the positions (see
+    :meth:`ScenarioResult.trajectory_dataframe`); keeps the row order."""
+    s = df.sort_values(["id", "frame"], kind="stable")
+    by_id = s.groupby("id", sort=False)
+    dx = by_id["x"].diff()
+    dy = by_id["y"].diff()
+    first = dx.isna()
+    dx = dx.where(~first, -by_id["x"].diff(-1))
+    dy = dy.where(~first, -by_id["y"].diff(-1))
+    norm = np.hypot(dx, dy)
+    moved = norm > 0
+    ori = s[["id"]].assign(
+        ori_x=(dx / norm).where(moved), ori_y=(dy / norm).where(moved)
+    )
+    filled = ori.groupby("id", sort=False)[["ori_x", "ori_y"]].ffill()
+    filled = filled.groupby(s["id"], sort=False).bfill().fillna(0.0)
+    out = df.copy()
+    out["ori_x"] = filled["ori_x"]
+    out["ori_y"] = filled["ori_y"]
+    return out
+
+
 @dataclass
 class ScenarioResult:
     """Results from running a scenario."""
@@ -1632,11 +1656,24 @@ class ScenarioResult:
         return self.metrics.get("walkable_polygon")
 
     def trajectory_dataframe(self):
-        """Load trajectory data into a pandas DataFrame.
+        """Load the trajectory into a pandas DataFrame.
 
-        Columns: frame, id, x, y (read from the HDF5 trajectory file).
+        Columns (as with the 1.4 SQLite runner): ``id``, ``frame`` (int64),
+        ``x``, ``y``, ``ori_x``, ``ori_y`` (float64), one row per agent and
+        recorded frame, in file order (by frame). ``frame / frame_rate`` is
+        the time in seconds.
+
+        The HDF5 trajectory stores no orientation, so ``ori_x``/``ori_y``
+        are derived from the positions: the unit direction of the
+        displacement since the agent's previous recorded frame (its first
+        movement for frames before it), kept while the agent stands still,
+        ``(0, 0)`` for an agent that never moves.
+
+        Raises:
+            FileNotFoundError: the trajectory file is missing.
+            ImportError: pandas is not installed.
         """
-        import pandas as pd
+        pd = require("pandas")
 
         if not self.trajectory_file or not os.path.exists(self.trajectory_file):
             raise FileNotFoundError("No HDF5 trajectory file available")
@@ -1649,27 +1686,28 @@ class ScenarioResult:
                 for rid in loader.load_region_ids()
             ]
         df = pd.concat(frames, ignore_index=True)
-        return df[["frame", "id", "x", "y"]]
+        df = df.astype(
+            {"id": "int64", "frame": "int64", "x": "float64", "y": "float64"}
+        )
+        return _with_orientation(df[["id", "frame", "x", "y"]])
 
     def as_pedpy_trajectory(self):
         """Return the trajectory as a ``pedpy.TrajectoryData``.
 
-        Thin adapter so scientists doing pedpy analysis don't have to
-        rebuild the dataframe and look up the frame rate themselves::
+        Built from :meth:`trajectory_dataframe` (columns ``id``, ``frame``,
+        ``x``, ``y``) and :attr:`frame_rate`::
 
             result = run_scenario(scenario, seed=42)
             traj = result.as_pedpy_trajectory()
-            pedpy.compute_classic_density(traj=traj, ...)
+            pedpy.compute_classic_density(traj_data=traj, ...)
 
-        pedpy is already a hard dependency of this package (used
-        internally for ``WalkableArea`` etc.) so the import is direct.
+        Raises:
+            FileNotFoundError: the trajectory file is missing.
+            ImportError: pedpy or pandas is not installed.
         """
-        import pedpy
+        pedpy = require("pedpy")
 
         df = self.trajectory_dataframe()
-        # pedpy only needs id, frame, x, y. The orientation columns
-        # would be silently ignored, but slicing keeps the contract
-        # tight and avoids surprises if pedpy ever tightens its schema.
         return pedpy.TrajectoryData(
             data=df[["id", "frame", "x", "y"]],
             frame_rate=self.frame_rate,
@@ -1999,6 +2037,12 @@ def _spawn_flow_agents(
             pending_flow_samples.pop(source_id, None)
 
 
+# Flow agents' spawn indices start here, apart from the indices (0, 1, …) of
+# the statically placed agents, which seed their draws the same way. Small
+# enough that ``seed + index * 9973`` stays a valid numpy seed (< 2**32).
+_FLOW_SPAWN_INDEX_OFFSET = 100_000
+
+
 def _try_spawn_one_flow_agent(
     *,
     simulation,
@@ -2062,10 +2106,15 @@ def _try_spawn_one_flow_agent(
                     )
                 stage_id = nearest_exit_stage_id
 
-            # The first target needs the agent id (it seeds the target
-            # draw); until the path state below assigns it in this tick,
-            # the agent is steered to where it stands.
+            # Until the path state below assigns the first target in this
+            # tick, the agent is steered to where it stands.
             agent_id = add_steered_agent(simulation, position, agent_state)
+            # The target draws are seeded with the per-run spawn index, not
+            # the jupedsim agent id: ids are process-global and also used up
+            # by rejected placements, so runs would not be reproducible.
+            spawn_index = _FLOW_SPAWN_INDEX_OFFSET + sum(
+                agent_counter_per_source
+            )
             agent_radii[agent_id] = flow_params.get("radius", 0.2)
 
             if (
@@ -2084,7 +2133,7 @@ def _try_spawn_one_flow_agent(
                     direct_steering_info=direct_steering_info,
                     waypoint_routing=spawning_info.get("waypoint_routing", {}),
                     seed=seed,
-                    agent_id=agent_id,
+                    agent_id=spawn_index,
                     agent_radius=float(flow_params.get("radius", 0.2)),
                 )
                 if path_state:
@@ -2103,7 +2152,7 @@ def _try_spawn_one_flow_agent(
                         exit_id=exit_id,
                         exit_info=direct_steering_info[exit_id],
                         direct_steering_info=direct_steering_info,
-                        agent_id=agent_id,
+                        agent_id=spawn_index,
                         seed=seed,
                     )
 
@@ -2585,10 +2634,12 @@ class ScenarioRunner:
     def result(self) -> ScenarioResult:
         """Build a ``ScenarioResult`` reflecting the runner's current state.
 
-        Safe to call multiple times — each invocation snapshots the
-        live metrics. The runner does NOT close the writer when
-        ``result()`` is called, so subsequent ``step()`` / ``run_until``
-        calls keep appending to the same HDF5 file.
+        Safe to call multiple times; each call snapshots the live metrics.
+        ``result()`` does not close the writer, so later ``step()`` /
+        ``run_until`` calls keep appending to the same HDF5 file. The
+        trajectory file is complete only after :meth:`close` (the end of
+        the ``with`` block): read ``trajectory_dataframe()`` and
+        ``as_pedpy_trajectory()`` after that.
         """
         self._check_open()
         evacuation_time = float(self._simulation.elapsed_time())
@@ -2664,20 +2715,23 @@ class ScenarioRunner:
     def close(self) -> None:
         """Close the trajectory writer and clean up the config tempfile.
 
-        Idempotent. Does NOT remove the HDF5 trajectory file — call
-        ``ScenarioResult.cleanup()`` for that, or just keep the file.
+        Idempotent. Completes the HDF5 trajectory file (the writer buffers
+        rows and writes the frame index on close) but does not remove it;
+        call ``ScenarioResult.cleanup()`` for that.
+
+        Raises:
+            Exception: whatever closing the trajectory writer raised; the
+                runner counts as closed anyway.
         """
         if self._closed:
             return
-        try:
-            self._writer.close()
-        except Exception:
-            pass
-        try:
-            os.unlink(self._config_tmp_path)
-        except Exception:
-            pass
         self._closed = True
+        try:
+            # Not suppressed: a failing close leaves a truncated file.
+            self._writer.close()
+        finally:
+            with contextlib.suppress(OSError):
+                os.unlink(self._config_tmp_path)
 
     def __enter__(self):
         return self
