@@ -148,3 +148,38 @@ def test_import_needs_no_vv_deps():
         text=True,
     )
     assert out.stdout.strip() == "[]"
+
+
+def test_rimea16_reference_csv():
+    # Read at run time by the RiMEA 16 builder (load_reference_band).
+    path = (
+        importlib.resources.files("jupedsim.validation_verification")
+        / "scenarios"
+        / "rimea"
+        / "rimea16_percentile_reference.csv"
+    )
+    rows = [
+        line.split(";")
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    assert rows[1][0].strip() == "RiMEA Test Case 16"
+    data = [r for r in rows[5:] if r[0].strip()]
+    assert len(data) > 20
+    for r in data:
+        # German decimal commas and non-breaking spaces, as in the source.
+        [float(c.replace("\xa0", "").replace(",", ".")) for c in r[:4]]
+
+
+def test_import_jupedsim_does_not_load_vv_package():
+    code = (
+        "import jupedsim, sys; print(sorted(m for m in "
+        "('jupedsim.validation_verification','nbclient') "
+        "if m in sys.modules))"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert out.stdout.strip() == "[]"
