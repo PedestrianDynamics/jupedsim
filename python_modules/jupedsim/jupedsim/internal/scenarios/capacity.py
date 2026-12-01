@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Start-area capacity rule shared with the web app.
+"""Start-area capacity rule (from the JuPedSim web app).
 
-The app refuses to place more agents in a start area than the area can
-hold; the library applies the same rule before scaling a scenario so a
-count that would silently turn into deferred spawns is rejected up front.
+The web app refuses to place more agents in a start area than the area
+can hold; :meth:`Scenario.scale_agents` applies the same rule so a count
+that would silently turn into deferred spawns is rejected up front.
 
     max_agents = floor(walkable_area / (pi * radius**2) * PRACTICAL_PACKING_FACTOR)
 
@@ -12,9 +12,7 @@ holes of the walkable area), in square metres. ``radius`` is the
 distribution's ``parameters.radius`` (default 0.2 m); with a population
 mix it is the largest effective mean radius over the mix's profiles.
 
-This module is the single owner of :data:`PRACTICAL_PACKING_FACTOR`. The
-frontend (``DistributionEditorModal.js``) mirrors the constant and points
-back here; change both together.
+:data:`PRACTICAL_PACKING_FACTOR` equals the web app's constant.
 """
 
 from __future__ import annotations

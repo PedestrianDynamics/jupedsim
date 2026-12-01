@@ -132,6 +132,18 @@ class _Agent:
         self.state = _State(desired_speed)
 
 
+def _restore_1_4(speed_state, agent_id, agent):
+    """The 1.4 restore_agent_speed (removed from the runtime)."""
+    state = dsr.ensure_agent_speed_state(speed_state, agent_id, agent)
+    if state.get("active_checkpoint") is None:
+        return
+    original_speed = state.get("original_speed")
+    if original_speed is None:
+        return
+    if dsr.set_agent_desired_speed(agent, float(original_speed)):
+        state["active_checkpoint"] = None
+
+
 def _update_1_4(speed_state, info, agent_id, agent, key, cfg, x, y):
     """The 1.4 update_checkpoint_speed: eager re-read of the speed."""
     state = dsr.ensure_agent_speed_state(speed_state, agent_id, agent)
@@ -164,7 +176,7 @@ def _update_1_4(speed_state, info, agent_id, agent, key, cfg, x, y):
         ):
             state["active_checkpoint"] = active_key
         return
-    dsr.restore_agent_speed(speed_state, agent_id, agent)
+    _restore_1_4(speed_state, agent_id, agent)
 
 
 def test_update_checkpoint_speed_matches_1_4():

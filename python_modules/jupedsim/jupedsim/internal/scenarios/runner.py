@@ -1,18 +1,13 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""High-level helpers for loading and running JuPedSim web-UI scenario JSON files.
+"""Load, edit and run self-contained scenario JSON files (internal).
 
 A thin scenario layer on top of the simulation primitives in
-`utils.simulation_init` and `shared.direct_steering_runtime`. Used by the
-trajectory regression test and the `scripts/run_scenario.py` CLI; the
-web runtime itself goes through `services.simulation_service`.
-
-This module replaced the previous `backend/core/scenario.py` mirror — see
-the chore/drop-core-mirror PR. The longer-term plan is to migrate to
-`jupedsim.internal.scenarios` (jupedsim PR #1565) once it lands upstream.
+:mod:`.simulation_init` and :mod:`.direct_steering_runtime`, used by the
+V+V notebooks. Internal, no API guarantees.
 
 Usage::
 
-    from scenarios import load_scenario, run_scenario
+    from jupedsim.internal.scenarios import load_scenario, run_scenario
 
     scenario = load_scenario("scenario.json")
     print(scenario.summary())
@@ -77,11 +72,6 @@ from .simulation_init import (
     initialize_simulation_from_json,
     sample_flow_arrival,
 )
-
-# Target frame count for ScenarioResult.visualise() when every_nth_frame is
-# left to auto: long runs are subsampled so the plotly animation stays
-# responsive, short runs play every frame.
-_TARGET_ANIMATION_FRAMES = 100
 
 logger = logging.getLogger("jupedsim.internal.scenarios")
 
@@ -713,282 +703,6 @@ class Scenario:
             lines.append(f"    {dist_id}: {n} agents{tag}")
         return "\n".join(lines)
 
-    def plot(
-        self,
-        ax=None,
-        *,
-        show_journeys: bool = True,
-        trajectories=None,
-        show_trajectories: bool | None = None,
-    ):
-        """Plot the scenario geometry with labeled distributions, exits, zones, and checkpoints.
-
-        When ``show_journeys`` is true (default) and the scenario defines
-        journeys, curved arrows connect the elements of each journey in route
-        order.
-
-        Pass ``trajectories`` — a :class:`ScenarioResult` from a completed run,
-        or a ``pedpy.TrajectoryData`` — to overlay the agent paths on the
-        geometry via :func:`pedpy.plot_trajectories`. A single call then shows
-        the plan (exits, journeys) and what the agents actually did::
-
-            result = run_scenario(scenario, seed=42)
-            scenario.plot(trajectories=result)
-
-        ``show_trajectories`` forces the overlay on/off; left at ``None`` it is
-        drawn whenever ``trajectories`` is given.
-
-        Returns the matplotlib Axes so callers can further customise the figure.
-        """
-        import matplotlib.pyplot as plt
-        from matplotlib.patches import Polygon as MplPolygon
-
-        if ax is None:
-            _, ax = plt.subplots(figsize=(12, 7), constrained_layout=True)
-
-        # Walkable area (exterior + interior holes as walls)
-        from matplotlib.patches import PathPatch
-        from matplotlib.path import Path as MplPath
-
-        exterior_coords = list(self.walkable_polygon.exterior.coords)
-        codes = (
-            [MplPath.MOVETO]
-            + [MplPath.LINETO] * (len(exterior_coords) - 2)
-            + [MplPath.CLOSEPOLY]
-        )
-        verts = list(exterior_coords)
-
-        for interior in self.walkable_polygon.interiors:
-            hole_coords = list(interior.coords)
-            codes += (
-                [MplPath.MOVETO]
-                + [MplPath.LINETO] * (len(hole_coords) - 2)
-                + [MplPath.CLOSEPOLY]
-            )
-            verts += list(hole_coords)
-
-        path = MplPath(verts, codes)
-        patch = PathPatch(
-            path,
-            facecolor="#f0f0ec",
-            edgecolor="#3a3a3a",
-            linewidth=1.5,
-            alpha=0.5,
-            zorder=0,
-        )
-        ax.add_patch(patch)
-
-        # Draw wall outlines explicitly
-        wx, wy = self.walkable_polygon.exterior.xy
-        ax.plot(wx, wy, color="#3a3a3a", linewidth=1.5, zorder=1)
-        for interior in self.walkable_polygon.interiors:
-            ix, iy = interior.xy
-            ax.plot(ix, iy, color="#3a3a3a", linewidth=1.5, zorder=1)
-
-        palette = {
-            "distribution": "#2563EB",
-            "exit": "#DC2626",
-            "zone": "#059669",
-            "checkpoint": "#D97706",
-        }
-
-        def _plot_element(coords, color, label, alpha=0.35):
-            poly = MplPolygon(
-                coords[:-1],
-                closed=True,
-                facecolor=color,
-                edgecolor=color,
-                alpha=alpha,
-                linewidth=1.5,
-                zorder=2,
-            )
-            ax.add_patch(poly)
-            cx = sum(c[0] for c in coords[:-1]) / max(len(coords) - 1, 1)
-            cy = sum(c[1] for c in coords[:-1]) / max(len(coords) - 1, 1)
-            ax.text(
-                cx,
-                cy,
-                label,
-                ha="center",
-                va="center",
-                fontsize=8,
-                fontweight="bold",
-                color=color,
-                zorder=3,
-            )
-
-        for i, d in enumerate(self.distributions.values()):
-            n = _distribution_agent_budget(d)
-            _plot_element(
-                d["coordinates"], palette["distribution"], f"D{i}\n({n} ag)"
-            )
-
-        for i, e in enumerate(self.exits.values()):
-            _plot_element(e["coordinates"], palette["exit"], f"E{i}", alpha=0.5)
-
-        for i, z in enumerate(self.zones.values()):
-            sf = z.get("speed_factor", 1.0)
-            _plot_element(
-                z["coordinates"],
-                palette["zone"],
-                f"Z{i}\n(sf={sf})",
-                alpha=0.25,
-            )
-
-        for i, s in enumerate(self.stages.values()):
-            wt = s.get("waiting_time", 0.0)
-            _plot_element(
-                s["coordinates"],
-                palette["checkpoint"],
-                f"C{i}\n(w={wt}s)",
-                alpha=0.3,
-            )
-
-        if show_trajectories and trajectories is None:
-            raise ValueError(
-                "show_trajectories=True requires a trajectories= argument"
-            )
-
-        journey_routes = self._journey_routes() if show_journeys else []
-        draw_journeys = bool(journey_routes)
-
-        # Legend
-        from matplotlib.artist import Artist
-        from matplotlib.lines import Line2D
-        from matplotlib.patches import Patch
-
-        handles: list[Artist] = []
-        if self.distributions:
-            handles.append(
-                Patch(
-                    facecolor=palette["distribution"],
-                    alpha=0.35,
-                    label="Distribution",
-                )
-            )
-        if self.exits:
-            handles.append(
-                Patch(facecolor=palette["exit"], alpha=0.5, label="Exit")
-            )
-        if self.zones:
-            handles.append(
-                Patch(facecolor=palette["zone"], alpha=0.25, label="Zone")
-            )
-        if self.stages:
-            handles.append(
-                Patch(
-                    facecolor=palette["checkpoint"],
-                    alpha=0.3,
-                    label="Checkpoint",
-                )
-            )
-        if draw_journeys:
-            handles.append(
-                Line2D([], [], color="#7C3AED", linewidth=1.5, label="Journey")
-            )
-        if handles:
-            ax.legend(handles=handles, loc="best", frameon=False, fontsize=9)
-
-        if draw_journeys:
-            self._plot_journeys(ax, journey_routes)
-
-        if trajectories is not None and (
-            show_trajectories or show_trajectories is None
-        ):
-            self._plot_trajectories(ax, trajectories)
-
-        ax.set_aspect("equal")
-        ax.set_xlabel("x [m]")
-        ax.set_ylabel("y [m]")
-        ax.set_title(f"Scenario: {self.source_path or '(in-memory)'}", pad=10)
-        ax.grid(True, linestyle="--", linewidth=0.5, alpha=0.3)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        return ax
-
-    def _element_centroids(self) -> dict[str, tuple[float, float]]:
-        """Map every journey-addressable element id to its polygon centroid.
-
-        Journey stage ids carry a ``jps-{collection}_{n}`` prefix, so a flat
-        lookup across all collections resolves a route sequence to points.
-        """
-        centroids: dict[str, tuple[float, float]] = {}
-        collections = (
-            self.raw.get("distributions", {}),
-            self.raw.get("exits", {}),
-            self.raw.get("zones", {}),
-            self.raw.get("checkpoints", {}),
-        )
-        for bucket in collections:
-            for eid, element in bucket.items():
-                coords = element.get("coordinates")
-                if not coords:
-                    continue
-                pts = coords[:-1] or coords
-                cx = sum(p[0] for p in pts) / len(pts)
-                cy = sum(p[1] for p in pts) / len(pts)
-                centroids[eid] = (cx, cy)
-        return centroids
-
-    def _journey_routes(self) -> list[list[str]]:
-        """Stage-id sequences for each journey, across both schema versions.
-
-        Old exports keep routes under ``journeys`` (key ``stages``); newer
-        ones under ``journeys_v2`` (key ``sequence``). The runtime routes via
-        ``journeys_v2`` (see ``simulation_init._create_journeys_v2``), so the
-        plan plot has to honour both or it silently shows no journeys for
-        current exports.
-        """
-        routes: list[list[str]] = []
-        for journey in self.raw.get("journeys", []) or []:
-            sequence = journey.get("stages") or []
-            if sequence:
-                routes.append(list(sequence))
-        for journey in self.raw.get("journeys_v2", []) or []:
-            sequence = journey.get("sequence") or []
-            if sequence:
-                routes.append(list(sequence))
-        return routes
-
-    def _plot_journeys(self, ax, routes) -> None:
-        centroids = self._element_centroids()
-        for sequence in routes:
-            points = [centroids[s] for s in sequence if s in centroids]
-            for (x0, y0), (x1, y1) in zip(points, points[1:], strict=False):
-                ax.annotate(
-                    "",
-                    xy=(x1, y1),
-                    xytext=(x0, y0),
-                    arrowprops=dict(
-                        arrowstyle="-|>",
-                        color="#7C3AED",
-                        connectionstyle="arc3,rad=0.2",
-                        linewidth=1.5,
-                        alpha=0.8,
-                    ),
-                    zorder=4,
-                )
-
-    def _plot_trajectories(self, ax, trajectories) -> None:
-        import pedpy
-
-        traj = (
-            trajectories.as_pedpy_trajectory()
-            if hasattr(trajectories, "as_pedpy_trajectory")
-            else trajectories
-        )
-        # walkable_area=None: the plan geometry is already drawn above, so we
-        # only want pedpy to add the agent paths on top of it. Thin, faint
-        # lines keep dense bundles legible over the labelled plan (pedpy
-        # defaults to width 1.0 / alpha 1.0, which crowds the figure).
-        pedpy.plot_trajectories(
-            traj=traj,
-            walkable_area=None,
-            axes=ax,
-            traj_width=0.4,
-            traj_alpha=0.3,
-        )
-
     # -- resolver helpers (private) -----------------------------------------
 
     @staticmethod
@@ -1193,32 +907,6 @@ class Scenario:
                     "agents": _distribution_agent_budget(d),
                     "flow": params.get("use_flow_spawning", False)
                     or bool(params.get("flow_schedule")),
-                }
-            )
-        return result
-
-    def list_zones(self) -> list[dict]:
-        """Return a list of ``{"index", "id", "speed_factor"}`` dicts."""
-        result = []
-        for i, (zid, z) in enumerate(self.zones.items()):
-            result.append(
-                {
-                    "index": i,
-                    "id": zid,
-                    "speed_factor": z.get("speed_factor", 1.0),
-                }
-            )
-        return result
-
-    def list_stages(self) -> list[dict]:
-        """Return a list of ``{"index", "id", "waiting_time"}`` dicts."""
-        result = []
-        for i, (sid, s) in enumerate(self.stages.items()):
-            result.append(
-                {
-                    "index": i,
-                    "id": sid,
-                    "waiting_time": s.get("waiting_time", 0.0),
                 }
             )
         return result
@@ -1446,9 +1134,9 @@ class Scenario:
         would overflow or cannot place the scaled count,
         :class:`CapacityError` is raised and nothing is changed. The dry
         run is seed-specific: a count that fits with ``self.seed`` may not
-        fit with another seed. ``jps-scenarios sweep`` applies it once for
-        the base seed, so a per-seed placement failure is still possible
-        and is recorded as a failed trial. Distributions in
+        fit with another seed. A sweep that scales the base scenario checks
+        only the base seed, so a per-seed placement failure is still
+        possible and is recorded as a failed trial. Distributions in
         ``by_percentage`` mode already follow their area and are left
         untouched.
 
@@ -1713,69 +1401,6 @@ class ScenarioResult:
             frame_rate=self.frame_rate,
         )
 
-    def visualise(
-        self,
-        *,
-        every_nth_frame: int | None = None,
-        width: int = 800,
-        height: int = 800,
-        radius: float = 0.2,
-        title_note: str = "",
-        save_path: str | pathlib.Path | None = None,
-    ):
-        """Interactive plotly playback of the trajectory.
-
-        Thin wrapper around jupedsim's own notebook animation
-        (:func:`jupedsim.internal.notebook_utils.animate`): agents are drawn
-        as circles coloured by speed, with orientation arrows, a play button
-        and a time slider. Returns a ``plotly.graph_objects.Figure`` that
-        renders inline in Jupyter with no extra steps — just
-        ``result.visualise()`` as the last line of a cell.
-
-        Trajectory, frame rate and geometry are read straight from the run's
-        HDF5 trajectory file. ``radius`` is the drawn agent radius in metres.
-
-        ``every_nth_frame`` subsamples frames so long runs stay light. Left at
-        ``None`` (the default) it is chosen automatically so the animation
-        lands near :data:`_TARGET_ANIMATION_FRAMES` frames: short runs play
-        every frame, huge runs are thinned to stay responsive. Pass an
-        explicit positive integer to override.
-
-        If ``save_path`` is given the figure is written to disk: ``.html``
-        produces a self-contained, interactive page; any other suffix is
-        passed to plotly's static image export.
-        """
-        from jupedsim.internal.notebook_utils import animate, read_hdf5_file
-
-        if not self.trajectory_file or not os.path.exists(self.trajectory_file):
-            raise FileNotFoundError("No HDF5 trajectory file available")
-
-        traj, area = read_hdf5_file(self.trajectory_file)
-
-        if every_nth_frame is None:
-            n_frames = int(traj.data["frame"].nunique())
-            every_nth_frame = max(1, -(-n_frames // _TARGET_ANIMATION_FRAMES))
-        elif every_nth_frame <= 0:
-            raise ValueError("every_nth_frame must be a positive integer")
-
-        fig = animate(
-            traj,
-            area,
-            every_nth_frame=every_nth_frame,
-            width=width,
-            height=height,
-            radius=radius,
-            title_note=title_note,
-        )
-
-        if save_path is not None:
-            save_path = pathlib.Path(save_path)
-            if save_path.suffix.lower() == ".html":
-                fig.write_html(str(save_path))
-            else:
-                fig.write_image(str(save_path))
-        return fig
-
     def cleanup(self) -> int:
         """Delete the temporary HDF5 trajectory file.
 
@@ -1883,37 +1508,18 @@ def _select_journey_variant(distribution_journeys, rng):
     return distribution_journeys[0]
 
 
-def _resolve_variant_stage(
-    selected_variant, spawning_info, direct_steering_info
-):
-    """Pick entry stage + (optionally) override with the global DS stage."""
-    selected_stage_id = None
+def _check_variant_entry_stage(selected_variant, spawning_info) -> None:
+    """Raise if the variant has no entry stage among the placed stages."""
     for stage in selected_variant.get("entry_stages", []):
         if (
             stage in spawning_info["stage_map"]
             and spawning_info["stage_map"][stage] != -1
         ):
-            selected_stage_id = spawning_info["stage_map"][stage]
-            break
-    if selected_stage_id is None:
-        raise ValueError(
-            "No valid entry stage for variant "
-            f"{selected_variant.get('variant_name', selected_variant.get('id'))}"
-        )
-    journey_id = selected_variant["id"]
-    uses_direct_steering = any(
-        stage in direct_steering_info
-        for stage in selected_variant.get("actual_stages", [])
+            return
+    raise ValueError(
+        "No valid entry stage for variant "
+        f"{selected_variant.get('variant_name', selected_variant.get('id'))}"
     )
-    global_ds_journey_id = spawning_info.get("global_ds_journey_id")
-    global_ds_stage_id = spawning_info.get("global_ds_stage_id")
-    if (
-        uses_direct_steering
-        and global_ds_journey_id is not None
-        and global_ds_stage_id is not None
-    ):
-        return global_ds_journey_id, global_ds_stage_id
-    return journey_id, selected_stage_id
 
 
 def _exit_wait_info(
@@ -2085,11 +1691,7 @@ def _try_spawn_one_flow_agent(
                     flow_dist["journey_info"], flow_variant_rng
                 )
                 selected_variant = selected_variant_info["variant_data"]
-                # Raises when the variant has no entry stage; the stage id
-                # itself only names an exit below.
-                _journey_id, stage_id = _resolve_variant_stage(
-                    selected_variant, spawning_info, direct_steering_info
-                )
+                _check_variant_entry_stage(selected_variant, spawning_info)
             else:
                 nearest_exit_stage_id = _find_nearest_exit(
                     position,
@@ -2511,9 +2113,8 @@ class ScenarioRunner:
         self._flow_variant_rng = random.Random(self._seed)
         # Per-source RNGs for flow-spawn agent parameter sampling. Seed
         # from a stable distribution identity (dist_key/dist_index) and
-        # use np.random.RandomState to match services/simulation_service.py
-        # — given the same seed, both runners must produce the same
-        # sampled sequence.
+        # use np.random.RandomState, as the web app's runner did: the same
+        # seed gives the same sampled sequence as there.
         self._flow_param_rngs = {
             i: np.random.RandomState(self._seed + _stable_flow_rng_offset(d, i))
             for i, d in enumerate(self._flow_distributions)

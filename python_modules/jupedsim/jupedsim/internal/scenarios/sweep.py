@@ -45,7 +45,6 @@ from dataclasses import dataclass, field
 from typing import Any, overload
 
 from ._deps import require
-from ._quiet import apply_quiet_from_env
 from .runner import (
     Scenario,
     ScenarioResult,
@@ -66,9 +65,8 @@ def _run_trial(
 
     A trial that raises (for example a per-seed placement failure after
     ``scale_agents``) must not abort the sweep: the other trials still
-    run, the sweep is saved, and ``report`` lists the failure.
+    run and the failure is recorded in the trial's metrics.
     """
-    apply_quiet_from_env()
     try:
         return run_scenario(
             scenario, seed=seed, dt=dt, every_nth_frame=every_nth_frame
@@ -132,9 +130,8 @@ class SweepResult:
     trials: list[Trial]
     axes: dict[str, list[Any]] = field(default_factory=dict)
     seeds: list[int | None] = field(default_factory=list)
-    # Free-form sweep-level metadata persisted by ``save``: ``run_sweep``
-    # records ``wall_clock_s``; the CLI adds scale factor, mode and the
-    # scenario snapshot so ``jps-scenarios report`` can read them back.
+    # Free-form sweep-level metadata persisted by ``save``; ``run_sweep``
+    # records ``wall_clock_s``.
     meta: dict[str, Any] = field(default_factory=dict)
 
     def __len__(self) -> int:
