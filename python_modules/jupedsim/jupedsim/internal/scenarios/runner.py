@@ -33,7 +33,6 @@ import os
 import pathlib
 import random
 import re
-import sqlite3
 import tempfile
 import warnings
 import zlib
@@ -45,6 +44,7 @@ from typing import Any, Literal
 import jupedsim as jps
 import numpy as np
 from shapely import wkt
+from shapely.ops import unary_union
 
 from .agent_parameters import (
     OVERRIDES_KEY,
@@ -60,7 +60,6 @@ from .direct_steering_runtime import (
     assign_agent_target,
     check_stage_reached,
     ensure_agent_speed_state,
-    extract_agent_xy,
     sample_wait_time,
     set_agent_desired_speed,
     update_checkpoint_speed,
@@ -198,6 +197,21 @@ _MODEL_BUILDERS = {
         friction=p.get("sfm_friction", 240000),
     ),
 }
+
+
+def _build_geometry(walkable_polygon) -> jps.Geometry:
+    """One-region jupedsim geometry of the scenario's walkable polygon."""
+    polygon = walkable_polygon
+    if polygon.geom_type != "Polygon":
+        polygon = unary_union(polygon)
+    if polygon.geom_type != "Polygon" or polygon.is_empty:
+        raise ValueError(
+            "walkable_area_wkt must describe one polygon (with holes), "
+            f"got {walkable_polygon.geom_type}"
+        )
+    builder = jps.GeometryBuilder()
+    builder.add_region(polygon=polygon, height=0.0)
+    return builder.build()
 
 
 def _build_model(model_type: str, sim_params: dict):
@@ -1572,7 +1586,7 @@ class ScenarioResult:
     """Results from running a scenario."""
 
     metrics: dict[str, Any]
-    sqlite_file: str | None = None
+    trajectory_file: str | None = None
 
     @property
     def success(self) -> bool:
@@ -1620,22 +1634,22 @@ class ScenarioResult:
     def trajectory_dataframe(self):
         """Load trajectory data into a pandas DataFrame.
 
-        Columns: frame, id, x, y, ori_x, ori_y
+        Columns: frame, id, x, y (read from the HDF5 trajectory file).
         """
         import pandas as pd
 
-        if not self.sqlite_file or not os.path.exists(self.sqlite_file):
-            raise FileNotFoundError("No trajectory SQLite file available")
+        if not self.trajectory_file or not os.path.exists(self.trajectory_file):
+            raise FileNotFoundError("No HDF5 trajectory file available")
 
-        con = sqlite3.connect(self.sqlite_file)
-        try:
-            df = pd.read_sql_query(
-                "SELECT frame, id, pos_x AS x, pos_y AS y, ori_x, ori_y FROM trajectory_data",
-                con,
-            )
-        finally:
-            con.close()
-        return df
+        with jps.Hdf5TrajectoryLoader(
+            pathlib.Path(self.trajectory_file)
+        ) as loader:
+            frames = [
+                pd.DataFrame(**loader.load_region_trajectory(rid)["frame"])
+                for rid in loader.load_region_ids()
+            ]
+        df = pd.concat(frames, ignore_index=True)
+        return df[["frame", "id", "x", "y"]]
 
     def as_pedpy_trajectory(self):
         """Return the trajectory as a ``pedpy.TrajectoryData``.
@@ -1681,8 +1695,7 @@ class ScenarioResult:
         ``result.visualise()`` as the last line of a cell.
 
         Trajectory, frame rate and geometry are read straight from the run's
-        SQLite file (which carries the orientation columns this animation
-        needs). ``radius`` is the drawn agent radius in metres.
+        HDF5 trajectory file. ``radius`` is the drawn agent radius in metres.
 
         ``every_nth_frame`` subsamples frames so long runs stay light. Left at
         ``None`` (the default) it is chosen automatically so the animation
@@ -1694,12 +1707,12 @@ class ScenarioResult:
         produces a self-contained, interactive page; any other suffix is
         passed to plotly's static image export.
         """
-        from jupedsim.internal.notebook_utils import animate, read_sqlite_file
+        from jupedsim.internal.notebook_utils import animate, read_hdf5_file
 
-        if not self.sqlite_file or not os.path.exists(self.sqlite_file):
-            raise FileNotFoundError("No trajectory SQLite file available")
+        if not self.trajectory_file or not os.path.exists(self.trajectory_file):
+            raise FileNotFoundError("No HDF5 trajectory file available")
 
-        traj, area = read_sqlite_file(self.sqlite_file)
+        traj, area = read_hdf5_file(self.trajectory_file)
 
         if every_nth_frame is None:
             n_frames = int(traj.data["frame"].nunique())
@@ -1726,14 +1739,14 @@ class ScenarioResult:
         return fig
 
     def cleanup(self) -> int:
-        """Delete the temporary SQLite trajectory file.
+        """Delete the temporary HDF5 trajectory file.
 
         Returns the number of files removed (0 or 1) so callers and
         ``SweepResult.cleanup`` can report totals without re-checking.
         """
-        if self.sqlite_file and os.path.exists(self.sqlite_file):
-            os.unlink(self.sqlite_file)
-            self.sqlite_file = None
+        if self.trajectory_file and os.path.exists(self.trajectory_file):
+            os.unlink(self.trajectory_file)
+            self.trajectory_file = None
             return 1
         return 0
 
@@ -2126,6 +2139,15 @@ def _apply_premovement(
         entry["activated"] = True
 
 
+def _agent_positions(simulation) -> dict[int, tuple[float, float]]:
+    """``(x, y)`` of every agent by id, read in one call."""
+    ids, xyz, _region_ids = simulation.agent_locations()
+    return {
+        int(agent_id): (float(p[0]), float(p[1]))
+        for agent_id, p in zip(ids, xyz, strict=True)
+    }
+
+
 def _advance_direct_steering(
     *,
     simulation,
@@ -2133,13 +2155,10 @@ def _advance_direct_steering(
     direct_steering_info: dict,
 ) -> None:
     """Apply per-tick checkpoint-speed updates and prune dead agents."""
-    live_agent_ids: set[int] = set()
+    positions = _agent_positions(simulation)
     for agent in simulation.agents():
         agent_id = int(agent.id)
-        live_agent_ids.add(agent_id)
-        x, y = extract_agent_xy(agent)
-        if x is None or y is None:
-            continue
+        x, y = positions[agent_id]
         update_checkpoint_speed(
             agent_speed_state,
             direct_steering_info,
@@ -2151,7 +2170,7 @@ def _advance_direct_steering(
             y,
         )
     for tracked_agent_id in list(agent_speed_state.keys()):
-        if tracked_agent_id not in live_agent_ids:
+        if tracked_agent_id not in positions:
             agent_speed_state.pop(tracked_agent_id, None)
 
 
@@ -2166,15 +2185,14 @@ def _advance_path_following(
 ) -> None:
     """Drive each path-mode agent through its to_target / waiting / done states."""
     agents_by_id = {agent.id: agent for agent in simulation.agents()}
+    positions = _agent_positions(simulation)
     for agent_id, wait_info in list(agent_wait_info.items()):
         if wait_info.get("mode") != "path":
             continue
         agent = agents_by_id.get(agent_id)
         if agent is None:
             continue
-        x, y = extract_agent_xy(agent)
-        if x is None or y is None:
-            continue
+        x, y = positions[agent_id]
         wait_info["current_position"] = (x, y)
         _step_path_agent(
             simulation=simulation,
@@ -2258,10 +2276,7 @@ def _step_path_agent(
             return
 
         if stage_cfg.get("stage_type") == "exit":
-            try:
-                simulation.mark_agent_for_removal(agent_id)
-            except Exception:
-                pass
+            simulation.mark_agent_for_removal(agent)
             wait_info["state"] = "done"
             return
 
@@ -2333,7 +2348,7 @@ class ScenarioRunner:
             result = runner.result()
 
     Outside a context manager you can call ``close()`` directly; the
-    sqlite trajectory file survives ``close()`` so the returned
+    HDF5 trajectory file survives ``close()`` so the returned
     ``ScenarioResult`` keeps working.
     """
 
@@ -2362,11 +2377,11 @@ class ScenarioRunner:
         model = _build_model(scenario.model_type, scenario.sim_params)
 
         if output_path is None:
-            sqlite_tmp = tempfile.NamedTemporaryFile(
-                suffix=".sqlite", delete=False
+            trajectory_tmp = tempfile.NamedTemporaryFile(
+                suffix=".h5", delete=False
             )
-            self._output_file: str = sqlite_tmp.name
-            sqlite_tmp.close()
+            self._output_file: str = trajectory_tmp.name
+            trajectory_tmp.close()
             self._owns_output = True
         else:
             self._output_file = str(pathlib.Path(output_path).resolve())
@@ -2379,13 +2394,13 @@ class ScenarioRunner:
         # the writer, the config tempfile, and the runner-owned
         # trajectory tempfile so __init__ never leaks resources.
         try:
-            self._writer = jps.SqliteTrajectoryWriter(
+            self._writer = jps.Hdf5TrajectoryWriter(
                 output_file=pathlib.Path(self._output_file),
                 every_nth_frame=every_nth_frame,
             )
             sim_kwargs: dict[str, Any] = dict(
                 model=model,
-                geometry=scenario.walkable_polygon,
+                geometry=_build_geometry(scenario.walkable_polygon),
                 trajectory_writer=self._writer,
             )
             if dt is not None:
@@ -2573,7 +2588,7 @@ class ScenarioRunner:
         Safe to call multiple times — each invocation snapshots the
         live metrics. The runner does NOT close the writer when
         ``result()`` is called, so subsequent ``step()`` / ``run_until``
-        calls keep appending to the same sqlite file.
+        calls keep appending to the same HDF5 file.
         """
         self._check_open()
         evacuation_time = float(self._simulation.elapsed_time())
@@ -2616,7 +2631,9 @@ class ScenarioRunner:
             "seed": self._seed,
             "walkable_polygon": self._scenario.walkable_polygon,
         }
-        return ScenarioResult(metrics=metrics, sqlite_file=self._output_file)
+        return ScenarioResult(
+            metrics=metrics, trajectory_file=self._output_file
+        )
 
     def _close_partial_init(self) -> None:
         """Best-effort cleanup for __init__ failure paths.
@@ -2647,7 +2664,7 @@ class ScenarioRunner:
     def close(self) -> None:
         """Close the trajectory writer and clean up the config tempfile.
 
-        Idempotent. Does NOT remove the sqlite trajectory file — call
+        Idempotent. Does NOT remove the HDF5 trajectory file — call
         ``ScenarioResult.cleanup()`` for that, or just keep the file.
         """
         if self._closed:
