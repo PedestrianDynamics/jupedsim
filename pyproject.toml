@@ -46,6 +46,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+# Keep in sync with the pins in requirements.txt.
 vv = [
     "pandas~=2.2",
     "pedpy~=1.5",

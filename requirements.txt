@@ -16,7 +16,8 @@ pytest~=9.1
 pandas~=2.2
 pedpy~=1.5
 plotly>=6
-# jupedsim[vv] (V+V notebooks)
+# jupedsim[vv] (V+V notebooks); the extra also pins pandas, pedpy and
+# matplotlib: keep [project.optional-dependencies] vv in pyproject.toml in sync
 scipy~=1.18
 joblib~=1.6
 nbclient~=0.11
