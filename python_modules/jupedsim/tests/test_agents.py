@@ -63,7 +63,7 @@ def test_an_unnamed_agent_has_the_empty_name():
     r = _Room()
     agent = r.sim.add_agent(r.at(5, 5), route=r.route)
     assert agent.name == ""
-    assert repr(agent) == f"Agent(id={agent.id})"
+    assert repr(agent) == f"Agent(id={agent.id}, name='')"
 
 
 @pytest.mark.parametrize("name", ["anna", ""])
@@ -95,11 +95,12 @@ def test_the_name_of_an_agent_has_to_be_a_string(name, got):
     assert r.sim.agent_count() == 0
 
 
-def test_a_foreign_unnamed_agent_is_named_by_its_id_alone():
+def test_a_foreign_unnamed_agent_is_shown_with_its_empty_name():
     r, other = _Room(), _Room()
     foreign = other.sim.add_agent(other.at(5, 5), route=other.route)
     with pytest.raises(
-        ValueError, match=rf"^Agent {foreign.id} belongs to another simulation"
+        ValueError,
+        match=rf"^Agent {foreign.id} \(name=''\) belongs to another simulation",
     ):
         r.sim.mark_agent_for_removal(foreign)
 
@@ -111,7 +112,7 @@ def test_a_foreign_agent_that_left_is_named_by_its_id_alone():
     )
     with pytest.raises(
         ValueError,
-        match=rf"^Agent {foreign.id} \(anna\) belongs to another simulation",
+        match=rf"^Agent {foreign.id} \(name='anna'\) belongs to another simulation",
     ):
         r.sim.mark_agent_for_removal(foreign)
 

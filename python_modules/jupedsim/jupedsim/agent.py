@@ -242,9 +242,6 @@ class Agent:
         # A handle outlives its agent and has to stay printable then: in a
         # list, a log line, a notebook cell or a debugger.
         try:
-            name = self.name
+            return f"Agent(id={self._id}, name={self.name!r})"
         except SimulationError:
-            name = ""
-        if not name:
             return f"Agent(id={self._id})"
-        return f"Agent(id={self._id}, name={name!r})"

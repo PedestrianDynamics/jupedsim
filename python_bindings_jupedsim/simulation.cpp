@@ -142,7 +142,7 @@ void init_simulation(py::module_& m)
             py::arg("floorfield_options"))
         .def(
             "add_waypoint",
-            [](Simulation& sim, Areas areas, std::optional<std::string> name) {
+            [](Simulation& sim, Areas areas, std::string name) {
                 return sim
                     .add_stage(WaypointDescription{stage_areas(std::move(areas))}, std::move(name))
                     .get_id();
@@ -151,7 +151,7 @@ void init_simulation(py::module_& m)
             py::arg("name"))
         .def(
             "add_exit",
-            [](Simulation& sim, Areas areas, std::optional<std::string> name) {
+            [](Simulation& sim, Areas areas, std::string name) {
                 return sim
                     .add_stage(ExitDescription{stage_areas(std::move(areas))}, std::move(name))
                     .get_id();
@@ -166,7 +166,7 @@ void init_simulation(py::module_& m)
             "add_route",
             [](Simulation& sim,
                const std::vector<std::tuple<std::optional<uint64_t>, py::object>>& transitions,
-               std::optional<std::string> name) {
+               std::string name) {
                 std::vector<RouteTransitionDescription> descriptions{};
                 for(const auto& [source, transition] : transitions) {
                     descriptions.push_back(

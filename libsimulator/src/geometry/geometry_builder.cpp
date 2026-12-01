@@ -146,7 +146,7 @@ GeometryBuilder::GeometryBuilder()
     _global_vertices.reserve(1024);
 }
 
-size_t GeometryBuilder::add_region(Polygon polygon, double height, std::optional<std::string> name)
+size_t GeometryBuilder::add_region(Polygon polygon, double height, std::string name)
 {
     throw_if_built();
     throw_if_name_used(name);
@@ -287,14 +287,14 @@ std::string GeometryBuilder::region_id_and_name(size_t region_id) const
     return id_and_name(region_id, _region_graph[region_id].name);
 }
 
-void GeometryBuilder::throw_if_name_used(const std::optional<std::string>& name) const
+void GeometryBuilder::throw_if_name_used(const std::string& name) const
 {
-    if(!name) {
+    if(name.empty()) {
         return;
     }
     for(const auto region_id : boost::make_iterator_range(boost::vertices(_region_graph))) {
         if(_region_graph[region_id].name == name) {
-            throw SimulationError("The region name '{}' is already used.", *name);
+            throw SimulationError("The region name '{}' is already used.", name);
         }
     }
 }
@@ -327,7 +327,7 @@ size_t GeometryBuilder::connect_regions(
     LineSegment from,
     size_t to_region,
     LineSegment to,
-    std::optional<std::string> name)
+    std::string name)
 {
     throw_if_built();
     throw_if_name_used(name);
@@ -529,7 +529,7 @@ std::unique_ptr<Geometry> GeometryBuilder::build()
     }
     validate_mesh(mesh, &region_split.region);
 
-    std::vector<std::optional<std::string>> region_names{};
+    std::vector<std::string> region_names{};
     for(const auto region_id : boost::make_iterator_range(boost::vertices(_region_graph))) {
         region_names.push_back(_region_graph[region_id].name);
     }

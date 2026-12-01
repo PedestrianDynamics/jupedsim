@@ -197,7 +197,8 @@ public:
 
 private:
     ID _id{};
-    std::optional<std::string> _name;
+    /// Unique among the routes of a simulation; empty if the route has no name.
+    std::string _name;
     std::unique_ptr<Transition> _entry;
     /// Every stage of the route, with the transition leaving it; nullptr where the route ends.
     std::map<BaseStage::ID, std::unique_ptr<Transition>> _transitions;
@@ -208,11 +209,11 @@ public:
     /// them form one graph when their directions are ignored.
     Route(
         const std::vector<RouteTransitionDescription>& transitions,
-        std::optional<std::string> name,
+        std::string name,
         StageManager& stages);
 
     ID id() const { return _id; }
-    const std::optional<std::string>& name() const { return _name; }
+    const std::string& name() const { return _name; }
 
     /// The stage an agent joining the route goes to first.
     BaseStage* first_stage() { return _entry->next_stage(); }
@@ -234,15 +235,11 @@ struct fmt::formatter<Route> {
     template <typename FormatContext>
     auto format(const Route& r, FormatContext& ctx) const
     {
-        if(r.name()) {
-            return fmt::format_to(
-                ctx.out(),
-                "Route(id={}, name={}, targets=[{}])",
-                r.id(),
-                *r.name(),
-                fmt::join(r.stage_ids(), ", "));
-        }
         return fmt::format_to(
-            ctx.out(), "Route(id={}, targets=[{}])", r.id(), fmt::join(r.stage_ids(), ", "));
+            ctx.out(),
+            "Route(id={}, name='{}', targets=[{}])",
+            r.id(),
+            r.name(),
+            fmt::join(r.stage_ids(), ", "));
     }
 };

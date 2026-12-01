@@ -116,9 +116,8 @@ struct fmt::formatter<GenericAgent> {
             [&ctx, &agent](const auto& m) {
                 return fmt::format_to(
                     ctx.out(),
-                    "Agent[id={}, name={}, route={}, stage={}, route_orientation={}, target={}, "
-                    "pos={}, "
-                    "state={}]",
+                    "Agent[id={}, name='{}', route={}, stage={}, route_orientation={}, "
+                    "target={}, pos={}, state={}]",
                     agent.id,
                     agent.name,
                     agent.route_id,

@@ -154,7 +154,7 @@ class Simulation:
         self._travel_time_changes: dict[int, int] = {}
 
     def add_target(
-        self, description: Waypoint | Exit, *, name: str | None = None
+        self, description: Waypoint | Exit, *, name: str = ""
     ) -> RouteTarget:
         """Add a waypoint or an exit.
 
@@ -167,13 +167,15 @@ class Simulation:
 
         Args:
             description: The :class:`~jupedsim.Waypoint` or :class:`~jupedsim.Exit`.
-            name: Unique among the targets of this simulation, if given. Used in
-                reprs, error messages and :meth:`target`.
+            name: Unique among the targets of this simulation, unless empty, which
+                means no name. Used in reprs, error messages and :meth:`target`.
 
         Returns:
             Handle to the new target.
 
         Raises:
+            TypeError: if ``description`` is neither, or ``name`` is not a ``str``,
+                e.g. ``None``.
             ValueError: if an area has holes, or a region belongs to another geometry.
             SimulationError: if an area does not overlap its region, or the name is
                 already used.
@@ -183,6 +185,7 @@ class Simulation:
                 "description must be a jupedsim.Waypoint or jupedsim.Exit, got "
                 f"{type(description).__name__}"
             )
+        name = self._checked_name(name)
         areas = [
             (area, self._region_id(region))
             for area, region in description.areas
@@ -196,7 +199,7 @@ class Simulation:
         return RouteTarget(self, target_id)
 
     def add_route(
-        self, transitions: Sequence[Transition], *, name: str | None = None
+        self, transitions: Sequence[Transition], *, name: str = ""
     ) -> Route:
         """Add a route: a directed graph of targets, given by its transitions.
 
@@ -212,17 +215,19 @@ class Simulation:
                 directions are ignored. A target that cannot be reached from
                 :data:`~jupedsim.AGENT_LOCATION` but leads into the route is a side
                 entry, see ``first_target`` of :meth:`add_agent`.
-            name: Unique among the routes of this simulation, if given. Used in
-                reprs, error messages and :meth:`route`.
+            name: Unique among the routes of this simulation, unless empty, which
+                means no name. Used in reprs, error messages and :meth:`route`.
 
         Returns:
             Handle to the new route.
 
         Raises:
+            TypeError: if ``name`` is not a ``str``, e.g. ``None``.
             ValueError: if a target belongs to another simulation.
             SimulationError: if the transitions do not form a route as described,
                 or the name is already used.
         """
+        name = self._checked_name(name)
         native = []
         for transition in transitions:
             for target in transition._targets():
@@ -298,13 +303,7 @@ class Simulation:
                 narrower than two cells), or the name is already used.
         """
         location = self._checked_location(location, "location")
-        # The bindings reject anything else with a list of their overloads that
-        # never mentions the name. None is the likely one: it means "no name"
-        # for targets, routes and regions.
-        if not isinstance(name, str):
-            raise TypeError(
-                f'name must be a str, "" for no name, got {type(name).__name__}'
-            )
+        name = self._checked_name(name)
         if state is None:
             if self._default_state is None:
                 raise ValueError(
@@ -760,7 +759,8 @@ class Simulation:
         self, key: int | str, handles: list[_Handle], kind: str
     ) -> _Handle:
         if isinstance(key, str):
-            for handle in handles:
+            # The empty name is the name of nothing: whatever has none has it.
+            for handle in handles if key else ():
                 if handle.name == key:
                     return handle
             raise KeyError(f"no {kind} named {key!r}")
@@ -810,6 +810,17 @@ class Simulation:
     def _by_region(self, by_id: dict[int, _Value]) -> dict[Region, _Value]:
         geometry = self.geometry
         return {geometry.region(region_id): v for region_id, v in by_id.items()}
+
+    @staticmethod
+    def _checked_name(name: object) -> str:
+        # The bindings reject anything but a string with a list of their
+        # overloads that never mentions the name. None is the likely mistake:
+        # it is not "no name", the empty string is.
+        if not isinstance(name, str):
+            raise TypeError(
+                f'name must be a str, "" for no name, got {type(name).__name__}'
+            )
+        return name
 
     @staticmethod
     def _checked_location(location: object, what: str) -> Location:

@@ -137,14 +137,12 @@ public:
     void iterate();
     /// Closes the simulation freeing memory. Every entry point (except timer's) throws afterwards.
     void close();
-    /// @p name has to be unique among the stages, if given.
-    BaseStage::ID
-    add_stage(const StageDescription& stage_description, std::optional<std::string> name = {});
+    /// @p name has to be unique among the stages, unless empty, which means no name.
+    BaseStage::ID add_stage(const StageDescription& stage_description, std::string name = {});
     /// See Route::Route for what @p transitions must hold. @p name has to be unique among the
-    /// routes, if given.
-    Route::ID add_route(
-        const std::vector<RouteTransitionDescription>& transitions,
-        std::optional<std::string> name = {});
+    /// routes, unless empty, which means no name.
+    Route::ID
+    add_route(const std::vector<RouteTransitionDescription>& transitions, std::string name = {});
     /// Removes the agent at the beginning of the next iteration. Nothing changes for an agent
     /// that is about to leave already.
     void mark_agent_for_removal(GenericAgent::ID id);

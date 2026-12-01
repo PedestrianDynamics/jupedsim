@@ -17,7 +17,7 @@ def test_a_region_has_no_locations_before_build():
     _, room = _builder()
     with pytest.raises(
         jps.SimulationError,
-        match=r"Region 0 \(room\) is not built yet; call build\(\) first",
+        match=r"Region 0 \(name='room'\) is not built yet; call build\(\) first",
     ):
         room.at(5, 5)
 
@@ -27,7 +27,7 @@ def test_a_location_outside_names_the_region():
     builder.build()
     with pytest.raises(
         jps.SimulationError,
-        match=r"Point \(20, 20\) is not in region 0 \(room\)",
+        match=r"Point \(20, 20\) is not in region 0 \(name='room'\)",
     ):
         room.at(20, 20)
 
@@ -80,7 +80,8 @@ def test_a_region_of_another_geometry_is_rejected():
     other_builder, other_room = _builder()
     other_builder.build()
     with pytest.raises(
-        ValueError, match=r"Region 0 \(room\) belongs to another geometry"
+        ValueError,
+        match=r"Region 0 \(name='room'\) belongs to another geometry",
     ):
         sim.add_target(jps.Exit([(SQUARE, other_room)]))
 
@@ -94,3 +95,33 @@ def test_travel_times_are_given_by_region():
         jps.Exit([([(9, 0), (10, 0), (10, 10), (9, 10)], room)])
     )
     assert list(sim.travel_times(exit_)) == [room]
+
+
+def test_a_region_without_a_name_has_the_empty_name():
+    builder = jps.GeometryBuilder()
+    unnamed = builder.add_region(boundary=SQUARE, height=0.0)
+    also_unnamed = builder.add_region(
+        boundary=[(14, 0), (20, 0), (20, 10), (14, 10)], height=1.0, name=""
+    )
+    stair = builder.connect_regions(
+        from_region=unnamed,
+        from_edge=((10, 0), (10, 10)),
+        to_region=also_unnamed,
+        to_edge=((14, 0), (14, 10)),
+        name="",
+    )
+    assert (unnamed.name, also_unnamed.name, stair.name) == ("", "", "")
+    geometry = builder.build()
+    assert geometry.region(unnamed.id).name == ""
+    with pytest.raises(KeyError, match="no region named ''"):
+        geometry.region("")
+
+
+def test_the_name_of_a_region_has_to_be_a_string():
+    builder, room = _builder()
+    with pytest.raises(TypeError, match="name"):
+        builder.add_region(
+            boundary=[(14, 0), (20, 0), (20, 10), (14, 10)],
+            height=1.0,
+            name=None,
+        )

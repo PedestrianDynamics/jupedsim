@@ -252,3 +252,58 @@ def test_a_target_of_another_simulation_is_rejected(square_room_5x5):
     foreign = other.add_target(jps.Exit([(LEFT_STRIP, other_room)]))
     with pytest.raises(ValueError, match="belongs to another simulation"):
         sim.travel_times(foreign)
+
+
+@pytest.mark.parametrize(
+    "name, shown",
+    [("", r"{id} \(name=''\)"), ("wp", r"{id} \(name='wp'\)")],
+    ids=["unnamed", "named"],
+)
+def test_a_foreign_target_or_route_is_shown_with_the_name_it_has(
+    square_room_5x5, name, shown
+):
+    sim, room = square_room_5x5
+    other, other_room = _square_room_5x5()
+    target = other.add_target(
+        jps.Waypoint([(LEFT_STRIP, other_room)]), name=name
+    )
+    route = other.add_route(
+        [jps.FixedTransition(jps.AGENT_LOCATION, target)], name=name
+    )
+    with pytest.raises(
+        ValueError,
+        match=f"^Target {shown.format(id=target.id)} belongs to another",
+    ):
+        sim.travel_times(target)
+    with pytest.raises(
+        ValueError,
+        match=f"^Route {shown.format(id=route.id)} belongs to another",
+    ):
+        sim.add_agent(room.at(0, 0), route=route)
+    # The messages from C++ name them alike.
+    stranger = other.add_target(jps.Waypoint([(LEFT_STRIP, other_room)]))
+    with pytest.raises(
+        jps.SimulationError,
+        match=rf"^Target {stranger.id} \(name=''\) is not part of route "
+        f"{shown.format(id=route.id)}",
+    ):
+        other.add_agent(other_room.at(0, 0), route=route, first_target=stranger)
+
+
+def test_a_target_without_a_name_has_the_empty_name(square_room_5x5):
+    sim, room = square_room_5x5
+    unnamed = sim.add_target(jps.Exit([(LEFT_STRIP, room)]))
+    also_unnamed = sim.add_target(jps.Waypoint([(LEFT_STRIP, room)]), name="")
+    assert (unnamed.name, also_unnamed.name) == ("", "")
+    with pytest.raises(KeyError, match="no target named ''"):
+        sim.target("")
+
+
+@pytest.mark.parametrize("name, got", [(None, "NoneType"), (7, "int")])
+def test_the_name_of_a_target_has_to_be_a_string(square_room_5x5, name, got):
+    sim, room = square_room_5x5
+    with pytest.raises(
+        TypeError, match=f'^name must be a str, "" for no name, got {got}$'
+    ):
+        sim.add_target(jps.Exit([(LEFT_STRIP, room)]), name=name)
+    assert sim.targets() == []

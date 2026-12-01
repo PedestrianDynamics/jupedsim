@@ -194,7 +194,7 @@ def test_connect_with_a_region_of_another_builder(two_floors):
     )
     with pytest.raises(
         jps.SimulationError,
-        match=r"Region 0 \(other\) belongs to another GeometryBuilder",
+        match=r"Region 0 \(name='other'\) belongs to another GeometryBuilder",
     ):
         two_floors.surface.connect_regions(
             from_region=other,
@@ -306,7 +306,8 @@ def test_connect_to_connector(two_floors):
     stairs = two_floors.add_stairs()
     # from connector
     with pytest.raises(
-        jps.SimulationError, match=f"fromRegion {stairs.id} is not connectable"
+        jps.SimulationError,
+        match=rf"fromRegion {stairs.id} \(name=''\) is not connectable",
     ):
         two_floors.surface.connect_regions(
             from_region=stairs,
@@ -316,7 +317,8 @@ def test_connect_to_connector(two_floors):
         )
     # to connector
     with pytest.raises(
-        jps.SimulationError, match=f"toRegion {stairs.id} is not connectable"
+        jps.SimulationError,
+        match=rf"toRegion {stairs.id} \(name=''\) is not connectable",
     ):
         two_floors.surface.connect_regions(
             from_region=two_floors.ground_floor,
@@ -373,7 +375,7 @@ def test_edge_used_by_several_connectors(two_floors):
     )
     with pytest.raises(
         jps.SimulationError,
-        match=f"of region {two_floors.ground_floor.id} is already connected",
+        match=rf"of region {two_floors.ground_floor.id} \(name=''\) is already connected",
     ):
         two_floors.surface.connect_regions(
             from_region=two_floors.ground_floor,

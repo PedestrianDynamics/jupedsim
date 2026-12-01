@@ -7,7 +7,6 @@
 
 #include <cstddef>
 #include <memory>
-#include <optional>
 #include <string>
 #include <utility>
 
@@ -21,13 +20,14 @@ struct RegionScope {
 struct RegionHandle {
     std::shared_ptr<RegionScope> scope;
     std::size_t id;
-    std::optional<std::string> name;
+    /// Empty if the region has no name.
+    std::string name;
 };
 
 /// Handle to region @p id of @p geometry.
 inline RegionHandle region_of(std::shared_ptr<const Geometry> geometry, std::size_t id)
 {
-    std::optional<std::string> name = geometry->region_name(id);
+    std::string name = geometry->region_name(id);
     return {std::make_shared<RegionScope>(std::move(geometry)), id, std::move(name)};
 }
 
@@ -49,9 +49,6 @@ struct fmt::formatter<RegionHandle> {
     template <typename FormatContext>
     auto format(const RegionHandle& region, FormatContext& ctx) const
     {
-        if(region.name) {
-            return fmt::format_to(ctx.out(), "Region(id={}, name={})", region.id, *region.name);
-        }
-        return fmt::format_to(ctx.out(), "Region(id={})", region.id);
+        return fmt::format_to(ctx.out(), "Region(id={}, name='{}')", region.id, region.name);
     }
 };

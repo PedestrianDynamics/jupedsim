@@ -57,7 +57,7 @@ public:
         epick::Mesh&& mesh,
         RegionSplit&& region_split,
         std::unique_ptr<RegionGraph2D> region_graph_2d,
-        std::vector<std::optional<std::string>> region_names);
+        std::vector<std::string> region_names);
 
     ~Geometry() = default;
 
@@ -129,8 +129,8 @@ public:
 
     std::size_t region_count() const { return _region_split.count; }
 
-    /// Name of region @p region_id, if it was given one.
-    const std::optional<std::string>& region_name(std::size_t region_id) const
+    /// Name of region @p region_id; empty if it has none.
+    const std::string& region_name(std::size_t region_id) const
     {
         return _region_names.at(region_id);
     }
@@ -178,5 +178,5 @@ private:
     ClearanceField _clearance{};
     RegionMap _region{};
     RegionSplit _region_split{};
-    std::vector<std::optional<std::string>> _region_names{};
+    std::vector<std::string> _region_names{};
 };
