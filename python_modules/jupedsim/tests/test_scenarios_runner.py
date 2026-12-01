@@ -176,6 +176,37 @@ def test_trajectory_complete_after_close(corridor_scenario):
         result.cleanup()
 
 
+def test_trajectory_readers_raise_while_runner_open(corridor_scenario):
+    # A result taken inside the ``with`` block points at a trajectory
+    # file the writer has not completed; reading it must not give a
+    # silently partial DataFrame.
+    with ScenarioRunner(corridor_scenario, seed=42) as runner:
+        runner.run_until(2.0)
+        result = runner.result()
+        with pytest.raises(RuntimeError, match="close"):
+            result.trajectory_dataframe()
+        with pytest.raises(RuntimeError, match="close"):
+            result.as_pedpy_trajectory()
+    try:
+        assert len(result.trajectory_dataframe()) > 0
+        assert len(result.as_pedpy_trajectory().data) > 0
+    finally:
+        result.cleanup()
+
+
+def test_result_pickles_with_writer_state(corridor_scenario):
+    import pickle
+
+    with ScenarioRunner(corridor_scenario, seed=42) as runner:
+        runner.run_until(1.0)
+        result = runner.result()
+    try:
+        restored = pickle.loads(pickle.dumps(result))
+        assert len(restored.trajectory_dataframe()) > 0
+    finally:
+        result.cleanup()
+
+
 def test_redirect_through_private_wait_info(corridor_scenario):
     # V+V (ISO 9, NIST 2.x) redirects an agent by writing the runner's
     # path state; keep the keys it writes.

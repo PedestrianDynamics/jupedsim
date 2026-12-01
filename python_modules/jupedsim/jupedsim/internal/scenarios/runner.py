@@ -703,6 +703,244 @@ class Scenario:
             lines.append(f"    {dist_id}: {n} agents{tag}")
         return "\n".join(lines)
 
+    def plot(self, ax=None, *, show_journeys: bool = True):
+        """Plot the geometry with labeled distributions, exits, zones and stages.
+
+        When ``show_journeys`` is true (default) and the scenario defines
+        journeys, curved arrows connect the elements of each journey in
+        route order.
+
+        Args:
+            ax: Matplotlib Axes to draw into; a new figure is created when
+                omitted.
+            show_journeys: Draw the journey arrows.
+
+        Returns:
+            The matplotlib Axes, for further customisation.
+
+        Raises:
+            ImportError: matplotlib is not installed (names the
+                ``jupedsim[vv]`` extra).
+        """
+        plt = require("matplotlib.pyplot")
+        mpl_patches = require("matplotlib.patches")
+        mpl_path = require("matplotlib.path")
+        mpl_lines = require("matplotlib.lines")
+
+        if ax is None:
+            _, ax = plt.subplots(figsize=(12, 7), constrained_layout=True)
+
+        # Walkable area (exterior + interior holes as walls)
+        mpl_path_cls = mpl_path.Path
+        exterior_coords = list(self.walkable_polygon.exterior.coords)
+        codes = (
+            [mpl_path_cls.MOVETO]
+            + [mpl_path_cls.LINETO] * (len(exterior_coords) - 2)
+            + [mpl_path_cls.CLOSEPOLY]
+        )
+        verts = list(exterior_coords)
+
+        for interior in self.walkable_polygon.interiors:
+            hole_coords = list(interior.coords)
+            codes += (
+                [mpl_path_cls.MOVETO]
+                + [mpl_path_cls.LINETO] * (len(hole_coords) - 2)
+                + [mpl_path_cls.CLOSEPOLY]
+            )
+            verts += list(hole_coords)
+
+        patch = mpl_patches.PathPatch(
+            mpl_path_cls(verts, codes),
+            facecolor="#f0f0ec",
+            edgecolor="#3a3a3a",
+            linewidth=1.5,
+            alpha=0.5,
+            zorder=0,
+        )
+        ax.add_patch(patch)
+
+        # Draw wall outlines explicitly
+        wx, wy = self.walkable_polygon.exterior.xy
+        ax.plot(wx, wy, color="#3a3a3a", linewidth=1.5, zorder=1)
+        for interior in self.walkable_polygon.interiors:
+            ix, iy = interior.xy
+            ax.plot(ix, iy, color="#3a3a3a", linewidth=1.5, zorder=1)
+
+        palette = {
+            "distribution": "#2563EB",
+            "exit": "#DC2626",
+            "zone": "#059669",
+            "checkpoint": "#D97706",
+        }
+
+        def _plot_element(coords, color, label, alpha=0.35):
+            poly = mpl_patches.Polygon(
+                coords[:-1],
+                closed=True,
+                facecolor=color,
+                edgecolor=color,
+                alpha=alpha,
+                linewidth=1.5,
+                zorder=2,
+            )
+            ax.add_patch(poly)
+            cx = sum(c[0] for c in coords[:-1]) / max(len(coords) - 1, 1)
+            cy = sum(c[1] for c in coords[:-1]) / max(len(coords) - 1, 1)
+            ax.text(
+                cx,
+                cy,
+                label,
+                ha="center",
+                va="center",
+                fontsize=8,
+                fontweight="bold",
+                color=color,
+                zorder=3,
+            )
+
+        for i, d in enumerate(self.distributions.values()):
+            n = _distribution_agent_budget(d)
+            _plot_element(
+                d["coordinates"], palette["distribution"], f"D{i}\n({n} ag)"
+            )
+
+        for i, e in enumerate(self.exits.values()):
+            _plot_element(e["coordinates"], palette["exit"], f"E{i}", alpha=0.5)
+
+        for i, z in enumerate(self.zones.values()):
+            sf = z.get("speed_factor", 1.0)
+            _plot_element(
+                z["coordinates"],
+                palette["zone"],
+                f"Z{i}\n(sf={sf})",
+                alpha=0.25,
+            )
+
+        for i, s in enumerate(self.stages.values()):
+            wt = s.get("waiting_time", 0.0)
+            _plot_element(
+                s["coordinates"],
+                palette["checkpoint"],
+                f"C{i}\n(w={wt}s)",
+                alpha=0.3,
+            )
+
+        journey_routes = self._journey_routes() if show_journeys else []
+        draw_journeys = bool(journey_routes)
+
+        # Legend
+        handles = []
+        if self.distributions:
+            handles.append(
+                mpl_patches.Patch(
+                    facecolor=palette["distribution"],
+                    alpha=0.35,
+                    label="Distribution",
+                )
+            )
+        if self.exits:
+            handles.append(
+                mpl_patches.Patch(
+                    facecolor=palette["exit"], alpha=0.5, label="Exit"
+                )
+            )
+        if self.zones:
+            handles.append(
+                mpl_patches.Patch(
+                    facecolor=palette["zone"], alpha=0.25, label="Zone"
+                )
+            )
+        if self.stages:
+            handles.append(
+                mpl_patches.Patch(
+                    facecolor=palette["checkpoint"],
+                    alpha=0.3,
+                    label="Checkpoint",
+                )
+            )
+        if draw_journeys:
+            handles.append(
+                mpl_lines.Line2D(
+                    [], [], color="#7C3AED", linewidth=1.5, label="Journey"
+                )
+            )
+        if handles:
+            ax.legend(handles=handles, loc="best", frameon=False, fontsize=9)
+
+        if draw_journeys:
+            self._plot_journeys(ax, journey_routes)
+
+        ax.set_aspect("equal")
+        ax.set_xlabel("x [m]")
+        ax.set_ylabel("y [m]")
+        ax.set_title(f"Scenario: {self.source_path or '(in-memory)'}", pad=10)
+        ax.grid(True, linestyle="--", linewidth=0.5, alpha=0.3)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        return ax
+
+    def _element_centroids(self) -> dict[str, tuple[float, float]]:
+        """Map every journey-addressable element id to its polygon centroid.
+
+        Journey stage ids carry a ``jps-{collection}_{n}`` prefix, so a flat
+        lookup across all collections resolves a route sequence to points.
+        """
+        centroids: dict[str, tuple[float, float]] = {}
+        collections = (
+            self.raw.get("distributions", {}),
+            self.raw.get("exits", {}),
+            self.raw.get("zones", {}),
+            self.raw.get("checkpoints", {}),
+        )
+        for bucket in collections:
+            for eid, element in bucket.items():
+                coords = element.get("coordinates")
+                if not coords:
+                    continue
+                pts = coords[:-1] or coords
+                cx = sum(p[0] for p in pts) / len(pts)
+                cy = sum(p[1] for p in pts) / len(pts)
+                centroids[eid] = (cx, cy)
+        return centroids
+
+    def _journey_routes(self) -> list[list[str]]:
+        """Stage-id sequences for each journey, across both schema versions.
+
+        Old exports keep routes under ``journeys`` (key ``stages``); newer
+        ones under ``journeys_v2`` (key ``sequence``). The runtime routes via
+        ``journeys_v2``, so the plot honours both or it silently shows no
+        journeys for current exports.
+        """
+        routes: list[list[str]] = []
+        for journey in self.raw.get("journeys", []) or []:
+            sequence = journey.get("stages") or []
+            if sequence:
+                routes.append(list(sequence))
+        for journey in self.raw.get("journeys_v2", []) or []:
+            sequence = journey.get("sequence") or []
+            if sequence:
+                routes.append(list(sequence))
+        return routes
+
+    def _plot_journeys(self, ax, routes) -> None:
+        centroids = self._element_centroids()
+        for sequence in routes:
+            points = [centroids[s] for s in sequence if s in centroids]
+            for (x0, y0), (x1, y1) in zip(points, points[1:], strict=False):
+                ax.annotate(
+                    "",
+                    xy=(x1, y1),
+                    xytext=(x0, y0),
+                    arrowprops=dict(
+                        arrowstyle="-|>",
+                        color="#7C3AED",
+                        connectionstyle="arc3,rad=0.2",
+                        linewidth=1.5,
+                        alpha=0.8,
+                    ),
+                    zorder=4,
+                )
+
     # -- resolver helpers (private) -----------------------------------------
 
     @staticmethod
@@ -1293,12 +1531,36 @@ def _with_orientation(df):
     return out
 
 
+class _WriterState:
+    """Open/closed flag a runner shares with the results it hands out."""
+
+    __slots__ = ("closed",)
+
+    def __init__(self) -> None:
+        self.closed = False
+
+    def __getstate__(self):
+        return self.closed
+
+    def __setstate__(self, closed) -> None:
+        self.closed = closed
+
+
 @dataclass
 class ScenarioResult:
     """Results from running a scenario."""
 
     metrics: dict[str, Any]
     trajectory_file: str | None = None
+    _writer_state: _WriterState | None = field(
+        default=None, repr=False, compare=False
+    )
+
+    def _check_trajectory_complete(self) -> None:
+        if self._writer_state is not None and not self._writer_state.closed:
+            raise RuntimeError(
+                "trajectory is complete only after ScenarioRunner.close()"
+            )
 
     @property
     def success(self) -> bool:
@@ -1346,7 +1608,7 @@ class ScenarioResult:
     def trajectory_dataframe(self):
         """Load the trajectory into a pandas DataFrame.
 
-        Columns (as with the 1.4 SQLite runner): ``id``, ``frame`` (int64),
+        Same columns as the 1.4 runner, ``id`` first: ``id``, ``frame`` (int64),
         ``x``, ``y``, ``ori_x``, ``ori_y`` (float64), one row per agent and
         recorded frame, in file order (by frame). ``frame / frame_rate`` is
         the time in seconds.
@@ -1360,7 +1622,10 @@ class ScenarioResult:
         Raises:
             FileNotFoundError: the trajectory file is missing.
             ImportError: pandas is not installed.
+            RuntimeError: the result comes from a ``ScenarioRunner`` that
+                is still open (its trajectory file is incomplete).
         """
+        self._check_trajectory_complete()
         pd = require("pandas")
 
         if not self.trajectory_file or not os.path.exists(self.trajectory_file):
@@ -1392,7 +1657,10 @@ class ScenarioResult:
         Raises:
             FileNotFoundError: the trajectory file is missing.
             ImportError: pedpy or pandas is not installed.
+            RuntimeError: the result comes from a ``ScenarioRunner`` that
+                is still open (its trajectory file is incomplete).
         """
+        self._check_trajectory_complete()
         pedpy = require("pedpy")
 
         df = self.trajectory_dataframe()
@@ -2024,6 +2292,7 @@ class ScenarioRunner:
         self._seed = seed if seed is not None else scenario.seed
         self._every_nth_frame = every_nth_frame
         self._closed = False
+        self._writer_state = _WriterState()
 
         model = _build_model(scenario.model_type, scenario.sim_params)
 
@@ -2239,8 +2508,8 @@ class ScenarioRunner:
         ``result()`` does not close the writer, so later ``step()`` /
         ``run_until`` calls keep appending to the same HDF5 file. The
         trajectory file is complete only after :meth:`close` (the end of
-        the ``with`` block): read ``trajectory_dataframe()`` and
-        ``as_pedpy_trajectory()`` after that.
+        the ``with`` block): ``trajectory_dataframe()`` and
+        ``as_pedpy_trajectory()`` raise ``RuntimeError`` before that.
         """
         self._check_open()
         evacuation_time = float(self._simulation.elapsed_time())
@@ -2284,7 +2553,9 @@ class ScenarioRunner:
             "walkable_polygon": self._scenario.walkable_polygon,
         }
         return ScenarioResult(
-            metrics=metrics, trajectory_file=self._output_file
+            metrics=metrics,
+            trajectory_file=self._output_file,
+            _writer_state=self._writer_state,
         )
 
     def _close_partial_init(self) -> None:
@@ -2312,6 +2583,8 @@ class ScenarioRunner:
             except OSError:
                 pass
         self._closed = True
+        if getattr(self, "_writer_state", None) is not None:
+            self._writer_state.closed = True
 
     def close(self) -> None:
         """Close the trajectory writer and clean up the config tempfile.
@@ -2327,6 +2600,7 @@ class ScenarioRunner:
         if self._closed:
             return
         self._closed = True
+        self._writer_state.closed = True
         try:
             # Not suppressed: a failing close leaves a truncated file.
             self._writer.close()

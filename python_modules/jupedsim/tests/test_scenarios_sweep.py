@@ -227,7 +227,7 @@ def test_sweep_cleanup_returns_removed_count(tmp_path):
         for i, path in enumerate([str(real_a), str(real_b), None])
     ]
     sweep = SweepResult(trials=trials, axes={"v0": [1.0]}, seeds=[0])
-    # Two real files removed; the sqlite-less third trial contributes 0.
+    # Two real files removed; the third trial without a trajectory file contributes 0.
     assert sweep.cleanup() == 2
     assert not real_a.exists() and not real_b.exists()
     # Idempotent: a second call finds nothing left to remove.
