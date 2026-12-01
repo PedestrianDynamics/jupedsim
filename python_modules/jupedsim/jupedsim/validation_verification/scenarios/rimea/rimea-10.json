@@ -1,0 +1,770 @@
+{
+  "project_version": "2.0",
+  "config": {
+    "simulation_settings": {
+      "simulationParams": {
+        "max_simulation_time": 300,
+        "model_type": "CollisionFreeSpeedModel",
+        "strength_neighbor_repulsion": 2.6,
+        "range_neighbor_repulsion": 0.1,
+        "gcfm_strength_neighbor_repulsion": 0.3,
+        "gcfm_strength_geometry_repulsion": 0.2,
+        "gcfm_max_neighbor_interaction_distance": 2,
+        "gcfm_max_geometry_interaction_distance": 2,
+        "gcfm_max_neighbor_repulsion_force": 9,
+        "gcfm_max_geometry_repulsion_force": 3,
+        "mass": 80,
+        "tau": 0.5,
+        "a_v": 1,
+        "a_min": 0.2,
+        "b_min": 0.2,
+        "b_max": 0.4,
+        "relaxation_time": 0.5,
+        "agent_strength": 2000,
+        "agent_range": 0.08,
+        "T": 1,
+        "s0": 0.5
+      },
+      "numberOfSimulations": 1,
+      "baseSeed": 420
+    },
+    "ui_state": {
+      "useShortestPaths": false
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -3.700000000000044,
+          5.400000000000036
+        ],
+        [
+          -2.8000000000000664,
+          5.400000000000036
+        ],
+        [
+          -2.8000000000000664,
+          4.999999999999945
+        ],
+        [
+          -3.700000000000044,
+          4.999999999999945
+        ],
+        [
+          -3.700000000000044,
+          5.400000000000036
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    },
+    "jps-exits_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.699999999999934,
+          0.09999999999996731
+        ],
+        [
+          8.899999999999979,
+          0.09999999999996731
+        ],
+        [
+          8.899999999999979,
+          -0.30000000000001065
+        ],
+        [
+          8.699999999999934,
+          -0.30000000000001065
+        ],
+        [
+          8.699999999999934,
+          0.09999999999996731
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -7.184804710727688,
+          3.835786054880431
+        ],
+        [
+          -7.184804710727688,
+          0.7357860548804084
+        ],
+        [
+          -9.584804710727665,
+          0.7357860548804084
+        ],
+        [
+          -9.584804710727665,
+          3.835786054880431
+        ],
+        [
+          -7.184804710727688,
+          3.835786054880431
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_0",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -4.227233995790129,
+          4.070706815217195
+        ],
+        [
+          -4.173131535834612,
+          0.9711789602322952
+        ],
+        [
+          -6.572766004209937,
+          0.9292931847828086
+        ],
+        [
+          -6.626868464165453,
+          4.028821039767708
+        ],
+        [
+          -4.227233995790129,
+          4.070706815217195
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_1",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_2": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -7.2098717796174,
+          -1.055968609468605
+        ],
+        [
+          -7.155769319661884,
+          -4.155496464453504
+        ],
+        [
+          -9.555403788037209,
+          -4.197382239902991
+        ],
+        [
+          -9.609506247992725,
+          -1.0978543849180924
+        ],
+        [
+          -7.2098717796174,
+          -1.055968609468605
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_4",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_3": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -4.2489360933035405,
+          -1.163638998061797
+        ],
+        [
+          -4.194833633348024,
+          -4.263166853046696
+        ],
+        [
+          -6.594468101723349,
+          -4.305052628496183
+        ],
+        [
+          -6.648570561678865,
+          -1.2055247735112844
+        ],
+        [
+          -4.2489360933035405,
+          -1.163638998061797
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_5",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_4": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -1.193788816970708,
+          -1.055968609468605
+        ],
+        [
+          -1.1396863570151923,
+          -4.155496464453504
+        ],
+        [
+          -3.5393208253905173,
+          -4.197382239902991
+        ],
+        [
+          -3.593423285346033,
+          -1.0978543849180924
+        ],
+        [
+          -1.193788816970708,
+          -1.055968609468605
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_6",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_5": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.0228640422520825,
+          -0.9886746165978465
+        ],
+        [
+          2.0769665022075987,
+          -4.088202471582745
+        ],
+        [
+          -0.32266796616772664,
+          -4.130088247032232
+        ],
+        [
+          -0.3767704261232424,
+          -1.0305603920473339
+        ],
+        [
+          2.0228640422520825,
+          -0.9886746165978465
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_7",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_6": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.0363228408263025,
+          3.8430340715233924
+        ],
+        [
+          2.0904253007818188,
+          0.7435062165384935
+        ],
+        [
+          -0.3092091675935066,
+          0.7016204410890069
+        ],
+        [
+          -0.3633116275490224,
+          3.801148296073906
+        ],
+        [
+          2.0363228408263025,
+          3.8430340715233924
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_3",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_7": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -0.9891984062974174,
+          3.830068957634752
+        ],
+        [
+          -0.993757366616704,
+          0.7649418160008864
+        ],
+        [
+          -2.3000000000000664,
+          0.6999999999999893
+        ],
+        [
+          -2.2218090149126493,
+          3.7835553497624814
+        ],
+        [
+          -0.9891984062974174,
+          3.830068957634752
+        ]
+      ],
+      "parameters": {
+        "number": 1,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_2",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_8": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.091470117159362,
+          -1.0963450051910386
+        ],
+        [
+          5.145572577114878,
+          -4.195872860175937
+        ],
+        [
+          2.7459381087395527,
+          -4.237758635625424
+        ],
+        [
+          2.6918356487840365,
+          -1.1382307806405259
+        ],
+        [
+          5.091470117159362,
+          -1.0963450051910386
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_11",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_9": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.025488206324896,
+          -1.1232626023393657
+        ],
+        [
+          8.079590666280412,
+          -4.222790457324264
+        ],
+        [
+          5.679956197905087,
+          -4.26467623277375
+        ],
+        [
+          5.625853737949571,
+          -1.1651483777888516
+        ],
+        [
+          8.025488206324896,
+          -1.1232626023393657
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_10",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_10": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.01202940775079,
+          3.8968692658199315
+        ],
+        [
+          8.066131867706305,
+          0.7973414108350326
+        ],
+        [
+          5.66649739933098,
+          0.7554556353855453
+        ],
+        [
+          5.612394939375465,
+          3.854983490370445
+        ],
+        [
+          8.01202940775079,
+          3.8968692658199315
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_9",
+          "weight": 100.0
+        }
+      ]
+    },
+    "jps-distributions_11": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.091470117159362,
+          3.8564928700974987
+        ],
+        [
+          5.145572577114878,
+          0.7569650151125998
+        ],
+        [
+          2.7459381087395527,
+          0.7150792396631133
+        ],
+        [
+          2.6918356487840365,
+          3.814607094648012
+        ],
+        [
+          5.091470117159362,
+          3.8564928700974987
+        ]
+      ],
+      "parameters": {
+        "number": 2,
+        "radius": 0.15,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey_8",
+          "weight": 100.0
+        }
+      ]
+    }
+  },
+  "checkpoints": {},
+  "zones": {},
+  "journeys_v2": [
+    {
+      "id": "journey_0",
+      "name": "journey_0",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_1",
+      "name": "journey_1",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_2",
+      "name": "journey_2",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_3",
+      "name": "journey_3",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_4",
+      "name": "journey_4",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_5",
+      "name": "journey_5",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_6",
+      "name": "journey_6",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_7",
+      "name": "journey_7",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey_8",
+      "name": "journey_8",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_1"
+      ]
+    },
+    {
+      "id": "journey_9",
+      "name": "journey_9",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_1"
+      ]
+    },
+    {
+      "id": "journey_10",
+      "name": "journey_10",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_1"
+      ]
+    },
+    {
+      "id": "journey_11",
+      "name": "journey_11",
+      "color": "#888888",
+      "sequence": [
+        "jps-exits_1"
+      ]
+    }
+  ],
+  "walkable_area_wkt": "POLYGON((9.999999999999998 5.500000000000055, 9.899999999999979 -5.500000000000055, -9.999999999999998 -5.499999999999941, -9.999999999999998 5.500000000000055, 9.999999999999998 5.500000000000055), (7.306135892450813 -0.6688080328855776, 8.310000000000061 -0.6699999999999001, 8.299999999999956 -4.500000000000055, 5.399999999999979 -4.500000000000055, 5.3951421845722525 -0.6489966415340952, 6.436334123520966 -0.6489966415340952, 6.437160019566365 -0.5980183601696453, 4.28467171963098 -0.6002130940004797, 4.286340379458013 -0.6489966415340952, 5.322459028885079 -0.649256815689737, 5.299999999999956 -4.500000000000055, 2.3999999999999786 -4.500000000000055, 2.402278775645984 -0.6489966415340952, 3.447978039005649 -0.6489966415340952, 3.4434707145945835 -0.5858940997796352, 1.2999999999999556 -0.5999999999999645, 1.2934769705317435 -0.6535039659450476, 2.3211469362472616 -0.6535039659450476, 2.2999999999999554 -4.500000000000055, -0.6000000000000213 -4.500000000000055, -0.5725553356361374 -0.6580112903561137, 0.45060730566831475 -0.6399819927119659, 0.4551146300793807 -0.5633574777244228, -1.9749066227832361 -0.570130328472883, -1.9743332274675804 -0.6625186147671783, -0.6807311215010244 -0.6580112903561137, -0.6581944994459249 -4.480222390912045, -3.800000000000066 -4.500000000000055, -3.8313508848133315 -0.6670259391781308, -2.799999999999953 -0.679999999999891, -2.8000000000000664 -0.5999999999999645, -4.954266742022581 -0.5998242624855827, -4.953674663160653 -0.6760405880001479, -3.8999999999999764 -0.6699999999999001, -3.9000000000000896 -4.500000000000055, -6.8000000000000655 -4.500000000000055, -6.833228942561389 -0.6535039659450476, -5.792037003612789 -0.6535039659450476, -5.792619132009234 -0.6031647155899101, -7.953778434650074 -0.592546608234158, -7.954095183637717 -0.6557891847443778, -6.898785406747036 -0.654119189432263, -6.900000000000089 -4.500000000000055, -9.800000000000066 -4.500000000000055, -9.827475495995257 -0.6534162714418116, -8.79976178313609 -0.6496425368780464, -8.800000000000066 -0.5999999999999645, -9.90000000000009 -0.5999999999999645, -9.90000000000009 -4.599999999999964, 8.399999999999979 -4.599999999999964, 8.399999999999979 -0.5999999999999645, 7.307000000000018 -0.5999999999999645, 7.306135892450813 -0.6688080328855776), (-8.800000000000066 0.3000000000000128, -8.800000000000066 0.40000000000003555, -9.800000000000066 0.40000000000003555, -9.800000000000066 4.19999999999999, -6.900000000000089 4.19999999999999, -6.900000000000089 0.40000000000003555, -7.999999999999998 0.40000000000003555, -7.999999999999998 0.3000000000000128, -5.800000000000066 0.3000000000000128, -5.800000000000066 0.40000000000003555, -6.8000000000000655 0.40000000000003555, -6.8000000000000655 4.19999999999999, -3.999999999999998 4.19999999999999, -3.999999999999998 0.4999999999999446, -4.999999999999998 0.4999999999999446, -4.999999999999998 0.3000000000000128, -3.800000000000066 0.3000000000000128, -3.800000000000066 4.400000000000036, -9.90000000000009 4.400000000000036, -9.90000000000009 0.3000000000000128, -8.800000000000066 0.3000000000000128), (-1.9999999999999987 0.3000000000000128, -1.9999999999999987 0.40000000000003555, -2.6000000000000214 0.40000000000003555, -2.6000000000000214 4.19999999999999, -0.700000000000044 4.19999999999999, -0.700000000000044 0.40000000000003555, -1.3000000000000669 0.40000000000003555, -1.3000000000000669 0.3000000000000128, 0.5000000000000016 0.3000000000000128, 0.5000000000000016 0.40000000000003555, -0.49999999999999856 0.40000000000003555, -0.49999999999999856 4.19999999999999, 2.2999999999999554 4.19999999999999, 2.2999999999999554 0.4999999999999446, 1.2999999999999556 0.4999999999999446, 1.2999999999999556 0.3000000000000128, 3.5000000000000013 0.3000000000000128, 3.5000000000000013 0.4999999999999446, 2.5000000000000018 0.4999999999999446, 2.5000000000000018 4.19999999999999, 5.299999999999956 4.19999999999999, 5.299999999999956 0.4999999999999446, 4.299999999999956 0.4999999999999446, 4.299999999999956 0.3000000000000128, 6.500000000000002 0.3000000000000128, 6.500000000000002 0.4999999999999446, 5.399999999999979 0.4999999999999446, 5.399999999999979 4.19999999999999, 8.299999999999956 4.19999999999999, 8.299999999999956 0.4999999999999446, 7.299999999999956 0.4999999999999446, 7.299999999999956 0.3000000000000128, 8.399999999999979 0.3000000000000128, 8.399999999999979 4.400000000000036, -2.7000000000000446 4.400000000000036, -2.7000000000000446 0.3000000000000128, -1.9999999999999987 0.3000000000000128))"
+}
