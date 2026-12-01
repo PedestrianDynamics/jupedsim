@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "agent_generations.hpp"
 #include "agent_view.hpp"
 #include "anticipation_velocity_model_state.hpp"
 #include "collision_free_speed_model_state.hpp"
@@ -142,16 +143,17 @@ TEST(CustomModel, FormatsAgentWithCustomModelState)
 
 TEST(CustomModel, RunsThroughOperationalDecisionSystem)
 {
-    AgentContainer<GenericAgent> agents{};
-    agents.emplace_back(make_agent(CustomModel::State{MinimalState{Vector{2.0, 0.0}, 0}}));
+    AgentGenerations agents{};
+    agents.current().emplace_back(
+        make_agent(CustomModel::State{MinimalState{Vector{2.0, 0.0}, 0}}));
 
     NeighborhoodSearch<GenericAgent> neighborhood_search{2.2};
-    neighborhood_search.update(agents);
+    neighborhood_search.update(agents.current());
 
     OperationalDecisionSystem system{std::make_unique<MinimalCustomModel>()};
     system.run(0.5, 0.0, neighborhood_search, flat_square(), agents);
 
-    const auto& agent = agents.front();
+    const auto& agent = agents.current().front();
     const auto& state = std::get<CustomModel::State>(agent.state).get<MinimalState>();
     ASSERT_EQ(agent.location.xy(), Point(1.0, 0.0));
     ASSERT_EQ(state.applications, 1);

@@ -8,6 +8,7 @@ add_library(simulator STATIC)
 target_sources(simulator PRIVATE
     src/aabb.cpp
     src/aabb.hpp
+    src/agent_generations.hpp
     src/agent_removal_system.hpp
     src/agent_view.hpp
     src/cfg_cgal.hpp
@@ -109,6 +110,7 @@ if (BUILD_TESTS)
     add_executable(libsimulator-tests
         test/geometry_fixtures.hpp
         test/test_aabb.cpp
+        test/test_agent_generations.cpp
         test/test_agent_rng.cpp
         test/test_agent_view.cpp
         test/test_basic_primitive_tests.cpp

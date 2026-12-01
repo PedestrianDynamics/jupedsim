@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "agent_generations.hpp"
 #include "agent_view.hpp"
 #include "generic_agent.hpp"
 #include "geometry/geometry.hpp"
@@ -66,18 +67,18 @@ TEST(OperationalDecisionSystemLocation, WalkingTheStepLandsWhereDeadReckoningSay
 {
     auto geo = flat_square();
 
-    AgentContainer<GenericAgent> agents{};
+    AgentGenerations agents{};
     const Point start{0.0, 0.0};
-    agents.emplace_back(make_agent(*geo, start, Vector{2.0, 0.0}));
+    agents.current().emplace_back(make_agent(*geo, start, Vector{2.0, 0.0}));
 
     NeighborhoodSearch<GenericAgent> neighborhood_search{2.2};
-    neighborhood_search.update(agents);
+    neighborhood_search.update(agents.current());
 
     OperationalDecisionSystem system{std::make_unique<ConstantVelocityModel>()};
     system.run(0.5, 0.0, neighborhood_search, *geo, agents);
 
     // velocity=2.0, dt=0.5 --> move x by 1.0
-    const auto& agent = agents.front();
+    const auto& agent = agents.current().front();
     EXPECT_NEAR(agent.location.xy().x(), start.x() + 1.0, 1e-9);
     EXPECT_NEAR(agent.location.xy().y(), start.y(), 1e-9);
     EXPECT_NEAR(agent.location.z(), 0.0, 1e-9);
@@ -88,34 +89,36 @@ TEST(OperationalDecisionSystemLocation, ItStaysOnTheSheetOverManySteps)
 {
     auto geo = flat_square();
 
-    AgentContainer<GenericAgent> agents{};
+    AgentGenerations agents{};
     const Point start{-5.0, -3.0};
     const Vector velocity{1.0, 0.5};
     const double dt = 0.1;
     const int steps = 20;
-    agents.emplace_back(make_agent(*geo, start, velocity));
+    agents.current().emplace_back(make_agent(*geo, start, velocity));
 
     NeighborhoodSearch<GenericAgent> neighborhood_search{2.2};
     OperationalDecisionSystem system{std::make_unique<ConstantVelocityModel>()};
 
     for(int step = 0; step < steps; ++step) {
-        neighborhood_search.update(agents);
+        neighborhood_search.update(agents.current());
         system.run(dt, 0.0, neighborhood_search, *geo, agents);
-        const auto& agent = agents.front();
+        const auto& agent = agents.current().front();
         EXPECT_NEAR(agent.location.z(), 0.0, 1e-9);
         EXPECT_EQ(agent.location.region(), 0u);
     }
     // After `steps` steps the agent advanced by velocity * dt * steps.
-    EXPECT_NEAR(agents.front().location.xy().x(), start.x() + velocity.x() * dt * steps, 1e-9);
-    EXPECT_NEAR(agents.front().location.xy().y(), start.y() + velocity.y() * dt * steps, 1e-9);
+    EXPECT_NEAR(
+        agents.current().front().location.xy().x(), start.x() + velocity.x() * dt * steps, 1e-9);
+    EXPECT_NEAR(
+        agents.current().front().location.xy().y(), start.y() + velocity.y() * dt * steps, 1e-9);
 }
 
 TEST(OperationalDecisionSystem, EveryStepStartsFromTheAgentsItIsGiven)
 {
-    // The system keeps the generation before as the buffer for the next one. Nothing of it
-    // may show through, whether agents came or left since.
+    // Also when agents came or left since the step before.
     auto geo = flat_square();
-    AgentContainer<GenericAgent> agents{};
+    AgentGenerations generations{};
+    auto& agents = generations.current();
     NeighborhoodSearch<GenericAgent> neighborhood_search{2.2};
     OperationalDecisionSystem system{std::make_unique<ConstantVelocityModel>()};
     const double dt = 0.5;
@@ -135,7 +138,7 @@ TEST(OperationalDecisionSystem, EveryStepStartsFromTheAgentsItIsGiven)
     };
     const auto step_and_check = [&] {
         neighborhood_search.update(agents);
-        system.run(dt, 0.0, neighborhood_search, *geo, agents);
+        system.run(dt, 0.0, neighborhood_search, *geo, generations);
         ASSERT_EQ(agents.size(), expected.size());
         for(std::size_t index = 0; index < expected.size(); ++index) {
             auto& [id, name, xy, velocity] = expected[index];
