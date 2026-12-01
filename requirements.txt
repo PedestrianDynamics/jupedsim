@@ -16,6 +16,12 @@ pytest~=9.1
 pandas~=2.2
 pedpy~=1.5
 plotly>=6
+# jupedsim[vv] (V+V notebooks)
+scipy~=1.18
+joblib~=1.6
+nbclient~=0.11
+nbformat~=5.11
+ipykernel~=7.4
 
 # ci deps
 jinja2~=3.1

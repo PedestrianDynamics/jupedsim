@@ -1,11 +1,9 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 import copy
-import importlib.util
 import json
 import logging
 import math
 import random
-import subprocess
-import sys
 import zlib
 from collections import defaultdict
 from typing import Any
@@ -31,34 +29,6 @@ from .population import (
 )
 
 logger = logging.getLogger(__name__)
-
-required_packages = [
-    ("jupedsim", "jupedsim"),
-    ("shapely", "shapely"),
-    ("numpy", "numpy"),
-    ("matplotlib", "matplotlib"),
-    ("pedpy", "pedpy"),
-    ("ezdxf", "ezdxf"),
-    ("plotly", "plotly"),
-    ("geopandas", "geopandas"),
-    ("typer", "typer"),
-    ("nbformat", "nbformat"),
-]
-
-
-def is_package_installed(import_name: str) -> bool:
-    """Check if packages is installed."""
-    return importlib.util.find_spec(import_name) is not None
-
-
-def install_if_missing(pip_name: str, import_name: str | None = None):
-    """Pip install missing packages."""
-    import_name = import_name or pip_name
-    if not is_package_installed(import_name):
-        logger.info(f"Installing {pip_name}...")
-        subprocess.check_call([sys.executable, "-m", "pip", "install", pip_name])
-    else:
-        logger.info(f"{pip_name} already installed.")
 
 
 def _first_set(global_params, names, default):
@@ -132,12 +102,20 @@ def create_agent_parameters(
         gcfm_params = {
             "position": position,
             "desired_speed": params.get("v0", 1.2),
-            "mass": getattr(global_params, "mass", 80.0) if global_params else 80.0,
+            "mass": getattr(global_params, "mass", 80.0)
+            if global_params
+            else 80.0,
             "tau": getattr(global_params, "tau", 0.5) if global_params else 0.5,
             "a_v": getattr(global_params, "a_v", 1.0) if global_params else 1.0,
-            "a_min": getattr(global_params, "a_min", 0.2) if global_params else 0.2,
-            "b_min": getattr(global_params, "b_min", 0.2) if global_params else 0.2,
-            "b_max": getattr(global_params, "b_max", 0.4) if global_params else 0.4,
+            "a_min": getattr(global_params, "a_min", 0.2)
+            if global_params
+            else 0.2,
+            "b_min": getattr(global_params, "b_min", 0.2)
+            if global_params
+            else 0.2,
+            "b_max": getattr(global_params, "b_max", 0.4)
+            if global_params
+            else 0.4,
         }
         if journey_id is not None:
             gcfm_params["journey_id"] = journey_id
@@ -145,25 +123,35 @@ def create_agent_parameters(
             gcfm_params["stage_id"] = stage_id
         gcfm_params.update(active_overrides(params, model_type))
         try:
-            return jps.GeneralizedCentrifugalForceModelAgentParameters(**gcfm_params)
+            return jps.GeneralizedCentrifugalForceModelAgentParameters(
+                **gcfm_params
+            )
         except TypeError as error:
             if "unexpected keyword argument" not in str(error):
                 raise
             for param_name in ("a_v", "a_min", "b_min", "b_max"):
                 gcfm_params.pop(param_name, None)
-            return jps.GeneralizedCentrifugalForceModelAgentParameters(**gcfm_params)
+            return jps.GeneralizedCentrifugalForceModelAgentParameters(
+                **gcfm_params
+            )
 
     elif model_type == "SocialForceModel":
         sfm_params = base_params.copy()
         sfm_params["desired_speed"] = params.get("v0", 0.8)
         sfm_params["reaction_time"] = (
-            getattr(global_params, "relaxation_time", 0.5) if global_params else 0.5
+            getattr(global_params, "relaxation_time", 0.5)
+            if global_params
+            else 0.5
         )
         sfm_params["agent_scale"] = (
-            getattr(global_params, "agent_strength", 2000) if global_params else 2000
+            getattr(global_params, "agent_strength", 2000)
+            if global_params
+            else 2000
         )
         sfm_params["force_distance"] = (
-            getattr(global_params, "agent_range", 0.08) if global_params else 0.08
+            getattr(global_params, "agent_range", 0.08)
+            if global_params
+            else 0.08
         )
         sfm_params["mass"] = (
             getattr(global_params, "mass", 80.0) if global_params else 80.0
@@ -229,7 +217,9 @@ def _get_max_agent_radius(params):
 
 def _effective_mean_radius(group):
     """The mean radius the sampler uses for a population group."""
-    if group.get("radius_distribution") == "gaussian" and group.get("radius_std"):
+    if group.get("radius_distribution") == "gaussian" and group.get(
+        "radius_std"
+    ):
         return max(0.1, min(1.0, group["radius"]))
     return group["radius"]
 
@@ -265,7 +255,9 @@ def _get_distribution_percentage(params):
     return max(1, min(100, percentage))
 
 
-def _speed_param(params: dict, canonical: str, legacy: str, default: Any) -> Any:
+def _speed_param(
+    params: dict, canonical: str, legacy: str, default: Any
+) -> Any:
     """Read a speed-family param preferring the canonical name (#73).
 
     An explicit JSON ``null`` counts as "not provided" for either
@@ -328,7 +320,9 @@ def _sample_agent_values_with_profiles(params, n_agents, rng):
         radii, v0s = _sample_flat_values(params, n_agents, rng)
         return radii, v0s, [None] * n_agents
     if len(groups) == 1:
-        radii, v0s = _sample_flat_values(_group_params(params, groups[0]), n_agents, rng)
+        radii, v0s = _sample_flat_values(
+            _group_params(params, groups[0]), n_agents, rng
+        )
         return radii, v0s, [groups[0].get("profile")] * n_agents
     counts = allocate_counts([g["share"] for g in groups], n_agents)
     labels = rng.permutation(np.repeat(np.arange(len(groups)), counts))
@@ -360,7 +354,9 @@ def sample_flow_arrival_with_profile(params, rng):
     """
     groups = params.get(GROUPS_KEY)
     if not groups or len(groups) < 2:
-        radii, v0s, profiles = _sample_agent_values_with_profiles(params, 1, rng)
+        radii, v0s, profiles = _sample_agent_values_with_profiles(
+            params, 1, rng
+        )
         return float(radii[0]), float(v0s[0]), profiles[0]
     u = rng.random_sample()
     cumulative = 0.0
@@ -393,16 +389,22 @@ def _sample_flat_values(params, n_agents, rng):
     raw_radius = params.get("radius", 0.2)
     raw_v0 = params.get("desired_speed", params.get("v0", 1.2))
 
-    if params.get("radius_distribution") == "gaussian" and params.get("radius_std"):
+    if params.get("radius_distribution") == "gaussian" and params.get(
+        "radius_std"
+    ):
         # Why: [0.1, 1.0] m matches the radius range the Web-Based JuPedSim
         # editor exposes; clamping the mean first preserves variance (see
         # docstring) instead of collapsing samples onto the clip ceiling.
         mean_radius = max(0.1, min(1.0, raw_radius))
-        radii = rng.normal(mean_radius, params["radius_std"], n_agents).clip(0.1, 1.0)
+        radii = rng.normal(mean_radius, params["radius_std"], n_agents).clip(
+            0.1, 1.0
+        )
     else:
         radii = np.full(n_agents, raw_radius)
 
-    v0_dist = params.get("desired_speed_distribution", params.get("v0_distribution"))
+    v0_dist = params.get(
+        "desired_speed_distribution", params.get("v0_distribution")
+    )
     v0_std = params.get("desired_speed_std", params.get("v0_std"))
     if v0_dist == "gaussian" and v0_std:
         # Why: [0.1, 5.0] m/s matches the editor's desired-speed range; mean
@@ -452,7 +454,10 @@ def _normalize_checkpoint_mode(
         normalized_waiting_time = float(waiting_time)
     except (TypeError, ValueError):
         normalized_waiting_time = 0.0
-    if not np.isfinite(normalized_waiting_time) or normalized_waiting_time < 0.0:
+    if (
+        not np.isfinite(normalized_waiting_time)
+        or normalized_waiting_time < 0.0
+    ):
         normalized_waiting_time = 0.0
 
     normalized_throughput = _normalize_bool(enable_throughput_throttling)
@@ -468,7 +473,11 @@ def _normalize_checkpoint_mode(
         normalized_waiting_time = 0.0
         normalized_throughput = False
 
-    return normalized_waiting_time, normalized_throughput, normalized_speed_factor
+    return (
+        normalized_waiting_time,
+        normalized_throughput,
+        normalized_speed_factor,
+    )
 
 
 def _normalize_variant_weights(
@@ -477,7 +486,9 @@ def _normalize_variant_weights(
     """Return non-negative variant weights and a strictly positive total."""
     weights: list[float] = []
     for variant_info in distribution_journeys:
-        raw_percentage = variant_info.get("variant_data", {}).get("percentage", 0.0)
+        raw_percentage = variant_info.get("variant_data", {}).get(
+            "percentage", 0.0
+        )
         try:
             weight = float(raw_percentage)
         except (TypeError, ValueError):
@@ -501,7 +512,9 @@ def _spawn_area_polygons(geometry):
     if geometry.geom_type == "Polygon":
         return [geometry]
     if geometry.geom_type == "MultiPolygon":
-        return [poly for poly in getattr(geometry, "geoms", []) if not poly.is_empty]
+        return [
+            poly for poly in getattr(geometry, "geoms", []) if not poly.is_empty
+        ]
     if geometry.geom_type == "GeometryCollection":
         polygons = []
         for geom in getattr(geometry, "geoms", []):
@@ -624,7 +637,9 @@ def _place_by_number(spawn_area, params, requested_count, seed):
 
 def _require_static_capacity(dist_id, spawn_area, params, requested_count):
     """Reject a static start area whose request exceeds the packing estimate."""
-    max_capacity = _estimate_max_capacity(spawn_area, _get_max_agent_radius(params))
+    max_capacity = _estimate_max_capacity(
+        spawn_area, _get_max_agent_radius(params)
+    )
     if requested_count <= max_capacity:
         return
     raise ValueError(
@@ -696,7 +711,9 @@ def dry_run_static_placement(
     # scenario data does not gain derived state.
     area_view: dict = {
         "population_profiles": data.get("population_profiles"),
-        "distributions": {dist_id: copy.deepcopy(data["distributions"][dist_id])},
+        "distributions": {
+            dist_id: copy.deepcopy(data["distributions"][dist_id])
+        },
     }
     validate_population(area_view)
     attach_population_groups(area_view)
@@ -711,7 +728,9 @@ def dry_run_static_placement(
     else:
         holes = [Polygon(interior) for interior in walkable_polygon.interiors]
         obstacles_union = unary_union(holes) if holes else None
-        spawn_area = _fallback_spawn_area(polygon, walkable_polygon, obstacles_union)
+        spawn_area = _fallback_spawn_area(
+            polygon, walkable_polygon, obstacles_union
+        )
         placement_seed = seed + fallback_placement_index(data, dist_id)
     if spawn_area.is_empty:
         return []
@@ -755,8 +774,12 @@ def _pick_initial_stage_target(
     # 80% of the agent radius, and at least reach_penetration. The largest
     # of the three wins via max(), keeping sampled targets a small step
     # inside the polygon edge.
-    target_clearance = max(0.05, float(agent_radius) * 0.8, float(reach_penetration))
-    return _random_point_in_polygon(polygon, rng, min_clearance=target_clearance)
+    target_clearance = max(
+        0.05, float(agent_radius) * 0.8, float(reach_penetration)
+    )
+    return _random_point_in_polygon(
+        polygon, rng, min_clearance=target_clearance
+    )
 
 
 def build_agent_path_state(
@@ -827,7 +850,9 @@ def build_agent_path_state(
         return None
 
     path_choices: dict[str, list[tuple[str, float]]] = {}
-    routing_for_journey = waypoint_routing if isinstance(waypoint_routing, dict) else {}
+    routing_for_journey = (
+        waypoint_routing if isinstance(waypoint_routing, dict) else {}
+    )
     for origin, targets in outgoing.items():
         configured = routing_for_journey.get(origin, {}).get("destinations", [])
 
@@ -913,7 +938,9 @@ def build_agent_path_state(
                 info.get("enable_throughput_throttling", False)
             ),
             "max_throughput": float(info.get("max_throughput", 1.0)),
-            "speed_factor": _normalize_speed_factor(info.get("speed_factor", 1.0)),
+            "speed_factor": _normalize_speed_factor(
+                info.get("speed_factor", 1.0)
+            ),
         }
 
     base_seed = int(seed) + int(agent_id) * 9973
@@ -950,7 +977,9 @@ def initialize_simulation_from_json(
     seed: int = 42,
     model_type: str = "CollisionFreeSpeedModel",
     global_parameters=None,
-) -> tuple[dict[str, Any], list[tuple[float, float]], dict[int, float], dict[str, Any]]:
+) -> tuple[
+    dict[str, Any], list[tuple[float, float]], dict[int, float], dict[str, Any]
+]:
     """
     Initialize a JuPedSim simulation from a JSON configuration with fallback logic.
     """
@@ -987,8 +1016,15 @@ def initialize_simulation_from_json(
     if needs_fallback:
         logger.info(f"Using fallback logic: {', '.join(fallback_reasons)}")
 
-        result_data, positions, agent_radii, spawning_info = _initialize_with_fallback(
-            simulation, data, walkable_area, seed, model_type, global_parameters
+        result_data, positions, agent_radii, spawning_info = (
+            _initialize_with_fallback(
+                simulation,
+                data,
+                walkable_area,
+                seed,
+                model_type,
+                global_parameters,
+            )
         )
         # Return empty spawning_info for fallback
         return result_data, positions, agent_radii, spawning_info
@@ -996,7 +1032,12 @@ def initialize_simulation_from_json(
         # Use original logic for complete configurations
         result_data, positions, agent_radii, spawning_info = (
             _initialize_complete_config(
-                simulation, data, walkable_area, seed, model_type, global_parameters
+                simulation,
+                data,
+                walkable_area,
+                seed,
+                model_type,
+                global_parameters,
             )
         )
         return result_data, positions, agent_radii, spawning_info
@@ -1009,9 +1050,13 @@ def _initialize_complete_config(
     seed: int,
     model_type: str,
     global_parameters=None,
-) -> tuple[dict[str, Any], list[tuple[float, float]], dict[int, float], dict[str, Any]]:
+) -> tuple[
+    dict[str, Any], list[tuple[float, float]], dict[int, float], dict[str, Any]
+]:
     """Original initialization logic for complete configurations"""
-    stage_map, direct_steering_info = _add_stages(simulation, data, walkable_area)
+    stage_map, direct_steering_info = _add_stages(
+        simulation, data, walkable_area
+    )
     dist_geom, dist_params = _process_distributions(data)
     # Journey Definition v2 (issue #376) is now the only journey path.
     # The legacy waypoint-routing builder was removed in phase 5d.
@@ -1130,7 +1175,9 @@ def _initialize_with_fallback(
     seed: int,
     model_type: str,
     global_parameters=None,
-) -> tuple[dict[str, Any], list[tuple[float, float]], dict[int, float], dict[str, Any]]:
+) -> tuple[
+    dict[str, Any], list[tuple[float, float]], dict[int, float], dict[str, Any]
+]:
     """Fallback initialization logic"""
     import numpy as np
     from shapely.geometry import Polygon
@@ -1156,7 +1203,9 @@ def _initialize_with_fallback(
                         continue
 
                 if isinstance(params, dict):
-                    default_agent_radius = params.get("radius", default_agent_radius)
+                    default_agent_radius = params.get(
+                        "radius", default_agent_radius
+                    )
                     default_v0 = float(
                         _speed_param(params, "desired_speed", "v0", default_v0)
                     )
@@ -1174,7 +1223,9 @@ def _initialize_with_fallback(
         default_agent_radius = getattr(
             global_parameters, "radius", default_agent_radius
         )
-        default_n_agents = getattr(global_parameters, "number", default_n_agents)
+        default_n_agents = getattr(
+            global_parameters, "number", default_n_agents
+        )
 
     logger.info(
         f"Using default parameters: v0={default_v0}, radius={default_agent_radius}, n_agents={default_n_agents}"
@@ -1216,7 +1267,9 @@ def _initialize_with_fallback(
                     "speed_factor": 1.0,
                     "ds_stage_id": ds_stage,
                     "enable_throughput_throttling": enable_throttling,
-                    "max_throughput": float(exit_data.get("max_throughput", 0.0)),
+                    "max_throughput": float(
+                        exit_data.get("max_throughput", 0.0)
+                    ),
                     "stage_type": "exit",
                 }
 
@@ -1225,7 +1278,9 @@ def _initialize_with_fallback(
 
     # Preserve checkpoint direct-steering metadata even in fallback mode so
     # runtime zone speed factors can still be applied without explicit journeys.
-    checkpoint_data = data.get("checkpoints", {}) or data.get("waiting_polygons", {})
+    checkpoint_data = data.get("checkpoints", {}) or data.get(
+        "waiting_polygons", {}
+    )
     for cp_id, cp_data in checkpoint_data.items():
         coordinates = cp_data.get("coordinates", [])
         if not coordinates:
@@ -1234,10 +1289,12 @@ def _initialize_with_fallback(
             checkpoint_polygon = Polygon(coordinates)
         except Exception:
             continue
-        waiting_time, enable_throttling, speed_factor = _normalize_checkpoint_mode(
-            cp_data.get("waiting_time", 0),
-            cp_data.get("enable_throughput_throttling", False),
-            cp_data.get("speed_factor", 1.0),
+        waiting_time, enable_throttling, speed_factor = (
+            _normalize_checkpoint_mode(
+                cp_data.get("waiting_time", 0),
+                cp_data.get("enable_throughput_throttling", False),
+                cp_data.get("speed_factor", 1.0),
+            )
         )
         direct_steering_info[cp_id] = {
             "polygon": checkpoint_polygon,
@@ -1266,7 +1323,9 @@ def _initialize_with_fallback(
             "waiting_time": 0.0,
             "waiting_time_distribution": "constant",
             "waiting_time_std": 0.0,
-            "speed_factor": _normalize_speed_factor(zone_data.get("speed_factor", 1.0)),
+            "speed_factor": _normalize_speed_factor(
+                zone_data.get("speed_factor", 1.0)
+            ),
             "enable_throughput_throttling": False,
             "max_throughput": 0.0,
             "stage_type": "zone",
@@ -1304,14 +1363,18 @@ def _initialize_with_fallback(
                         "number": params.get("number", default_n_agents),
                         "radius": params.get("radius", default_agent_radius),
                         # Canonical desired_speed* first; legacy v0* fallback (#73).
-                        "v0": _speed_param(params, "desired_speed", "v0", default_v0),
+                        "v0": _speed_param(
+                            params, "desired_speed", "v0", default_v0
+                        ),
                         "distribution_mode": params.get(
                             "distribution_mode", "by_number"
                         ),
                         "percentage": params.get("percentage", None),
                         OVERRIDES_KEY: params.get(OVERRIDES_KEY),
                         GROUPS_KEY: params.get(GROUPS_KEY),
-                        "use_flow_spawning": params.get("use_flow_spawning", False),
+                        "use_flow_spawning": params.get(
+                            "use_flow_spawning", False
+                        ),
                         "flow_start_time": params.get("flow_start_time", 0),
                         "flow_end_time": params.get("flow_end_time", 10),
                         "strict_spawning": params.get("strict_spawning", False),
@@ -1319,9 +1382,15 @@ def _initialize_with_fallback(
                         "premovement_distribution": params.get(
                             "premovement_distribution", "gamma"
                         ),
-                        "premovement_param_a": params.get("premovement_param_a", None),
-                        "premovement_param_b": params.get("premovement_param_b", None),
-                        "premovement_seed": params.get("premovement_seed", None),
+                        "premovement_param_a": params.get(
+                            "premovement_param_a", None
+                        ),
+                        "premovement_param_b": params.get(
+                            "premovement_param_b", None
+                        ),
+                        "premovement_seed": params.get(
+                            "premovement_seed", None
+                        ),
                         "radius_distribution": params.get(
                             "radius_distribution", "constant"
                         ),
@@ -1343,7 +1412,9 @@ def _initialize_with_fallback(
                     logger.info(f"Distribution {dist_id}: {dist_params}")
     # Fallback: use walkable area if no valid distributions
     if not distributions:
-        logger.info("No valid distributions found; using walkable area as fallback")
+        logger.info(
+            "No valid distributions found; using walkable area as fallback"
+        )
         distributions = [walkable_area.polygon]
         distribution_ids = ["walkable-area-fallback"]
         distribution_params = [
@@ -1396,9 +1467,13 @@ def _initialize_with_fallback(
         zip(distributions, distribution_params, strict=False)
     ):
         # Stable identifier for user-facing log/error messages.
-        dist_id = distribution_ids[i] if i < len(distribution_ids) else f"index-{i}"
+        dist_id = (
+            distribution_ids[i] if i < len(distribution_ids) else f"index-{i}"
+        )
         use_flow_spawning = dist_params.get("use_flow_spawning", False)
-        dist_mode, requested_n_agents = _get_distribution_mode_and_count(dist_params)
+        dist_mode, requested_n_agents = _get_distribution_mode_and_count(
+            dist_params
+        )
 
         if dist_mode == "by_number" and requested_n_agents <= 0:
             continue
@@ -1501,7 +1576,9 @@ def _initialize_with_fallback(
     for spawn_data in immediate_spawn_distributions:
         try:
             max_radius = _get_max_agent_radius(spawn_data["params"])
-            max_capacity = _estimate_max_capacity(spawn_data["area"], max_radius)
+            max_capacity = _estimate_max_capacity(
+                spawn_data["area"], max_radius
+            )
             dist_mode, requested_count = _get_distribution_mode_and_count(
                 spawn_data["params"]
             )
@@ -1509,7 +1586,10 @@ def _initialize_with_fallback(
                 percentage = _get_distribution_percentage(spawn_data["params"])
                 requested_count = max(1, int(max_capacity * percentage / 100))
             _require_static_capacity(
-                spawn_data["dist_id"], spawn_data["area"], spawn_data["params"], requested_count
+                spawn_data["dist_id"],
+                spawn_data["area"],
+                spawn_data["params"],
+                requested_count,
             )
             positions = _place_by_number(
                 spawn_data["area"],
@@ -1541,7 +1621,9 @@ def _initialize_with_fallback(
                 create_premovement_distribution,
             )
 
-            dist_type = spawn_data["params"].get("premovement_distribution", "gamma")
+            dist_type = spawn_data["params"].get(
+                "premovement_distribution", "gamma"
+            )
             param_a = spawn_data["params"].get("premovement_param_a")
             param_b = spawn_data["params"].get("premovement_param_b")
             premovement_seed = spawn_data["params"].get("premovement_seed")
@@ -1573,8 +1655,10 @@ def _initialize_with_fallback(
             )
         # Sample per-agent radius and v0
         rng = np.random.RandomState(seed + spawn_data["index"])
-        sampled_radii, sampled_v0s, sampled_profiles = _sample_agent_values_with_profiles(
-            spawn_data["params"], len(positions), rng
+        sampled_radii, sampled_v0s, sampled_profiles = (
+            _sample_agent_values_with_profiles(
+                spawn_data["params"], len(positions), rng
+            )
         )
 
         # Build stage configs for DS navigation (only needed if throttled exits exist)
@@ -1588,7 +1672,9 @@ def _initialize_with_fallback(
                     "waiting_time_distribution": info.get(
                         "waiting_time_distribution", "constant"
                     ),
-                    "waiting_time_std": float(info.get("waiting_time_std", 1.0)),
+                    "waiting_time_std": float(
+                        info.get("waiting_time_std", 1.0)
+                    ),
                     "enable_throughput_throttling": bool(
                         info.get("enable_throughput_throttling", False)
                     ),
@@ -1608,12 +1694,15 @@ def _initialize_with_fallback(
         ordered_checkpoint_ids = [
             cp_id
             for cp_id, cfg in stage_configs.items()
-            if cfg.get("stage_type") == "checkpoint" and _checkpoint_carries_behavior(cfg)
+            if cfg.get("stage_type") == "checkpoint"
+            and _checkpoint_carries_behavior(cfg)
         ]
 
         # Add agents with nearest exit assignment — all on global DS journey
         for idx, pos in enumerate(positions):
-            nearest_exit_id = _find_nearest_exit(pos, exit_geometries=exit_geometries)
+            nearest_exit_id = _find_nearest_exit(
+                pos, exit_geometries=exit_geometries
+            )
             path_choices, first_target_stage = _build_fallback_checkpoint_chain(
                 ordered_checkpoint_ids, nearest_exit_id
             )
@@ -1758,7 +1847,9 @@ def _find_nearest_exit(
         if not preferred_stage_ids:
             preferred_stage_ids = list(stage_map.values())[: len(exits)]
 
-        for stage_id, exit_geom in zip(preferred_stage_ids, exits, strict=False):
+        for stage_id, exit_geom in zip(
+            preferred_stage_ids, exits, strict=False
+        ):
             if stage_id == -1:
                 continue
             distance = point.distance(exit_geom)
@@ -1797,13 +1888,19 @@ def _clip_exit_to_walkable(exit_polygon, walkable_polygon):
     if geom_type in ("Polygon", "MultiPolygon"):
         polygon_like = clipped
     elif geom_type == "GeometryCollection":
-        polys = [g for g in clipped.geoms if g.geom_type in ("Polygon", "MultiPolygon")]
+        polys = [
+            g
+            for g in clipped.geoms
+            if g.geom_type in ("Polygon", "MultiPolygon")
+        ]
         if not polys:
             raise ValueError(
                 "Exit polygon overlaps the walkable area only along an edge "
                 "(zero-area absorbing region)"
             )
-        polygon_like = polys[0] if len(polys) == 1 else max(polys, key=lambda g: g.area)
+        polygon_like = (
+            polys[0] if len(polys) == 1 else max(polys, key=lambda g: g.area)
+        )
     else:
         raise ValueError(f"Unexpected clipped geometry type: {geom_type}")
 
@@ -1859,15 +1956,19 @@ def _add_stages(
     direct_steering_info = {}
 
     # Parse checkpoints (with backward compat for waiting_polygons key)
-    checkpoint_data = data.get("checkpoints", {}) or data.get("waiting_polygons", {})
+    checkpoint_data = data.get("checkpoints", {}) or data.get(
+        "waiting_polygons", {}
+    )
     for cp_id, cp_data in checkpoint_data.items():
         coordinates = cp_data.get("coordinates", [])
         if not coordinates:
             continue
-        waiting_time, enable_throttling, speed_factor = _normalize_checkpoint_mode(
-            cp_data.get("waiting_time", 0),
-            cp_data.get("enable_throughput_throttling", False),
-            cp_data.get("speed_factor", 1.0),
+        waiting_time, enable_throttling, speed_factor = (
+            _normalize_checkpoint_mode(
+                cp_data.get("waiting_time", 0),
+                cp_data.get("enable_throughput_throttling", False),
+                cp_data.get("speed_factor", 1.0),
+            )
         )
         from shapely.geometry import Polygon as ShapelyPolygon
 
@@ -1902,7 +2003,9 @@ def _add_stages(
             "waiting_time": 0.0,
             "waiting_time_distribution": "constant",
             "waiting_time_std": 0.0,
-            "speed_factor": _normalize_speed_factor(zone_data.get("speed_factor", 1.0)),
+            "speed_factor": _normalize_speed_factor(
+                zone_data.get("speed_factor", 1.0)
+            ),
             "enable_throughput_throttling": False,
             "max_throughput": 0.0,
             "stage_type": "zone",
@@ -1983,14 +2086,21 @@ def _process_distributions(
             "flow_end_time": params.get("flow_end_time", 10),
             "strict_spawning": params.get("strict_spawning", False),
             "use_premovement": params.get("use_premovement", False),
-            "premovement_distribution": params.get("premovement_distribution", "gamma"),
+            "premovement_distribution": params.get(
+                "premovement_distribution", "gamma"
+            ),
             "premovement_param_a": params.get("premovement_param_a", None),
             "premovement_param_b": params.get("premovement_param_b", None),
             "premovement_seed": params.get("premovement_seed", None),
-            "radius_distribution": params.get("radius_distribution", "constant"),
+            "radius_distribution": params.get(
+                "radius_distribution", "constant"
+            ),
             "radius_std": params.get("radius_std", None),
             "v0_distribution": _speed_param(
-                params, "desired_speed_distribution", "v0_distribution", "constant"
+                params,
+                "desired_speed_distribution",
+                "v0_distribution",
+                "constant",
             ),
             "v0_std": _speed_param(params, "desired_speed_std", "v0_std", None),
             "distribution_mode": params.get("distribution_mode", "by_number"),
@@ -2000,7 +2110,9 @@ def _process_distributions(
         }
 
         logger.debug(f"Distribution {dist_id} RAW params from JSON: {params}")
-        logger.debug(f"Distribution {dist_id} processed params: {dist_params[dist_id]}")
+        logger.debug(
+            f"Distribution {dist_id} processed params: {dist_params[dist_id]}"
+        )
     return dist_geom, dist_params
 
 
@@ -2011,7 +2123,6 @@ def _is_routing_split_node(stage_key: Any) -> bool:
         or stage_key.startswith("jps-waypoints_")
         or stage_key.startswith("jps-waiting_polygons_")
     )
-
 
 
 def _create_journeys_v2(
@@ -2058,7 +2169,9 @@ def _create_journeys_v2(
             "variant_name": f"v2_{j['id']}",
         }
 
-    journeys_per_distribution: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    journeys_per_distribution: dict[str, list[dict[str, Any]]] = defaultdict(
+        list
+    )
     for dist_key, dist_data in (data.get("distributions") or {}).items():
         weights = dist_data.get("journey_weights") or []
         total = sum(float(w.get("weight", 0)) for w in weights)
@@ -2077,7 +2190,9 @@ def _create_journeys_v2(
             # through the journey's first stage instead of skipping it.
             variant_copy = dict(base)
             variant_copy["stages"] = [dist_key] + list(base["actual_stages"])
-            variant_copy["percentage"] = (float(w.get("weight", 0)) / total) * 100.0
+            variant_copy["percentage"] = (
+                float(w.get("weight", 0)) / total
+            ) * 100.0
             journeys_per_distribution[dist_key].append(
                 {
                     "original_journey_id": w.get("journey_id"),
@@ -2163,7 +2278,9 @@ def _add_agents(
             dist_area = shapely.intersection(polygon_obj, walkable_area.polygon)
 
             if dist_area.is_empty:
-                logger.warning(f"Distribution {dist_key} is outside walkable area")
+                logger.warning(
+                    f"Distribution {dist_key} is outside walkable area"
+                )
                 continue
 
             # dist_key already matches journey mapping keys (e.g. jps-distributions_0).
@@ -2262,16 +2379,22 @@ def _add_agents(
         try:
             params = spawn_data["params"]
             max_radius = _get_max_agent_radius(spawn_data["params"])
-            max_capacity = _estimate_max_capacity(spawn_data["area"], max_radius)
+            max_capacity = _estimate_max_capacity(
+                spawn_data["area"], max_radius
+            )
             dist_mode, requested_count = _get_distribution_mode_and_count(
                 spawn_data["params"]
             )
             if dist_mode == "by_percentage":
                 percentage = _get_distribution_percentage(spawn_data["params"])
                 requested_count = max(1, int(max_capacity * percentage / 100))
-            _require_static_capacity(dist_key, spawn_data["area"], params, requested_count)
+            _require_static_capacity(
+                dist_key, spawn_data["area"], params, requested_count
+            )
             # Preserve legacy deterministic placement for single-region start areas.
-            positions = _place_by_number(spawn_data["area"], params, requested_count, seed)
+            positions = _place_by_number(
+                spawn_data["area"], params, requested_count, seed
+            )
 
             all_positions.extend(positions)
 
@@ -2320,7 +2443,9 @@ def _add_agents(
                     f"Mean: {agent_premovement_times.mean():.2f}s"
                 )
             # Sample per-agent radius and v0
-            rng = np.random.RandomState(seed + zlib.crc32(dist_key.encode()) % (2**31))
+            rng = np.random.RandomState(
+                seed + zlib.crc32(dist_key.encode()) % (2**31)
+            )
             sampled_radii, sampled_v0s, sampled_profiles = (
                 _sample_agent_values_with_profiles(params, len(positions), rng)
             )
@@ -2363,8 +2488,12 @@ def _add_agents(
                         f"(weight={variant_weight}, total={total_weight})"
                     )
                 # Verify we're using all agents
-                total_assigned = sum(assignment[1] for assignment in agent_assignments)
-                logger.info(f"Total agents assigned: {total_assigned}/{len(positions)}")
+                total_assigned = sum(
+                    assignment[1] for assignment in agent_assignments
+                )
+                logger.info(
+                    f"Total agents assigned: {total_assigned}/{len(positions)}"
+                )
 
                 agent_index = 0
                 for variant_info, variant_agents in agent_assignments:
@@ -2414,7 +2543,9 @@ def _add_agents(
                                     params={
                                         "v0": actual_v0,
                                         "radius": agent_radius,
-                                        OVERRIDES_KEY: params.get(OVERRIDES_KEY),
+                                        OVERRIDES_KEY: params.get(
+                                            OVERRIDES_KEY
+                                        ),
                                     },
                                     global_params=global_parameters,
                                     journey_id=agent_journey_id,
@@ -2423,7 +2554,9 @@ def _add_agents(
 
                                 agent_id = simulation.add_agent(agent_params)
                                 agent_radii[agent_id] = agent_radius
-                                agent_profiles[agent_id] = sampled_profiles[agent_index]
+                                agent_profiles[agent_id] = sampled_profiles[
+                                    agent_index
+                                ]
                                 # journey_key is the original v2 journey id even
                                 # when direct steering overrides the compiled
                                 # journey object below — record the intended one.
@@ -2479,11 +2612,15 @@ def _add_agents(
                         "waiting_time_distribution": info.get(
                             "waiting_time_distribution", "constant"
                         ),
-                        "waiting_time_std": float(info.get("waiting_time_std", 1.0)),
+                        "waiting_time_std": float(
+                            info.get("waiting_time_std", 1.0)
+                        ),
                         "enable_throughput_throttling": bool(
                             info.get("enable_throughput_throttling", False)
                         ),
-                        "max_throughput": float(info.get("max_throughput", 1.0)),
+                        "max_throughput": float(
+                            info.get("max_throughput", 1.0)
+                        ),
                         "speed_factor": max(0.0, min(sf, 1.0)),
                     }
 
@@ -2552,7 +2689,9 @@ def _add_agents(
                     # Store premovement time if enabled
                     if use_premovement and agent_premovement_times is not None:
                         premovement_times[agent_id] = {
-                            "premovement_time": float(agent_premovement_times[idx]),
+                            "premovement_time": float(
+                                agent_premovement_times[idx]
+                            ),
                             "position": pos,
                             "desired_speed": agent_v0,
                             "activated": False,

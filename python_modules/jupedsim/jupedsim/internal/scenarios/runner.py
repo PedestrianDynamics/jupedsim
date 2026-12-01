@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 """High-level helpers for loading and running JuPedSim web-UI scenario JSON files.
 
 A thin scenario layer on top of the simulation primitives in
@@ -13,7 +14,7 @@ Usage::
 
     from scenarios import load_scenario, run_scenario
 
-    scenario = load_scenario("scenario.zip")
+    scenario = load_scenario("scenario.json")
     print(scenario.summary())
 
     result = run_scenario(scenario)
@@ -80,7 +81,7 @@ from .simulation_init import (
 # responsive, short runs play every frame.
 _TARGET_ANIMATION_FRAMES = 100
 
-logger = logging.getLogger("jupedsim_scenarios")
+logger = logging.getLogger("jupedsim.internal.scenarios")
 
 # While set, precedence warnings are collected into this dict (settings key
 # -> message) instead of logged, so a sweep can report them once per run.
@@ -103,7 +104,9 @@ def _defer_precedence_warnings():
 def _check_override_map(overrides: Any) -> None:
     """Type-check a ``set_agent_params`` override map: numbers or ``None``."""
     if not isinstance(overrides, dict):
-        raise AgentParameterError(f"{OVERRIDES_KEY} must map model names to fields")
+        raise AgentParameterError(
+            f"{OVERRIDES_KEY} must map model names to fields"
+        )
     for model, fields in overrides.items():
         if not isinstance(fields, dict):
             raise AgentParameterError(
@@ -126,13 +129,16 @@ def _merge_override_map(params: dict[str, Any], overrides: dict) -> None:
                 target.pop(name, None)
             else:
                 # Plain Python numbers keep the scenario JSON-serializable.
-                target[name] = value.item() if isinstance(value, np.generic) else value
+                target[name] = (
+                    value.item() if isinstance(value, np.generic) else value
+                )
         if not target:
             del merged[model]
     if merged:
         params[OVERRIDES_KEY] = merged
     else:
         params.pop(OVERRIDES_KEY, None)
+
 
 # ---------------------------------------------------------------------------
 # Model factory
@@ -155,36 +161,53 @@ _MODEL_BUILDERS = {
         velocity_uncertainty_x=p.get("wd_velocity_uncertainty_x", 0.2),
         velocity_uncertainty_y=p.get("wd_velocity_uncertainty_y", 0.2),
     ),
-      "AnticipationVelocityModel": lambda _: jps.AnticipationVelocityModel(
-        #strength_neighbor_repulsion=p.get("strength_neighbor_repulsion", 2.6),
-        #range_neighbor_repulsion=p.get("range_neighbor_repulsion", 0.1),
-        #anticipation_time=p.get("anticipation_time", 1.0)
+    "AnticipationVelocityModel": lambda _: jps.AnticipationVelocityModel(
+        # strength_neighbor_repulsion=p.get("strength_neighbor_repulsion", 2.6),
+        # range_neighbor_repulsion=p.get("range_neighbor_repulsion", 0.1),
+        # anticipation_time=p.get("anticipation_time", 1.0)
     ),
-    "GeneralizedCentrifugalForceModel": lambda p: jps.GeneralizedCentrifugalForceModel(
-        strength_neighbor_repulsion=p.get("gcfm_strength_neighbor_repulsion", 0.3),
-        strength_geometry_repulsion=p.get("gcfm_strength_geometry_repulsion", 0.2),
-        max_neighbor_interaction_distance=p.get("gcfm_max_neighbor_interaction_distance", 2.0),
-        max_geometry_interaction_distance=p.get("gcfm_max_geometry_interaction_distance", 2.0),
-        max_neighbor_repulsion_force=p.get("gcfm_max_neighbor_repulsion_force", 9.0),
-        max_geometry_repulsion_force=p.get("gcfm_max_geometry_repulsion_force", 3.0),
+    "GeneralizedCentrifugalForceModel": lambda p: (
+        jps.GeneralizedCentrifugalForceModel(
+            strength_neighbor_repulsion=p.get(
+                "gcfm_strength_neighbor_repulsion", 0.3
+            ),
+            strength_geometry_repulsion=p.get(
+                "gcfm_strength_geometry_repulsion", 0.2
+            ),
+            max_neighbor_interaction_distance=p.get(
+                "gcfm_max_neighbor_interaction_distance", 2.0
+            ),
+            max_geometry_interaction_distance=p.get(
+                "gcfm_max_geometry_interaction_distance", 2.0
+            ),
+            max_neighbor_repulsion_force=p.get(
+                "gcfm_max_neighbor_repulsion_force", 9.0
+            ),
+            max_geometry_repulsion_force=p.get(
+                "gcfm_max_geometry_repulsion_force", 3.0
+            ),
+        )
     ),
     "SocialForceModel": lambda p: jps.SocialForceModel(
         body_force=p.get("sfm_body_force", 120000),
         friction=p.get("sfm_friction", 240000),
     ),
-
 }
+
 
 def _build_model(model_type: str, sim_params: dict):
     builder = _MODEL_BUILDERS.get(model_type)
     if builder is None:
-        raise ValueError(f"Unknown model type: {model_type}. Available: {list(_MODEL_BUILDERS)}")
+        raise ValueError(
+            f"Unknown model type: {model_type}. Available: {list(_MODEL_BUILDERS)}"
+        )
     return builder(sim_params)
 
 
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
 
 def _stable_flow_rng_offset(flow_dist: dict, fallback_index: int) -> int:
     """Stable per-source seed offset for flow-spawn parameter sampling.
@@ -222,7 +245,9 @@ def _normalize_flow_schedule_entry(entry: dict) -> dict:
             f"Invalid flow window [{start_time}, {end_time}] - end_time must be greater than start_time."
         )
     if number <= 0:
-        raise ValueError(f"Flow schedule numbers must be positive integers, got {number!r}")
+        raise ValueError(
+            f"Flow schedule numbers must be positive integers, got {number!r}"
+        )
 
     return {
         "flow_start_time": start_time,
@@ -235,8 +260,12 @@ def _normalized_flow_schedule(params: dict) -> list[dict]:
     raw_schedule = params.get("flow_schedule", [])
     if not raw_schedule:
         return []
-    normalized = [_normalize_flow_schedule_entry(entry) for entry in raw_schedule]
-    normalized.sort(key=lambda entry: (entry["flow_start_time"], entry["flow_end_time"]))
+    normalized = [
+        _normalize_flow_schedule_entry(entry) for entry in raw_schedule
+    ]
+    normalized.sort(
+        key=lambda entry: (entry["flow_start_time"], entry["flow_end_time"])
+    )
     return normalized
 
 
@@ -272,7 +301,9 @@ def _scaled_count(value: Any, factor: float) -> int:
     return max(1, int(round(int(value) * factor)))
 
 
-_CAPACITY_HINT = " Hint: switch to mode='flow' or enlarge the start area in the app."
+_CAPACITY_HINT = (
+    " Hint: switch to mode='flow' or enlarge the start area in the app."
+)
 _PLACED_COUNT_RE = re.compile(r"[Oo]nly (\d+) (?:of \d+|positions)")
 
 
@@ -305,11 +336,7 @@ def _ensure_in_half_open_range(
 ) -> float:
     """Validate ``lo < value <= hi``. Used for physical caps (radius, speed)."""
     suffix = f" {unit}" if unit else ""
-    if (
-        not isinstance(value, (int, float))
-        or value <= lo
-        or value > hi
-    ):
+    if not isinstance(value, (int, float)) or value <= lo or value > hi:
         raise ValueError(
             f"{name} must be in ({lo}, {hi}]{suffix}, got {value!r}"
         )
@@ -394,33 +421,64 @@ def _reject_unknown_kwargs(
 # set is the union of parameters consumed by any model in
 # ``_MODEL_BUILDERS``; cross-model keys are allowed so callers can set
 # params before choosing the model.
-_AGENT_PARAM_KEYS = frozenset({
-    "radius", "radius_distribution", "radius_std",
-    "desired_speed", "desired_speed_std", "desired_speed_distribution",
-    "v0", "v0_std", "v0_distribution",
-    "use_flow_spawning", "flow_start_time", "flow_end_time",
-    "distribution_mode", "number", OVERRIDES_KEY,
-})
-_MODEL_PARAM_KEYS = frozenset({
-    "strength_neighbor_repulsion", "range_neighbor_repulsion", "time_gap",
-    "gcfm_strength_neighbor_repulsion", "gcfm_strength_geometry_repulsion",
-    "gcfm_max_neighbor_interaction_distance",
-    "gcfm_max_geometry_interaction_distance",
-    "gcfm_max_neighbor_repulsion_force", "gcfm_max_geometry_repulsion_force",
-    "sfm_body_force", "sfm_friction",
-    "anticipation_time", "reaction_time",
-    "avm_time_gap", "avm_strength_neighbor_repulsion",
-    "avm_range_neighbor_repulsion", "avm_wall_buffer_distance",
-    "csm_time_gap",
-    "v2_strength_geometry_repulsion", "v2_range_geometry_repulsion",
-    "v3_time_gap", "v3_strength_neighbor_repulsion",
-    "v3_range_neighbor_repulsion", "v3_strength_geometry_repulsion",
-    "v3_range_geometry_repulsion", "v3_range_x_scale", "v3_range_y_scale",
-    "v3_theta_max_upper_bound", "v3_agent_buffer",
-    "wd_time_horizon", "wd_step_size", "wd_sigma",
-    "wd_time_uncertainty", "wd_velocity_uncertainty_x",
-    "wd_velocity_uncertainty_y",
-})
+_AGENT_PARAM_KEYS = frozenset(
+    {
+        "radius",
+        "radius_distribution",
+        "radius_std",
+        "desired_speed",
+        "desired_speed_std",
+        "desired_speed_distribution",
+        "v0",
+        "v0_std",
+        "v0_distribution",
+        "use_flow_spawning",
+        "flow_start_time",
+        "flow_end_time",
+        "distribution_mode",
+        "number",
+        OVERRIDES_KEY,
+    }
+)
+_MODEL_PARAM_KEYS = frozenset(
+    {
+        "strength_neighbor_repulsion",
+        "range_neighbor_repulsion",
+        "time_gap",
+        "gcfm_strength_neighbor_repulsion",
+        "gcfm_strength_geometry_repulsion",
+        "gcfm_max_neighbor_interaction_distance",
+        "gcfm_max_geometry_interaction_distance",
+        "gcfm_max_neighbor_repulsion_force",
+        "gcfm_max_geometry_repulsion_force",
+        "sfm_body_force",
+        "sfm_friction",
+        "anticipation_time",
+        "reaction_time",
+        "avm_time_gap",
+        "avm_strength_neighbor_repulsion",
+        "avm_range_neighbor_repulsion",
+        "avm_wall_buffer_distance",
+        "csm_time_gap",
+        "v2_strength_geometry_repulsion",
+        "v2_range_geometry_repulsion",
+        "v3_time_gap",
+        "v3_strength_neighbor_repulsion",
+        "v3_range_neighbor_repulsion",
+        "v3_strength_geometry_repulsion",
+        "v3_range_geometry_repulsion",
+        "v3_range_x_scale",
+        "v3_range_y_scale",
+        "v3_theta_max_upper_bound",
+        "v3_agent_buffer",
+        "wd_time_horizon",
+        "wd_step_size",
+        "wd_sigma",
+        "wd_time_uncertainty",
+        "wd_velocity_uncertainty_x",
+        "wd_velocity_uncertainty_y",
+    }
+)
 
 
 # ---------------------------------------------------------------------------
@@ -440,7 +498,9 @@ class Scenario:
     source_path: str | None = None
 
     _walkable_polygon: Any = field(default=None, init=False, repr=False)
-    _walkable_polygon_key: str | None = field(default=None, init=False, repr=False)
+    _walkable_polygon_key: str | None = field(
+        default=None, init=False, repr=False
+    )
 
     @property
     def walkable_polygon(self):
@@ -603,11 +663,15 @@ class Scenario:
         ]
         if journey_sequence:
             checkpoint_count = sum(
-                stage.startswith("jps-checkpoints_") for stage in journey_sequence
+                stage.startswith("jps-checkpoints_")
+                for stage in journey_sequence
             )
-            exit_count = sum(stage.startswith("jps-exits_") for stage in journey_sequence)
+            exit_count = sum(
+                stage.startswith("jps-exits_") for stage in journey_sequence
+            )
             distribution_count = sum(
-                stage.startswith("jps-distributions_") for stage in journey_sequence
+                stage.startswith("jps-distributions_")
+                for stage in journey_sequence
             )
             lines.append(f"  Journey elems: {len(journey_sequence)}")
             lines.append(
@@ -621,12 +685,22 @@ class Scenario:
             params = dist.get("parameters", {})
             flow = params.get("use_flow_spawning", False)
             n = params.get("number", "?")
-            tag = f" (flow: {params.get('flow_start_time', 0)}-{params.get('flow_end_time', 10)}s)" if flow else ""
+            tag = (
+                f" (flow: {params.get('flow_start_time', 0)}-{params.get('flow_end_time', 10)}s)"
+                if flow
+                else ""
+            )
             lines.append(f"    {dist_id}: {n} agents{tag}")
         return "\n".join(lines)
 
-    def plot(self, ax=None, *, show_journeys: bool = True,
-             trajectories=None, show_trajectories: bool | None = None):
+    def plot(
+        self,
+        ax=None,
+        *,
+        show_journeys: bool = True,
+        trajectories=None,
+        show_trajectories: bool | None = None,
+    ):
         """Plot the scenario geometry with labeled distributions, exits, zones, and checkpoints.
 
         When ``show_journeys`` is true (default) and the scenario defines
@@ -657,17 +731,31 @@ class Scenario:
         from matplotlib.path import Path as MplPath
 
         exterior_coords = list(self.walkable_polygon.exterior.coords)
-        codes = [MplPath.MOVETO] + [MplPath.LINETO] * (len(exterior_coords) - 2) + [MplPath.CLOSEPOLY]
+        codes = (
+            [MplPath.MOVETO]
+            + [MplPath.LINETO] * (len(exterior_coords) - 2)
+            + [MplPath.CLOSEPOLY]
+        )
         verts = list(exterior_coords)
 
         for interior in self.walkable_polygon.interiors:
             hole_coords = list(interior.coords)
-            codes += [MplPath.MOVETO] + [MplPath.LINETO] * (len(hole_coords) - 2) + [MplPath.CLOSEPOLY]
+            codes += (
+                [MplPath.MOVETO]
+                + [MplPath.LINETO] * (len(hole_coords) - 2)
+                + [MplPath.CLOSEPOLY]
+            )
             verts += list(hole_coords)
 
         path = MplPath(verts, codes)
-        patch = PathPatch(path, facecolor="#f0f0ec", edgecolor="#3a3a3a",
-                          linewidth=1.5, alpha=0.5, zorder=0)
+        patch = PathPatch(
+            path,
+            facecolor="#f0f0ec",
+            edgecolor="#3a3a3a",
+            linewidth=1.5,
+            alpha=0.5,
+            zorder=0,
+        )
         ax.add_patch(patch)
 
         # Draw wall outlines explicitly
@@ -685,31 +773,56 @@ class Scenario:
         }
 
         def _plot_element(coords, color, label, alpha=0.35):
-            poly = MplPolygon(coords[:-1], closed=True, facecolor=color,
-                              edgecolor=color, alpha=alpha, linewidth=1.5, zorder=2)
+            poly = MplPolygon(
+                coords[:-1],
+                closed=True,
+                facecolor=color,
+                edgecolor=color,
+                alpha=alpha,
+                linewidth=1.5,
+                zorder=2,
+            )
             ax.add_patch(poly)
             cx = sum(c[0] for c in coords[:-1]) / max(len(coords) - 1, 1)
             cy = sum(c[1] for c in coords[:-1]) / max(len(coords) - 1, 1)
-            ax.text(cx, cy, label, ha="center", va="center",
-                    fontsize=8, fontweight="bold", color=color, zorder=3)
+            ax.text(
+                cx,
+                cy,
+                label,
+                ha="center",
+                va="center",
+                fontsize=8,
+                fontweight="bold",
+                color=color,
+                zorder=3,
+            )
 
         for i, d in enumerate(self.distributions.values()):
             n = _distribution_agent_budget(d)
-            _plot_element(d["coordinates"], palette["distribution"],
-                          f"D{i}\n({n} ag)")
+            _plot_element(
+                d["coordinates"], palette["distribution"], f"D{i}\n({n} ag)"
+            )
 
         for i, e in enumerate(self.exits.values()):
             _plot_element(e["coordinates"], palette["exit"], f"E{i}", alpha=0.5)
 
         for i, z in enumerate(self.zones.values()):
             sf = z.get("speed_factor", 1.0)
-            _plot_element(z["coordinates"], palette["zone"],
-                          f"Z{i}\n(sf={sf})", alpha=0.25)
+            _plot_element(
+                z["coordinates"],
+                palette["zone"],
+                f"Z{i}\n(sf={sf})",
+                alpha=0.25,
+            )
 
         for i, s in enumerate(self.stages.values()):
             wt = s.get("waiting_time", 0.0)
-            _plot_element(s["coordinates"], palette["checkpoint"],
-                          f"C{i}\n(w={wt}s)", alpha=0.3)
+            _plot_element(
+                s["coordinates"],
+                palette["checkpoint"],
+                f"C{i}\n(w={wt}s)",
+                alpha=0.3,
+            )
 
         if show_trajectories and trajectories is None:
             raise ValueError(
@@ -723,17 +836,36 @@ class Scenario:
         from matplotlib.artist import Artist
         from matplotlib.lines import Line2D
         from matplotlib.patches import Patch
+
         handles: list[Artist] = []
         if self.distributions:
-            handles.append(Patch(facecolor=palette["distribution"], alpha=0.35, label="Distribution"))
+            handles.append(
+                Patch(
+                    facecolor=palette["distribution"],
+                    alpha=0.35,
+                    label="Distribution",
+                )
+            )
         if self.exits:
-            handles.append(Patch(facecolor=palette["exit"], alpha=0.5, label="Exit"))
+            handles.append(
+                Patch(facecolor=palette["exit"], alpha=0.5, label="Exit")
+            )
         if self.zones:
-            handles.append(Patch(facecolor=palette["zone"], alpha=0.25, label="Zone"))
+            handles.append(
+                Patch(facecolor=palette["zone"], alpha=0.25, label="Zone")
+            )
         if self.stages:
-            handles.append(Patch(facecolor=palette["checkpoint"], alpha=0.3, label="Checkpoint"))
+            handles.append(
+                Patch(
+                    facecolor=palette["checkpoint"],
+                    alpha=0.3,
+                    label="Checkpoint",
+                )
+            )
         if draw_journeys:
-            handles.append(Line2D([], [], color="#7C3AED", linewidth=1.5, label="Journey"))
+            handles.append(
+                Line2D([], [], color="#7C3AED", linewidth=1.5, label="Journey")
+            )
         if handles:
             ax.legend(handles=handles, loc="best", frameon=False, fontsize=9)
 
@@ -866,7 +998,9 @@ class Scenario:
         return id_or_index
 
     def _resolve_distribution_id(self, id_or_index: int | str) -> str:
-        return self._resolve_key("Distribution", self.distributions, id_or_index)
+        return self._resolve_key(
+            "Distribution", self.distributions, id_or_index
+        )
 
     def _resolve_exit_id(self, id_or_index: int | str) -> str:
         return self._resolve_key("Exit", self.exits, id_or_index)
@@ -904,7 +1038,9 @@ class Scenario:
         _ensure_positive_int("number", number)
         # Reuse the agent-params allow-list + speed-alias migration so
         # add_distribution behaves consistently with set_agent_params.
-        _reject_unknown_kwargs("add_distribution", agent_params, _AGENT_PARAM_KEYS)
+        _reject_unknown_kwargs(
+            "add_distribution", agent_params, _AGENT_PARAM_KEYS
+        )
         agent_params = self._migrate_speed_aliases(agent_params)
         dist_id = self._allocate_id("distributions", key)
         params = {"number": number, "distribution_mode": "by_number"}
@@ -1002,7 +1138,9 @@ class Scenario:
 
     def _allocate_id(self, collection: str, requested: str | None) -> str:
         """Return a free id for ``collection`` (e.g. 'distributions')."""
-        bucket = self.raw.setdefault(self._RAW_KEY_BY_COLLECTION[collection], {})
+        bucket = self.raw.setdefault(
+            self._RAW_KEY_BY_COLLECTION[collection], {}
+        )
         if requested is not None:
             if requested in bucket:
                 raise ValueError(
@@ -1015,7 +1153,7 @@ class Scenario:
         used_indices: list[int] = []
         for key in bucket:
             if key.startswith(prefix):
-                tail = key[len(prefix):]
+                tail = key[len(prefix) :]
                 if tail.isdigit():
                     used_indices.append(int(tail))
         next_index = (max(used_indices) + 1) if used_indices else 0
@@ -1028,34 +1166,41 @@ class Scenario:
         result = []
         for i, (did, d) in enumerate(self.distributions.items()):
             params = d.get("parameters", {})
-            result.append({
-                "index": i,
-                "id": did,
-                "agents": _distribution_agent_budget(d),
-                "flow": params.get("use_flow_spawning", False) or bool(params.get("flow_schedule")),
-            })
+            result.append(
+                {
+                    "index": i,
+                    "id": did,
+                    "agents": _distribution_agent_budget(d),
+                    "flow": params.get("use_flow_spawning", False)
+                    or bool(params.get("flow_schedule")),
+                }
+            )
         return result
 
     def list_zones(self) -> list[dict]:
         """Return a list of ``{"index", "id", "speed_factor"}`` dicts."""
         result = []
         for i, (zid, z) in enumerate(self.zones.items()):
-            result.append({
-                "index": i,
-                "id": zid,
-                "speed_factor": z.get("speed_factor", 1.0),
-            })
+            result.append(
+                {
+                    "index": i,
+                    "id": zid,
+                    "speed_factor": z.get("speed_factor", 1.0),
+                }
+            )
         return result
 
     def list_stages(self) -> list[dict]:
         """Return a list of ``{"index", "id", "waiting_time"}`` dicts."""
         result = []
         for i, (sid, s) in enumerate(self.stages.items()):
-            result.append({
-                "index": i,
-                "id": sid,
-                "waiting_time": s.get("waiting_time", 0.0),
-            })
+            result.append(
+                {
+                    "index": i,
+                    "id": sid,
+                    "waiting_time": s.get("waiting_time", 0.0),
+                }
+            )
         return result
 
     # -- copy ----------------------------------------------------------------
@@ -1117,7 +1262,9 @@ class Scenario:
 
     def overriding_areas(self, field: str) -> list[str]:
         """Labels of spawn areas whose active-model overrides set ``field``."""
-        return overriding_area_labels(self.distributions, self.model_type, field)
+        return overriding_area_labels(
+            self.distributions, self.model_type, field
+        )
 
     def _precedence_warnings(self, settings_keys) -> dict[str, str]:
         """Warning per changed settings key that overriding areas ignore."""
@@ -1241,10 +1388,16 @@ class Scenario:
         """Attach a time-windowed inflow schedule to one source distribution."""
         distribution_id = self._resolve_distribution_id(distribution_id)
         if not isinstance(schedule, list) or not schedule:
-            raise ValueError("schedule must be a non-empty list of flow schedule entries")
+            raise ValueError(
+                "schedule must be a non-empty list of flow schedule entries"
+            )
 
-        normalized_schedule = [_normalize_flow_schedule_entry(entry) for entry in schedule]
-        normalized_schedule.sort(key=lambda entry: (entry["flow_start_time"], entry["flow_end_time"]))
+        normalized_schedule = [
+            _normalize_flow_schedule_entry(entry) for entry in schedule
+        ]
+        normalized_schedule.sort(
+            key=lambda entry: (entry["flow_start_time"], entry["flow_end_time"])
+        )
 
         dist = self.distributions[distribution_id]
         params = dist.setdefault("parameters", {})
@@ -1267,7 +1420,7 @@ class Scenario:
         ``mode="count"`` multiplies every distribution's ``number``
         (plus ``initial_number`` and flow-schedule numbers) by ``factor``.
         Before mutating, every static (non-flow) start area is checked
-        against the app's capacity rule (:mod:`jupedsim_scenarios.capacity`)
+        against the app's capacity rule (:mod:`jupedsim.internal.scenarios.capacity`)
         and, for every start area whose count would change, the real
         placer is dry-run with the scenario's own seed; if any start area
         would overflow or cannot place the scaled count,
@@ -1295,7 +1448,8 @@ class Scenario:
         return [
             (dist_id, dist.setdefault("parameters", {}))
             for dist_id, dist in self.distributions.items()
-            if dist.get("parameters", {}).get("distribution_mode", "by_number") != "by_percentage"
+            if dist.get("parameters", {}).get("distribution_mode", "by_number")
+            != "by_percentage"
         ]
 
     def _scale_agents_count(self, factor: float) -> None:
@@ -1307,7 +1461,9 @@ class Scenario:
             requested = _scaled_count(params.get("number", 0) or 0, factor)
             limit = max_agents_for_distribution(self, dist_id)
             if requested > limit:
-                overflow.append(f"{dist_id!r}: requested {requested}, max {limit}")
+                overflow.append(
+                    f"{dist_id!r}: requested {requested}, max {limit}"
+                )
         if overflow:
             raise CapacityError(
                 "Scaled agent count exceeds start-area capacity for "
@@ -1347,17 +1503,25 @@ class Scenario:
                 continue
             try:
                 dry_run_static_placement(
-                    self.raw, self.walkable_polygon, dist_id, requested, self.seed
+                    self.raw,
+                    self.walkable_polygon,
+                    dist_id,
+                    requested,
+                    self.seed,
                 )
             except Exception as exc:
                 placed = _placeable_count(exc)
                 detail = f"fits {placed}" if placed is not None else str(exc)
-                failures.append(f"{dist_id!r}: requested {requested}, {detail} with this seed")
+                failures.append(
+                    f"{dist_id!r}: requested {requested}, {detail} with this seed"
+                )
         return failures
 
     def _scale_agents_flow(self, factor: float) -> None:
         targets = self._scalable_distributions()
-        static = [d for d, p in targets if not p.get("use_flow_spawning", False)]
+        static = [
+            d for d, p in targets if not p.get("use_flow_spawning", False)
+        ]
         if static:
             raise ValueError(
                 f"mode='flow' needs flow spawning on every distribution; static: {static}. "
@@ -1375,8 +1539,12 @@ class Scenario:
             schedule = _normalized_flow_schedule(params)
             for entry in schedule:
                 entry["number"] = _scaled_count(entry["number"], factor)
-                entry["flow_start_time"] = start + (entry["flow_start_time"] - start) * factor
-                entry["flow_end_time"] = start + (entry["flow_end_time"] - start) * factor
+                entry["flow_start_time"] = (
+                    start + (entry["flow_start_time"] - start) * factor
+                )
+                entry["flow_end_time"] = (
+                    start + (entry["flow_end_time"] - start) * factor
+                )
             params["flow_schedule"] = schedule
 
     def set_zone_speed_factor(self, zone_id: int | str, factor: float):
@@ -1385,7 +1553,9 @@ class Scenario:
         _ensure_non_negative_number("factor", factor)
         self.zones[zone_id]["speed_factor"] = factor
 
-    def set_checkpoint_waiting_time(self, checkpoint_id: int | str, waiting_time: float):
+    def set_checkpoint_waiting_time(
+        self, checkpoint_id: int | str, waiting_time: float
+    ):
         """Set the waiting time for a checkpoint/stage."""
         checkpoint_id = self._resolve_stage_id(checkpoint_id)
         _ensure_non_negative_number("waiting_time", waiting_time)
@@ -1568,29 +1738,30 @@ class ScenarioResult:
 # ---------------------------------------------------------------------------
 
 
-def load_scenario(path: str) -> Scenario:
-    """Load a scenario from a ZIP archive, a directory, or a self-contained JSON file.
+def load_scenario(path: str | pathlib.Path) -> Scenario:
+    """Load a scenario from a self-contained JSON file.
 
-    Three input shapes are supported:
+    The file is a single ``.json`` whose top-level object embeds the
+    walkable geometry as ``"walkable_area_wkt"``.
 
-    * **Directory** — contains one ``*.json`` and one ``*.wkt`` file.
-    * **ZIP archive** — same two files packed together.
-    * **Self-contained JSON** — a single ``.json`` file whose top-level
-      object embeds the walkable geometry as ``"walkable_area_wkt"``.
-      This is what the CLI consumes.
+    Raises:
+        ValueError: ``path`` is not a ``.json`` file or the JSON has no
+            ``"walkable_area_wkt"``.
     """
     resolved = pathlib.Path(path).resolve()
 
-    if resolved.is_dir():
-        data, walkable_wkt = _load_scenario_from_dir(resolved)
-    elif resolved.suffix.lower() == ".json":
-        data, walkable_wkt = _load_scenario_from_self_contained_json(resolved)
-    else:
-        data, walkable_wkt = _load_scenario_from_zip(resolved)
+    if resolved.is_dir() or resolved.suffix.lower() != ".json":
+        raise ValueError(
+            f"{resolved}: expected a self-contained scenario .json with "
+            "'walkable_area_wkt'"
+        )
+    data, walkable_wkt = _load_scenario_from_self_contained_json(resolved)
 
     sim_settings = data.get("config", {}).get("simulation_settings", {})
     sim_params = sim_settings.get("simulationParams", {})
-    model_type = sim_params.get("model_type", data.get("model_type", "CollisionFreeSpeedModel"))
+    model_type = sim_params.get(
+        "model_type", data.get("model_type", "CollisionFreeSpeedModel")
+    )
     seed = data.get("seed", sim_settings.get("baseSeed", 42))
 
     sim_params.setdefault("max_simulation_time", 300)
@@ -1617,64 +1788,15 @@ def save_scenario(scenario: Scenario, path: str | pathlib.Path) -> None:
     target.write_text(scenario.to_json(), encoding="utf-8")
 
 
-def _exactly_one(candidates: list, *, kind: str, where: str) -> Any:
-    """Pick the sole candidate from ``candidates`` or raise on 0 / >1.
-
-    Refuses to silently choose between multiple matches — a scenario
-    folder or archive that holds more than one ``*.json`` / ``*.wkt``
-    is ambiguous, and picking the first sorted entry hides the user's
-    actual intent.
-    """
-    if not candidates:
-        raise ValueError(f"{where}: no {kind} found.")
-    if len(candidates) > 1:
-        raise ValueError(
-            f"{where}: expected exactly one {kind}, found {len(candidates)}: "
-            f"{[str(c) for c in candidates]}. Trim the extras or load the "
-            "intended file directly."
-        )
-    return candidates[0]
-
-
-def _load_scenario_from_dir(resolved: pathlib.Path) -> tuple[dict, str]:
-    json_files = sorted(resolved.glob("*.json"))
-    wkt_files = sorted(resolved.glob("*.wkt"))
-    json_path = _exactly_one(json_files, kind="*.json file", where=str(resolved))
-    wkt_path = _exactly_one(wkt_files, kind="*.wkt file", where=str(resolved))
-    data = json.loads(json_path.read_text(encoding="utf-8"))
-    walkable_wkt = wkt_path.read_text(encoding="utf-8").strip()
-    return data, walkable_wkt
-
-
-def _load_scenario_from_zip(resolved: pathlib.Path) -> tuple[dict, str]:
-    import zipfile
-
-    try:
-        zf_ctx = zipfile.ZipFile(resolved)
-    except zipfile.BadZipFile as exc:
-        # Surface as ValueError so the CLI's existing handler converts
-        # it to a friendly exit-2 instead of a Python traceback.
-        raise ValueError(f"{resolved}: not a valid ZIP archive ({exc}).") from exc
-
-    with zf_ctx as zf:
-        names = zf.namelist()
-        json_names = [n for n in names if n.endswith(".json")]
-        wkt_names = [n for n in names if n.endswith(".wkt")]
-        json_name = _exactly_one(json_names, kind="*.json entry", where=str(resolved))
-        wkt_name = _exactly_one(wkt_names, kind="*.wkt entry", where=str(resolved))
-        data = json.loads(zf.read(json_name))
-        walkable_wkt = zf.read(wkt_name).decode("utf-8").strip()
-    return data, walkable_wkt
-
-
-def _load_scenario_from_self_contained_json(resolved: pathlib.Path) -> tuple[dict, str]:
+def _load_scenario_from_self_contained_json(
+    resolved: pathlib.Path,
+) -> tuple[dict, str]:
     data = json.loads(resolved.read_text(encoding="utf-8"))
     walkable_wkt = data.get("walkable_area_wkt")
     if not walkable_wkt:
         raise ValueError(
-            f"{resolved}: self-contained scenario JSON must embed "
-            "'walkable_area_wkt'. For two-file exports (separate .json + "
-            ".wkt), pass the parent directory or a ZIP instead."
+            f"{resolved}: expected a self-contained scenario .json with "
+            "'walkable_area_wkt'"
         )
     return data, walkable_wkt.strip()
 
@@ -1703,7 +1825,9 @@ def _select_journey_variant(distribution_journeys, rng):
     return distribution_journeys[0]
 
 
-def _resolve_variant_stage(selected_variant, spawning_info, direct_steering_info):
+def _resolve_variant_stage(
+    selected_variant, spawning_info, direct_steering_info
+):
     """Pick entry stage + (optionally) override with the global DS stage."""
     selected_stage_id = None
     for stage in selected_variant.get("entry_stages", []):
@@ -1806,9 +1930,15 @@ def _spawn_flow_agents(
             agent_counter_per_source[source_id] * spawn_frequency
         )
 
-        if agent_counter_per_source[source_id] >= num_agents_per_source[source_id]:
+        if (
+            agent_counter_per_source[source_id]
+            >= num_agents_per_source[source_id]
+        ):
             continue
-        if current_time < flow_dist["start_time"] or current_time > flow_dist["end_time"]:
+        if (
+            current_time < flow_dist["start_time"]
+            or current_time > flow_dist["end_time"]
+        ):
             continue
         if current_time < next_spawn_time:
             continue
@@ -1874,7 +2004,9 @@ def _try_spawn_one_flow_agent(
     selected_variant_info = None
 
     for j in range(len(starting_positions)):
-        pos_index = (agent_counter_per_source[source_id] + j) % len(starting_positions)
+        pos_index = (agent_counter_per_source[source_id] + j) % len(
+            starting_positions
+        )
         position = starting_positions[pos_index]
 
         try:
@@ -2003,8 +2135,14 @@ def _advance_direct_steering(
         if x is None or y is None:
             continue
         update_checkpoint_speed(
-            agent_speed_state, direct_steering_info,
-            agent_id, agent, None, None, x, y,
+            agent_speed_state,
+            direct_steering_info,
+            agent_id,
+            agent,
+            None,
+            None,
+            x,
+            y,
         )
     for tracked_agent_id in list(agent_speed_state.keys()):
         if tracked_agent_id not in live_agent_ids:
@@ -2066,22 +2204,39 @@ def _step_path_agent(
 
     if state == "done":
         update_checkpoint_speed(
-            agent_speed_state, direct_steering_info,
-            agent_id, agent, None, None, x, y,
+            agent_speed_state,
+            direct_steering_info,
+            agent_id,
+            agent,
+            None,
+            None,
+            x,
+            y,
         )
         return
 
     if state == "to_target":
         update_checkpoint_speed(
-            agent_speed_state, direct_steering_info,
-            agent_id, agent, current_target_stage, stage_cfg, x, y,
+            agent_speed_state,
+            direct_steering_info,
+            agent_id,
+            agent,
+            current_target_stage,
+            stage_cfg,
+            x,
+            y,
         )
         if not wait_info.get("target_assigned", False):
             assign_agent_target(agent, target)
             wait_info["target_assigned"] = True
 
         reached_target = check_stage_reached(
-            wait_info, stage_cfg, x, y, current_time, target,
+            wait_info,
+            stage_cfg,
+            x,
+            y,
+            current_time,
+            target,
         )
         if not reached_target:
             return
@@ -2089,7 +2244,10 @@ def _step_path_agent(
         # Throttled checkpoints can defer the transition; if the gate
         # rejects us, leave state machine unchanged and try again next tick.
         if not _accept_throughput(
-            checkpoint_throughput_tracker, current_target_stage, stage_cfg, current_time
+            checkpoint_throughput_tracker,
+            current_target_stage,
+            stage_cfg,
+            current_time,
         ):
             return
 
@@ -2115,8 +2273,14 @@ def _step_path_agent(
 
     if state == "waiting":
         update_checkpoint_speed(
-            agent_speed_state, direct_steering_info,
-            agent_id, agent, current_target_stage, stage_cfg, x, y,
+            agent_speed_state,
+            direct_steering_info,
+            agent_id,
+            agent,
+            current_target_stage,
+            stage_cfg,
+            x,
+            y,
         )
         if current_time >= float(wait_info.get("wait_until", current_time)):
             advance_path_target(wait_info)
@@ -2132,7 +2296,9 @@ def _accept_throughput(
     if not wp_key or max_throughput <= 0:
         return True
     min_interval = 1.0 / max_throughput
-    last = tracker.get(wp_key, {"last_exit_time": -9999}).get("last_exit_time", -9999)
+    last = tracker.get(wp_key, {"last_exit_time": -9999}).get(
+        "last_exit_time", -9999
+    )
     if current_time - last < min_interval:
         return False
     tracker[wp_key] = {"last_exit_time": current_time}
@@ -2190,13 +2356,17 @@ class ScenarioRunner:
         model = _build_model(scenario.model_type, scenario.sim_params)
 
         if output_path is None:
-            sqlite_tmp = tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False)
+            sqlite_tmp = tempfile.NamedTemporaryFile(
+                suffix=".sqlite", delete=False
+            )
             self._output_file: str = sqlite_tmp.name
             sqlite_tmp.close()
             self._owns_output = True
         else:
             self._output_file = str(pathlib.Path(output_path).resolve())
-            pathlib.Path(self._output_file).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(self._output_file).parent.mkdir(
+                parents=True, exist_ok=True
+            )
             self._owns_output = False
 
         # Everything below this point can fail; on failure we tear down
@@ -2216,7 +2386,9 @@ class ScenarioRunner:
                 sim_kwargs["dt"] = dt
             self._simulation = jps.Simulation(**sim_kwargs)
 
-            config_tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)
+            config_tmp = tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", delete=False
+            )
             self._config_tmp_path: str = config_tmp.name
             json.dump(scenario._synced_raw(), config_tmp, indent=2)
             config_tmp.close()
@@ -2242,17 +2414,27 @@ class ScenarioRunner:
         # Per-tick mutable state, hoisted from the previous monolithic
         # run_scenario into instance attributes so step() can mutate
         # them across calls.
-        self._has_flow_spawning: bool = spawning_info.get("has_flow_spawning", False)
+        self._has_flow_spawning: bool = spawning_info.get(
+            "has_flow_spawning", False
+        )
         self._num_agents_per_source: list[int] = spawning_info.get(
             "num_agents_per_source", []
         )
         self._agent_counter_per_source: list[int] = spawning_info.get(
             "agent_counter_per_source", []
         )
-        self._flow_distributions: list[dict] = spawning_info.get("flow_distributions", [])
-        self._has_premovement: bool = spawning_info.get("has_premovement", False)
-        self._premovement_times: dict = spawning_info.get("premovement_times", {})
-        self._direct_steering_info: dict = spawning_info.get("direct_steering_info", {})
+        self._flow_distributions: list[dict] = spawning_info.get(
+            "flow_distributions", []
+        )
+        self._has_premovement: bool = spawning_info.get(
+            "has_premovement", False
+        )
+        self._premovement_times: dict = spawning_info.get(
+            "premovement_times", {}
+        )
+        self._direct_steering_info: dict = spawning_info.get(
+            "direct_steering_info", {}
+        )
         self._agent_wait_info: dict = spawning_info.get("agent_wait_info", {})
         self._checkpoint_throughput_tracker: dict[Any, dict[str, float]] = {}
         self._agent_speed_state: dict[int, dict[str, Any]] = {}
@@ -2301,7 +2483,9 @@ class ScenarioRunner:
             return True
         if not self._has_flow_spawning:
             return False
-        return sum(self._agent_counter_per_source) < sum(self._num_agents_per_source)
+        return sum(self._agent_counter_per_source) < sum(
+            self._num_agents_per_source
+        )
 
     def _check_open(self) -> None:
         """Reject step/run_until/result after close()."""
@@ -2400,7 +2584,9 @@ class ScenarioRunner:
             message = "All agents evacuated before reaching the maximum simulation time."
         elif timed_out:
             status = "timeout"
-            message = "Simulation reached max_simulation_time with remaining agents."
+            message = (
+                "Simulation reached max_simulation_time with remaining agents."
+            )
         else:
             status = "incomplete"
             message = (

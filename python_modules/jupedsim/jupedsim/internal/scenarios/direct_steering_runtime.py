@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
 import math
 import random
 from typing import Any
@@ -47,7 +48,8 @@ def pick_stage_target(wait_state, next_stage_cfg):
             pass
 
     target_rng = random.Random(
-        int(wait_state.get("base_seed", 0)) + int(wait_state.get("step_index", 0))
+        int(wait_state.get("base_seed", 0))
+        + int(wait_state.get("step_index", 0))
     )
     # Same clearance floor as _pick_initial_stage_target: include
     # reach_penetration so first and later hops sample the same region
@@ -117,10 +119,11 @@ def body_intersects_polygon(x, y, polygon, agent_radius):
     try:
         from shapely.geometry import Point
 
-        return polygon.distance(Point(float(x), float(y))) <= max(0.0, float(agent_radius))
+        return polygon.distance(Point(float(x), float(y))) <= max(
+            0.0, float(agent_radius)
+        )
     except Exception:
         return False
-
 
 
 def sample_wait_time(stage_cfg, base_seed, step_index):
@@ -157,7 +160,9 @@ def set_agent_desired_speed(agent, speed: float) -> bool:
     return False
 
 
-def ensure_agent_speed_state(agent_speed_state: dict[int, dict[str, Any]], agent_id: int, agent):
+def ensure_agent_speed_state(
+    agent_speed_state: dict[int, dict[str, Any]], agent_id: int, agent
+):
     state = agent_speed_state.setdefault(
         int(agent_id),
         {"original_speed": None, "active_checkpoint": None},
@@ -170,7 +175,9 @@ def ensure_agent_speed_state(agent_speed_state: dict[int, dict[str, Any]], agent
     return state
 
 
-def restore_agent_speed(agent_speed_state: dict[int, dict[str, Any]], agent_id: int, agent) -> None:
+def restore_agent_speed(
+    agent_speed_state: dict[int, dict[str, Any]], agent_id: int, agent
+) -> None:
     state = ensure_agent_speed_state(agent_speed_state, agent_id, agent)
     if state.get("active_checkpoint") is None:
         return
@@ -197,7 +204,9 @@ def update_checkpoint_speed(
 
     if checkpoint_key and stage_cfg:
         stage_polygon = stage_cfg.get("polygon")
-        stage_speed_factor = normalize_speed_factor(stage_cfg.get("speed_factor", 1.0))
+        stage_speed_factor = normalize_speed_factor(
+            stage_cfg.get("speed_factor", 1.0)
+        )
         if math.fabs(stage_speed_factor - 1.0) > 1e-9 and is_inside_polygon(
             x, y, stage_polygon
         ):
@@ -206,18 +215,23 @@ def update_checkpoint_speed(
 
     if active_zone_key is None:
         for zone_key, zone_cfg in (direct_steering_info or {}).items():
-            zone_speed_factor = normalize_speed_factor(zone_cfg.get("speed_factor", 1.0))
+            zone_speed_factor = normalize_speed_factor(
+                zone_cfg.get("speed_factor", 1.0)
+            )
             if math.fabs(zone_speed_factor - 1.0) <= 1e-9:
                 continue
             if not is_inside_polygon(x, y, zone_cfg.get("polygon")):
                 continue
-            if active_zone_key is None or math.fabs(zone_speed_factor - 1.0) > math.fabs(
-                active_speed_factor - 1.0
-            ):
+            if active_zone_key is None or math.fabs(
+                zone_speed_factor - 1.0
+            ) > math.fabs(active_speed_factor - 1.0):
                 active_zone_key = zone_key
                 active_speed_factor = zone_speed_factor
 
-    if active_zone_key is not None and math.fabs(active_speed_factor - 1.0) > 1e-9:
+    if (
+        active_zone_key is not None
+        and math.fabs(active_speed_factor - 1.0) > 1e-9
+    ):
         original_speed = state.get("original_speed")
         if original_speed is None:
             return
@@ -270,8 +284,14 @@ def check_stage_reached(wait_info, stage_cfg, x, y, current_time, target):
     reach_dist = float(wait_info.get("agent_radius", 0.2)) + 0.5
     if target is None:
         return False
-    close_enough = math.hypot(x - float(target[0]), y - float(target[1])) <= reach_dist
-    inside_stage = is_inside_polygon(x, y, stage_polygon) if stage_polygon is not None else True
+    close_enough = (
+        math.hypot(x - float(target[0]), y - float(target[1])) <= reach_dist
+    )
+    inside_stage = (
+        is_inside_polygon(x, y, stage_polygon)
+        if stage_polygon is not None
+        else True
+    )
     return close_enough and inside_stage
 
 
