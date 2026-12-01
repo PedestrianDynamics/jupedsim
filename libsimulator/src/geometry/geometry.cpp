@@ -46,7 +46,7 @@ Geometry::Geometry(
     epick::Mesh&& mesh,
     RegionSplit&& region_split,
     std::unique_ptr<RegionGraph2D> region_graph_2d,
-    std::vector<std::optional<std::string>> region_names)
+    std::vector<std::string> region_names)
     : _mesh(std::move(mesh))
     , _region_graph_2d(std::move(region_graph_2d))
     , _region_split(std::move(region_split))

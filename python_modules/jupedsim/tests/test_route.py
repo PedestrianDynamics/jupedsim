@@ -16,7 +16,7 @@ def _simulation():
     return simulation, room
 
 
-def _waypoint(sim, room, center, name=None):
+def _waypoint(sim, room, center, name=""):
     return sim.add_target(
         jps.Waypoint(
             [(jps.circle_to_polygon(center=center, radius=0.5), room)]
@@ -87,7 +87,8 @@ def test_a_target_of_another_simulation_is_rejected():
     other, other_room = _simulation()
     foreign = _waypoint(other, other_room, (2, 5))
     with pytest.raises(
-        ValueError, match=f"Target {foreign.id} belongs to another simulation"
+        ValueError,
+        match=rf"Target {foreign.id} \(name=''\) belongs to another simulation",
     ):
         sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, foreign)])
 
@@ -103,6 +104,29 @@ def test_routes_are_looked_up_by_name_or_id():
     assert sim.route("to wp") == named
     assert sim.route(unnamed.id) == unnamed
     assert repr(named) == f"Route(id={named.id}, name='to wp')"
-    assert repr(unnamed) == f"Route(id={unnamed.id})"
+    assert repr(unnamed) == f"Route(id={unnamed.id}, name='')"
     with pytest.raises(KeyError, match="no route with id"):
         sim.route(10**6)
+
+
+def test_a_route_without_a_name_has_the_empty_name():
+    sim, room = _simulation()
+    wp = _waypoint(sim, room, (2, 5))
+    unnamed = sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, wp)])
+    also_unnamed = sim.add_route(
+        [jps.FixedTransition(jps.AGENT_LOCATION, wp)], name=""
+    )
+    assert (unnamed.name, also_unnamed.name) == ("", "")
+    with pytest.raises(KeyError, match="no route named ''"):
+        sim.route("")
+
+
+@pytest.mark.parametrize("name, got", [(None, "NoneType"), (7, "int")])
+def test_the_name_of_a_route_has_to_be_a_string(name, got):
+    sim, room = _simulation()
+    wp = _waypoint(sim, room, (2, 5))
+    with pytest.raises(
+        TypeError, match=f'^name must be a str, "" for no name, got {got}$'
+    ):
+        sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, wp)], name=name)
+    assert sim.routes() == []

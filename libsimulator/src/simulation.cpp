@@ -197,15 +197,14 @@ void Simulation::close()
     _routing_engine.reset();
 }
 
-BaseStage::ID
-Simulation::add_stage(const StageDescription& stage_description, std::optional<std::string> name)
+BaseStage::ID Simulation::add_stage(const StageDescription& stage_description, std::string name)
 {
     const auto guard = enter("add_target");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Add Target", Detailed);
-    if(name) {
+    if(!name.empty()) {
         for(const auto& [_, stage] : _stage_manager.stages()) {
             if(stage->name() == name) {
-                throw SimulationError("The target name '{}' is already used.", *name);
+                throw SimulationError("The target name '{}' is already used.", name);
             }
         }
     }
@@ -225,16 +224,15 @@ Simulation::add_stage(const StageDescription& stage_description, std::optional<s
     return _stage_manager.add_stage(std::move(stage));
 }
 
-Route::ID Simulation::add_route(
-    const std::vector<RouteTransitionDescription>& transitions,
-    std::optional<std::string> name)
+Route::ID
+Simulation::add_route(const std::vector<RouteTransitionDescription>& transitions, std::string name)
 {
     const auto guard = enter("add_route");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Add Route", Detailed);
-    if(name) {
+    if(!name.empty()) {
         for(const auto& [_, route] : _routes) {
             if(route->name() == name) {
-                throw SimulationError("The route name '{}' is already used.", *name);
+                throw SimulationError("The route name '{}' is already used.", name);
             }
         }
     }
@@ -391,7 +389,7 @@ GenericAgent& Simulation::reroutable(GenericAgent::ID agent_id)
         throw SimulationError(
             "Agent {} leaves the simulation at the beginning of the next iteration; it cannot be "
             "rerouted.",
-            id_and_name(agent_id, agent.name.empty() ? std::nullopt : std::optional{agent.name}));
+            id_and_name(agent_id, agent.name));
     }
     return agent;
 }

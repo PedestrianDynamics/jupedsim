@@ -124,7 +124,7 @@ void check_connected(
 
 Route::Route(
     const std::vector<RouteTransitionDescription>& transitions,
-    std::optional<std::string> name,
+    std::string name,
     StageManager& stages)
     : _name(std::move(name))
 {

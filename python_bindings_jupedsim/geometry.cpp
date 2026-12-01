@@ -52,7 +52,8 @@ void init_geometry(py::module_& m)
                     return region_of(geometry, static_cast<std::size_t>(id));
                 }
                 const auto name = key.cast<std::string>();
-                for(std::size_t id = 0; id < geometry->region_count(); ++id) {
+                // The empty name is the name of no region: those without one have it.
+                for(std::size_t id = 0; !name.empty() && id < geometry->region_count(); ++id) {
                     if(geometry->region_name(id) == name) {
                         return region_of(geometry, id);
                     }

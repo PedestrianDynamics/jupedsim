@@ -33,7 +33,7 @@ TEST(GenericAgentFormatter, FormatsTheName)
 {
     auto agent = make_agent(CollisionFreeSpeedModelState{});
     agent.name = "anna";
-    EXPECT_THAT(fmt::format("{}", agent), testing::HasSubstr("name=anna"));
+    EXPECT_THAT(fmt::format("{}", agent), testing::HasSubstr("name='anna'"));
 }
 
 TEST(GenericAgentFormatter, FormatsGeneralizedCentrifugalForceModelAgent)

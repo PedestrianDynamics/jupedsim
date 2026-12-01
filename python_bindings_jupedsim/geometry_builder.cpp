@@ -15,7 +15,6 @@
 
 #include <cstddef>
 #include <memory>
-#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -28,7 +27,7 @@ struct ScopedGeometryBuilder {
     GeometryBuilder builder;
     std::shared_ptr<RegionScope> scope{std::make_shared<RegionScope>()};
 
-    RegionHandle handle(std::size_t id, std::optional<std::string> name) const
+    RegionHandle handle(std::size_t id, std::string name) const
     {
         return {scope, id, std::move(name)};
     }
@@ -71,13 +70,13 @@ void init_geometry_builder(py::module_& m)
             [](ScopedGeometryBuilder& b,
                GeometryBuilder::Polygon polygon,
                double height,
-               std::optional<std::string> name) {
+               std::string name) {
                 return b.handle(b.builder.add_region(std::move(polygon), height, name), name);
             },
             py::kw_only(),
             py::arg("polygon"),
             py::arg("height"),
-            py::arg("name") = std::nullopt)
+            py::arg("name") = std::string{})
         // Sphinx autoapi renders only the last overload's docstring, so it covers both.
         .def(
             "add_region",
@@ -85,7 +84,7 @@ void init_geometry_builder(py::module_& m)
                std::vector<Point> boundary,
                std::vector<std::vector<Point>> holes,
                double height,
-               std::optional<std::string> name) {
+               std::string name) {
                 // Accept closed point lists
                 py::detail::drop_closing_vertex(boundary);
                 for(auto& hole : holes) {
@@ -99,7 +98,7 @@ void init_geometry_builder(py::module_& m)
             py::arg("boundary"),
             py::arg("holes") = std::vector<std::vector<Point>>{},
             py::arg("height"),
-            py::arg("name") = std::nullopt,
+            py::arg("name") = std::string{},
             clean_doc(R"(
                 Add a flat region.
 
@@ -112,8 +111,9 @@ void init_geometry_builder(py::module_& m)
                     boundary: Points of the outer boundary.
                     holes: Point lists of the holes, each strictly inside the boundary.
                     height: Height (z coordinate) of the region [m].
-                    name: Unique among the regions of the geometry, if given. Used in
-                        :meth:`~jupedsim.Geometry.region` and in messages.
+                    name: Unique among the regions of the geometry, unless empty, which
+                        means no name. Used in :meth:`~jupedsim.Geometry.region` and in
+                        messages.
 
                 Returns:
                     Handle to the new region.
@@ -135,7 +135,7 @@ void init_geometry_builder(py::module_& m)
                LineSegment from_edge,
                const RegionHandle& to_region,
                LineSegment to_edge,
-               std::optional<std::string> name) {
+               std::string name) {
                 return b.handle(
                     b.builder.connect_regions(
                         b.own(from_region), from_edge, b.own(to_region), to_edge, name),
@@ -146,7 +146,7 @@ void init_geometry_builder(py::module_& m)
             py::arg("from_edge"),
             py::arg("to_region"),
             py::arg("to_edge"),
-            py::arg("name") = std::nullopt,
+            py::arg("name") = std::string{},
             clean_doc(R"(
                 Join two regions by a connector, e.g. a stair or a ramp.
 
@@ -161,7 +161,8 @@ void init_geometry_builder(py::module_& m)
                         given by its two end points.
                     to_region: The second region.
                     to_edge: Edge of the second region's boundary or of one of its holes.
-                    name: Unique among the regions of the geometry, if given.
+                    name: Unique among the regions of the geometry, unless empty, which
+                        means no name.
 
                 Returns:
                     Handle to the connector region.
