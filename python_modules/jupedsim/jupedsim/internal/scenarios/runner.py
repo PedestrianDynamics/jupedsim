@@ -1792,8 +1792,10 @@ def _load_scenario_from_self_contained_json(
     resolved: pathlib.Path,
 ) -> tuple[dict, str]:
     data = json.loads(resolved.read_text(encoding="utf-8"))
-    walkable_wkt = data.get("walkable_area_wkt")
-    if not walkable_wkt:
+    walkable_wkt = (
+        data.get("walkable_area_wkt") if isinstance(data, dict) else None
+    )
+    if not isinstance(walkable_wkt, str) or not walkable_wkt.strip():
         raise ValueError(
             f"{resolved}: expected a self-contained scenario .json with "
             "'walkable_area_wkt'"
