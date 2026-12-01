@@ -67,30 +67,21 @@ def pick_stage_target(wait_state, next_stage_cfg):
 
 
 def extract_agent_xy(agent):
-    pos = getattr(agent, "position", None)
-    if pos is not None:
-        if isinstance(pos, (tuple, list)) and len(pos) >= 2:
-            return float(pos[0]), float(pos[1])
-        if hasattr(pos, "x") and hasattr(pos, "y"):
-            return float(pos.x), float(pos.y)
-    if hasattr(agent, "x") and hasattr(agent, "y"):
-        return float(agent.x), float(agent.y)
-    return None, None
+    """Position ``(x, y)`` of a ``jupedsim.Agent``."""
+    return agent.location.xy
 
 
 def assign_agent_target(agent, target):
+    """Steer ``agent`` to ``target``; no-op without a target.
+
+    1.4 assigned ``agent.target`` of a direct-steering stage; now the agent
+    is rerouted to a location in its own region. Takes effect in the next
+    iteration, like the 1.4 assignment.
+    """
     if not target:
         return
-    tx, ty = float(target[0]), float(target[1])
-    try:
-        agent.target = (tx, ty)
-        return
-    except Exception:
-        pass
-    try:
-        agent.target = [tx, ty]
-    except Exception:
-        pass
+    region = agent.location.region
+    agent.reroute(steer_to=region.at(float(target[0]), float(target[1])))
 
 
 def is_inside_polygon(x, y, polygon):
@@ -136,28 +127,24 @@ def sample_wait_time(stage_cfg, base_seed, step_index):
 
 
 def get_agent_desired_speed(agent) -> float | None:
-    model_obj = getattr(agent, "model", None)
-    if model_obj is None:
+    """Desired speed of the agent's model state (``agent.state``)."""
+    state = getattr(agent, "state", None)
+    if state is None or not hasattr(state, "desired_speed"):
         return None
-    if hasattr(model_obj, "desired_speed"):
-        try:
-            return float(model_obj.desired_speed)
-        except Exception:
-            return None
-    return None
+    return float(state.desired_speed)
 
 
 def set_agent_desired_speed(agent, speed: float) -> bool:
-    model_obj = getattr(agent, "model", None)
-    if model_obj is None:
+    """Set the desired speed of the agent's model state (``agent.state``).
+
+    Returns ``False`` if the state has no desired speed. A rejected value
+    raises: a speed change must not get lost silently.
+    """
+    state = getattr(agent, "state", None)
+    if state is None or not hasattr(state, "desired_speed"):
         return False
-    if hasattr(model_obj, "desired_speed"):
-        try:
-            model_obj.desired_speed = float(speed)
-            return True
-        except Exception:
-            return False
-    return False
+    state.desired_speed = float(speed)
+    return True
 
 
 def ensure_agent_speed_state(
@@ -198,7 +185,15 @@ def update_checkpoint_speed(
     x: float,
     y: float,
 ) -> None:
-    state = ensure_agent_speed_state(agent_speed_state, agent_id, agent)
+    # 1.4 called ensure_agent_speed_state here, which re-read the agent's
+    # desired speed into ``original_speed`` on every call while no zone was
+    # active. The value only matters when a zone becomes active, and the
+    # last such re-read happened in that same call, so reading it at that
+    # moment is equivalent and avoids two state reads per agent and tick.
+    state = agent_speed_state.setdefault(
+        int(agent_id),
+        {"original_speed": None, "active_checkpoint": None},
+    )
     active_zone_key = None
     active_speed_factor = 1.0
 
@@ -232,6 +227,7 @@ def update_checkpoint_speed(
         active_zone_key is not None
         and math.fabs(active_speed_factor - 1.0) > 1e-9
     ):
+        _refresh_original_speed(state, agent)
         original_speed = state.get("original_speed")
         if original_speed is None:
             return
@@ -240,7 +236,26 @@ def update_checkpoint_speed(
             state["active_checkpoint"] = active_zone_key
         return
 
-    restore_agent_speed(agent_speed_state, agent_id, agent)
+    if state.get("active_checkpoint") is None:
+        return
+    _refresh_original_speed(state, agent)
+    original_speed = state.get("original_speed")
+    if original_speed is None:
+        return
+    if set_agent_desired_speed(agent, float(original_speed)):
+        state["active_checkpoint"] = None
+
+
+def _refresh_original_speed(state: dict[str, Any], agent) -> None:
+    """``ensure_agent_speed_state``'s update, done only where it is used."""
+    if (
+        state.get("active_checkpoint") is not None
+        and state.get("original_speed") is not None
+    ):
+        return
+    current_speed = get_agent_desired_speed(agent)
+    if current_speed is not None:
+        state["original_speed"] = current_speed
 
 
 def check_stage_reached(wait_info, stage_cfg, x, y, current_time, target):
