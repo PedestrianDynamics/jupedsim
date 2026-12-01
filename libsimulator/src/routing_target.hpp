@@ -3,6 +3,8 @@
 
 #include "destination.hpp"
 #include "geometry/location.hpp"
+#include "kernel.hpp"
+#include "line_segment.hpp"
 #include "visitor.hpp"
 
 #include <fmt/core.h>
@@ -14,13 +16,18 @@ using RoutingTarget = std::variant<Destination, Location>;
 /// How close an agent must come to a location it is steered to, to have reached it, in m.
 /// Reaching it does not change how the agent moves: it keeps steering to the location.
 constexpr double steering_arrival_tolerance = 0.05;
+constexpr double steering_arrival_tolerance_squared =
+    steering_arrival_tolerance * steering_arrival_tolerance;
 
-/// Whether an agent at @p where has reached @p target: same region, and within
-/// steering_arrival_tolerance.
-inline bool has_reached(const Location& where, const Location& target)
+/// Whether an agent that walked straight from @p from to @p to came within
+/// steering_arrival_tolerance of @p target. @p from or @p to must be in the region of @p target.
+inline bool came_close_to_target(const Location& from, const Location& to, const Location& target)
 {
-    return where.region() == target.region() &&
-           (target.xy() - where.xy()).norm() <= steering_arrival_tolerance;
+    if(from.region() != target.region() && to.region() != target.region()) {
+        return false;
+    }
+    const Point closest = LineSegment{from.xy(), to.xy()}.shortest_point(target.xy());
+    return distance_squared(closest, target.xy()) <= steering_arrival_tolerance_squared;
 }
 
 template <>

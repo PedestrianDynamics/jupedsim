@@ -131,6 +131,7 @@ if (BUILD_TESTS)
         test/test_region_split.cpp
         test/test_route.cpp
         test/test_routing_engine.cpp
+        test/test_routing_target.cpp
         test/test_segment_grid.cpp
         test/test_simulation.cpp
         test/test_simulation_clock.cpp

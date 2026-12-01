@@ -2,10 +2,12 @@
 #pragma once
 
 #include "generic_agent.hpp"
+#include "geometry/location.hpp"
 
 #include <algorithm>
 #include <cstddef>
 #include <iterator>
+#include <optional>
 #include <utility>
 
 /// The agents of a simulation. A step computes the next generation of them from the current
@@ -22,6 +24,14 @@ public:
     /// The current agent with @p id, or nullptr. Requires sorted_by_id().
     GenericAgent* find(GenericAgent::ID id) { return find_in(_current, id); }
     const GenericAgent* find(GenericAgent::ID id) const { return find_in(_current, id); }
+
+    /// Location of the agent @p id in the previous generation; std::nullopt if it got added
+    /// afterwards. Requires sorted_by_id().
+    std::optional<Location> previous_location(GenericAgent::ID id) const
+    {
+        const auto* agent = find_in(_previous, id);
+        return agent != nullptr ? std::optional{agent->location} : std::nullopt;
+    }
 
     /// Whether the current agents are sorted by id. They are in a simulation: ids only grow,
     /// agents are appended, and removal keeps their order.
