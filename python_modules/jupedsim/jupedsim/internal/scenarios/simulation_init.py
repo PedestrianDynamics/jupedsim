@@ -171,21 +171,15 @@ def create_agent_state(model_type: str, params: dict, global_params=None):
     return state_class(model_type)(**fields)
 
 
-# 1.4 registered every checkpoint and exit as a direct-steering stage and
-# gave agents journeys of one such stage. The current API steers agents to
-# a location instead, so stage and journey ids are plain keys now: unique,
-# positive (``stage_map`` marks distributions with -1) and never handed to
-# jupedsim.
+# 1.4 registered every checkpoint and exit as a direct-steering stage. The
+# current API steers agents to a location instead, so stage ids are plain
+# keys now: unique, positive (``stage_map`` marks distributions with -1) and
+# never handed to jupedsim.
 _stage_ids = itertools.count(1)
-_journey_ids = itertools.count(1)
 
 
 def _new_stage_id() -> int:
     return next(_stage_ids)
-
-
-def _new_journey_id() -> int:
-    return next(_journey_ids)
 
 
 def add_steered_agent(simulation, position, state, target=None) -> int:
@@ -1081,11 +1075,6 @@ def _initialize_complete_config(
     # Journey Definition v2 (issue #376) is now the only journey path.
     # The legacy waypoint-routing builder was removed in phase 5d.
     journey_data = _create_journeys_v2(simulation, data, stage_map)
-    global_ds_stage_id = None
-    global_ds_journey_id = None
-    if direct_steering_info:
-        global_ds_stage_id = _new_stage_id()
-        global_ds_journey_id = _new_journey_id()
 
     positions, agent_radii, spawning_info = _add_agents(
         simulation=simulation,
@@ -1099,19 +1088,14 @@ def _initialize_complete_config(
         model_type=model_type,
         global_parameters=global_parameters,
         direct_steering_info=direct_steering_info,
-        global_ds_journey_id=global_ds_journey_id,
-        global_ds_stage_id=global_ds_stage_id,
     )
 
     # Inject direct steering info into spawning_info
     spawning_info["direct_steering_info"] = direct_steering_info
-    spawning_info["global_ds_journey_id"] = global_ds_journey_id
-    spawning_info["global_ds_stage_id"] = global_ds_stage_id
 
     return (
         {
             "stage_map": stage_map,
-            "journey_ids": journey_data["journey_ids"],
         },
         positions,
         agent_radii,
@@ -1454,10 +1438,6 @@ def _initialize_with_fallback(
             }
         ]
         total_agents = default_n_agents
-
-    # Step 3: Create a single global DS journey for all fallback agents
-    global_ds_stage_id = _new_stage_id()
-    global_ds_journey_id = _new_journey_id()
 
     # Step 4: Handle obstacles (holes in walkable area)
     holes = [Polygon(interior) for interior in walkable_area.polygon.interiors]
@@ -1808,8 +1788,6 @@ def _initialize_with_fallback(
         "agent_journeys": {},
         "agent_profiles": agent_profiles,
         "direct_steering_info": direct_steering_info,
-        "global_ds_journey_id": global_ds_journey_id,
-        "global_ds_stage_id": global_ds_stage_id,
     }
 
     logger.info(
@@ -1818,7 +1796,6 @@ def _initialize_with_fallback(
     return (
         {
             "stage_map": stage_map,
-            "journey_ids": {},
         },
         all_positions,
         agent_radii,
@@ -2147,10 +2124,10 @@ def _create_journeys_v2(
     data: dict[str, Any],
     stage_map: dict[str, int],
 ) -> dict[str, Any]:
-    """Build JuPedSim journeys from the Journey Definition v2 model (#376).
+    """Route variants from the Journey Definition v2 model (#376).
 
-    Each entry in ``data["journeys_v2"]`` becomes exactly one JuPedSim
-    journey whose stages are the entries in ``sequence`` (refs to
+    Each entry in ``data["journeys_v2"]`` becomes exactly one route variant
+    (nothing is registered with jupedsim) whose stages are the entries in ``sequence`` (refs to
     checkpoint / exit ids that already exist in ``stage_map``). Per-start-
     area weights live on each distribution's ``journey_weights`` array;
     we copy the journey's variant descriptor into ``journeys_per_distribution``
@@ -2170,9 +2147,8 @@ def _create_journeys_v2(
         seq = [k for k in (j.get("sequence") or []) if k in stage_map]
         if not seq:
             continue
-        jps_journey_id = _new_journey_id()
         variants_by_v2_id[j["id"]] = {
-            "id": jps_journey_id,
+            "id": j["id"],
             # Full sequence — build_agent_path_state reads this to chain
             # the DS waypoints/exits in order at runtime.
             "stages": list(seq),
@@ -2213,11 +2189,9 @@ def _create_journeys_v2(
                 }
             )
 
-    journey_ids = {jid: v["id"] for jid, v in variants_by_v2_id.items()}
     journey_variants = {jid: [v] for jid, v in variants_by_v2_id.items()}
 
     return {
-        "journey_ids": journey_ids,
         "journey_variants": journey_variants,
         "journey_endpoints": {},
         "journeys_per_distribution": journeys_per_distribution,
@@ -2237,8 +2211,6 @@ def _add_agents(
     model_type: str = "CollisionFreeSpeedModel",
     global_parameters=None,
     direct_steering_info=None,
-    global_ds_journey_id=None,
-    global_ds_stage_id=None,
 ) -> tuple[list[tuple[float, float]], dict[int, float], dict[str, Any]]:
     """Add agents to the simulation based on distributions and journeys."""
     journeys_per_distribution = journey_data["journeys_per_distribution"]
@@ -2730,8 +2702,6 @@ def _add_agents(
         "agent_profiles": agent_profiles,
         "transitions": [],
         "waypoint_routing": {},
-        "global_ds_journey_id": global_ds_journey_id,
-        "global_ds_stage_id": global_ds_stage_id,
     }
 
     return all_positions, agent_radii, spawning_info
@@ -2740,13 +2710,8 @@ def _add_agents(
 # ---------------------------------------------------------------------------
 # Public aliases
 # ---------------------------------------------------------------------------
-# These helpers were defined with a leading underscore back when this code
-# lived inside the web app and the underscore meant "module-private". After
-# the extraction (jupedsim-scenarios#3) the same helpers are imported across
-# a package boundary by `Web-Based-Jupedsim/backend/services/simulation_service.py`
-# and several of its tests. The underscored names stay (so internal callers
-# don't churn) but these aliases give consumers a stable, conventionally
-# public surface. See jupedsim-scenarios#4.
+# Public names of underscored helpers, kept from jupedsim-scenarios#4 (the
+# web app imported them); internal callers use the underscored names.
 random_point_in_polygon = _random_point_in_polygon
 find_nearest_exit = _find_nearest_exit
 sample_agent_values = _sample_agent_values

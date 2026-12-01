@@ -66,11 +66,6 @@ def pick_stage_target(wait_state, next_stage_cfg):
     )
 
 
-def extract_agent_xy(agent):
-    """Position ``(x, y)`` of a ``jupedsim.Agent``."""
-    return agent.location.xy
-
-
 def assign_agent_target(agent, target):
     """Steer ``agent`` to ``target``; no-op without a target.
 
@@ -160,19 +155,6 @@ def ensure_agent_speed_state(
     elif current_speed is not None and state.get("original_speed") is None:
         state["original_speed"] = current_speed
     return state
-
-
-def restore_agent_speed(
-    agent_speed_state: dict[int, dict[str, Any]], agent_id: int, agent
-) -> None:
-    state = ensure_agent_speed_state(agent_speed_state, agent_id, agent)
-    if state.get("active_checkpoint") is None:
-        return
-    original_speed = state.get("original_speed")
-    if original_speed is None:
-        return
-    if set_agent_desired_speed(agent, float(original_speed)):
-        state["active_checkpoint"] = None
 
 
 def update_checkpoint_speed(
