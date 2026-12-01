@@ -169,6 +169,7 @@ void Simulation::iterate()
         JPS_SCOPED_TIMER_AND_TRACE(_timer, "Strategical Decision System", General);
         _stategical_decision_system.record_reached(
             _agents.current(),
+            _agents,
             _stage_manager,
             _clock.elapsed_time(),
             _reached_targets,
@@ -325,7 +326,12 @@ GenericAgent::ID Simulation::emplace_agent(GenericAgent&& agent)
     _neighborhood_search.add_agent(agents.back());
     const IteratorPair added(std::prev(std::end(agents)), std::end(agents));
     _stategical_decision_system.record_reached(
-        added, _stage_manager, _clock.elapsed_time(), _reached_targets, _marked_for_removal);
+        added,
+        _agents,
+        _stage_manager,
+        _clock.elapsed_time(),
+        _reached_targets,
+        _marked_for_removal);
     _tactical_decision_system.run(*_routing_engine, added);
     return agents.back().id;
 }
