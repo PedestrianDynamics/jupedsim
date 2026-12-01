@@ -6,8 +6,21 @@ Experimental: the API may change without notice.
 
 from jupedsim.validation_verification._expected import EXPECTED as _EXPECTED
 from jupedsim.validation_verification._outcome import Outcome
+from jupedsim.validation_verification._records import (
+    check,
+    not_supported,
+    outcome,
+    pending,
+)
 
-__all__ = ["Outcome", "expected_outcomes"]
+__all__ = [
+    "Outcome",
+    "check",
+    "expected_outcomes",
+    "not_supported",
+    "outcome",
+    "pending",
+]
 
 
 def expected_outcomes() -> dict[str, Outcome]:
