@@ -12,6 +12,7 @@ import json
 import math
 import numbers
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -338,7 +339,7 @@ def _check_effective_values(
 
 
 def _validate_area(key, entry: dict, model_type: str, global_params) -> None:
-    from .simulation_init import create_agent_parameters
+    from .simulation_init import resolve_state_fields
 
     def fail(problem):
         label = _area_label(key, entry)
@@ -349,8 +350,9 @@ def _validate_area(key, entry: dict, model_type: str, global_params) -> None:
     if overrides is not None:
         _check_map_shape(overrides, fail)
         _check_known_fields(overrides, model_type, fail)
-    agent = create_agent_parameters(
-        model_type, (0.0, 0.0), params, global_params
+    # Check the resolved values before a <Model>State coerces them.
+    agent = SimpleNamespace(
+        **resolve_state_fields(model_type, params, global_params)
     )
     overridden = active_overrides(params, model_type)
     _check_effective_values(agent, model_type, fail, overridden, global_params)

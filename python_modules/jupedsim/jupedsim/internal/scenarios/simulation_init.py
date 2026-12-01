@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 import copy
+import itertools
 import json
 import logging
 import math
@@ -10,7 +11,6 @@ from typing import Any
 
 import jupedsim as jps
 import numpy as np
-import pedpy
 import shapely
 from shapely.geometry import Point, Polygon
 
@@ -31,6 +31,24 @@ from .population import (
 logger = logging.getLogger(__name__)
 
 
+# Scenario configs carry jupedsim 1.4 model names (Decision 4 of the V+V
+# integration). Each maps to the current class that implements the 1.4
+# model: 1.4 ``CollisionFreeSpeedModel`` is now
+# ``CollisionFreeSpeedModelTordeux2016``, 1.4 ``...V2`` is the current
+# ``CollisionFreeSpeedModel`` and 1.4 ``...V3`` is
+# ``MotivationCollisionFreeSpeedModel``. Every place that turns a config
+# model name into a jupedsim object goes through this table.
+MODEL_CLASSES: dict[str, type] = {
+    "CollisionFreeSpeedModel": jps.CollisionFreeSpeedModelTordeux2016,
+    "CollisionFreeSpeedModelV2": jps.CollisionFreeSpeedModel,
+    "CollisionFreeSpeedModelV3": jps.MotivationCollisionFreeSpeedModel,
+    "GeneralizedCentrifugalForceModel": jps.GeneralizedCentrifugalForceModel,
+    "SocialForceModel": jps.SocialForceModel,
+    "AnticipationVelocityModel": jps.AnticipationVelocityModel,
+    "WarpDriverModel": jps.WarpDriverModel,
+}
+
+
 def _first_set(global_params, names, default):
     """Return the first attribute in ``names`` present on ``global_params``."""
     for name in names:
@@ -40,149 +58,151 @@ def _first_set(global_params, names, default):
     return default
 
 
-def create_agent_parameters(
-    model_type: str,
-    position: tuple,
-    params: dict,
-    global_params=None,
-    journey_id=None,
-    stage_id=None,
-):
-    """Create appropriate agent parameters based on the model type"""
+def _setting(global_params, name, default):
+    """``global_params.<name>``, or ``default`` without settings."""
+    if global_params is None:
+        return default
+    return getattr(global_params, name, default)
 
-    base_params = {
-        "position": position,
-        "radius": params.get("radius", 0.2),
-    }
 
-    # Add journey and stage if provided
-    if journey_id is not None:
-        base_params["journey_id"] = journey_id
-    if stage_id is not None:
-        base_params["stage_id"] = stage_id
-
+def resolve_state_fields(model_type: str, params: dict, global_params) -> dict:
+    """Per-agent state fields of ``model_type`` (a 1.4 model name)."""
+    radius = params.get("radius", 0.2)
     if model_type == "CollisionFreeSpeedModel":
-        base_params["desired_speed"] = params.get("v0", 1.2)
-        base_params["time_gap"] = getattr(global_params, "csm_time_gap", 1.0)
-        base_params.update(active_overrides(params, model_type))
-        return jps.CollisionFreeSpeedModelAgentParameters(**base_params)
-
+        fields = {
+            "radius": radius,
+            "desired_speed": params.get("v0", 1.2),
+            "time_gap": _setting(global_params, "csm_time_gap", 1.0),
+        }
     elif model_type == "CollisionFreeSpeedModelV2":
-        v2_params = base_params.copy()
-        v2_params["desired_speed"] = params.get("v0", 1.2)
-        v2_params["time_gap"] = getattr(global_params, "time_gap", 1.0)
+        # The 1.4 V2 agent defaults, given explicitly: the current class
+        # has calibrated defaults of its own. Its neighbor repulsion
+        # anisotropy did not exist in 1.4; 0 keeps the repulsion isotropic.
+        fields = {
+            "radius": radius,
+            "desired_speed": params.get("v0", 1.2),
+            "time_gap": _setting(global_params, "time_gap", 1.0),
+            "strength_neighbor_repulsion": 8.0,
+            "range_neighbor_repulsion": 0.1,
+            "strength_geometry_repulsion": 5.0,
+            "range_geometry_repulsion": 0.02,
+            "neighbor_repulsion_anisotropy": 0.0,
+        }
         if global_params:
-            v2_params["strength_neighbor_repulsion"] = getattr(
+            fields["strength_neighbor_repulsion"] = getattr(
                 global_params, "strength_neighbor_repulsion", 2.6
             )
-            v2_params["range_neighbor_repulsion"] = getattr(
+            fields["range_neighbor_repulsion"] = getattr(
                 global_params, "range_neighbor_repulsion", 0.1
             )
         for key in ("strength_geometry_repulsion", "range_geometry_repulsion"):
             value = getattr(global_params, f"v2_{key}", None)
             if value is not None:
-                v2_params[key] = value
-        v2_params.update(active_overrides(params, model_type))
-        return jps.CollisionFreeSpeedModelV2AgentParameters(**v2_params)
-
+                fields[key] = value
     elif model_type == "CollisionFreeSpeedModelV3":
-        v3_params = base_params.copy()
-        v3_params["desired_speed"] = params.get("v0", 1.2)
+        fields = {"radius": radius, "desired_speed": params.get("v0", 1.2)}
         for field, default in _V3_AGENT_DEFAULTS.items():
-            v3_params[field] = getattr(global_params, f"v3_{field}", default)
-        v3_params.update(active_overrides(params, model_type))
-        return jps.CollisionFreeSpeedModelV3AgentParameters(**v3_params)
-
+            fields[field] = getattr(global_params, f"v3_{field}", default)
     elif model_type == "WarpDriverModel":
-        wd_params = base_params.copy()
-        wd_params["desired_speed"] = params.get("v0", 1.2)
-        return jps.WarpDriverModelAgentParameters(**wd_params)
-
+        fields = {"radius": radius, "desired_speed": params.get("v0", 1.2)}
     elif model_type == "GeneralizedCentrifugalForceModel":
-        gcfm_params = {
-            "position": position,
+        fields = {
             "desired_speed": params.get("v0", 1.2),
-            "mass": getattr(global_params, "mass", 80.0)
-            if global_params
-            else 80.0,
-            "tau": getattr(global_params, "tau", 0.5) if global_params else 0.5,
-            "a_v": getattr(global_params, "a_v", 1.0) if global_params else 1.0,
-            "a_min": getattr(global_params, "a_min", 0.2)
-            if global_params
-            else 0.2,
-            "b_min": getattr(global_params, "b_min", 0.2)
-            if global_params
-            else 0.2,
-            "b_max": getattr(global_params, "b_max", 0.4)
-            if global_params
-            else 0.4,
+            "mass": _setting(global_params, "mass", 80.0),
+            "tau": _setting(global_params, "tau", 0.5),
+            "a_v": _setting(global_params, "a_v", 1.0),
+            "a_min": _setting(global_params, "a_min", 0.2),
+            "b_min": _setting(global_params, "b_min", 0.2),
+            "b_max": _setting(global_params, "b_max", 0.4),
         }
-        if journey_id is not None:
-            gcfm_params["journey_id"] = journey_id
-        if stage_id is not None:
-            gcfm_params["stage_id"] = stage_id
-        gcfm_params.update(active_overrides(params, model_type))
-        try:
-            return jps.GeneralizedCentrifugalForceModelAgentParameters(
-                **gcfm_params
-            )
-        except TypeError as error:
-            if "unexpected keyword argument" not in str(error):
-                raise
-            for param_name in ("a_v", "a_min", "b_min", "b_max"):
-                gcfm_params.pop(param_name, None)
-            return jps.GeneralizedCentrifugalForceModelAgentParameters(
-                **gcfm_params
-            )
-
     elif model_type == "SocialForceModel":
-        sfm_params = base_params.copy()
-        sfm_params["desired_speed"] = params.get("v0", 0.8)
-        sfm_params["reaction_time"] = (
-            getattr(global_params, "relaxation_time", 0.5)
-            if global_params
-            else 0.5
-        )
-        sfm_params["agent_scale"] = (
-            getattr(global_params, "agent_strength", 2000)
-            if global_params
-            else 2000
-        )
-        sfm_params["force_distance"] = (
-            getattr(global_params, "agent_range", 0.08)
-            if global_params
-            else 0.08
-        )
-        sfm_params["mass"] = (
-            getattr(global_params, "mass", 80.0) if global_params else 80.0
-        )
-        sfm_params["obstacle_scale"] = (
-            getattr(global_params, "sfm_obstacle_scale", 2000)
-            if global_params
-            else 2000
-        )
-        sfm_params.update(active_overrides(params, model_type))
-        return jps.SocialForceModelAgentParameters(**sfm_params)
-
+        fields = {
+            "radius": radius,
+            "desired_speed": params.get("v0", 0.8),
+            "reaction_time": _setting(global_params, "relaxation_time", 0.5),
+            "agent_scale": _setting(global_params, "agent_strength", 2000),
+            "force_distance": _setting(global_params, "agent_range", 0.08),
+            "mass": _setting(global_params, "mass", 80.0),
+            "obstacle_scale": _setting(
+                global_params, "sfm_obstacle_scale", 2000
+            ),
+        }
     elif model_type == "AnticipationVelocityModel":
-        avm_params = base_params.copy()
-        avm_params["desired_speed"] = params.get("v0", 1.2)
+        fields = {"radius": radius, "desired_speed": params.get("v0", 1.2)}
         for field, default in _AVM_AGENT_DEFAULTS.items():
-            avm_params[field] = getattr(global_params, f"avm_{field}", default)
+            fields[field] = getattr(global_params, f"avm_{field}", default)
         # JuPedSim names win over the app's T / s0 spellings.
-        avm_params["anticipation_time"] = _first_set(
+        fields["anticipation_time"] = _first_set(
             global_params, ("anticipation_time", "T"), 1.0
         )
-        avm_params["reaction_time"] = _first_set(
+        fields["reaction_time"] = _first_set(
             global_params, ("reaction_time", "s0"), 0.3
         )
-        avm_params.update(active_overrides(params, model_type))
-        return jps.AnticipationVelocityModelAgentParameters(**avm_params)
-
     else:
-        # Fallback to CollisionFreeSpeedModel
-        base_params["v0"] = params.get("v0", 1.2)
-        return jps.CollisionFreeSpeedModelAgentParameters(**base_params)
+        raise ValueError(
+            f"Unknown model type: {model_type}. "
+            f"Available: {list(MODEL_CLASSES)}"
+        )
+    fields.update(active_overrides(params, model_type))
+    return fields
+
+
+def state_class(model_type: str) -> type:
+    """The ``<Model>State`` class of the class ``model_type`` maps to."""
+    try:
+        model_class = MODEL_CLASSES[model_type]
+    except KeyError:
+        raise ValueError(
+            f"Unknown model type: {model_type}. "
+            f"Available: {list(MODEL_CLASSES)}"
+        ) from None
+    return getattr(jps, f"{model_class.__name__}State")
+
+
+def create_agent_state(model_type: str, params: dict, global_params=None):
+    """Build the per-agent ``<Model>State`` for ``model_type``.
+
+    ``model_type`` is a 1.4 model name as found in scenario configs; the
+    state belongs to the class it maps to in :data:`MODEL_CLASSES`.
+    ``params`` carries the agent's ``radius`` and ``v0`` and the spawn
+    area's overrides; ``global_params`` the scenario's model settings.
+    """
+    fields = resolve_state_fields(model_type, params, global_params)
+    return state_class(model_type)(**fields)
+
+
+# 1.4 registered every checkpoint and exit as a direct-steering stage and
+# gave agents journeys of one such stage. The current API steers agents to
+# a location instead, so stage and journey ids are plain keys now: unique,
+# positive (``stage_map`` marks distributions with -1) and never handed to
+# jupedsim.
+_stage_ids = itertools.count(1)
+_journey_ids = itertools.count(1)
+
+
+def _new_stage_id() -> int:
+    return next(_stage_ids)
+
+
+def _new_journey_id() -> int:
+    return next(_journey_ids)
+
+
+def add_steered_agent(simulation, position, state, target=None) -> int:
+    """Add an agent at ``position`` steered to ``target``; return its id.
+
+    The geometry has one region (the walkable area). Without ``target``
+    the agent is steered to where it stands until the per-tick steering
+    assigns its first target.
+    """
+    region = simulation.geometry.regions()[0]
+    tx, ty = position if target is None else target
+    agent = simulation.add_agent(
+        region.at(float(position[0]), float(position[1])),
+        steer_to=region.at(float(tx), float(ty)),
+        state=state,
+    )
+    return agent.id
 
 
 def _estimate_max_capacity(polygon, max_radius):
@@ -973,7 +993,7 @@ def build_agent_path_state(
 def initialize_simulation_from_json(
     json_path: str,
     simulation: jps.Simulation,
-    walkable_area: pedpy.WalkableArea,
+    walkable_area: Any,
     seed: int = 42,
     model_type: str = "CollisionFreeSpeedModel",
     global_parameters=None,
@@ -1046,7 +1066,7 @@ def initialize_simulation_from_json(
 def _initialize_complete_config(
     simulation: jps.Simulation,
     data: dict[str, Any],
-    walkable_area: pedpy.WalkableArea,
+    walkable_area: Any,
     seed: int,
     model_type: str,
     global_parameters=None,
@@ -1064,9 +1084,8 @@ def _initialize_complete_config(
     global_ds_stage_id = None
     global_ds_journey_id = None
     if direct_steering_info:
-        global_ds_stage_id = simulation.add_direct_steering_stage()
-        global_ds_journey = jps.JourneyDescription([global_ds_stage_id])
-        global_ds_journey_id = simulation.add_journey(global_ds_journey)
+        global_ds_stage_id = _new_stage_id()
+        global_ds_journey_id = _new_journey_id()
 
     positions, agent_radii, spawning_info = _add_agents(
         simulation=simulation,
@@ -1171,7 +1190,7 @@ def _build_fallback_checkpoint_chain(
 def _initialize_with_fallback(
     simulation: jps.Simulation,
     data: dict[str, Any],
-    walkable_area: pedpy.WalkableArea,
+    walkable_area: Any,
     seed: int,
     model_type: str,
     global_parameters=None,
@@ -1246,7 +1265,7 @@ def _initialize_with_fallback(
                 enable_throttling = _normalize_bool(
                     exit_data.get("enable_throughput_throttling", False)
                 )
-                ds_stage = simulation.add_direct_steering_stage()
+                ds_stage = _new_stage_id()
                 stage_map[exit_id] = ds_stage
                 exit_geometries[exit_id] = exit_polygon
 
@@ -1437,9 +1456,8 @@ def _initialize_with_fallback(
         total_agents = default_n_agents
 
     # Step 3: Create a single global DS journey for all fallback agents
-    global_ds_stage_id = simulation.add_direct_steering_stage()
-    global_ds_journey = jps.JourneyDescription([global_ds_stage_id])
-    global_ds_journey_id = simulation.add_journey(global_ds_journey)
+    global_ds_stage_id = _new_stage_id()
+    global_ds_journey_id = _new_journey_id()
 
     # Step 4: Handle obstacles (holes in walkable area)
     holes = [Polygon(interior) for interior in walkable_area.polygon.interiors]
@@ -1717,21 +1735,9 @@ def _initialize_with_fallback(
                 OVERRIDES_KEY: spawn_data["params"].get(OVERRIDES_KEY),
             }
 
-            agent_params = create_agent_parameters(
-                model_type=model_type,
-                position=pos,
-                params=agent_params_dict,
-                global_params=global_parameters,
-                journey_id=global_ds_journey_id,
-                stage_id=global_ds_stage_id,
-            )
-
-            agent_id = simulation.add_agent(agent_params)
-            all_positions.append(pos)
-            agent_radii[agent_id] = agent_radius
-            agent_profiles[agent_id] = sampled_profiles[idx]
-
-            # Build DS wait info — chain through checkpoints (if any) then exit.
+            # Build DS wait info — chain through checkpoints (if any) then
+            # exit. The target does not depend on the agent id, so the
+            # agent is added steered to it.
             base_seed = seed + idx * 9973
             target_rng = np.random.RandomState(base_seed)
             target = _pick_initial_stage_target(
@@ -1740,6 +1746,17 @@ def _initialize_with_fallback(
                 agent_radius,
                 0.25,
             )
+            agent_id = add_steered_agent(
+                simulation,
+                pos,
+                create_agent_state(
+                    model_type, agent_params_dict, global_parameters
+                ),
+                target,
+            )
+            all_positions.append(pos)
+            agent_radii[agent_id] = agent_radius
+            agent_profiles[agent_id] = sampled_profiles[idx]
             fallback_agent_wait_info[agent_id] = {
                 "mode": "path",
                 "path_choices": path_choices,
@@ -1747,7 +1764,7 @@ def _initialize_with_fallback(
                 "current_origin": nearest_exit_id,
                 "current_target_stage": first_target_stage,
                 "target": target,
-                "target_assigned": False,
+                "target_assigned": target is not None,
                 "state": "to_target",
                 "wait_until": None,
                 "inside_since": None,
@@ -1973,7 +1990,7 @@ def _add_stages(
         from shapely.geometry import Polygon as ShapelyPolygon
 
         polygon = ShapelyPolygon(coordinates)
-        ds_stage = simulation.add_direct_steering_stage()
+        ds_stage = _new_stage_id()
         direct_steering_info[cp_id] = {
             "polygon": polygon,
             "waiting_time": waiting_time,
@@ -2022,7 +2039,7 @@ def _add_stages(
             exit_data.get("enable_throughput_throttling", False)
         )
 
-        ds_stage = simulation.add_direct_steering_stage()
+        ds_stage = _new_stage_id()
         stage_map[exit_id] = ds_stage
 
         # Direct-steering targets are sampled inside this polygon and assigned
@@ -2145,19 +2162,15 @@ def _create_journeys_v2(
     journeys_v2 = data.get("journeys_v2") or []
     variants_by_v2_id: dict[str, dict[str, Any]] = {}
 
-    # In this codebase every checkpoint and exit is registered as a
-    # JuPedSim DirectSteeringStage (see _add_stages). JuPedSim rejects any
-    # JourneyDescription that mixes a DS stage with other stages, so each
-    # journey is registered with ONE stage only — the entry stage — and
-    # the rest of the sequence drives the agent via direct steering at
-    # runtime (build_agent_path_state walks variant_data["stages"]).
+    # Every checkpoint and exit is a direct-steering target (see
+    # _add_stages); the journey id is only a key, and the sequence drives
+    # the agent via direct steering at runtime (build_agent_path_state
+    # walks variant_data["stages"]).
     for j in journeys_v2:
         seq = [k for k in (j.get("sequence") or []) if k in stage_map]
         if not seq:
             continue
-        entry_stage_id = stage_map[seq[0]]
-        jd = jps.JourneyDescription([entry_stage_id])
-        jps_journey_id = simulation.add_journey(jd)
+        jps_journey_id = _new_journey_id()
         variants_by_v2_id[j["id"]] = {
             "id": jps_journey_id,
             # Full sequence — build_agent_path_state reads this to chain
@@ -2219,7 +2232,7 @@ def _add_agents(
     dist_geom: dict[str, list[list[float]]],
     dist_params: dict[str, dict[str, Any]],
     journey_data: dict[str, Any],
-    walkable_area: pedpy.WalkableArea,
+    walkable_area: Any,
     seed: int,
     model_type: str = "CollisionFreeSpeedModel",
     global_parameters=None,
@@ -2499,13 +2512,6 @@ def _add_agents(
                 for variant_info, variant_agents in agent_assignments:
                     variant_data = variant_info["variant_data"]
                     journey_key = variant_info.get("original_journey_id")
-                    uses_direct_steering = bool(
-                        direct_steering_info
-                        and any(
-                            stage in direct_steering_info
-                            for stage in variant_data.get("actual_stages", [])
-                        )
-                    )
 
                     # Entry stage comes from the pre-segmented journey (never mixed DS + regular stages).
                     entry_stages = variant_data.get("entry_stages", [])
@@ -2527,39 +2533,54 @@ def _add_agents(
 
                                 # Use v0=0 if premovement is enabled, otherwise use sampled v0
                                 actual_v0 = 0.0 if use_premovement else agent_v0
-                                agent_journey_id = variant_data["id"]
-                                agent_stage_id = stage_map[start_stage_key]
-                                if (
-                                    uses_direct_steering
-                                    and global_ds_journey_id is not None
-                                    and global_ds_stage_id is not None
+                                # Record path-based direct steering state.
+                                # Use agent_index (not JuPedSim agent_id) for seeding
+                                # to ensure determinism across runs in the same process.
+                                # It needs no agent id, so the agent is added
+                                # steered to its first target.
+                                path_state = None
+                                if direct_steering_info:
+                                    path_state = build_agent_path_state(
+                                        variant_data=variant_data,
+                                        journey_key=journey_key,
+                                        transitions=[],
+                                        direct_steering_info=direct_steering_info,
+                                        waypoint_routing={},
+                                        seed=seed,
+                                        agent_id=agent_index,
+                                        agent_radius=agent_radius,
+                                    )
+                                first_target = None
+                                if path_state and (
+                                    path_state.get("target") is not None
                                 ):
-                                    agent_journey_id = global_ds_journey_id
-                                    agent_stage_id = global_ds_stage_id
+                                    first_target = path_state["target"]
+                                    path_state["target_assigned"] = True
 
-                                agent_params = create_agent_parameters(
-                                    model_type=model_type,
-                                    position=pos,
-                                    params={
-                                        "v0": actual_v0,
-                                        "radius": agent_radius,
-                                        OVERRIDES_KEY: params.get(
-                                            OVERRIDES_KEY
-                                        ),
-                                    },
-                                    global_params=global_parameters,
-                                    journey_id=agent_journey_id,
-                                    stage_id=agent_stage_id,
+                                agent_id = add_steered_agent(
+                                    simulation,
+                                    pos,
+                                    create_agent_state(
+                                        model_type,
+                                        {
+                                            "v0": actual_v0,
+                                            "radius": agent_radius,
+                                            OVERRIDES_KEY: params.get(
+                                                OVERRIDES_KEY
+                                            ),
+                                        },
+                                        global_parameters,
+                                    ),
+                                    first_target,
                                 )
-
-                                agent_id = simulation.add_agent(agent_params)
+                                if path_state:
+                                    agent_wait_info[agent_id] = path_state
                                 agent_radii[agent_id] = agent_radius
                                 agent_profiles[agent_id] = sampled_profiles[
                                     agent_index
                                 ]
-                                # journey_key is the original v2 journey id even
-                                # when direct steering overrides the compiled
-                                # journey object below — record the intended one.
+                                # journey_key is the original v2 journey id;
+                                # the agent itself is steered directly.
                                 agent_journeys[agent_id] = journey_key
 
                                 # Store premovement time if enabled
@@ -2575,23 +2596,6 @@ def _add_agents(
                                         "desired_speed": agent_v0,
                                         "activated": False,
                                     }
-
-                                # Record path-based direct steering state.
-                                # Use agent_index (not JuPedSim agent_id) for seeding
-                                # to ensure determinism across runs in the same process.
-                                if direct_steering_info:
-                                    path_state = build_agent_path_state(
-                                        variant_data=variant_data,
-                                        journey_key=journey_key,
-                                        transitions=[],
-                                        direct_steering_info=direct_steering_info,
-                                        waypoint_routing={},
-                                        seed=seed,
-                                        agent_id=agent_index,
-                                        agent_radius=agent_radius,
-                                    )
-                                    if path_state:
-                                        agent_wait_info[agent_id] = path_state
 
                                 agent_index += 1
                                 current_agent_id += 1
@@ -2645,22 +2649,9 @@ def _add_agents(
                         OVERRIDES_KEY: params.get(OVERRIDES_KEY),
                     }
 
-                    agent_params = create_agent_parameters(
-                        model_type=model_type,
-                        position=pos,
-                        params=agent_params_dict,
-                        global_params=global_parameters,
-                        journey_id=global_ds_journey_id,
-                        stage_id=global_ds_stage_id,
-                    )
-
-                    agent_id = simulation.add_agent(agent_params)
-                    agent_radii[agent_id] = agent_radius
-                    agent_profiles[agent_id] = sampled_profiles[idx]
-                    # Nearest-exit direct steering: no v2 journey to attribute.
-                    agent_journeys[agent_id] = None
-
-                    # Build DS wait info — straight to the nearest exit.
+                    # Build DS wait info — straight to the nearest exit. The
+                    # target does not depend on the agent id, so the agent
+                    # is added steered to it.
                     base_seed = seed + current_agent_id * 9973
                     target_rng = np.random.RandomState(base_seed)
                     target = _pick_initial_stage_target(
@@ -2669,6 +2660,19 @@ def _add_agents(
                         agent_radius,
                         0.25,
                     )
+                    agent_id = add_steered_agent(
+                        simulation,
+                        pos,
+                        create_agent_state(
+                            model_type, agent_params_dict, global_parameters
+                        ),
+                        target,
+                    )
+                    agent_radii[agent_id] = agent_radius
+                    agent_profiles[agent_id] = sampled_profiles[idx]
+                    # Nearest-exit direct steering: no v2 journey to attribute.
+                    agent_journeys[agent_id] = None
+
                     agent_wait_info[agent_id] = {
                         "mode": "path",
                         "path_choices": path_choices,
@@ -2676,7 +2680,7 @@ def _add_agents(
                         "current_origin": nearest_exit_id,
                         "current_target_stage": first_target_stage,
                         "target": target,
-                        "target_assigned": False,
+                        "target_assigned": target is not None,
                         "state": "to_target",
                         "wait_until": None,
                         "inside_since": None,
