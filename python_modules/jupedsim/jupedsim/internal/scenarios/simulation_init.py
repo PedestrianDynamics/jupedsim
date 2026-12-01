@@ -1270,7 +1270,7 @@ def _initialize_with_fallback(
                 exit_geometries[exit_id] = exit_polygon
 
                 # Direct-steering targets are sampled inside this polygon and
-                # passed to JuPedSim via agent.target. Exits that extend past
+                # passed to JuPedSim via steer_to. Exits that extend past
                 # the walkable boundary (open-street pattern) would yield
                 # targets outside the accessible area; clip to the absorbing
                 # area (exit intersected with walkable) so samples stay inside.
@@ -1884,8 +1884,8 @@ def _clip_exit_to_walkable(exit_polygon, walkable_polygon):
     """Return exit ∩ walkable as a Polygon — the absorbing region.
 
     Direct-steering targets are sampled inside the exit polygon and assigned
-    via agent.target. JuPedSim rejects targets outside the walkable area
-    with "Point ... is outside of accessible area" on iterate(0). Clipping
+    via steer_to. JuPedSim rejects locations outside the walkable area
+    (``Region.at`` raises). Clipping
     to the walkable area keeps samples inside while preserving the
     open-street pattern of drawing exits past the boundary. Falls back to
     raising rather than returning the raw polygon — silent fallback would
@@ -2005,7 +2005,7 @@ def _add_stages(
         }
         stage_map[cp_id] = ds_stage
         logger.info(
-            f"Added DirectSteeringStage for checkpoint {cp_id}: time={cp_data.get('waiting_time', 0)}s"
+            f"Added direct-steering checkpoint {cp_id}: time={cp_data.get('waiting_time', 0)}s"
         )
     # Zones are geometry modifiers and intentionally omitted from stage_map.
     for zone_id, zone_data in data.get("zones", {}).items():
@@ -2043,7 +2043,7 @@ def _add_stages(
         stage_map[exit_id] = ds_stage
 
         # Direct-steering targets are sampled inside this polygon and assigned
-        # to agents via agent.target. Exits crossing the walkable boundary
+        # to agents via steer_to. Exits crossing the walkable boundary
         # (open-street pattern) would yield targets outside the accessible
         # area; clip to exit ∩ walkable so samples stay inside.
         steering_polygon = (

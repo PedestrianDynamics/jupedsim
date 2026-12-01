@@ -126,7 +126,10 @@ input = "CMakeLists.txt"
 regex = 'project\(JuPedSim\s+VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
 
 [tool.pytest.ini_options]
-addopts = "--import-mode=importlib"
+# Tests marked slow (minutes) only run on request: -m slow, or
+# -m "slow or not slow" for everything.
+addopts = "--import-mode=importlib -m 'not slow'"
+markers = ["slow: runs for minutes; deselected unless -m selects it"]
 
 [tool.ruff]
 extend-exclude = [
