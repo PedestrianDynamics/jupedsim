@@ -22,7 +22,7 @@ The scenario, the overlap measure and the stall definition follow the
 script of the page time_step.rst, which is in a separate pull request;
 the helpers are copied here so that each page can be reproduced alone.
 jupedsim is not on PyPI in this version; put a build on the path, e.g.
-    PYTHONPATH=build/stage uv run jupedsim.org/docs/concepts/model_parameters/make_figures.py
+    PYTHONPATH=build/stage uv run jupedsim.org/docs/understanding/model_parameters/make_figures.py
 """
 
 import bisect

@@ -1,3 +1,5 @@
+:orphan:
+
 =====================================
 Model parameters: what to watch for
 =====================================
@@ -264,13 +266,13 @@ Recommendations
    If it disappears, it was caused by the time step, not by the parameter.
 
 The figures, clips and numbers on this page come from
-`make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/concepts/model_parameters/make_figures.py>`__,
+`make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/model_parameters/make_figures.py>`__,
 next to the source of this page.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash
 
-    PYTHONPATH=<build-dir>/stage uv run jupedsim.org/docs/concepts/model_parameters/make_figures.py
+    PYTHONPATH=<build-dir>/stage uv run jupedsim.org/docs/understanding/model_parameters/make_figures.py
 
 The script prints the numbers, writes the figures next to itself and the clips to ``_static/model_parameters``.
 It reuses the sweep results stored in ``sweeps.csv``; add ``--sweep`` to run the sweeps again, which takes a few minutes, and ``--clips`` to write the clips again.
