@@ -2,7 +2,8 @@
 """The Pagefind search index of a Pages-shaped tree.
 
 Indexes the website at ``<root>`` plus ``<root>/docs/stable`` when that is a
-symlink to a docs build. Everything else under ``docs/`` (other versions,
+symlink to a docs build, and ``<root>/vv/stable`` (the V+V report) under the
+same rule. Everything else under ``docs/`` and ``vv/`` (other versions,
 ``docs/v1x``, a pre-2.0 ``stable`` stub directory) and the previous index
 are never read. Pages without ``data-pagefind-body`` are skipped by Pagefind
 itself.
@@ -36,7 +37,9 @@ from jps_website_tooling.out import write_info
 if TYPE_CHECKING:
     from pagefind.index import IndexConfig
 
-ROOT_EXCLUDES = (".git", "docs", "pagefind")
+ROOT_EXCLUDES = (".git", "docs", "vv", "pagefind")
+VERSIONED = ("docs", "vv")
+"""Root directories holding versions; each is indexed as ``<name>/stable``."""
 # Pagefind configuration (IndexConfig keys): one English index; heading
 # permalinks and [source] links are left out of the excerpts.
 INDEX_CONFIG: IndexConfig = {
@@ -65,7 +68,13 @@ def stamp() -> str:
     return f"jps_website_tooling {__version__}\npagefind {pagefind_version}\n"
 
 
-def stage(root: Path, into: Path, *, docs: Path | None = None) -> None:
+def stage(
+    root: Path,
+    into: Path,
+    *,
+    docs: Path | None = None,
+    vv: Path | None = None,
+) -> None:
     """Copy the pages to index into a fresh directory.
 
     ``docs/`` is dropped and the docs come back only as ``docs/stable``:
@@ -73,17 +82,19 @@ def stage(root: Path, into: Path, *, docs: Path | None = None) -> None:
     built, which may be the directory ``docs/stable`` itself), otherwise by
     following the ``docs/stable`` symlink of a Pages tree. A ``docs/stable``
     that is a plain directory and not named is left out: on the pre-2.0
-    Pages branch it is a stub.
+    Pages branch it is a stub. ``vv/`` (the V+V report) follows the same
+    rules, with ``vv`` and ``vv/stable``.
 
     Args:
         root: The Pages-shaped tree.
         into: The staging directory to create.
         docs: The docs directory to index as ``docs/stable``.
+        vv: The report directory to index as ``vv/stable``.
 
     Raises:
-        ToolError: If ``docs`` is not a directory, or ``docs/stable`` is a
-            dangling symlink (the tree is broken; indexing without the docs
-            would hide that).
+        ToolError: If ``docs`` or ``vv`` is not a directory, or
+            ``docs/stable`` or ``vv/stable`` is a dangling symlink (the tree
+            is broken; indexing without the docs would hide that).
     """
 
     def skip(directory: str, names: list[str]) -> set[str]:
@@ -101,18 +112,39 @@ def stage(root: Path, into: Path, *, docs: Path | None = None) -> None:
         return {name for name in names if name in ROOT_EXCLUDES}
 
     shutil.copytree(root, into, symlinks=True, ignore=skip)
-    if docs is not None:
-        if not docs.is_dir():
-            raise ToolError(f"{docs} is not a directory; nothing to index")
-        shutil.copytree(docs, into / "docs" / "stable", symlinks=False)
+    named = {"docs": docs, "vv": vv}
+    for kind in VERSIONED:
+        _stage_stable(root, into, kind, named[kind])
+
+
+def _stage_stable(
+    root: Path, into: Path, kind: str, given: Path | None
+) -> None:
+    """Stage ``<kind>/stable`` from a named directory or the stable symlink.
+
+    Args:
+        root: The Pages-shaped tree.
+        into: The staging directory.
+        kind: ``docs`` or ``vv``.
+        given: The directory to index as ``<kind>/stable``, or None to
+            follow the ``<kind>/stable`` symlink if there is one.
+
+    Raises:
+        ToolError: If ``given`` is not a directory, or ``<kind>/stable`` is
+            a dangling symlink.
+    """
+    if given is not None:
+        if not given.is_dir():
+            raise ToolError(f"{given} is not a directory; nothing to index")
+        shutil.copytree(given, into / kind / "stable", symlinks=False)
         return
-    stable = root / "docs" / "stable"
+    stable = root / kind / "stable"
     if stable.is_symlink():
         if not stable.is_dir():
             raise ToolError(
                 f"{stable} is a dangling symlink (-> {stable.readlink()})"
             )
-        shutil.copytree(stable, into / "docs" / "stable", symlinks=False)
+        shutil.copytree(stable, into / kind / "stable", symlinks=False)
 
 
 def _index_directory(site: Path, output: Path, config: IndexConfig) -> int:
@@ -200,12 +232,15 @@ def _replace_index(index: Path, built: Path) -> None:
         ) from exc
 
 
-def build_index(root: Path, *, docs: Path | None = None) -> Path:
-    """Rebuild ``<root>/pagefind`` over the www pages and ``docs/stable``.
+def build_index(
+    root: Path, *, docs: Path | None = None, vv: Path | None = None
+) -> Path:
+    """Rebuild ``<root>/pagefind`` over www, ``docs/stable`` and ``vv/stable``.
 
     Args:
         root: The Pages-shaped tree (a Pages checkout or a website build).
         docs: The docs directory to index as ``docs/stable`` (see ``stage``).
+        vv: The report directory to index as ``vv/stable`` (see ``stage``).
 
     Returns:
         The index directory, ``<root>/pagefind``.
@@ -222,7 +257,7 @@ def build_index(root: Path, *, docs: Path | None = None) -> Path:
         staged = Path(tmp) / "staged"
         built = Path(tmp) / "pagefind"
         try:
-            stage(root, staged, docs=docs)
+            stage(root, staged, docs=docs, vv=vv)
         except (OSError, shutil.Error) as exc:
             raise ToolError(
                 f"could not stage {root} for indexing: {exc}"

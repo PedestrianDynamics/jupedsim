@@ -3,7 +3,8 @@
 
 Every publish leaves an annotated tag on the source repository so what is
 live can be traced back: ``docs-<version>-<commits_since>-<TS>`` (commits
-since the release tag; 0 for the release itself) or ``www-<TS>``, with TS
+since the release tag; 0 for the release itself), the same with prefix
+``vv`` for the V+V report, or ``www-<TS>``, with TS
 the UTC time the tag is created, ``2026-10-20T14-02-10Z``. The tag message
 names the Pages commit: ``<kind> publish of <source_sha> -> Pages commit
 <pages_sha>``.
@@ -38,6 +39,32 @@ def timestamp(now: datetime | None = None) -> str:
     return now.astimezone(UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
 
 
+def release_tag_name(
+    kind: versions.Kind, version: str, commits_since: int, ts: str
+) -> str:
+    """Build the tag name of a docs or report publish.
+
+    Args:
+        kind: ``docs`` or ``vv``, the tag's prefix.
+        version: The published version ``vX.Y.Z``.
+        commits_since: Commits since the release tag (0 for the release).
+        ts: The timestamp from ``timestamp``.
+
+    Returns:
+        ``<kind>-<version>-<commits_since>-<ts>``.
+
+    Raises:
+        UsageError: A malformed version or a negative count.
+    """
+    if not versions.VERSION_DIR.match(version):
+        raise UsageError(f"version {version!r} is not a release tag (vX.Y.Z)")
+    if commits_since < 0:
+        raise UsageError(
+            f"commits since the release must be >= 0, got {commits_since}"
+        )
+    return f"{kind}-{version}-{commits_since}-{ts}"
+
+
 def docs_tag_name(version: str, commits_since: int, ts: str) -> str:
     """Build the tag name of a docs publish.
 
@@ -52,13 +79,24 @@ def docs_tag_name(version: str, commits_since: int, ts: str) -> str:
     Raises:
         UsageError: A malformed version or a negative count.
     """
-    if not versions.VERSION_DIR.match(version):
-        raise UsageError(f"version {version!r} is not a release tag (vX.Y.Z)")
-    if commits_since < 0:
-        raise UsageError(
-            f"commits since the release must be >= 0, got {commits_since}"
-        )
-    return f"docs-{version}-{commits_since}-{ts}"
+    return release_tag_name("docs", version, commits_since, ts)
+
+
+def vv_tag_name(version: str, commits_since: int, ts: str) -> str:
+    """Build the tag name of a V+V report publish.
+
+    Args:
+        version: The report version ``vX.Y.Z``.
+        commits_since: Commits since the release tag (0 for the release).
+        ts: The timestamp from ``timestamp``.
+
+    Returns:
+        ``vv-<version>-<commits_since>-<ts>``.
+
+    Raises:
+        UsageError: A malformed version or a negative count.
+    """
+    return release_tag_name("vv", version, commits_since, ts)
 
 
 def www_tag_name(ts: str) -> str:
@@ -103,7 +141,7 @@ def _tag_publish(
     """Validate the SHAs and the checkout, then create and push the tag.
 
     Args:
-        kind: ``docs`` or ``www``, for the message.
+        kind: ``docs``, ``vv`` or ``www``, for the message.
         name: The tag name.
         checkout: A clone of the source repository.
         source_sha: The source commit that was built.
@@ -152,6 +190,36 @@ def tag_docs(
     """
     name = docs_tag_name(version, commits_since, timestamp(now))
     return _tag_publish("docs", name, checkout, source_sha, pages_sha)
+
+
+def tag_vv(
+    checkout: Path,
+    source_sha: str,
+    pages_sha: str,
+    version: str,
+    commits_since: int = 0,
+    now: datetime | None = None,
+) -> str:
+    """Tag the source commit of a finished V+V report publish.
+
+    Args:
+        checkout: A clone of the source repository.
+        source_sha: The source commit that was built.
+        pages_sha: The Pages commit written by the publish.
+        version: The report version ``vX.Y.Z``.
+        commits_since: Commits since the release tag; 0 (the default) for
+            the release itself.
+        now: The tag time; the current time when omitted.
+
+    Returns:
+        The tag name.
+
+    Raises:
+        UsageError: Bad version, count, source or pages sha, or checkout.
+        ToolError: The tag exists already or git fails.
+    """
+    name = vv_tag_name(version, commits_since, timestamp(now))
+    return _tag_publish("vv", name, checkout, source_sha, pages_sha)
 
 
 def tag_www(
