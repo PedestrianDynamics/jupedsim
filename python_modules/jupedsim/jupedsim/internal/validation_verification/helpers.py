@@ -33,6 +33,7 @@ from jupedsim.internal.validation_verification._exit_steering import (
 
 if TYPE_CHECKING:
     import pedpy
+    import shapely
 
 DEFAULT_SEED = 42
 
@@ -210,7 +211,11 @@ def run_vv_scenario(
 
 
 def exit_stage_simulation(
-    model_type: str, walkable, *, dt: float, **model_params
+    model_type: str,
+    walkable: shapely.Polygon,
+    *,
+    dt: float,
+    **model_params: Any,
 ) -> ExitSteeringSimulation:
     """A simulation with 1.4-style exit stages for notebooks that run jupedsim directly.
 
@@ -238,8 +243,18 @@ def exit_stage_simulation(
     )
 
 
-def agent_state(model_type: str, **fields):
-    """Per-agent state of the 1.4 model ``model_type`` (``MODEL_CLASSES``)."""
+def agent_state(model_type: str, **fields: Any) -> Any:
+    """Per-agent state of the 1.4 model ``model_type`` (``MODEL_CLASSES``).
+
+    Args:
+        model_type: 1.4 model name; the state class is the ``<Model>State``
+            of the class ``MODEL_CLASSES`` maps it to.
+        **fields: Keyword arguments of that state class.
+
+    Returns:
+        The state object, e.g. a ``CollisionFreeSpeedModelState``, to pass
+        as ``state=`` to ``ExitSteeringSimulation.add_agent``.
+    """
     return state_class(model_type)(**fields)
 
 
