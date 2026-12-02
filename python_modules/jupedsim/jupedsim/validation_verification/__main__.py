@@ -2,8 +2,9 @@
 """Command line of the V+V notebook runner.
 
 ``python -m jupedsim.validation_verification --out DIR [options]``; see
-``--help``. Exit codes: 0 ok (or mismatches with
-``--skip-comparison-with-expected``), 1 mismatch, 2 runner failure.
+``--help``. Exit codes: 0 ok (or mismatches other than Error with
+``--skip-comparison-with-expected``), 1 an Error row or (without the
+flag) a mismatch, 2 runner failure.
 """
 
 import argparse
@@ -59,13 +60,20 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-comparison-with-expected",
         action="store_true",
-        help="report mismatches with the expected outcomes, exit 0 anyway",
+        help="report mismatches with the expected outcomes without failing "
+        "the run; Error rows still fail it (exit 1)",
     )
     parser.add_argument(
-        "--source-sha", metavar="SHA", help="commit recorded in results.json"
+        "--source-sha",
+        metavar="SHA",
+        help="commit recorded in results.json (with --merge: the runs "
+        "must carry the same one or none)",
     )
     parser.add_argument(
-        "--version", metavar="V", help="version label recorded in results.json"
+        "--version",
+        metavar="V",
+        help="version label recorded in results.json (with --merge: the "
+        "runs must carry the same one or none)",
     )
     parser.add_argument(
         "--merge",
@@ -100,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.merge,
                 args.out,
                 skip_comparison=args.skip_comparison_with_expected,
+                source_sha=args.source_sha,
+                version=args.version,
             )
         return _runner.run(
             standards=args.standard,

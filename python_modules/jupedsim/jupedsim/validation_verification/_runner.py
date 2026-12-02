@@ -10,12 +10,23 @@ paths stripped) into the output directory.
 Notebook status (as in jupedsim-web-community ``scripts/run_notebooks.py``):
 ``ok`` (no error output), ``acceptance_failed`` (every error is an
 ``AssertionError``), ``error`` (any other exception, kernel death, timeout,
-or an absolute path left in the executed notebook).
+or an absolute path left in the executed notebook or in a record).
+
+The path check after stripping knows only home and temp prefixes
+(``/home/<user>``, ``/Users/<user>``, ``/tmp``, ``/var/folders``, ...).
+Absolute paths elsewhere that lie under none of the stripped roots (e.g.
+``/opt/...``, ``/mnt/...``) pass unchanged: the check is a safety net, not
+a guarantee.
+
+Exit codes of ``run`` and ``merge``: 1 when a row is Error (also with
+``skip_comparison``) or, without ``skip_comparison``, when an outcome
+differs from the expected one; 2 for a runner failure; 0 otherwise.
 """
 
 import asyncio
 import concurrent.futures
 import datetime
+import importlib.util
 import json
 import multiprocessing
 import os
@@ -27,7 +38,6 @@ import time
 import traceback
 from pathlib import Path
 
-from jupedsim.validation_verification._expected import EXPECTED
 from jupedsim.validation_verification._outcome import Outcome, load_coverage
 from jupedsim.validation_verification._records import (
     RESULTS_ENV,
@@ -165,15 +175,23 @@ def _default_roots(extra: list[Path]) -> list[str]:
     )
 
 
+def _missing_dependency(name: str) -> ImportError:
+    return ImportError(
+        f"{name} is required for the V+V notebook runner; install "
+        'the optional dependencies with: pip install "jupedsim[vv]"'
+    )
+
+
 def _require_deps():
     try:
         import nbclient
         import nbformat
     except ModuleNotFoundError as exc:
-        raise ImportError(
-            f"{exc.name} is required for the V+V notebook runner; install "
-            'the optional dependencies with: pip install "jupedsim[vv]"'
-        ) from exc
+        raise _missing_dependency(exc.name) from exc
+    # The notebooks run in an ipykernel; without it every kernel start
+    # fails.
+    if importlib.util.find_spec("ipykernel") is None:
+        raise _missing_dependency("ipykernel")
     return nbformat, nbclient.NotebookClient
 
 
@@ -315,6 +333,12 @@ def _read_records(path: Path, slug: str) -> list[dict]:
                 file=sys.stderr,
             )
             continue
+        if not isinstance(record, dict):
+            print(
+                f"{slug}: record line {number} is not an object, ignored",
+                file=sys.stderr,
+            )
+            continue
         if record.get("row") != slug:
             print(
                 f"{slug}: record for row {record.get('row')!r} ignored "
@@ -386,8 +410,39 @@ def _execute(job: dict) -> dict:
             entry["duration_s"] = round(time.monotonic() - start, 1)
         if entry["error"]:
             entry["error"] = scrubber.text(entry["error"])[:_ERROR_LIMIT]
-        entry["records"] = scrubber.json(entry["records"])
+            if _LEAK.search(entry["error"]):
+                entry["error"] = "error text with an absolute path"
+        try:
+            entry["records"] = scrubber.json(entry["records"], strict=True)
+        except PathLeakError as leak:
+            print(f"{slug}: absolute path remains: {leak}", file=sys.stderr)
+            entry["records"] = _without_leaks(scrubber.json(entry["records"]))
+            entry["status"] = "error"
+            entry["error"] = "absolute path remains in a record"
     return entry
+
+
+def _without_leaks(value):
+    """Replace every string of value that holds a home or temp path."""
+    if isinstance(value, str):
+        return "<absolute path removed>" if _LEAK.search(value) else value
+    if isinstance(value, list):
+        return [_without_leaks(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _without_leaks(v) for k, v in value.items()}
+    return value
+
+
+def _failed_entry(job: dict, exc: BaseException) -> dict:
+    """Manifest entry of a notebook whose worker failed."""
+    return {
+        "path": None,
+        "standard": job["standard"],
+        "status": "error",
+        "duration_s": None,
+        "error": f"runner: {type(exc).__name__}: {exc}"[:_ERROR_LIMIT],
+        "records": [],
+    }
 
 
 def _jupedsim_version() -> str:
@@ -396,10 +451,21 @@ def _jupedsim_version() -> str:
     return jupedsim.__version__
 
 
-def _row_result(row: dict, records: list[dict], status: str, error) -> dict:
+def _expected_outcomes() -> dict[str, Outcome]:
+    """The expected outcomes, looked up through the public API at call time."""
+    from jupedsim import validation_verification
+
+    return validation_verification.expected_outcomes()
+
+
+def _row_result(
+    row: dict, records: list[dict], status: str, error, expected: dict
+) -> dict:
+    if not records and error is None:
+        error = f"no record for row {row['slug']}"
     return {
         "outcome": derive_outcome(records, status).value,
-        "expected": EXPECTED[row["slug"]].value,
+        "expected": expected[row["slug"]].value,
         "records": records,
         "notebook_status": status,
         "error": error,
@@ -412,8 +478,25 @@ def _write_json(path: Path, value) -> None:
     )
 
 
+def _prune_notebooks(out: Path, keep: set[Path]) -> None:
+    """Remove executed notebooks in out that are not part of the run."""
+    directory = out / "notebooks"
+    if not directory.is_dir():
+        return
+    for path in sorted(directory.rglob("*"), reverse=True):
+        if path.is_dir():
+            if not any(path.iterdir()):
+                path.rmdir()
+        elif path not in keep:
+            path.unlink()
+
+
 def _report(rows: dict[str, dict], skip_comparison: bool) -> int:
-    """Print mismatches and the summary line; return the exit code."""
+    """Print mismatches, errors and the summary line; return the exit code.
+
+    Error rows fail the run also with ``skip_comparison`` (Decision 19);
+    other mismatches only without it.
+    """
     mismatches = 0
     for slug, row in rows.items():
         if row["outcome"] != row["expected"]:
@@ -422,6 +505,13 @@ def _report(rows: dict[str, dict], skip_comparison: bool) -> int:
                 f"MISMATCH {slug}: expected {row['expected']}, "
                 f"actual {row['outcome']}"
             )
+    errors = [
+        slug
+        for slug, row in rows.items()
+        if row["outcome"] == Outcome.ERROR.value
+    ]
+    for slug in errors:
+        print(f"ERROR {slug}: {rows[slug]['error']}")
     counts = {
         outcome: sum(row["outcome"] == outcome.value for row in rows.values())
         for outcome in Outcome
@@ -434,7 +524,9 @@ def _report(rows: dict[str, dict], skip_comparison: bool) -> int:
         f"Error {counts[Outcome.ERROR]}; mismatches {mismatches}",
         flush=True,
     )
-    return 1 if mismatches and not skip_comparison else 0
+    if errors or (mismatches and not skip_comparison):
+        return 1
+    return 0
 
 
 def run(
@@ -460,15 +552,17 @@ def run(
         out: Output directory (created; files of the run are replaced).
         jobs: Notebooks executed in parallel.
         timeout: Seconds per notebook.
-        skip_comparison: Report mismatches without failing the run.
+        skip_comparison: Report mismatches without failing the run; Error
+            rows still fail it.
         source_sha: Commit recorded in the provenance.
         version: Version label recorded in the provenance.
         notebook_dir: Directory holding ``<std>/<slug>.ipynb``; defaults
             to the package's ``notebooks/``.
 
     Returns:
-        0 (no mismatch, or ``skip_comparison``), 1 (mismatch) or 2 (runner
-        failure).
+        0 (no mismatch, or only non-Error mismatches with
+        ``skip_comparison``), 1 (an Error row, or a mismatch without
+        ``skip_comparison``) or 2 (runner failure).
 
     Raises:
         ImportError: the ``jupedsim[vv]`` dependencies are missing.
@@ -522,8 +616,13 @@ def run(
             for count, future in enumerate(
                 concurrent.futures.as_completed(futures), 1
             ):
-                slug = futures[future]["slug"]
-                entries[slug] = entry = future.result()
+                job = futures[future]
+                slug = job["slug"]
+                try:
+                    entry = future.result()
+                except Exception as exc:  # noqa: BLE001 - e.g. a dead worker
+                    entry = _failed_entry(job, exc)
+                entries[slug] = entry
                 print(
                     f"[{count}/{len(job_list)}] {slug}: {entry['status']} "
                     f"in {entry['duration_s']} s {entry['error'] or ''}",
@@ -532,13 +631,15 @@ def run(
                 )
         rows = {}
         manifest = {}
+        expected = _expected_outcomes()
         for row in selected:
             entry = entries[row["slug"]]
             records = entry.pop("records")
             rows[row["slug"]] = _row_result(
-                row, records, entry["status"], entry["error"]
+                row, records, entry["status"], entry["error"], expected
             )
             manifest[row["slug"]] = entry
+        _prune_notebooks(out, {out / row["notebook"] for row in selected})
         _write_json(
             out / RESULTS_FILE, {"provenance": provenance, "rows": rows}
         )
@@ -571,21 +672,35 @@ def _load_run(directory: Path) -> tuple[dict, dict]:
     return results, manifest
 
 
-def merge(dirs: list[Path], out: Path, skip_comparison: bool = False) -> int:
+def merge(
+    dirs: list[Path],
+    out: Path,
+    skip_comparison: bool = False,
+    *,
+    source_sha: str | None = None,
+    version: str | None = None,
+) -> int:
     """Combine earlier runs into one and compare it with the expected.
 
     Rows are re-derived from their records and notebook status; the
-    expected outcomes are the current ones.
+    expected outcomes are the current ones. Executed notebooks in ``out``
+    that belong to none of the merged rows are removed.
 
     Args:
         dirs: Output directories of earlier runs (disjoint rows, same
             jupedsim version, source sha and version label).
         out: Output directory of the combined run.
-        skip_comparison: Report mismatches without failing.
+        skip_comparison: Report mismatches without failing; Error rows
+            still fail the merge.
+        source_sha: Commit recorded in the merged provenance; the runs
+            must carry the same one or none.
+        version: Version label recorded in the merged provenance; the
+            runs must carry the same one or none.
 
     Returns:
-        0 (no mismatch, or ``skip_comparison``), 1 (mismatch) or 2 (runner
-        failure).
+        0 (no mismatch, or only non-Error mismatches with
+        ``skip_comparison``), 1 (an Error row, or a mismatch without
+        ``skip_comparison``) or 2 (runner failure).
     """
     try:
         out = Path(out).resolve()
@@ -594,6 +709,7 @@ def merge(dirs: list[Path], out: Path, skip_comparison: bool = False) -> int:
             for index, test in enumerate(_select_rows(None, None))
         }
         by_slug = {row["slug"]: row for row in _select_rows(None, None)}
+        expected = _expected_outcomes()
         rows, manifest, provenances, manifest_provenances = {}, {}, [], []
         runs = [(Path(d).resolve(), *_load_run(Path(d))) for d in dirs]
         for directory, results, run_manifest in runs:
@@ -609,14 +725,28 @@ def merge(dirs: list[Path], out: Path, skip_comparison: bool = False) -> int:
                     row["records"],
                     row["notebook_status"],
                     row["error"],
+                    expected,
                 )
                 manifest[slug] = run_manifest["notebooks"][slug]
+        given = {"source_sha": source_sha, "version": version}
         for key in ("jupedsim_version", "source_sha", "version"):
             values = {p.get(key) for p in provenances}
-            if len(values) > 1:
-                raise RunnerError(f"runs differ in {key}: {sorted(values)}")
+            if given.get(key) is not None:
+                values.discard(None)
+                if values - {given[key]}:
+                    raise RunnerError(
+                        f"--{key.replace('_', '-')} {given[key]!r} "
+                        f"contradicts the runs' {key}: "
+                        f"{', '.join(sorted(map(repr, values)))}"
+                    )
+            elif len(values) > 1:
+                raise RunnerError(
+                    f"runs differ in {key}: "
+                    f"{', '.join(sorted(map(repr, values)))}"
+                )
         provenance = {
             **provenances[0],
+            **{k: v for k, v in given.items() if v is not None},
             "timestamp": min(p["timestamp"] for p in provenances),
         }
         out.mkdir(parents=True, exist_ok=True)
@@ -627,6 +757,9 @@ def merge(dirs: list[Path], out: Path, skip_comparison: bool = False) -> int:
                     out / "notebooks",
                     dirs_exist_ok=True,
                 )
+        _prune_notebooks(
+            out, {out / by_slug[slug]["notebook"] for slug in rows}
+        )
         ordered = sorted(rows, key=order.__getitem__)
         rows = {slug: rows[slug] for slug in ordered}
         manifest = {slug: manifest[slug] for slug in ordered}
