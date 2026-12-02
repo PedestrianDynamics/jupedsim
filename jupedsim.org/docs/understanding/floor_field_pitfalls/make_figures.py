@@ -12,7 +12,7 @@ quotes:
   centre_line.png                field direction and agents in a 1 m corridor
   agents_in_closed_corridor.png  how agents get into a closed corridor
 jupedsim is not on PyPI in this version; put a build on the path, e.g.
-    PYTHONPATH=build/stage uv run jupedsim.org/docs/concepts/floor_field_pitfalls/make_figures.py
+    PYTHONPATH=build/stage uv run jupedsim.org/docs/understanding/floor_field_pitfalls/make_figures.py
 """
 
 import math

@@ -262,7 +262,7 @@ This involves calculating the most efficient or desired paths from their current
 Agents on a route are led by floor fields.
 For every target, *JuPedSim* computes the estimated travel time to it from every place of the walkable area, around obstacles, through the openings between regions and across stairs.
 An agent follows decreasing travel times towards its target.
-The floor field is computed on a grid, so narrow passages can behave differently from what the geometry suggests, see :doc:`floor_field_pitfalls`.
+The floor field is computed on a grid, so narrow passages can behave differently from what the geometry suggests, see :doc:`/understanding/floor_field_pitfalls`.
 
 Agents under :ref:`direct steering <Direct Steering>` walk the shortest path to their point instead.
 To determine it, *JuPedSim* triangulates the geometry and computes the path through the triangulation.
