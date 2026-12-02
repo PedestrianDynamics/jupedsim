@@ -319,7 +319,10 @@ if(BUILD_WEBSITE AND UNIX)
     # runs every V+V notebook first (hours), website-vv-fast renders the
     # report without results (every row "Not run"). Both write
     # <build>/website/vv/<version>/. The comparison with the expected
-    # outcomes is skipped until the 2.0 release.
+    # outcomes is skipped until the 2.0 release. The runner exits non-zero
+    # when a row is Error, which stops website-vv before the report; its
+    # results.json is complete, so render it (Error rows included) with
+    #   <build>/build-website --target vv --vv-results <build>/vv-run/website
     set(vv-results ${PROJECT_BINARY_DIR}/vv-run/website)
     add_custom_target(website-vv
         COMMENT "Building the V+V report (all V+V notebooks executed)"

@@ -63,6 +63,9 @@ Target = Literal["www", "docs", "vv", "all"]
 VV_RESULTS_ENV = "JUPEDSIM_VV_RESULTS_DIR"
 """Environment variable naming the runner output the report shows."""
 
+VV_NOTEBOOKS_DIR = "_notebooks"
+"""Where the report puts the pages of the executed notebooks (``vv/_ext``)."""
+
 
 @dataclass(frozen=True)
 class BuildOptions:
@@ -334,6 +337,11 @@ def _build_vv(
     """Build the V+V report into ``<out>/vv/<version>`` and its metadata.
 
     The runner executed the notebooks; the report only renders them.
+    The pages of the executed notebooks (``_notebooks/``) are removed
+    first: Sphinx never deletes the pages of documents that left the
+    project, so a fast build after one with results would otherwise keep
+    (and index) them. An inherited ``JUPEDSIM_VV_RESULTS_DIR`` is ignored
+    (only ``--vv-results`` sets it), which a fast build says.
 
     Args:
         vv_dir: The ``vv/`` project.
@@ -341,6 +349,14 @@ def _build_vv(
         cache: The ``<out>-cache`` directory.
         options: The build options.
     """
+    shutil.rmtree(
+        out / "vv" / options.version / VV_NOTEBOOKS_DIR, ignore_errors=True
+    )
+    if options.vv_results is None and os.environ.get(VV_RESULTS_ENV):
+        write_info(
+            f"ignoring {VV_RESULTS_ENV}: the report shows the results of "
+            "--vv-results DIR only; building without results"
+        )
     _build_versioned(
         vv_dir,
         "vv",

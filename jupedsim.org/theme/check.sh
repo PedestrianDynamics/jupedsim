@@ -864,7 +864,8 @@ if [ -d "$vvd" ]; then
         exists "$vvd/$std/index.html" "vv standard page $std/index.html"
     done
     n_rows=$(find "$vvd/imo" "$vvd/iso" "$vvd/nist" "$vvd/rimea" -maxdepth 1 \
-        -regex '.*/\(imo\|iso\|nist\|rimea\)-[^/]*\.html' | wc -l | tr -d ' ')
+        \( -name 'imo-*.html' -o -name 'iso-*.html' -o -name 'nist-*.html' \
+        -o -name 'rimea-*.html' \) | wc -l | tr -d ' ')
     if [ "$n_rows" -eq 70 ]; then ok "vv: 70 row pages"; else bad "vv: 70 row pages (found $n_rows)"; fi
     exactly "$vvd/index.html" 'id="book-version-switcher"' 1 "vv version switcher"
     count "$vvd/index.html" '/vv/versions\.json' 1 "vv switcher reads /vv/versions.json"
@@ -1028,11 +1029,18 @@ else
     bad "jps_website_tooling build-search-index after 2.x (log: $out/ghpages-pf2.log)"
 fi
 
-# The V+V report: vv/stable (a symlink, as publish vv writes it) is indexed
-# like docs/stable; the versioned report directories are not.
+# The V+V report: vv/stable (a symlink, written by the versions subcommand as
+# publish vv does) is indexed like docs/stable; the versioned report
+# directories are not.
 ghp_page vv/v2.0.0/index.html vvreportzero
 ghp_page vv/v2.1.0/index.html vvreportone
-ln -s v2.1.0 "$t/vv/stable"
+if PYTHONPATH="$org/tools" python -m jps_website_tooling versions "$t/vv" >"$out/ghpages-versions-vv.log" 2>&1 &&
+    [ "$(readlink "$t/vv/stable")" = v2.1.0 ] &&
+    grep -q '"https://www.jupedsim.org/vv/stable/"' "$t/vv/versions.json"; then
+    ok "jps_website_tooling versions: vv/stable -> v2.1.0, vv URLs"
+else
+    bad "jps_website_tooling versions: vv/stable -> v2.1.0, vv URLs (log: $out/ghpages-versions-vv.log)"
+fi
 if pf_build ghpages-pf3.log; then
     ok "jps_website_tooling build-search-index with the V+V report"
     pf_urls ghpages-urls-vv.txt

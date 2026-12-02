@@ -26,7 +26,10 @@ rewrites nothing.
 
 The V+V report (``vv/``) has the same layout; the writers take
 ``kind="vv"`` for it, which only changes the URLs in ``versions.json``
-(``https://www.jupedsim.org/vv/...``, ``/vv/<version>/``).
+(``https://www.jupedsim.org/vv/...``, ``/vv/<version>/``). The
+``versions`` subcommand takes ``--kind {docs,vv}``; without it, a
+directory named ``vv`` gets ``vv`` URLs and any other directory ``docs``
+URLs.
 """
 
 from __future__ import annotations

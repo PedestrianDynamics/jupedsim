@@ -686,3 +686,41 @@ def test_cli_build_website_vv(
     assert main(base) == 2  # no version
     missing = str(tmp_path / "missing")
     assert main([*base, "--version", "v1.0.0", "--vv-results", missing]) == 2
+
+
+def test_vv_build_drops_stale_notebook_pages(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    # Sphinx never deletes the pages of documents that left the project: the
+    # executed-notebook pages of an earlier build with results must not
+    # survive a fast build into the served (and indexed) tree.
+    make_vv_source(tmp_path)
+    opts = options(tmp_path, target="vv")
+    stale = opts.out / "vv" / "v2.0.0" / "_notebooks" / "rimea" / "rimea-1.html"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("stale\n")
+    website.build_website(opts)
+    assert not stale.parent.parent.exists()
+    assert (opts.out / "vv" / "v2.0.0" / "index.html").is_file()
+
+
+def test_vv_fast_build_says_it_ignores_the_environment(
+    tmp_path: Path,
+    vv_stubs: EnvFakeSphinx,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    make_vv_source(tmp_path)
+    monkeypatch.setenv(website.VV_RESULTS_ENV, str(tmp_path / "somewhere"))
+    website.build_website(options(tmp_path, target="vv"))
+    captured = capsys.readouterr()
+    assert website.VV_RESULTS_ENV in captured.out + captured.err
+    assert "--vv-results" in captured.out + captured.err
+    env = vv_stubs.envs["vv"]
+    assert env is not None and website.VV_RESULTS_ENV not in env
+    # With --vv-results nothing is said about the variable.
+    website.build_website(
+        options(tmp_path, target="vv", vv_results=runner_output(tmp_path))
+    )
+    captured = capsys.readouterr()
+    assert website.VV_RESULTS_ENV not in captured.out + captured.err
