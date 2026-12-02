@@ -26,9 +26,11 @@ What did you observe?
         If agents accelerate abruptly just after they were added, inspect their initial spacing and the forces: :ref:`overlapping start <overlapping-start>`, :ref:`neighbour-repulsion`.
         Also check how far agents move in one time step: :ref:`dt-sweep`.
     * - Agents overlap each other or the walls.
-      - Check the strength of the neighbour and wall repulsion: :ref:`neighbour-repulsion`, :ref:`wall-repulsion`.
+      - Inspect the initial positions.
+        If bodies already overlap, check the spacing used to place the agents: :ref:`overlapping start <overlapping-start>`.
+        If overlaps develop during the run, check the neighbour or wall repulsion and repeat with a smaller time step: :ref:`neighbour-repulsion`, :ref:`wall-repulsion`, :ref:`dt-sweep`.
     * - Even a single agent stops in front of a narrow door.
-      - Look at the wall repulsion from the two door corners: :ref:`wall-repulsion`.
+      - Look at the wall repulsion from the two door corners: :ref:`single-agent-door`.
     * - The flow through a door stops and does not resume.
       - Plot the number of agents through the door against time, for several seeds: :ref:`clogging`.
 

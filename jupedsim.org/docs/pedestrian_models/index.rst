@@ -220,7 +220,7 @@ A `detailed description
 
 What happens when agents start with overlapping bodies is shown in
 :ref:`overlapping start <overlapping-start>`, and why a single agent can stop in
-front of a narrow door in :ref:`wall-repulsion`.
+front of a narrow door in :ref:`single-agent-door`.
 
 ****************
 WarpDriver Model

@@ -36,7 +36,7 @@ Symptoms
       - :ref:`wall-repulsion`
     * - A single agent stops in front of a door, or just before an exit along a wall.
       - The wall repulsion of the social force model reaches too far.
-      - :ref:`wall-repulsion`
+      - :ref:`single-agent-door`
     * - The flow through a door stops and does not resume.
       - Clogging: a small time gap, or a door that is narrow compared with the agents.
       - :ref:`clogging`
@@ -149,7 +149,14 @@ The wall repulsion of the generalized centrifugal force model has little effect 
 Too much wall repulsion makes the door narrower.
 At 10 times the default, only 27 of 30 agents of the social force model pass within 90 s, and the flow drops from 0.61 /s to 0.34 /s.
 
-A single agent of the social force model can get stuck even with the default values.
+.. _single-agent-door:
+
+Why does a single agent stop in front of an open door?
+------------------------------------------------------
+
+Try the same door with one agent.
+In the social force model, repulsion from the two corners can stop the agent before it enters the opening.
+This happens even with the default values.
 The wall force is ``obstacle_scale`` × exp((``radius`` − *d*) / ``force_distance``), with *d* the distance of the agent's centre from the wall.
 It reaches beyond the body.
 An agent walking towards a wall stops where this force equals its driving force ``mass`` × ``desired_speed`` / ``reaction_time``, i.e. 128 N with the defaults.
@@ -262,8 +269,8 @@ Recommendations
    With the social force model, keep exit areas deeper than 0.52 m from a wall, and doors wider than about 0.9 m for single agents.
 4. **Plot the passages against time** at every bottleneck, for several seeds, to see clogs.
 5. **Calibrate** parameters such as the time gap against data, and validate with other data.
-6. **Rerun with half the time step** when an effect appears.
-   If it disappears, it was caused by the time step, not by the parameter.
+6. **Repeat the run with half the time step** and inspect the same agents again.
+   In the overlapping-start example, the smaller step lets the run finish, but agents still reach 25 m/s.
 
 The figures, clips and numbers on this page come from
 `make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/model_parameters/make_figures.py>`__,

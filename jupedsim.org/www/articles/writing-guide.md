@@ -35,7 +35,10 @@ and wants to interpret it. A study, in contrast, follows an investigation we
 did, such as removing a column at a stair. Both need the same care
 with evidence; what the reader came to do decides where a page belongs.
 
-Write these pages in this order:
+For each behaviour you explain, start with what the user sees, show a small
+example, explain the mechanism, and give the reader a check they can run. Each
+page covers several behaviours and keeps its symptom table and shared setup;
+each example follows these steps:
 
 1. **Start with what the user sees**, in the words they would use, for example
    "a single agent stops in front of the door".
