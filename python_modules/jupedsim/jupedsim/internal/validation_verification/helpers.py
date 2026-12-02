@@ -23,6 +23,13 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from jupedsim.internal.scenarios import Scenario, load_scenario, run_scenario
 from jupedsim.internal.scenarios._deps import require
+from jupedsim.internal.scenarios.simulation_init import (
+    MODEL_CLASSES,
+    state_class,
+)
+from jupedsim.internal.validation_verification._exit_steering import (
+    ExitSteeringSimulation,
+)
 
 if TYPE_CHECKING:
     import pedpy
@@ -200,6 +207,40 @@ def run_vv_scenario(
         return dict(result.metrics), trajectory
     finally:
         result.cleanup()
+
+
+def exit_stage_simulation(
+    model_type: str, walkable, *, dt: float, **model_params
+) -> ExitSteeringSimulation:
+    """A simulation with 1.4-style exit stages for notebooks that run jupedsim directly.
+
+    RiMEA 4 and 11 drove jupedsim 1.4 directly (``add_exit_stage`` plus a
+    one-stage journey per exit). The returned
+    :class:`~jupedsim.internal.validation_verification._exit_steering.ExitSteeringSimulation`
+    keeps those exit semantics on the current API: add exits with
+    ``add_exit_stage(polygon)`` and agents with
+    ``add_agent(exit_id=…, position=…, state=agent_state(model_type, …))``.
+
+    Args:
+        model_type: 1.4 model name; the model class comes from
+            ``MODEL_CLASSES`` (Decision 4).
+        walkable: Walkable area as a shapely polygon.
+        dt: Time step in s.
+        **model_params: Keyword arguments of the model class.
+
+    Returns:
+        The simulation, without agents and exits.
+    """
+    return ExitSteeringSimulation(
+        model=MODEL_CLASSES[model_type](**model_params),
+        walkable=walkable,
+        dt=dt,
+    )
+
+
+def agent_state(model_type: str, **fields):
+    """Per-agent state of the 1.4 model ``model_type`` (``MODEL_CLASSES``)."""
+    return state_class(model_type)(**fields)
 
 
 def measure_flow_rate(metrics: dict) -> float:
