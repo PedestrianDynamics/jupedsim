@@ -4,11 +4,13 @@
 The movement-disability study and the RiMEA 8 builder drove jupedsim 1.4
 directly: ``add_exit_stage(polygon)`` plus a one-stage journey. A 1.4
 agent walked the shortest path to the exit polygon's centroid and was
-removed at the beginning of the iteration after its centre entered the
-polygon. :class:`ExitSteeringSimulation` keeps exactly that on the
-current API, like the scenario runner does for its exits: agents are
-steered (``steer_to``, the walkable-surface shortest path) to the centroid
-and marked for removal once their centre is inside the exit polygon.
+flagged by the exit stage in the iteration after its centre entered the
+polygon (it still moved in that iteration) and removed at the beginning
+of the one after that. :class:`ExitSteeringSimulation` keeps exactly that
+on the current API: agents are steered (``steer_to``, the
+walkable-surface shortest path) to the centroid; an agent whose centre is
+inside its exit polygon before iteration K + 1 is marked for removal
+before iteration K + 2, whose first step removes it.
 
 Models go through ``MODEL_CLASSES`` (Decision 4): the 1.4 name
 ``CollisionFreeSpeedModel`` is ``CollisionFreeSpeedModelTordeux2016`` now.
@@ -53,8 +55,11 @@ class ExitSteeringSimulation:
         )
         self._exits: list[Polygon] = []
         self._exit_of: dict[int, int] = {}
+        self._flagged: list[int] = []
 
     def __getattr__(self, name):
+        if name == "simulation":
+            raise AttributeError(name)
         return getattr(self.simulation, name)
 
     def add_exit_stage(self, polygon: Sequence[tuple[float, float]]) -> int:
@@ -84,23 +89,29 @@ class ExitSteeringSimulation:
     def iterate(self, count: int = 1) -> None:
         """Advance ``count`` iterations, removing agents that left.
 
-        An agent whose centre is inside its exit after an iteration is
-        removed at the beginning of the next one, as in 1.4.
+        As in 1.4: an agent whose centre is inside its exit after
+        iteration K is flagged during K + 1 (it still moves and counts as
+        a neighbour) and removed at the beginning of K + 2.
         """
         for _ in range(count):
-            self._mark_exited()
+            flagged = self._collect_exited()
+            for agent_id in self._flagged:
+                self.simulation.mark_agent_for_removal(
+                    self.simulation.agent(agent_id)
+                )
             self.simulation.iterate()
+            self._flagged = flagged
 
-    def _mark_exited(self) -> None:
+    def _collect_exited(self) -> list[int]:
         ids, xyz, _ = self.simulation.agent_locations()
+        exited: list[int] = []
         if len(ids) == 0:
-            return
+            return exited
         for exit_id, polygon in enumerate(self._exits):
             inside = shapely.contains_xy(polygon, xyz[:, 0], xyz[:, 1])
             for agent_id in ids[inside]:
                 agent_id = int(agent_id)
                 if self._exit_of.get(agent_id) == exit_id:
-                    self.simulation.mark_agent_for_removal(
-                        self.simulation.agent(agent_id)
-                    )
+                    exited.append(agent_id)
                     del self._exit_of[agent_id]
+        return exited
