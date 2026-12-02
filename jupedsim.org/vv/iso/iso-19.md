@@ -18,11 +18,7 @@ The time to FED = 1 in the evacuation model equals the time to FED = 1 at the me
 
 ## Scenario
 
-The notebook builds the scenario in code.
-
-```{vv-figures} iso-19
-:tag: vv-scenario
-```
+No scenario: the row is not implemented.
 
 ## Result
 

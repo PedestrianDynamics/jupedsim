@@ -8,6 +8,11 @@ takes it from the environment variable ``JUPEDSIM_VV_RESULTS_DIR``);
 empty means a fast build without results, in which every row shows
 "Not run".
 
+The config value ``vv_results_digest`` is set at ``config-inited`` to a
+digest of ``results.json`` and the executed notebooks; it is an "env"
+value, so a rebuild with persistent doctrees re-reads every page when the
+run output changed, even under the same directory.
+
 At ``builder-inited`` the executed notebooks
 ``<results dir>/notebooks/<std>/<slug>.ipynb`` are copied to
 ``_notebooks/<std>/<slug>.ipynb`` in the source tree (git-ignored; removed
@@ -21,7 +26,8 @@ Directives (each leaves a placeholder that is filled in on
   they differ, one entry per record, the result figures and the link to
   the executed notebook (it also puts the notebook into a hidden toctree).
 - ``vv-figures <slug>`` (option ``:tag:``, default ``vv-scenario``): the
-  figures of the notebook cells with that tag.
+  figures of the notebook cells with that tag (or a note that the
+  executed notebook has none, or that the build has no notebook).
 - ``vv-standard-table <std>`` (option ``:rows:``, slugs separated by
   spaces or commas; default all rows of the standard): one table row per
   V+V row, in coverage order.
@@ -37,6 +43,7 @@ its ``expected_outcomes()``.
 from __future__ import annotations
 
 import base64
+import hashlib
 import html
 import json
 import os
@@ -77,6 +84,7 @@ NOTEBOOKS_DIR = "_notebooks"
 FIGURES_DIR = "_vv_figures"
 MIN_SIG_DIGITS = 4
 MAX_FLAT_LIST = 4
+MAX_SEEDS_SHOWN = 8
 
 
 # ------------------------------------------------------------------ data
@@ -101,6 +109,28 @@ def load_results(results_dir: str | os.PathLike | None) -> dict | None:
     if not path.is_file():
         raise FileNotFoundError(f"no results.json in {results_dir}")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_results(results: Mapping | None) -> None:
+    """Check that every row of a ``results.json`` has a known outcome.
+
+    Args:
+        results: Parsed ``results.json`` or ``None``.
+
+    Raises:
+        ValueError: Naming the rows whose outcome is not in ``OUTCOMES``.
+    """
+    if results is None:
+        return
+    unknown = [
+        f"{slug}: {row.get('outcome')!r}"
+        for slug, row in results.get("rows", {}).items()
+        if row.get("outcome") not in OUTCOMES
+    ]
+    if unknown:
+        raise ValueError(
+            "unknown outcome in results.json (" + ", ".join(unknown) + ")"
+        )
 
 
 def load_coverage() -> dict:
@@ -268,12 +298,21 @@ def badge(state: str, extra: str = "") -> str:
     )
 
 
+def _sig(value: float, digits: int) -> str:
+    text = f"{value:.{digits}g}"
+    if "e" in text and 1 <= abs(value) < 1e16:
+        # No exponent for ordinary magnitudes: 123456.7 -> 123457.
+        text = f"{value:.0f}"
+    return text
+
+
 def format_number(value, bounds: Iterable[float] = ()) -> str:
-    """Format a measured number with at least 4 significant digits.
+    """Format a number with at least 4 significant digits.
 
     More digits are added until the printed value compares to every bound
     (<, ==, >) as the exact value does, so rounding never changes how a
-    reader judges pass or fail.
+    reader judges pass or fail. Values from 1 upwards are printed without
+    an exponent.
 
     Args:
         value: The number (ints and other values are printed as is).
@@ -286,7 +325,7 @@ def format_number(value, bounds: Iterable[float] = ()) -> str:
         return str(value)
     bounds = tuple(bounds)
     for digits in range(MIN_SIG_DIGITS, 18):
-        text = f"{value:.{digits}g}"
+        text = _sig(value, digits)
         shown = float(text)
         if all(
             (shown > b) - (shown < b) == (value > b) - (value < b)
@@ -306,6 +345,14 @@ def _fmt_item(v, bounds=()) -> str:
     if isinstance(v, list):
         return ", ".join(_fmt_item(x, bounds) for x in v)
     return format_number(v, bounds)
+
+
+def _is_float(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _is_scalar(v) -> bool:
@@ -387,15 +434,46 @@ def _with_unit(text, unit):
     return f"{text} {_esc(unit)}" if unit and unit != "1" else text
 
 
+def _measured_numbers(measured):
+    """The numbers of a flat measured value (scalar, list or dict)."""
+    if _is_nested(measured):
+        return []
+    values = measured.values() if isinstance(measured, dict) else [measured]
+    out = []
+    for v in values:
+        out += [x for x in (v if isinstance(v, list) else [v]) if _is_number(x)]
+    return [float(x) for x in out]
+
+
+def _shown_bounds(record):
+    """Printed lower and upper bound (``None`` when absent).
+
+    A bound gets enough digits to compare with every measured number as
+    the exact bound does; the measured numbers are then printed against
+    the printed bounds, so the printed values never contradict the badge.
+    """
+    numbers = _measured_numbers(record.get("measured"))
+    return tuple(
+        None
+        if record.get(k) is None
+        else (
+            format_number(record[k], numbers)
+            if _is_number(record[k])
+            else _fmt_item(record[k])
+        )
+        for k in ("lower", "upper")
+    )
+
+
 def _accepted(record):
-    lower, upper = record.get("lower"), record.get("upper")
+    lower, upper = _shown_bounds(record)
     unit = record.get("unit")
     if lower is not None and upper is not None:
-        text = f"{_esc(_fmt_item(lower))} – {_esc(_fmt_item(upper))}"
+        text = f"{_esc(lower)} – {_esc(upper)}"
     elif lower is not None:
-        text = f"≥ {_esc(_fmt_item(lower))}"
+        text = f"≥ {_esc(lower)}"
     elif upper is not None:
-        text = f"≤ {_esc(_fmt_item(upper))}"
+        text = f"≤ {_esc(upper)}"
     else:
         return ""
     return f'<span class="vv-range">accepted {_with_unit(text, unit)}</span>'
@@ -406,9 +484,9 @@ def _measured_html(record):
     quantity = record.get("quantity") or ""
     unit = record.get("unit") or ""
     bounds = tuple(
-        float(record[k])
-        for k in ("lower", "upper")
-        if _is_number(record.get(k))
+        float(b)
+        for b in _shown_bounds(record)
+        if b is not None and _is_float(b)
     )
     if _is_nested(measured):
         header, rows = _value_table(measured, quantity, unit)
@@ -439,9 +517,18 @@ def _measured_html(record):
 
 
 def _seed_text(label, seed):
-    if isinstance(seed, list):
-        return f"{label}s {', '.join(_esc(s) for s in seed)}"
-    return f"{label} {_esc(seed)}"
+    if not isinstance(seed, list):
+        return f"{label} {_esc(seed)}"
+    if (
+        len(seed) > MAX_FLAT_LIST
+        and all(isinstance(s, int) and not isinstance(s, bool) for s in seed)
+        and seed == list(range(seed[0], seed[0] + len(seed)))
+    ):
+        return f"{label}s {seed[0]}–{seed[-1]}"
+    if len(seed) > MAX_SEEDS_SHOWN:
+        head = ", ".join(_esc(s) for s in seed[:3])
+        return f"{label}s {head}, …, {_esc(seed[-1])} ({len(seed)} {label}s)"
+    return f"{label}s {', '.join(_esc(s) for s in seed)}"
 
 
 def _files(value):
@@ -455,7 +542,7 @@ def _record_html(record) -> str:
         state = "Pending" if kind == "pending" else "Not supported"
         return (
             '<li class="vv-record">'
-            f"{badge(state)} {_esc(state)}: {_esc(record.get('reason', ''))}"
+            f"{badge(state)} {_esc(record.get('reason', ''))}"
             "</li>"
         )
     state = "Pass" if record.get("passed") else "Fail"
@@ -515,6 +602,35 @@ def render_figures(uris: Iterable[str], caption: str) -> str:
         f'alt="{_esc(caption)}" loading="lazy">'
         f"<figcaption>{_esc(caption)}</figcaption></figure>"
         for uri in uris
+    )
+
+
+def render_figures_block(
+    uris: Iterable[str], what: str, *, has_notebook: bool
+) -> str:
+    """Return the figures of a ``vv-figures`` block, or why there are none.
+
+    Args:
+        uris: Image URIs relative to the page.
+        what: ``"Scenario"`` or ``"Result"``.
+        has_notebook: Whether this build has the row's executed notebook.
+
+    Returns:
+        The figures, or a ``p.vv-note``.
+    """
+    uris = list(uris)
+    if uris:
+        return render_figures(
+            uris, f"{what} figure from the executed notebook."
+        )
+    if has_notebook:
+        return (
+            '<p class="vv-note">The executed notebook has no '
+            f"{_esc(what.lower())} figure.</p>"
+        )
+    return (
+        f'<p class="vv-note">{_esc(what)} figure: not available in this '
+        "build.</p>"
     )
 
 
@@ -683,10 +799,11 @@ def render_summary(
             f'<span class="vv-badge vv-badge-{_state_class(state)}'
             f'{"" if n else " vv-zero"}">{_esc(state)} <span>{n}</span></span>'
             for state, n in c["counts"].items()
-            if state != NOT_RUN or results is None
+            if state != NOT_RUN or results is None or n
         )
         foot = []
-        if c["mismatches"] is not None:
+        ran = c["total"] - c["counts"][NOT_RUN]
+        if c["mismatches"] is not None and ran:
             foot.append(f"Mismatches with expected: {c['mismatches']}")
         if c["blocking"]:
             foot.append(f"Blocking documented: {c['blocking']}")
@@ -702,8 +819,12 @@ def render_summary(
     return '<div class="vv-cards">' + "".join(cards) + "</div>"
 
 
-def render_legend() -> str:
+def render_legend(*, show_not_run: bool = True) -> str:
     """Return the legend of the display states.
+
+    Args:
+        show_not_run: Whether to explain "Not run" (some row has no
+            result in this build).
 
     Returns:
         A ``div.vv-legend``.
@@ -711,6 +832,7 @@ def render_legend() -> str:
     items = "".join(
         f"<span>{badge(state)} <b>{_esc(text)}</b></span>"
         for state, text in LEGEND.items()
+        if show_not_run or state != NOT_RUN
     )
     return f'<div class="vv-legend" aria-label="Outcome legend">{items}</div>'
 
@@ -957,16 +1079,14 @@ def process_nodes(app, doctree, fromdocname):
             app, fromdocname, node["slug"], node["standard"], node["tag"]
         )
         what = "Scenario" if node["tag"] == "vv-scenario" else "Result"
-        if figures:
-            markup = render_figures(
-                figures, f"{what} figure from the executed notebook."
+        doc = _notebook_doc(node["slug"], node["standard"])
+        node.replace_self(
+            _raw(
+                render_figures_block(
+                    figures, what, has_notebook=doc in env.all_docs
+                )
             )
-        else:
-            markup = (
-                f'<p class="vv-note">{what} figure: not available in this '
-                "build.</p>"
-            )
-        node.replace_self(_raw(markup))
+        )
     for node in list(doctree.findall(VVStandardTableNode)):
         std_id = node["standard"]
         std = _standard(coverage, std_id)
@@ -1001,7 +1121,12 @@ def process_nodes(app, doctree, fromdocname):
             )
         )
     for node in list(doctree.findall(VVLegendNode)):
-        node.replace_self(_raw(render_legend()))
+        show_not_run = any(
+            row_outcome(results, row["slug"]) == NOT_RUN
+            for std in coverage["standards"]
+            for row in std["tests"]
+        )
+        node.replace_self(_raw(render_legend(show_not_run=show_not_run)))
     for node in list(doctree.findall(VVProvenanceNode)):
         node.replace_self(_raw(render_provenance(results)))
 
@@ -1050,10 +1175,47 @@ def _write_figures(app, copied):
     return files
 
 
+def results_digest(results_dir: str | os.PathLike | None) -> str:
+    """Return a digest of the run output the report shows.
+
+    It covers ``results.json`` and every executed notebook (names and
+    contents), so a rebuild notices a changed run in the same directory.
+
+    Args:
+        results_dir: The runner's ``--out`` directory; empty or ``None``
+            means no results (fast build).
+
+    Returns:
+        A hex digest, or ``""`` without a directory.
+    """
+    if not results_dir:
+        return ""
+    root = Path(results_dir)
+    files = [root / "results.json"]
+    files += sorted((root / "notebooks").glob("*/*.ipynb"))
+    digest = hashlib.sha256()
+    for path in files:
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        name = path.relative_to(root).as_posix().encode()
+        digest.update(b"%d:%s:%d:" % (len(name), name, len(data)))
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def config_inited(app, config):
+    # The digest is an "env" config value: when the run output changes,
+    # Sphinx re-reads and rewrites every page (summary and tables
+    # included), and newly present notebooks get their toctree entries.
+    config.vv_results_digest = results_digest(config.vv_results_dir)
+
+
 def builder_inited(app):
     results_dir = app.config.vv_results_dir
     try:
         app.vv_results = load_results(results_dir)
+        check_results(app.vv_results)
     except (OSError, ValueError) as err:
         raise ExtensionError(f"vv_report: {err}") from err
     _coverage(app)
@@ -1072,6 +1234,8 @@ def builder_inited(app):
 def setup(app):
     # Changing the results directory changes which notebook pages exist.
     app.add_config_value("vv_results_dir", "", "env")
+    # Set at config-inited from the content of the results directory.
+    app.add_config_value("vv_results_digest", "", "env")
     for node in (
         VVRowNode,
         VVFiguresNode,
@@ -1087,6 +1251,7 @@ def setup(app):
     app.add_directive("vv-summary", _simple_directive(VVSummaryNode))
     app.add_directive("vv-legend", _simple_directive(VVLegendNode))
     app.add_directive("vv-provenance", _simple_directive(VVProvenanceNode))
+    app.connect("config-inited", config_inited)
     app.connect("builder-inited", builder_inited)
     app.connect("doctree-resolved", process_nodes)
     return {

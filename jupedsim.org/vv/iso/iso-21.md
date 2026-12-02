@@ -18,11 +18,7 @@ The occupant's final speed on the escalator accounts for the speed of the escala
 
 ## Scenario
 
-The notebook builds the scenario in code.
-
-```{vv-figures} iso-21
-:tag: vv-scenario
-```
+No scenario: the row is not implemented.
 
 ## Result
 

@@ -18,11 +18,7 @@ The occupant first enters the lift in room 2, is discharged in room 1, and then 
 
 ## Scenario
 
-The notebook builds the scenario in code.
-
-```{vv-figures} iso-20
-:tag: vv-scenario
-```
+No scenario: the row is not implemented.
 
 ## Result
 
