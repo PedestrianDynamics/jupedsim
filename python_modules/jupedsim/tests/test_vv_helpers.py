@@ -765,6 +765,75 @@ def test_exit_steering_uninitialised_attribute_lookup():
         cls.__new__(cls).agent_count  # noqa: B018
 
 
+@pytest.mark.parametrize(
+    "model_type, model_class, state_class",
+    [
+        (
+            "CollisionFreeSpeedModel",
+            "CollisionFreeSpeedModelTordeux2016",
+            "CollisionFreeSpeedModelTordeux2016State",
+        ),
+        ("WarpDriverModel", "WarpDriverModel", "WarpDriverModelState"),
+    ],
+)
+def test_exit_stage_simulation_maps_1_4_model_names(
+    model_type, model_class, state_class, monkeypatch
+):
+    import jupedsim as jps
+    import shapely
+
+    models = []
+    real = helpers.ExitSteeringSimulation
+
+    def spy(*, model, **kwargs):
+        models.append(model)
+        return real(model=model, **kwargs)
+
+    monkeypatch.setattr(helpers, "ExitSteeringSimulation", spy)
+    simulation = helpers.exit_stage_simulation(
+        model_type,
+        shapely.Polygon([(0, 0), (10, 0), (10, 2), (0, 2)]),
+        dt=0.05,
+    )
+    # Decision 4: 1.4 names map through MODEL_CLASSES.
+    assert len(models) == 1
+    assert type(models[0]) is getattr(jps, model_class)
+    assert simulation.delta_time() == pytest.approx(0.05)
+    state = helpers.agent_state(model_type, desired_speed=1.0, radius=0.2)
+    assert isinstance(state, getattr(jps, state_class))
+    exit_id = simulation.add_exit_stage([(9, 0), (10, 0), (10, 2), (9, 2)])
+    simulation.add_agent(exit_id=exit_id, position=(1.0, 1.0), state=state)
+    while simulation.agent_count() and simulation.elapsed_time() < 30:
+        simulation.iterate()
+    assert simulation.agent_count() == 0
+
+
+def test_exit_stage_simulation_passes_model_parameters(monkeypatch):
+    import shapely
+
+    calls = []
+    monkeypatch.setitem(
+        helpers.MODEL_CLASSES,
+        "CollisionFreeSpeedModel",
+        lambda **params: calls.append(params) or "model",
+    )
+    monkeypatch.setattr(
+        helpers, "ExitSteeringSimulation", lambda **kwargs: kwargs
+    )
+    walkable = shapely.Polygon([(0, 0), (10, 0), (10, 2), (0, 2)])
+    built = helpers.exit_stage_simulation(
+        "CollisionFreeSpeedModel",
+        walkable,
+        dt=0.01,
+        strength_neighbor_repulsion=2.6,
+        range_neighbor_repulsion=0.1,
+    )
+    assert calls == [
+        {"strength_neighbor_repulsion": 2.6, "range_neighbor_repulsion": 0.1}
+    ]
+    assert built == {"model": "model", "walkable": walkable, "dt": 0.01}
+
+
 @pytest.mark.parametrize("standard", ["iso", "nist"])
 def test_movement_disability_run(standard):
     from jupedsim.internal.validation_verification import (
