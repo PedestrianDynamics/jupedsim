@@ -15,7 +15,7 @@ quotes:
 The sweep (6 models, 7 time steps, 5 seeds) takes a few minutes; its
 results are kept in dt_sweep.csv and reused unless --sweep is given.
 jupedsim is not on PyPI in this version; put a build on the path, e.g.
-    PYTHONPATH=build/stage uv run jupedsim.org/docs/concepts/time_step/make_figures.py
+    PYTHONPATH=build/stage uv run jupedsim.org/docs/understanding/time_step/make_figures.py
 """
 
 import csv

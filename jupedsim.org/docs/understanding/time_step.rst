@@ -1,3 +1,5 @@
+:orphan:
+
 =============================
 Time step: what to watch for
 =============================
@@ -207,13 +209,13 @@ Recommendations:
 Discussion `#1306 <https://github.com/PedestrianDynamics/jupedsim/discussions/1306>`__ shows such a check for the collision-free speed model of *JuPedSim* 1.x in three scenarios.
 
 The figures and the numbers on this page come from
-`make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/concepts/time_step/make_figures.py>`__,
+`make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/time_step/make_figures.py>`__,
 next to the source of this page.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash
 
-    PYTHONPATH=<build-dir>/stage uv run jupedsim.org/docs/concepts/time_step/make_figures.py
+    PYTHONPATH=<build-dir>/stage uv run jupedsim.org/docs/understanding/time_step/make_figures.py
 
 The script prints the numbers and writes the figures next to itself.
 It reuses the sweep results stored in ``dt_sweep.csv``; add ``--sweep`` to run the sweep again, which takes a few minutes.
