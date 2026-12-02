@@ -12,6 +12,10 @@ from typing import Any
 import jupedsim as jps
 import numpy as np
 import shapely
+from jupedsim.internal.validation_verification.premovement import (
+    PREMOVEMENT_PRESETS,
+    create_premovement_distribution,
+)
 from shapely.geometry import Point, Polygon
 
 from .agent_parameters import (
@@ -1612,13 +1616,6 @@ def _initialize_with_fallback(
         agent_premovement_times = None
         if use_premovement:
             has_premovement = True
-            # Premovement support lives in an external utils package not vendored
-            # here; importing lazily keeps the default path dependency-free.
-            from utils.premovement_distributions import (  # type: ignore[import-not-found]
-                PREMOVEMENT_PRESETS,
-                create_premovement_distribution,
-            )
-
             dist_type = spawn_data["params"].get(
                 "premovement_distribution", "gamma"
             )
@@ -2392,11 +2389,6 @@ def _add_agents(
             agent_premovement_times = None
             if use_premovement:
                 has_premovement = True
-                from utils.premovement_distributions import (  # type: ignore[import-not-found]
-                    PREMOVEMENT_PRESETS,
-                    create_premovement_distribution,
-                )
-
                 dist_type = params.get("premovement_distribution", "gamma")
                 param_a = params.get("premovement_param_a")
                 param_b = params.get("premovement_param_b")
