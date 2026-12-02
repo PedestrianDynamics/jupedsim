@@ -4,9 +4,10 @@
 Usage:
 ``jps-website-tooling publish docs --build DIR --version vX.Y.Z --checkout DIR
 --source-sha SHA`` publishes
-``docs/<version>/``; ``jps-website-tooling publish www --build DIR --checkout
-DIR --source-sha SHA`` publishes the www
-pages at the root. Both write the outputs ``pages_sha`` and ``changed`` (``true`` or
+``docs/<version>/``; ``jps-website-tooling publish vv`` (same arguments)
+publishes the V+V report ``vv/<version>/``; ``jps-website-tooling publish www
+--build DIR --checkout DIR --source-sha SHA`` publishes the www
+pages at the root. All write the outputs ``pages_sha`` and ``changed`` (``true`` or
 ``false``).
 """
 
@@ -56,6 +57,26 @@ def _docs(args: argparse.Namespace) -> int:
     )
 
 
+def _vv(args: argparse.Namespace) -> int:
+    """Handle ``publish vv``.
+
+    Args:
+        args: Parsed arguments with ``build``, ``version``, ``checkout``,
+            ``source_sha``.
+
+    Returns:
+        0 on success; errors propagate to ``cli.main``.
+    """
+    return _report(
+        publish.publish_vv(
+            Path(args.build),
+            args.version,
+            Path(args.checkout),
+            args.source_sha,
+        )
+    )
+
+
 def _www(args: argparse.Namespace) -> int:
     """Handle ``publish www``.
 
@@ -76,10 +97,10 @@ def _www(args: argparse.Namespace) -> int:
 
 
 def _common(parser: argparse.ArgumentParser) -> None:
-    """Add the arguments both publishers share.
+    """Add the arguments all publishers share.
 
     Args:
-        parser: The ``docs`` or ``www`` parser.
+        parser: The ``docs``, ``vv`` or ``www`` parser.
     """
     parser.add_argument("--build", required=True, help="build-website output")
     parser.add_argument(
@@ -93,14 +114,15 @@ def _common(parser: argparse.ArgumentParser) -> None:
 
 
 def add_subcommand(subparsers: Subparsers) -> None:
-    """Register the ``publish`` group with ``docs`` and ``www``.
+    """Register the ``publish`` group with ``docs``, ``vv`` and ``www``.
 
     Args:
         subparsers: The top-level parser's subparsers action.
     """
     group = subparsers.add_parser(
         "publish",
-        help="publish a docs version or the www pages to the Pages branch",
+        help="publish a docs or V+V report version, or the www pages, to the "
+        "Pages branch",
         description=publish.__doc__,
         epilog=requirements_epilog(REQUIREMENTS),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -116,9 +138,18 @@ def add_subcommand(subparsers: Subparsers) -> None:
     _common(docs)
     docs.set_defaults(func=_docs)
 
+    vv = inner.add_parser(
+        "vv",
+        help="publish the V+V report vv/<version>/",
+        epilog=requirements_epilog(REQUIREMENTS),
+    )
+    vv.add_argument("--version", required=True, help="vX.Y.Z")
+    _common(vv)
+    vv.set_defaults(func=_vv)
+
     www = inner.add_parser(
         "www",
-        help="publish the www project (everything outside docs/)",
+        help="publish the www project (everything outside docs/ and vv/)",
         epilog=requirements_epilog(REQUIREMENTS),
     )
     _common(www)

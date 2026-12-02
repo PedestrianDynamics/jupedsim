@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Publish a documentation version or the www pages to the Pages branch.
+"""Publish a documentation or V+V report version, or the www pages, to Pages.
 
-``publish_docs`` and ``publish_www`` work on a clean clone of the Pages
+``publish_docs``, ``publish_vv`` and ``publish_www`` work on a clean clone of the Pages
 branch (the *checkout*) and a ``build-website`` output (the *build*); the
 checkout is reset and cleaned (``git clean -ffdx``) on every attempt, so the
 build and this package must live outside it (side by side, as the
@@ -15,14 +15,18 @@ Pages layout maintained::
     /docs/versions.json       version switcher data (versions.write_versions)
     /docs/vX.Y.Z/             one directory per published version
     /docs/v1x/                hand-curated 1.x archive, never read or written
+    /vv/index.html            redirect to /vv/stable/
+    /vv/stable, /vv/versions.json, /vv/vX.Y.Z/
+                              the V+V report, laid out like the docs
     /pagefind/                search index, rebuilt by every publish
     everything else           the www pages, owned by ``publish_www``
 
 ``publish_docs`` replaces ``docs/<version>/`` with ``rsync -a --delete`` (a
 doc fix that removed a file removes it here too), rewrites ``docs/stable``
 and ``docs/versions.json``, writes the ``docs/index.html`` redirect and
-rebuilds the index. ``publish_www`` replaces everything at the root except
-``docs/``, ``CNAME`` and ``.nojekyll`` and rebuilds the index.
+rebuilds the index. ``publish_vv`` does the same for ``vv/`` (the V+V
+report). ``publish_www`` replaces everything at the root except ``docs/``,
+``vv/``, ``CNAME`` and ``.nojekyll`` and rebuilds the index.
 
 The push loop makes five attempts; before each one the checkout is reset to
 the remote tip and the content staged again, so a push rejected by a
@@ -53,27 +57,45 @@ WWW_EXCLUDES: tuple[str, ...] = (
     "/CNAME",
     "/.nojekyll",
     "/docs",
+    "/vv",
     "/pagefind",
 )
 SHA_RE = re.compile(r"[0-9a-f]{7,40}")
 """A full or abbreviated commit SHA (matched with ``fullmatch``)."""
 
-# The /docs/ landing page: from the first 2.x release on, /docs/ leads to
-# /docs/stable/ (query and hash are kept).
-REDIRECT_HTML = """\
+_REDIRECT_TEMPLATE = """\
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Redirecting to /docs/stable/</title>
-<link rel="canonical" href="https://www.jupedsim.org/docs/stable/">
+<title>Redirecting to /{kind}/stable/</title>
+<link rel="canonical" href="https://www.jupedsim.org/{kind}/stable/">
 <meta name="robots" content="noindex">
-<script>location.replace("/docs/stable/" + location.search + location.hash)</script>
-<meta http-equiv="refresh" content="0; url=/docs/stable/">
+<script>location.replace("/{kind}/stable/" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url=/{kind}/stable/">
 </head>
-<body><a href="/docs/stable/">Redirecting to /docs/stable/</a></body>
+<body><a href="/{kind}/stable/">Redirecting to /{kind}/stable/</a></body>
 </html>
 """
+
+
+def redirect_html(kind: versions.Kind) -> str:
+    """The ``/<kind>/`` landing page, a redirect to ``/<kind>/stable/``.
+
+    Query and hash are kept.
+
+    Args:
+        kind: ``docs`` or ``vv``.
+
+    Returns:
+        The HTML document.
+    """
+    return _REDIRECT_TEMPLATE.format(kind=kind)
+
+
+# The /docs/ landing page: from the first 2.x release on, /docs/ leads to
+# /docs/stable/.
+REDIRECT_HTML = redirect_html("docs")
 
 Stage = Callable[[Path], "list[str] | None"]
 """Stages content into the checkout; returns the paths to add (None: all)."""
@@ -121,6 +143,38 @@ def rsync_tree(src: Path, dst: Path, excludes: tuple[str, ...] = ()) -> None:
         )
 
 
+def stage_versioned(
+    root: Path, build: Path, version: str, kind: versions.Kind
+) -> list[str]:
+    """Stage ``<kind>/<version>`` and its metadata into the checkout.
+
+    Args:
+        root: The Pages checkout.
+        build: The ``build-website`` output holding ``<kind>/<version>/``.
+        version: The version directory name, e.g. ``v2.0.0``.
+        kind: ``docs`` or ``vv``.
+
+    Returns:
+        The paths to ``git add``.
+
+    Raises:
+        ToolError: Propagated from rsync, versions or Pagefind.
+    """
+    rsync_tree(build / kind / version, root / kind / version)
+    (root / kind / "index.html").write_text(
+        redirect_html(kind), encoding="utf-8"
+    )
+    versions.write_versions(root / kind, kind)
+    pagefind.build_index(root)
+    return [
+        f"{kind}/{version}",
+        f"{kind}/stable",
+        f"{kind}/versions.json",
+        f"{kind}/index.html",
+        "pagefind",
+    ]
+
+
 def stage_docs(root: Path, build: Path, version: str) -> list[str]:
     """Stage ``docs/<version>`` and the docs metadata into the checkout.
 
@@ -135,21 +189,29 @@ def stage_docs(root: Path, build: Path, version: str) -> list[str]:
     Raises:
         ToolError: Propagated from rsync, versions or Pagefind.
     """
-    rsync_tree(build / "docs" / version, root / "docs" / version)
-    (root / "docs" / "index.html").write_text(REDIRECT_HTML, encoding="utf-8")
-    versions.write_versions(root / "docs")
-    pagefind.build_index(root)
-    return [
-        f"docs/{version}",
-        "docs/stable",
-        "docs/versions.json",
-        "docs/index.html",
-        "pagefind",
-    ]
+    return stage_versioned(root, build, version, "docs")
+
+
+def stage_vv(root: Path, build: Path, version: str) -> list[str]:
+    """Stage ``vv/<version>`` and the report metadata into the checkout.
+
+    Args:
+        root: The Pages checkout.
+        build: The ``build-website --target vv`` output holding
+            ``vv/<version>/``.
+        version: The version directory name, e.g. ``v2.0.0``.
+
+    Returns:
+        The paths to ``git add``.
+
+    Raises:
+        ToolError: Propagated from rsync, versions or Pagefind.
+    """
+    return stage_versioned(root, build, version, "vv")
 
 
 def stage_www(root: Path, build: Path) -> None:
-    """Replace the www pages at the root, keeping ``docs/``, CNAME and .nojekyll.
+    """Replace the www pages at the root, keeping docs/, vv/, CNAME, .nojekyll.
 
     Args:
         root: The Pages checkout.
@@ -262,6 +324,50 @@ def validate_sha(sha: str, what: str) -> str:
     return sha
 
 
+def publish_versioned(
+    build: Path,
+    version: str,
+    checkout: Path,
+    source_sha: str,
+    kind: versions.Kind,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+) -> PublishResult:
+    """Publish ``<kind>/<version>/`` from a build to the Pages branch.
+
+    Args:
+        build: The ``build-website`` output.
+        version: The version, ``vX.Y.Z``.
+        checkout: A clean clone of the Pages branch (checked out).
+        source_sha: The source commit the build came from.
+        kind: ``docs`` or ``vv``.
+        sleep: Backoff function for the retry loop.
+
+    Returns:
+        The Pages commit and whether anything was pushed.
+
+    Raises:
+        UsageError: Bad version or source sha, unusable build or checkout.
+        ToolError: A failing step in the loop.
+    """
+    if not versions.VERSION_DIR.match(version):
+        raise UsageError(f"version {version!r} is not of the form vX.Y.Z")
+    validate_sha(source_sha, "source sha")
+    build = build.resolve()
+    if not (build / kind / version / "index.html").is_file():
+        raise UsageError(
+            f"{build} has no {kind}/{version}/index.html (built with a "
+            "different version, or not a build-website output)"
+        )
+    root = check_checkout(checkout, build)
+    return publish(
+        root,
+        lambda tree: stage_versioned(tree, build, version, kind),
+        f"{kind}: publish {version} ({source_sha[:9]})",
+        sleep=sleep,
+    )
+
+
 def publish_docs(
     build: Path,
     version: str,
@@ -286,21 +392,37 @@ def publish_docs(
         UsageError: Bad version or source sha, unusable build or checkout.
         ToolError: A failing step in the loop.
     """
-    if not versions.VERSION_DIR.match(version):
-        raise UsageError(f"version {version!r} is not of the form vX.Y.Z")
-    validate_sha(source_sha, "source sha")
-    build = build.resolve()
-    if not (build / "docs" / version / "index.html").is_file():
-        raise UsageError(
-            f"{build} has no docs/{version}/index.html (built with a "
-            "different version, or not a build-website output)"
-        )
-    root = check_checkout(checkout, build)
-    return publish(
-        root,
-        lambda tree: stage_docs(tree, build, version),
-        f"docs: publish {version} ({source_sha[:9]})",
-        sleep=sleep,
+    return publish_versioned(
+        build, version, checkout, source_sha, "docs", sleep=sleep
+    )
+
+
+def publish_vv(
+    build: Path,
+    version: str,
+    checkout: Path,
+    source_sha: str,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+) -> PublishResult:
+    """Publish the V+V report ``vv/<version>/`` from a build to Pages.
+
+    Args:
+        build: The ``build-website --target vv`` output.
+        version: The report version, ``vX.Y.Z``.
+        checkout: A clean clone of the Pages branch (checked out).
+        source_sha: The source commit the build came from.
+        sleep: Backoff function for the retry loop.
+
+    Returns:
+        The Pages commit and whether anything was pushed.
+
+    Raises:
+        UsageError: Bad version or source sha, unusable build or checkout.
+        ToolError: A failing step in the loop.
+    """
+    return publish_versioned(
+        build, version, checkout, source_sha, "vv", sleep=sleep
     )
 
 

@@ -386,3 +386,108 @@ def test_real_pagefind_build(
 
 def test_cli_pagefind_name_is_gone(tmp_path: Path) -> None:
     assert main(["pagefind", str(tmp_path)]) == 2
+
+
+# -- the V+V report: vv/stable is indexed like docs/stable ------------------
+
+
+def add_vv(root: Path, *, stable: str | None = "v2.1.0") -> None:
+    """Add a ``vv/`` report tree with two versions to a Pages-shaped tree.
+
+    Args:
+        root: The tree from ``make_tree``.
+        stable: Target of the ``vv/stable`` symlink; ``"stub"`` creates a
+            plain directory instead; None creates nothing.
+    """
+    for version, word in (("v2.0.0", "vvzero"), ("v2.1.0", "vvone")):
+        (root / "vv" / version).mkdir(parents=True)
+        (root / "vv" / version / "index.html").write_text(_page(word))
+    (root / "vv" / "versions.json").write_text("[]\n")
+    (root / "vv" / "index.html").write_text(_page("vvredirect"))
+    if stable == "stub":
+        (root / "vv" / "stable").mkdir()
+        (root / "vv" / "stable" / "index.html").write_text(_page("vvstub"))
+    elif stable is not None:
+        (root / "vv" / "stable").symlink_to(stable, target_is_directory=True)
+
+
+def test_staging_follows_vv_stable_symlink_only(tmp_path: Path) -> None:
+    root = make_tree(tmp_path)
+    add_vv(root)
+    into = tmp_path / "staged"
+    pagefind.stage(root, into)
+    assert relative_files(into) == {
+        "index.html",
+        "notes/n.html",
+        "docs/stable/index.html",
+        "vv/stable/index.html",
+    }
+    assert "vvone" in (into / "vv" / "stable" / "index.html").read_text()
+    assert not (into / "vv" / "stable").is_symlink()
+
+
+def test_staging_ignores_vv_without_stable_link(tmp_path: Path) -> None:
+    for stable in ("stub", None):
+        root = make_tree(tmp_path / str(stable))
+        add_vv(root, stable=stable)
+        into = tmp_path / str(stable) / "staged"
+        pagefind.stage(root, into)
+        assert not any(f.startswith("vv/") for f in relative_files(into))
+
+
+def test_staging_takes_an_explicit_vv_dir(tmp_path: Path) -> None:
+    # A website build names the report version it just built (also a dev
+    # version without a stable link); it is indexed as vv/stable.
+    root = make_tree(tmp_path)
+    add_vv(root, stable=None)
+    into = tmp_path / "staged"
+    pagefind.stage(root, into, vv=root / "vv" / "v2.0.0")
+    vv_files = {f for f in relative_files(into) if f.startswith("vv/")}
+    assert vv_files == {"vv/stable/index.html"}
+    assert "vvzero" in (into / "vv" / "stable" / "index.html").read_text()
+    with pytest.raises(ToolError, match="vv/missing"):
+        pagefind.stage(root, tmp_path / "staged2", vv=root / "vv" / "missing")
+
+
+def test_dangling_vv_stable_is_tool_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pagefind, "run_pagefind", fake_pagefind)
+    root = make_tree(tmp_path)
+    add_vv(root, stable="v9.9.9")
+    with pytest.raises(ToolError, match="dangling"):
+        pagefind.build_index(root)
+    assert relative_files(root / "pagefind") == {"old.js"}
+
+
+def test_build_index_passes_vv(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pagefind, "run_pagefind", fake_pagefind)
+    root = make_tree(tmp_path)
+    add_vv(root, stable=None)
+    index = pagefind.build_index(
+        root, docs=root / "docs" / "v2.0.0", vv=root / "vv" / "v2.1.0"
+    )
+    staged = (index / "staged.txt").read_text().split()
+    assert staged == [
+        "docs/stable/index.html",
+        "index.html",
+        "notes/n.html",
+        "vv/stable/index.html",
+    ]
+
+
+def test_real_pagefind_indexes_vv_stable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    root = make_tree(tmp_path)
+    add_vv(root)
+    found = fragments(pagefind.build_index(root))
+    urls = {url for url, _ in found}
+    text = " ".join(content for _, content in found)
+    assert "/vv/stable/" in urls
+    assert "vvone" in text
+    for word in ("vvzero", "vvredirect"):
+        assert word not in text
