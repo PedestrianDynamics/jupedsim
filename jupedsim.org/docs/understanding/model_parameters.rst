@@ -1,5 +1,3 @@
-:orphan:
-
 =====================================
 Model parameters: what to watch for
 =====================================
@@ -100,6 +98,8 @@ In *JuPedSim* 1.x such agents crossed the walls and left the walkable area.
 Since 2.0, an agent's centre cannot cross a wall.
 Instead, the run stops with ``move_on_surface(): path hit a wall``.
 However, the body of an agent can still overlap a wall, see :ref:`wall-repulsion`.
+
+.. _overlapping-start:
 
 The social force model shows the same failure with its default parameters, when the agents start too close.
 We place 80 agents at least 0.5 m apart.

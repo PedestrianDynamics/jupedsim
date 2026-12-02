@@ -7,6 +7,7 @@ JuPedSim
    :hidden:
 
    Getting started <notebooks/getting_started>
+   Understanding simulation behaviour <understanding/index>
    Concepts <concepts/index>
    Pedestrian Models <pedestrian_models/index>
    Notebooks <notebooks/index>

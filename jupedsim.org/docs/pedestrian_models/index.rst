@@ -86,6 +86,9 @@ available on `PedestrianDynamics`_.
 
 The original publication can be found at https://arxiv.org/abs/1512.05597
 
+How the repulsion and the time gap change overlaps, flows and clogging is shown
+in :doc:`/understanding/model_parameters`.
+
 ***************************
 Anticipation Velocity Model
 ***************************
@@ -161,6 +164,9 @@ available on the `PedestrianDynamics`_ website.
 The original research is published in 
 `Transportation Research Part C <https://doi.org/10.1016/j.trc.2021.103464>`_.
 
+Why agents of this model can block each other at narrow doors is shown in
+:ref:`clogging`.
+
 ***********************************
 Generalized Centrifugal Force Model
 ***********************************
@@ -187,6 +193,9 @@ is available on `PedestrianDynamics`_.
 
 The original publication can be found at https://arxiv.org/abs/1008.4297
 
+Overlaps of the ellipses at the default values, and agents thrown against the
+walls by a strong repulsion, are shown in :ref:`neighbour-repulsion`.
+
 ******************
 Social Force Model
 ******************
@@ -208,6 +217,10 @@ person force to avoid collisions with obstacles in the environment.
 A `detailed description
 <https://pedestriandynamics.org/models/social_force_model/>`__ is available on
 `PedestrianDynamics`_.
+
+What happens when agents start with overlapping bodies is shown in
+:ref:`overlapping start <overlapping-start>`, and why a single agent can stop in
+front of a narrow door in :ref:`wall-repulsion`.
 
 ****************
 WarpDriver Model

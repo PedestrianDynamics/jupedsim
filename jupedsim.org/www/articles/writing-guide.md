@@ -26,6 +26,32 @@ first.
 newest first, and the note appears in the RSS feed at `/notes/feed.xml` and on
 the landing page.
 
+## Pages that explain simulation behaviour
+
+The user guide section *Understanding simulation behaviour* in the
+documentation (`jupedsim.org/docs/understanding/`) collects pages that start
+from behaviour users see in their own runs. A user brings their own simulation
+and wants to interpret it. A study, in contrast, follows an investigation we
+did, such as removing a column at a stair. Both need the same care
+with evidence; what the reader came to do decides where a page belongs.
+
+Write these pages in this order:
+
+1. **Start with what the user sees**, in the words they would use, for example
+   "a single agent stops in front of the door".
+2. **Show the smallest run that produces it**, with a figure or a short clip.
+3. **Explain the mechanism**, with values: which force, which parameter, which
+   grid cell.
+4. **Give one check** the reader can run on their own simulation, and say what
+   each result of that check tells them.
+
+Keep figures, clips and parameter sweeps where they help with the check.
+A remedy without the mechanism ("try a smaller `dt`") can hide the cause and
+leave the reader with a simulation they still misunderstand. Add each new
+symptom as a row to the table *What did you observe?* on the landing page
+`understanding/index.rst`, and put the script that reproduces the figures and
+numbers next to the page.
+
 ## Front matter
 
 Every Markdown article and note starts with YAML front matter. All three keys are
