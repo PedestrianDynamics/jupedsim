@@ -3,7 +3,9 @@
 #
 # check.sh — build the jupedsim_book fixture (site and docs mode) plus the
 # real jupedsim.org/www and jupedsim.org/docs projects, then assert the
-# theme's markup contract.
+# theme's markup contract. The V+V report (jupedsim.org/vv) is not rebuilt
+# here: when <build-dir>/website/vv/v<jupedsim version>/ exists (ninja
+# website-vv or website-vv-fast), that output is checked.
 # Prints one ok/FAIL line per assertion and ends with CHECK PASSED (exit 0)
 # or CHECK FAILED (exit 1).
 #
@@ -853,6 +855,38 @@ none "$out/docs/genindex.html" 'data-pagefind-body' "docs genindex page not inde
 none "$org/docs/conf.py" '"autoapi\.python_import_resolution"' \
     "docs conf does not suppress all autoapi import warnings"
 
+echo "== real vv (V+V report)"
+vv_version="v$(python -c 'import jupedsim; print(jupedsim.__version__)')"
+vvd="$build_dir/website/vv/$vv_version"
+if [ -d "$vvd" ]; then
+    exists "$vvd/index.html" "vv index.html ($vv_version)"
+    for std in imo iso nist rimea; do
+        exists "$vvd/$std/index.html" "vv standard page $std/index.html"
+    done
+    n_rows=$(find "$vvd/imo" "$vvd/iso" "$vvd/nist" "$vvd/rimea" -maxdepth 1 \
+        -regex '.*/\(imo\|iso\|nist\|rimea\)-[^/]*\.html' | wc -l | tr -d ' ')
+    if [ "$n_rows" -eq 70 ]; then ok "vv: 70 row pages"; else bad "vv: 70 row pages (found $n_rows)"; fi
+    exactly "$vvd/index.html" 'id="book-version-switcher"' 1 "vv version switcher"
+    count "$vvd/index.html" '/vv/versions\.json' 1 "vv switcher reads /vv/versions.json"
+    exists "$build_dir/website/vv/versions.json" "vv/versions.json"
+    count "$vvd/rimea/rimea-1.html" 'data-pagefind-body' 1 "vv row page indexed"
+    for f in "$vvd/index.html" "$vvd/rimea/rimea-1.html"; do
+        exactly "$f" "$footer_text" 1 "footer text (vv/${f#"$vvd"/})"
+        exactly "$f" "$footer_links" 1 "footer links (vv/${f#"$vvd"/})"
+    done
+    no_external "$vvd"
+    if [ -e "$build_dir/website/vv/jupyter_execute" ]; then
+        bad "vv: jupyter_execute parked outside the served tree"
+    else ok "vv: jupyter_execute parked outside the served tree"; fi
+    # No path of the build machine in the report (executed notebooks are
+    # stripped by the runner, the report adds none).
+    machine=$(printf '%s|%s|/home/|/tmp/' "$(cd "$repo" && pwd -P)" "$(cd "$build_dir" && pwd -P)" |
+        sed 's/[.[\*^$()+?{}]/\\&/g')
+    absent "$vvd" "$machine" "vv: no machine paths"
+else
+    echo "SKIP: real vv ($vvd does not exist; ninja website-vv-fast builds it)"
+fi
+
 echo "== real www"
 if [ "$have_www" -eq 1 ]; then
     exists "$out/www/index.html" "www index.html"
@@ -992,6 +1026,21 @@ if pf_build ghpages-pf2.log; then
     none "$out/ghpages-urls-2x.txt" '^/docs/(v1x|v2)' "2.x: no 1.x or versioned docs pages indexed"
 else
     bad "jps_website_tooling build-search-index after 2.x (log: $out/ghpages-pf2.log)"
+fi
+
+# The V+V report: vv/stable (a symlink, as publish vv writes it) is indexed
+# like docs/stable; the versioned report directories are not.
+ghp_page vv/v2.0.0/index.html vvreportzero
+ghp_page vv/v2.1.0/index.html vvreportone
+ln -s v2.1.0 "$t/vv/stable"
+if pf_build ghpages-pf3.log; then
+    ok "jps_website_tooling build-search-index with the V+V report"
+    pf_urls ghpages-urls-vv.txt
+    exactly "$out/ghpages-urls-vv.txt" '^/' 4 "vv: www pages + docs/stable + vv/stable indexed"
+    count "$out/ghpages-urls-vv.txt" '^/vv/stable/ .*vvreportone' 1 "vv: vv/stable indexed from the newest version"
+    none "$out/ghpages-urls-vv.txt" '^/vv/v2|vvreportzero' "vv: no versioned report pages indexed"
+else
+    bad "jps_website_tooling build-search-index with the V+V report (log: $out/ghpages-pf3.log)"
 fi
 echo "== requirements"
 # The website build (build-website action) gets Pagefind
