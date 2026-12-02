@@ -113,6 +113,10 @@ def run_vv_scenario(
     class (``MODEL_CLASSES``). The trajectory is ``None`` if it cannot be
     read.
 
+    Distribution keys must start with ``jps-distributions_``: the runner
+    routes only those; agents of other distributions are placed but never
+    move (as in the source runner).
+
     Raises:
         ImportError: pedpy or pandas is not installed.
         ValueError: no exit, or default journeys requested for

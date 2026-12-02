@@ -531,6 +531,34 @@ def test_builder_premovement_variants(module, std, name, cases):
     assert df.groupby("id").frame.max().min() / frame_rate > 10.0
 
 
+def test_builder_parts_without_simulation():
+    # What the slow builder runs check that needs no simulation, so a
+    # packaging or pandas regression shows up in the default run.
+    from jupedsim.internal.validation_verification.builders import (
+        iso17_route_choice,
+        nist2_8_counterflow,
+        rimea07_demographic,
+        rimea13_stairs,
+        rimea16_loop,
+    )
+
+    branches = nist2_8_counterflow.load_branches()
+    assert [br.counterflow_agents for br in branches] == [0, 10, 50, 100]
+    for branch in branches:
+        assert branch.scenario_file.is_file()
+        assert branch.label == f"counterflow={branch.counterflow_agents}"
+    specs = rimea07_demographic.build_distribution_specs()
+    assert len(specs) == sum(g["count"] for g in rimea07_demographic.AGE_GROUPS)
+    for direction in ("up", "down"):
+        low, high = rimea13_stairs.corbetta_envelope_bounds(
+            direction, [0.5, 1.0]
+        )
+        assert (np.asarray(low) <= np.asarray(high)).all()
+    reference = iso17_route_choice.route_length_reference()
+    assert reference["shortcut_m"] < reference["long_way_m"]
+    assert len(rimea16_loop.load_reference_band()) > 0
+
+
 @pytest.mark.slow
 def test_builder_iso12_stair_flow():
     from jupedsim.internal.validation_verification.builders import (
@@ -693,6 +721,48 @@ def test_movement_disability_model_and_state():
     assert isinstance(model, jps.CollisionFreeSpeedModelTordeux2016)
     assert isinstance(state, jps.CollisionFreeSpeedModelTordeux2016State)
     assert state.radius == 0.3
+
+
+def test_exit_steering_removes_like_a_1_4_exit_stage():
+    import shapely
+    from jupedsim.internal.validation_verification import _exit_steering
+
+    # 1.4: an agent whose centre is inside its exit after iteration K is
+    # flagged during K + 1 (it still moves) and removed at the start of
+    # K + 2.
+    simulation = _exit_steering.ExitSteeringSimulation(
+        model=_exit_steering.collision_free_speed_model(),
+        walkable=shapely.Polygon([(0, 0), (10, 0), (10, 2), (0, 2)]),
+    )
+    exit_polygon = [(9, 0), (10, 0), (10, 2), (9, 2)]
+    exit_id = simulation.add_exit_stage(exit_polygon)
+    agent_id = simulation.add_agent(
+        exit_id=exit_id,
+        position=(7.0, 1.0),
+        state=_exit_steering.collision_free_speed_state(desired_speed=1.0),
+    )
+    inside = shapely.Polygon(exit_polygon)
+    iterations = 0
+    while not inside.contains(
+        shapely.Point(*simulation.agent_positions()[agent_id])
+    ):
+        simulation.iterate()
+        iterations += 1
+        assert iterations < 1000
+    position = simulation.agent_positions()[agent_id]
+    simulation.iterate()
+    assert simulation.agent_count() == 1
+    assert simulation.agent_positions()[agent_id] != position
+    simulation.iterate()
+    assert simulation.agent_count() == 0
+
+
+def test_exit_steering_uninitialised_attribute_lookup():
+    from jupedsim.internal.validation_verification import _exit_steering
+
+    cls = _exit_steering.ExitSteeringSimulation
+    with pytest.raises(AttributeError):
+        cls.__new__(cls).agent_count  # noqa: B018
 
 
 @pytest.mark.parametrize("standard", ["iso", "nist"])
