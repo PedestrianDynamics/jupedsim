@@ -40,7 +40,9 @@ PATH = "#3f6fb5"
 DTS = [0.0025, 0.005, 0.01, 0.02, 0.05, 0.075, 0.1]
 SEEDS = [1, 2, 3, 4, 5]
 ROOM = unary_union([box(0, 0, 8, 8), box(8, 3.4, 10, 4.6), box(10, 0, 14, 8)])
-EXIT = [(13.6, 0), (14, 0), (14, 8), (13.6, 8)]
+# The exit keeps clear of the far wall: the wall repulsion of the social
+# force model stops an agent about 0.5 m in front of a wall.
+EXIT = [(12.6, 0), (14, 0), (14, 8), (12.6, 8)]
 
 # Model, state, and the radius used to measure overlaps.
 MODELS = {
