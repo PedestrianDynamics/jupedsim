@@ -110,9 +110,10 @@ def bar_nav(browser):
         ["[Articles]", "/articles/"],
         ["[Notes]", "/notes/"],
         ["[Docs]", "/docs/stable/"],
+        ["[V+V]", "/vv/stable/"],
         ["[Docs v1\u00a0↗]", "/docs/v1x/v1.4.2/"],
     ]
-    check("/ bar nav: four bracketed items", links == want, str(links))
+    check("/ bar nav: five bracketed items", links == want, str(links))
     shown = page.eval_on_selector(
         ".site-nav a", "a => getComputedStyle(a).textTransform"
     )
@@ -587,7 +588,7 @@ def keyboard_order(browser):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     page.goto(BASE + ARTICLE)
     seq = []
-    for _ in range(8):
+    for _ in range(9):
         page.keyboard.press("Tab")
         seq.append(
             page.evaluate("""() => { const e = document.activeElement;
@@ -598,7 +599,13 @@ def keyboard_order(browser):
               if (e.closest('.book-page')) return 'content';
               return e.tagName + '#' + e.id + '.' + e.className; }""")
         )
-    want = ["mark", "nav", "nav", "nav", "nav", "search", "toggle", "content"]
+    want = [
+        "mark",
+        *["nav"] * 5,
+        "search",
+        "toggle",
+        "content",
+    ]
     check(
         "keyboard order: mark, nav, search, toggle, content",
         seq == want,

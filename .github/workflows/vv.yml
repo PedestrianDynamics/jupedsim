@@ -79,10 +79,17 @@ jobs:
           STANDARD: ${{ matrix.standard }}
           VERSION: ${{ needs.resolve.outputs.version }}
           SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+        # --timeout: seconds per notebook (runner default 3600). Several
+        # notebooks start their own workers, so on a small or noisy runner the
+        # slowest (rimea-4, iso-15) take about half an hour; a timeout is an
+        # Error row that blocks the publish. 7200 keeps headroom inside the
+        # job's 300 minutes.
         # remove for the 2.0 release: all 1.4 V+V results must hold
+        # (the --skip-comparison-with-expected line and the backslash before it)
         run: |
           python3 -m jupedsim.validation_verification --standard "$STANDARD" \
             --out "$RUNNER_TEMP/vv-run/$STANDARD" --jobs "$(nproc)" \
+            --timeout 7200 \
             --source-sha "$SOURCE_SHA" --version "$VERSION" \
             --skip-comparison-with-expected
       - name: Store the results of ${{ matrix.standard }}
@@ -125,6 +132,7 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
           SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
         # remove for the 2.0 release: all 1.4 V+V results must hold
+        # (the --skip-comparison-with-expected line and the backslash before it)
         run: |
           cd "$RUNNER_TEMP"
           python3 -m jupedsim.validation_verification \
@@ -221,5 +229,7 @@ jobs:
             echo "- source: $SOURCE_SHA"
             echo "- Pages commit ($PAGES_BRANCH): $PAGES_SHA (changed: $CHANGED)"
             echo "- source tag: $SOURCE_TAG"
+            # remove for the 2.0 release: all 1.4 V+V results must hold
+            # (this line)
             echo "- the comparison with the expected outcomes is off until the 2.0 release"
           } >> "$GITHUB_STEP_SUMMARY"
