@@ -2,7 +2,6 @@
 """Every packaged V+V scenario file runs on the current jupedsim API."""
 
 import importlib.resources
-import importlib.util
 import pathlib
 
 import jupedsim as jps
@@ -17,18 +16,6 @@ _SCENARIOS = pathlib.Path(
     )
 )
 _FILES = sorted(_SCENARIOS.glob("*/*.json"))
-
-# The premovement sampler (``utils.premovement_distributions`` in the
-# source) is vendored by Task 6; until then these three files cannot run
-# (the runner reports the missing module as a placement failure). The
-# test checks for exactly that failure and then xfails; once either module
-# below exists the files run like all others.
-_NEEDS_PREMOVEMENT = {
-    "iso-01-premovement",
-    "nist-1-1-premovement",
-    "rimea-05-premovement",
-}
-
 
 # Files whose agents do not all leave, by design and as in 1.4 at seed 42:
 # their V+V checks measure something else. They run to a shortened horizon
@@ -45,19 +32,6 @@ _NO_EVACUATION = {
     "nist-2-8-counterflow-50",
     "nist-2-8-counterflow-100",
 }
-
-
-def _premovement_available():
-    for name in (
-        "jupedsim.internal.validation_verification.premovement",
-        "utils.premovement_distributions",
-    ):
-        try:
-            if importlib.util.find_spec(name) is not None:
-                return True
-        except ModuleNotFoundError:
-            continue
-    return False
 
 
 def _add_exit_if_missing(scenario):
@@ -81,10 +55,6 @@ def _add_exit_if_missing(scenario):
 def test_scenario_file_runs(path):
     scenario = load_scenario(path)
     _add_exit_if_missing(scenario)
-    if path.stem in _NEEDS_PREMOVEMENT and not _premovement_available():
-        with pytest.raises(Exception, match="No module named 'utils'"):
-            run_scenario(scenario, seed=42)
-        pytest.xfail("premovement helpers are vendored in Task 6")
     if path.stem in _NO_EVACUATION:
         scenario.max_simulation_time = _NO_EVACUATION_HORIZON
     result = run_scenario(scenario, seed=42)
