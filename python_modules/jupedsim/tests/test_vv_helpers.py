@@ -389,3 +389,331 @@ def test_runner_uses_vendored_premovement():
         assert min(first_move) >= 10.0
     finally:
         result.cleanup()
+
+
+# ---------------------------------------------------------------------------
+# builders: each main function gives a scenario the runner accepts and runs
+# ---------------------------------------------------------------------------
+
+
+# Time budgets [s] of the builder runs: just above the evacuation time at
+# seed 42 (measured 2026-12-02: premovement uniform 78.6, ISO 12 96.0,
+# ISO 13 59.3, ISO 17 56.9, NIST 2.8 (0) 60.4, RiMEA 7 87.8, RiMEA 8 71.7
+# (direct API 68.6), RiMEA 13 up 52.3 / down 46.8). Runs of minutes of wall
+# time are marked slow (pytest -m slow); RiMEA 8 through the scenario
+# runner alone takes ~400 s.
+UNIFORM_PREMOVEMENT_BUDGET = 90.0
+ISO12_BUDGET = 105.0
+ISO13_BUDGET = 65.0
+ISO17_BUDGET = 65.0
+NIST28_BUDGET = 70.0
+RIMEA07_BUDGET = 95.0
+RIMEA08_BUDGET = 80.0
+RIMEA13_BUDGET = 60.0
+
+
+def _run_and_check(scenario, max_time, *, evacuates=True):
+    """Run ``scenario`` with a budget of ``max_time`` s at seed 42."""
+    assert isinstance(scenario, Scenario)
+    scenario.max_simulation_time = max_time
+    result = run_scenario(scenario, seed=42)
+    try:
+        assert result.total_agents > 0
+        if evacuates:
+            assert result.success, result.metrics["message"]
+            assert result.agents_remaining == 0
+        return result.trajectory_dataframe(), result.frame_rate
+    finally:
+        result.cleanup()
+
+
+def _raw_builder_scenarios():
+    from jupedsim.internal.validation_verification.builders import (
+        iso12_stair_flow,
+        iso13_corridor_fd,
+        iso17_route_choice,
+        rimea07_demographic,
+        rimea08_parameter,
+        rimea13_stairs,
+        rimea16_loop,
+    )
+
+    yield (
+        "iso12",
+        iso12_stair_flow.build_raw_scenario(1.0),
+        iso12_stair_flow.build_geometry_wkt(1.0),
+    )
+    yield (
+        "iso13",
+        iso13_corridor_fd.build_raw_scenario(60),
+        iso13_corridor_fd.CORRIDOR_WKT,
+    )
+    yield (
+        "iso17",
+        iso17_route_choice.build_raw_scenario(),
+        (iso17_route_choice.build_geometry_wkt()),
+    )
+    yield (
+        "rimea07",
+        rimea07_demographic.build_raw_scenario(),
+        (rimea07_demographic.WALKABLE_AREA_WKT),
+    )
+    yield (
+        "rimea08",
+        rimea08_parameter.build_raw_scenario(),
+        (rimea08_parameter.build_geometry_wkt()),
+    )
+    for direction in ("up", "down"):
+        yield (
+            f"rimea13-{direction}",
+            rimea13_stairs.build_raw_scenario(direction),
+            rimea13_stairs.STAIR_WALKABLE_AREA_WKT,
+        )
+    scenario, _ = rimea16_loop.build_loop_scenario(
+        label="low density", desired_speed=1.2
+    )
+    yield "rimea16", scenario.raw, scenario.walkable_area_wkt
+
+
+def test_builders_give_scenarios_the_runner_accepts():
+    from jupedsim.internal.scenarios import ScenarioRunner
+
+    for label, raw, walkable_wkt in _raw_builder_scenarios():
+        scenario = helpers.scenario_from_raw(raw, walkable_wkt)
+        assert scenario.model_type == "CollisionFreeSpeedModel", label
+        scenario.max_simulation_time = 0.5
+        # Building the simulation places every agent; a few steps run.
+        with ScenarioRunner(scenario, seed=42) as runner:
+            runner.run_until()
+            assert runner.agent_count > 0, label
+
+
+@pytest.mark.parametrize(
+    "module, std, name, cases",
+    [
+        (
+            "iso01_premovement",
+            "iso",
+            "iso-01-premovement",
+            ["uniform", "normal", "lognormal"],
+        ),
+        (
+            "nist1_1_premovement",
+            "nist",
+            "nist-1-1-premovement",
+            ["uniform", "gamma", "lognormal", "weibull"],
+        ),
+    ],
+)
+def test_builder_premovement_variants(module, std, name, cases):
+    import importlib
+
+    builder = importlib.import_module(
+        f"jupedsim.internal.validation_verification.builders.{module}"
+    )
+    base = load_scenario(helpers.scenario_path(std, name))
+    variants = list(builder.build_variants(base))
+    assert [case.name for case, _ in variants] == cases
+    for case, variant in variants:
+        params = variant.distributions[builder.DISTRIBUTION_ID]["parameters"]
+        assert params["use_premovement"] is True
+        assert params["premovement_distribution"] == case.name
+        assert params["premovement_param_a"] == case.param_a
+        assert params["premovement_param_b"] == case.param_b
+        assert variant.max_simulation_time == case.max_simulation_time_s
+        assert len(builder.sample_reference(case, 5, seed=1)) == 5
+    # The base scenario is not changed by the variants.
+    base_params = base.distributions[builder.DISTRIBUTION_ID]["parameters"]
+    assert base_params["premovement_distribution"] == "uniform"
+    # The uniform case U(10, 100) runs; nobody leaves before 10 s.
+    uniform = variants[0][1]
+    df, frame_rate = _run_and_check(uniform, UNIFORM_PREMOVEMENT_BUDGET)
+    assert df.groupby("id").frame.max().min() / frame_rate > 10.0
+
+
+@pytest.mark.slow
+def test_builder_iso12_stair_flow():
+    from jupedsim.internal.validation_verification.builders import (
+        iso12_stair_flow as b,
+    )
+
+    width = b.STAIR_WIDTHS[0]
+    scenario = helpers.scenario_from_raw(
+        b.build_raw_scenario(width), b.build_geometry_wkt(width)
+    )
+    df, frame_rate = _run_and_check(scenario, ISO12_BUDGET)
+    flow = b.measure_flow(df, frame_rate, width)
+    assert flow["crossed"] == b.N_AGENTS
+    assert flow["flow_p_s"] > 0
+
+
+def test_builder_iso13_corridor_fd():
+    from jupedsim.internal.validation_verification.builders import (
+        iso13_corridor_fd as b,
+    )
+
+    n_agents = min(b.DENSITY_CASES)
+    scenario = helpers.scenario_from_raw(
+        b.build_raw_scenario(n_agents), b.CORRIDOR_WKT
+    )
+    df, frame_rate = _run_and_check(scenario, ISO13_BUDGET)
+    zone2 = b.measure_zone2(df, frame_rate)
+    assert zone2["n_speed_samples"] > 0
+    assert 0 < zone2["mean_speed_zone2_m_s"] <= b.WALKING_SPEED * 1.05
+
+
+@pytest.mark.slow
+def test_builder_iso17_route_choice():
+    from jupedsim.internal.validation_verification.builders import (
+        iso17_route_choice as b,
+    )
+
+    scenario = helpers.scenario_from_raw(
+        b.build_raw_scenario(), b.build_geometry_wkt()
+    )
+    df, frame_rate = _run_and_check(scenario, ISO17_BUDGET)
+    choice = b.measure_route_choice(df, frame_rate)
+    assert choice["n_shortcut"] + choice["n_long_way"] == b.N_AGENTS
+    reference = b.route_length_reference()
+    assert reference["shortcut_m"] < reference["long_way_m"]
+
+
+@pytest.mark.slow
+def test_builder_nist2_8_counterflow():
+    from jupedsim.internal.validation_verification.builders import (
+        nist2_8_counterflow as b,
+    )
+
+    branches = b.load_branches()
+    assert [br.counterflow_agents for br in branches] == [0, 10, 50, 100]
+    for branch in branches:
+        assert branch.scenario_file.is_file()
+        assert branch.label == f"counterflow={branch.counterflow_agents}"
+    _run_and_check(load_scenario(branches[0].scenario_file), NIST28_BUDGET)
+
+
+@pytest.mark.slow
+def test_builder_rimea07_demographic():
+    from jupedsim.internal.validation_verification.builders import (
+        rimea07_demographic as b,
+    )
+
+    specs = b.build_distribution_specs()
+    assert len(specs) == sum(g["count"] for g in b.AGE_GROUPS) == 50
+    scenario = helpers.scenario_from_raw(
+        b.build_raw_scenario(), b.WALKABLE_AREA_WKT
+    )
+    df, _ = _run_and_check(scenario, RIMEA07_BUDGET)
+    assert df.id.nunique() == 50
+
+
+@pytest.mark.slow
+def test_builder_rimea08_raw_scenario():
+    from jupedsim.internal.validation_verification.builders import (
+        rimea08_parameter as b,
+    )
+
+    scenario = helpers.scenario_from_raw(
+        b.build_raw_scenario(), b.build_geometry_wkt()
+    )
+    df, _ = _run_and_check(scenario, RIMEA08_BUDGET)
+    assert df.id.nunique() == b.N_AGENTS
+
+
+def test_builder_rimea08_direct_simulation():
+    from jupedsim.internal.validation_verification.builders import (
+        rimea08_parameter as b,
+    )
+
+    # The direct-API variant the notebook and the test use.
+    assert len(b.v0_uniform(1.25, 0.25, seed=1)) == b.N_AGENTS
+    simulation, _exit = b.build_simulation(b.v0_constant(1.25))
+    assert simulation.agent_count() == b.N_AGENTS
+    assert {a.state.desired_speed for a in simulation.agents()} == {1.25}
+    assert {a.state.radius for a in simulation.agents()} == {b.AGENT_RADIUS}
+    evac_time, n_evacuated = b.run_until_evacuation(
+        simulation, max_time=RIMEA08_BUDGET
+    )
+    assert n_evacuated == b.N_AGENTS
+    assert 0 < evac_time < RIMEA08_BUDGET
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("direction", ["up", "down"])
+def test_builder_rimea13_stairs(direction):
+    from jupedsim.internal.validation_verification.builders import (
+        rimea13_stairs as b,
+    )
+
+    scenario = helpers.scenario_from_raw(
+        b.build_raw_scenario(direction), b.STAIR_WALKABLE_AREA_WKT
+    )
+    df, _ = _run_and_check(scenario, RIMEA13_BUDGET)
+    assert df.id.nunique() == 100
+    low, high = b.corbetta_envelope_bounds(direction, [0.5, 1.0])
+    assert (np.asarray(low) <= np.asarray(high)).all()
+
+
+@pytest.mark.slow
+def test_builder_rimea16_loop():
+    from jupedsim.internal.validation_verification.builders import (
+        rimea16_loop as b,
+    )
+
+    scenario, geometry = b.build_loop_scenario(
+        label="low density", desired_speed=1.2, max_simulation_time=30.0
+    )
+    # A closed loop: nobody leaves, the run ends at the time budget.
+    df, frame_rate = _run_and_check(scenario, 30.0, evacuates=False)
+    assert df.id.nunique() == b.DEFAULT_AGENT_COUNT
+    laps = b.compute_lap_counts(df, geometry.centerline, geometry.track_length)
+    assert (laps.completed_laps >= 1).all()
+    assert b.count_order_changes(df, geometry.centerline) == 0
+    samples = b.compute_density_speed_samples(
+        df, frame_rate, geometry.centerline, geometry.track_length, min_laps=1
+    )
+    curve = b.compute_density_speed_curve(samples)
+    reference = b.load_reference_band()
+    assert len(reference) > 0
+    assert len(b.summarize_reference_fit(curve, reference)) == len(curve)
+
+
+# ---------------------------------------------------------------------------
+# movement disability
+# ---------------------------------------------------------------------------
+
+
+def test_movement_disability_model_and_state():
+    import jupedsim as jps
+    from jupedsim.internal.validation_verification import _exit_steering
+
+    model = _exit_steering.collision_free_speed_model()
+    state = _exit_steering.collision_free_speed_state(radius=0.3)
+    # Decision 4: the 1.4 CollisionFreeSpeedModel.
+    assert isinstance(model, jps.CollisionFreeSpeedModelTordeux2016)
+    assert isinstance(state, jps.CollisionFreeSpeedModelTordeux2016State)
+    assert state.radius == 0.3
+
+
+@pytest.mark.parametrize("standard", ["iso", "nist"])
+def test_movement_disability_run(standard):
+    from jupedsim.internal.validation_verification import (
+        movement_disability as md,
+    )
+
+    disabled = md.run(standard, disabled=True, seed=42)
+    control = md.run(standard, disabled=False, seed=42)
+    for result in (disabled, control):
+        assert len(result.exit_times) == md.N_ZONE1 + 1
+        assert len(result.zone1_exit_times()) == md.N_ZONE1
+        assert list(result.trajectory.columns) == ["id", "time", "x", "y"]
+        assert result.layout.ramp_length == md.RAMP_LENGTH[standard]
+    assert max(disabled.exit_times.values()) > max(control.exit_times.values())
+    # The disabled occupant is slower on the ramp than on the flat.
+    ramp_x0, ramp_x1 = disabled.layout.ramp_x
+    zone2 = disabled.trajectory[disabled.trajectory.id == disabled.zone2_id]
+    on_ramp = zone2[(zone2.x > ramp_x0 + 0.5) & (zone2.x < ramp_x1 - 0.5)]
+    speed = np.hypot(np.diff(on_ramp.x), np.diff(on_ramp.y)) / np.diff(
+        on_ramp.time
+    )
+    assert np.median(speed) <= md.DISABLED_SPEED_RAMP * 1.05
