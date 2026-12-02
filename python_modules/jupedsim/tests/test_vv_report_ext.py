@@ -220,7 +220,7 @@ def test_row_renders_declared_reason():
     text = _text(vv_report.render_row("nist-2-5", RESULTS, EXPECTED))
     assert "Outcome Not supported" in text
     assert "Expected Scripted" in text
-    assert "Not supported: JuPedSim has no smoke model" in text
+    assert "Not supported JuPedSim has no smoke model" in text
 
 
 def test_row_without_results_is_not_run():
@@ -511,3 +511,273 @@ def test_package_coverage_and_expected():
     expected = vv_report.load_expected()
     assert list(expected) == slugs
     assert set(expected.values()) <= set(vv_report.OUTCOMES)
+
+
+# ----------------------------------------------------- incremental builds
+
+_CONF = """\
+import sys
+sys.path.insert(0, {ext!r})
+extensions = ["vv_report", "myst_nb"]
+exclude_patterns = ["_build"]
+nb_execution_mode = "off"
+vv_results_dir = {results!r}
+"""
+
+_PAGES = {
+    "index.rst": (
+        "Report\n======\n\n.. vv-summary::\n\n.. toctree::\n\n   imo/index\n"
+    ),
+    "imo/index.rst": (
+        "IMO\n===\n\n.. vv-standard-table:: imo\n   :rows: imo-1\n\n"
+        ".. toctree::\n   :hidden:\n\n   imo-1\n"
+    ),
+    "imo/imo-1.rst": "IMO 1: Corridor\n===============\n\n.. vv-row:: imo-1\n",
+}
+
+_NOTEBOOK = {
+    "cells": [
+        {
+            "cell_type": "markdown",
+            "id": "title",
+            "metadata": {},
+            "source": ["# IMO 1 notebook"],
+        }
+    ],
+    "metadata": {},
+    "nbformat": 4,
+    "nbformat_minor": 5,
+}
+
+
+def _write_results(results_dir, outcome, *, notebook):
+    import json
+
+    results_dir.mkdir(parents=True, exist_ok=True)
+    rows = {
+        "imo-1": {
+            "outcome": outcome,
+            "expected": "Pass",
+            "records": [_check("imo-1", passed=outcome == "Pass")],
+            "notebook_status": "ok",
+            "error": None,
+        }
+    }
+    (results_dir / "results.json").write_text(
+        json.dumps({"provenance": {}, "rows": rows})
+    )
+    if notebook:
+        nb = results_dir / "notebooks/imo/imo-1.ipynb"
+        nb.parent.mkdir(parents=True, exist_ok=True)
+        nb.write_text(json.dumps(_NOTEBOOK))
+
+
+def _project(tmp_path, results_dir):
+    src = tmp_path / "src"
+    for name, text in _PAGES.items():
+        (src / name).parent.mkdir(parents=True, exist_ok=True)
+        (src / name).write_text(text)
+    (src / "conf.py").write_text(
+        _CONF.format(ext=str(_EXT), results=str(results_dir))
+    )
+    return src
+
+
+def _build(src, tmp_path):
+    from sphinx.cmd.build import build_main
+
+    out = tmp_path / "html"
+    status = build_main(
+        [
+            "-W",
+            "--keep-going",
+            "-q",
+            "-b",
+            "html",
+            "-d",
+            str(tmp_path / "doctrees"),
+            str(src),
+            str(out),
+        ]
+    )
+    assert status == 0
+    return out
+
+
+def _page_text(out, name):
+    return _text((out / name).read_text(encoding="utf-8"))
+
+
+def test_incremental_build_follows_changed_results(tmp_path):
+    pytest.importorskip("myst_nb")
+    results_dir = tmp_path / "results"
+    _write_results(results_dir, "Pass", notebook=True)
+    src = _project(tmp_path, results_dir)
+    out = _build(src, tmp_path)
+    assert "mismatch" not in _page_text(out, "imo/index.html")
+
+    _write_results(results_dir, "Fail", notebook=True)
+    out = _build(src, tmp_path)
+    row = _page_text(out, "imo/imo-1.html")
+    assert "Mismatch: expected Pass, actual Fail" in row
+    table = _page_text(out, "imo/index.html")
+    assert "Fail mismatch" in table
+    summary = _page_text(out, "index.html")
+    assert "Fail 1" in summary
+    assert "Mismatches with expected: 1" in summary
+
+
+def test_incremental_build_picks_up_new_notebooks(tmp_path):
+    pytest.importorskip("myst_nb")
+    results_dir = tmp_path / "results"
+    _write_results(results_dir, "Pass", notebook=False)
+    src = _project(tmp_path, results_dir)
+    out = _build(src, tmp_path)
+    assert "not available in this build" in _page_text(out, "imo/imo-1.html")
+
+    _write_results(results_dir, "Pass", notebook=True)
+    out = _build(src, tmp_path)
+    page = (out / "imo/imo-1.html").read_text(encoding="utf-8")
+    assert "../_notebooks/imo/imo-1.html" in page
+    assert (out / "_notebooks/imo/imo-1.html").is_file()
+
+
+def test_results_digest_follows_results_and_notebooks(tmp_path):
+    assert vv_report.results_digest("") == ""
+    _write_results(tmp_path, "Pass", notebook=False)
+    first = vv_report.results_digest(tmp_path)
+    _write_results(tmp_path, "Fail", notebook=False)
+    second = vv_report.results_digest(tmp_path)
+    _write_results(tmp_path, "Fail", notebook=True)
+    third = vv_report.results_digest(tmp_path)
+    assert len({first, second, third}) == 3
+    assert vv_report.results_digest(tmp_path) == third
+
+
+# ------------------------------------------------------------- review fixes
+
+
+def test_summary_with_partial_results_shows_not_run():
+    partial = {
+        "provenance": {},
+        "rows": {k: v for k, v in RESULTS["rows"].items() if k[:3] == "imo"},
+    }
+    out = vv_report.render_summary(
+        COVERAGE, partial, EXPECTED, href=lambda std: f"{std}/index.html"
+    )
+    imo, nist = out.split('<article class="vv-card">')[1:]
+    assert "Not run" not in _text(imo)
+    assert "Mismatches with expected: 2" in _text(imo)
+    assert "Not run 2" in _text(nist)
+    assert "Mismatches" not in _text(nist)
+
+
+def test_figures_fallback_distinguishes_missing_run_and_missing_figure():
+    assert "figure.png" in vv_report.render_figures_block(
+        ["figure.png"], "Scenario", has_notebook=True
+    )
+    none = _text(
+        vv_report.render_figures_block([], "Scenario", has_notebook=True)
+    )
+    assert none == "The executed notebook has no scenario figure."
+    fast = _text(
+        vv_report.render_figures_block([], "Result", has_notebook=False)
+    )
+    assert fast == "Result figure: not available in this build."
+
+
+def _numbers(text):
+    return [float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)]
+
+
+def test_printed_bounds_keep_the_comparison():
+    record = _check(
+        "imo-1", passed=False, measured=25.331, lower=25.3333, upper=38.0
+    )
+    out = vv_report.render_row(
+        "imo-1",
+        {"rows": {"imo-1": {"outcome": "Fail", "records": [record]}}},
+        EXPECTED,
+    )
+    measured = re.search(r'class="vv-measured">(.*?)<br>', out).group(1)
+    accepted = re.search(r'class="vv-range">(.*?)</span>', out).group(1)
+    (shown,) = _numbers(measured)
+    lower, upper = _numbers(accepted)
+    assert shown < lower
+    assert upper == 38
+
+
+def test_format_number_avoids_exponent_for_ordinary_magnitudes():
+    assert vv_report.format_number(123456.7) == "123457"
+    assert vv_report.format_number(25.333333) == "25.33"
+
+
+def test_outcomes_match_the_outcome_enum():
+    from jupedsim.validation_verification import Outcome
+
+    assert vv_report.OUTCOMES == tuple(o.value for o in Outcome)
+
+
+def test_unknown_outcome_is_reported_with_its_row():
+    results = {"rows": {"imo-1": {"outcome": "Passed", "records": []}}}
+    with pytest.raises(ValueError, match="imo-1.*Passed"):
+        vv_report.check_results(results)
+    vv_report.check_results(RESULTS)
+    vv_report.check_results(None)
+
+
+def test_declared_record_shows_its_label_once():
+    out = vv_report.render_row("nist-2-5", RESULTS, EXPECTED)
+    (record,) = re.findall(r'<li class="vv-record">.*?</li>', out)
+    assert _text(record) == "Not supported JuPedSim has no smoke model"
+
+
+def test_long_seed_lists_are_shortened():
+    consecutive = _check("imo-1", seed=list(range(1, 41)))
+    scattered = _check("imo-1", seed=[3, 9, 11, 20, 31, 40, 52, 61, 77, 80])
+    rows = {"rows": {"imo-1": {"outcome": "Pass", "records": [consecutive]}}}
+    text = _text(vv_report.render_row("imo-1", rows, EXPECTED))
+    assert "seeds 1–40" in text
+    rows["rows"]["imo-1"]["records"] = [scattered]
+    text = _text(vv_report.render_row("imo-1", rows, EXPECTED))
+    assert "seeds 3, 9, 11, …, 80 (10 seeds)" in text
+    short = _check("imo-1", seed=[1, 2, 3])
+    rows["rows"]["imo-1"]["records"] = [short]
+    text = _text(vv_report.render_row("imo-1", rows, EXPECTED))
+    assert "seeds 1, 2, 3" in text
+
+
+def test_legend_explains_not_run_only_when_needed():
+    assert "Not run" in _text(vv_report.render_legend())
+    assert "Not run" not in _text(vv_report.render_legend(show_not_run=False))
+
+
+_VV = _EXT.parent
+
+
+def test_pages_cover_every_row_once():
+    coverage = vv_report.load_coverage()
+    pages = {
+        p.relative_to(_VV).with_suffix("").as_posix()
+        for p in _VV.glob("*/*.md")
+        if p.name != "index.md"
+    }
+    wanted = {
+        f"{std['id']}/{row['slug']}"
+        for std in coverage["standards"]
+        for row in std["tests"]
+    }
+    assert pages == wanted
+    for std in coverage["standards"]:
+        index = (_VV / std["id"] / "index.md").read_text(encoding="utf-8")
+        tables = re.findall(
+            r"```\{vv-standard-table\} (\S+)\n:rows: ([^\n]*)", index
+        )
+        assert tables and {t[0] for t in tables} == {std["id"]}
+        listed = [s for t in tables for s in re.split(r"[\s,]+", t[1]) if s]
+        assert sorted(listed) == sorted(r["slug"] for r in std["tests"])
+        for row in std["tests"]:
+            page = (_VV / std["id"] / f"{row['slug']}.md").read_text(
+                encoding="utf-8"
+            )
+            assert f"```{{vv-row}} {row['slug']}\n" in page

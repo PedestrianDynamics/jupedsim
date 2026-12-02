@@ -18,11 +18,7 @@ The simulated travel time equals the hand-calculated time from the model's own c
 
 ## Scenario
 
-The notebook builds the scenario in code.
-
-```{vv-figures} iso-18
-:tag: vv-scenario
-```
+No scenario: the row is not implemented.
 
 ## Result
 
