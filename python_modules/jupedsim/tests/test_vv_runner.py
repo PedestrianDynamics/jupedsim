@@ -213,6 +213,9 @@ def test_run_reports_mismatches(full_run):
         "MISMATCH imo-3: expected Pass, actual Pending",
         "MISMATCH imo-4: expected Pass, actual Error",
     ]
+    assert [line for line in lines if line.startswith("ERROR")] == [
+        "ERROR imo-4: cell 2: RuntimeError: boom in ."
+    ]
     assert lines[-1] == (
         "rows 4: Pass 1, Fail 1, Scripted 0, Pending 1, Not supported 0, "
         "Error 1; mismatches 3"
@@ -246,9 +249,12 @@ def split_runs(notebook_dir, tmp_path_factory):
 
 def test_skip_flag_exits_zero_and_reports(split_runs):
     codes, _, stdout = split_runs
-    assert codes == [0, 0]
+    # Run a has a mismatch but no Error row; run b has an Error row, which
+    # fails a run also with the skip flag (Decision 19).
+    assert codes == [0, 1]
     assert "MISMATCH imo-2: expected Pass, actual Fail" in stdout
     assert "MISMATCH imo-4: expected Pass, actual Error" in stdout
+    assert "ERROR imo-4: cell 2: RuntimeError: boom in ." in stdout
 
 
 def _comparable(out):
@@ -271,7 +277,69 @@ def test_merge_equals_combined_run(split_runs, full_run, tmp_path, capsys):
         assert (out / "notebooks" / "imo" / f"{slug}.ipynb").is_file()
     stdout = capsys.readouterr().out
     assert stdout.splitlines()[-1].endswith("mismatches 3")
-    assert _runner.merge([base / "a", base / "b"], out, True) == 0
+    assert _runner.merge([base / "a", base / "b"], out, True) == 1
+    assert _runner.merge([base / "a"], tmp_path / "only-a", True) == 0
+
+
+def test_merge_removes_stale_notebooks(split_runs, tmp_path, capsys):
+    _, base, _ = split_runs
+    out = tmp_path / "merged"
+    stale = out / "notebooks" / "imo" / "imo-9.ipynb"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}")
+    assert _runner.merge([base / "a"], out, True) == 0
+    assert sorted(p.name for p in (out / "notebooks" / "imo").iterdir()) == [
+        "imo-1.ipynb",
+        "imo-2.ipynb",
+    ]
+
+
+def _with_provenance(source, target, **provenance):
+    import shutil
+
+    shutil.copytree(source, target)
+    for name in ("results.json", "manifest.json"):
+        data = _load(target, name)
+        data["provenance"].update(provenance)
+        (target / name).write_text(json.dumps(data), encoding="utf-8")
+    return target
+
+
+def test_merge_sets_source_sha_and_version(split_runs, tmp_path, capsys):
+    _, base, _ = split_runs
+    a = _with_provenance(base / "a", tmp_path / "a", source_sha=None)
+    b = _with_provenance(
+        base / "b", tmp_path / "b", source_sha=None, version=None
+    )
+    out = tmp_path / "merged"
+    code = _runner.merge(
+        [a, b], out, True, source_sha="def456", version="2.0.0"
+    )
+    assert code == 1  # imo-4 is Error
+    for name in ("results.json", "manifest.json"):
+        provenance = _load(out, name)["provenance"]
+        assert provenance["source_sha"] == "def456"
+        assert provenance["version"] == "2.0.0"
+
+
+def test_merge_rejects_contradicting_source_sha(split_runs, tmp_path, capsys):
+    _, base, _ = split_runs
+    code = _runner.merge(
+        [base / "a", base / "b"], tmp_path / "m", True, source_sha="zzz"
+    )
+    assert code == 2
+    err = capsys.readouterr().err
+    assert "source_sha" in err and "zzz" in err and "abc123" in err
+
+
+def test_merge_rejects_differing_provenance(split_runs, tmp_path, capsys):
+    _, base, _ = split_runs
+    a = _with_provenance(base / "a", tmp_path / "a", source_sha=None)
+    code = _runner.merge([a, base / "b"], tmp_path / "m", True)
+    assert code == 2
+    err = capsys.readouterr().err
+    assert "runs differ in source_sha" in err
+    assert "Traceback" not in err
 
 
 def test_merge_rejects_duplicate_rows(split_runs, tmp_path, capsys):
@@ -329,7 +397,7 @@ def test_timeout_is_error(tmp_path):
         skip_comparison=True,
         notebook_dir=notebook_dir,
     )
-    assert code == 0
+    assert code == 1
     row = _load(out, "results.json")["rows"]["imo-5"]
     assert row["outcome"] == "Error"
     assert row["notebook_status"] == "error"
@@ -484,8 +552,9 @@ def test_cli_merge(monkeypatch, tmp_path):
     monkeypatch.setattr(
         _runner,
         "merge",
-        lambda dirs, out, skip_comparison=False: (
-            calls.update(dirs=dirs, out=out, skip=skip_comparison) or 0
+        lambda dirs, out, skip_comparison=False, **kwargs: (
+            calls.update(dirs=dirs, out=out, skip=skip_comparison, **kwargs)
+            or 0
         ),
     )
     code = cli.main(
@@ -496,6 +565,10 @@ def test_cli_merge(monkeypatch, tmp_path):
             "--out",
             str(tmp_path),
             "--skip-comparison-with-expected",
+            "--source-sha",
+            "abc",
+            "--version",
+            "2.0.0",
         ]
     )
     assert code == 0
@@ -503,7 +576,12 @@ def test_cli_merge(monkeypatch, tmp_path):
         "dirs": [type(tmp_path)("a"), type(tmp_path)("b")],
         "out": tmp_path,
         "skip": True,
+        "source_sha": "abc",
+        "version": "2.0.0",
     }
+    calls.clear()
+    assert cli.main(["--merge", "a", "--out", str(tmp_path)]) == 0
+    assert calls["source_sha"] is None and calls["version"] is None
 
 
 def test_cli_merge_with_selection_is_usage_error(tmp_path):
@@ -529,3 +607,122 @@ def test_module_help():
     assert result.stdout.startswith(
         "usage: python -m jupedsim.validation_verification"
     )
+
+
+# Edge cases: a path left in the output or in a record, no record at all,
+# a record line that is not an object.
+EDGE_FIXTURES = {
+    "imo-5": [
+        _IMPORT,
+        "print('/home/someone')",
+        "vv.check('imo-5', passed=True, quantity='t', measured=1)",
+    ],
+    "imo-6": [
+        _IMPORT,
+        "vv.check('imo-6', passed=True, quantity='t', measured=1,"
+        " note='at ' + os.path.join('/home', 'someone'))",
+    ],
+    "imo-7": [_IMPORT, "print('records nothing')"],
+    "imo-8": [
+        _IMPORT,
+        "open(os.environ['JUPEDSIM_VV_RESULTS'], 'a').write('[1]\\n')",
+        "vv.check('imo-8', passed=True, quantity='t', measured=1)",
+    ],
+}
+
+
+@pytest.fixture(scope="module")
+def edge_run(tmp_path_factory):
+    from jupedsim import validation_verification as vv
+
+    base = tmp_path_factory.mktemp("vv-edge")
+    notebook_dir = base / "notebooks"
+    for slug, cells in EDGE_FIXTURES.items():
+        _write_notebook(notebook_dir, "imo", slug, cells)
+    out = base / "out"
+    stale = out / "notebooks" / "imo" / "imo-1.ipynb"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}")
+    expected = vv.expected_outcomes()
+    capture = _Capture()
+    with pytest.MonkeyPatch.context() as patch, capture:
+        patch.setattr(
+            vv,
+            "expected_outcomes",
+            lambda: {**expected, "imo-8": vv.Outcome.FAIL},
+        )
+        code = _runner.run(
+            notebooks=list(EDGE_FIXTURES),
+            out=out,
+            jobs=4,
+            timeout=300,
+            skip_comparison=True,
+            notebook_dir=notebook_dir,
+        )
+    return code, out, capture.stdout
+
+
+def test_path_left_in_output_is_error(edge_run):
+    code, out, stdout = edge_run
+    assert code == 1
+    row = _load(out, "results.json")["rows"]["imo-5"]
+    assert row["outcome"] == "Error"
+    assert row["error"] == "absolute path remains in the executed notebook"
+    assert not (out / "notebooks" / "imo" / "imo-5.ipynb").exists()
+    entry = _load(out, "manifest.json")["notebooks"]["imo-5"]
+    assert entry["path"] is None
+    assert entry["status"] == "error"
+    assert "ERROR imo-5: absolute path remains" in stdout
+
+
+def test_path_left_in_record_is_error(edge_run):
+    _, out, _ = edge_run
+    text = (out / "results.json").read_text(encoding="utf-8")
+    assert "/home/someone" not in text
+    row = _load(out, "results.json")["rows"]["imo-6"]
+    assert row["outcome"] == "Error"
+    assert row["error"] == "absolute path remains in a record"
+    assert row["records"][0]["passed"] is True
+
+
+def test_no_record_has_error_text(edge_run):
+    _, out, _ = edge_run
+    row = _load(out, "results.json")["rows"]["imo-7"]
+    assert row["outcome"] == "Error"
+    assert row["notebook_status"] == "ok"
+    assert row["error"] == "no record for row imo-7"
+
+
+def test_record_line_not_an_object_is_ignored(edge_run):
+    _, out, _ = edge_run
+    row = _load(out, "results.json")["rows"]["imo-8"]
+    assert row["outcome"] == "Pass"
+    assert len(row["records"]) == 1
+
+
+def test_expected_outcomes_are_looked_up_at_run_time(edge_run):
+    _, out, stdout = edge_run
+    assert _load(out, "results.json")["rows"]["imo-8"]["expected"] == "Fail"
+    assert "MISMATCH imo-8: expected Fail, actual Pass" in stdout
+
+
+def test_run_removes_stale_notebooks(edge_run):
+    _, out, _ = edge_run
+    assert sorted(p.name for p in (out / "notebooks" / "imo").iterdir()) == [
+        "imo-6.ipynb",
+        "imo-7.ipynb",
+        "imo-8.ipynb",
+    ]
+
+
+def test_missing_ipykernel_is_reported(monkeypatch, tmp_path):
+    import importlib.util
+
+    find_spec = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda name, *a: None if name == "ipykernel" else find_spec(name, *a),
+    )
+    with pytest.raises(ImportError, match="ipykernel.*jupedsim\\[vv\\]"):
+        _runner.run(notebooks=["imo-1"], out=tmp_path)

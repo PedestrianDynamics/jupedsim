@@ -82,6 +82,9 @@ def check(
 
     The record is kept in memory and, when the environment variable
     ``JUPEDSIM_VV_RESULTS`` names a file, appended to it as one JSON line.
+    A failed check raises after recording, so the rest of its cell is
+    skipped; a later cell that needs a name defined after the check fails
+    with another exception, which makes the row Error instead of Fail.
 
     Args:
         row: Slug of the V+V row, e.g. ``"imo-1"``.
@@ -165,6 +168,10 @@ def not_supported(row: str, reason: str) -> None:
 
 def outcome(row: str) -> Outcome:
     """Return the outcome of a V+V row from this process's records.
+
+    The notebook counts as status ``ok`` here; the runner additionally
+    takes the notebook status into account (a failed bare ``assert`` makes
+    the row Fail, any other exception Error), so its outcome can differ.
 
     Args:
         row: Slug of the V+V row.
