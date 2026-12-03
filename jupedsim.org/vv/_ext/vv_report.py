@@ -18,13 +18,17 @@ At ``builder-inited`` the executed notebooks
 ``_notebooks/<std>/<slug>.ipynb`` in the source tree (git-ignored; removed
 in fast builds), and the PNG outputs of their cells tagged ``vv-scenario``
 or ``vv-result`` are written to ``<outdir>/_vv_figures/<std>/<slug>/``.
+Every row's notebook is written to ``<outdir>/_vv_downloads/<std>/<slug>.ipynb``
+for download: the executed one where the build has it, else the notebook
+as shipped in ``jupedsim.validation_verification`` (not executed).
 
 Directives (each leaves a placeholder that is filled in on
 ``doctree-resolved``):
 
 - ``vv-row <slug>``: outcome, expected outcome, a mismatch marker when
-  they differ, one entry per record, the result figures and the link to
-  the executed notebook (it also puts the notebook into a hidden toctree).
+  they differ, one entry per record, the result figures, the link to
+  the executed notebook (it also puts the notebook into a hidden toctree)
+  and the notebook download.
 - ``vv-figures <slug>`` (option ``:tag:``, default ``vv-scenario``): the
   figures of the notebook cells with that tag (or a note that the
   executed notebook has none, or that the build has no notebook).
@@ -82,6 +86,7 @@ NOT_REACHED = "— (not reached)"
 FIGURE_TAGS = ("vv-scenario", "vv-result")
 NOTEBOOKS_DIR = "_notebooks"
 FIGURES_DIR = "_vv_figures"
+DOWNLOADS_DIR = "_vv_downloads"
 MIN_SIG_DIGITS = 4
 MAX_FLAT_LIST = 4
 MAX_SEEDS_SHOWN = 8
@@ -641,6 +646,8 @@ def render_row(
     *,
     notebook_href: str | None = None,
     figures: Iterable[str] = (),
+    download_href: str | None = None,
+    download_executed: bool = False,
 ) -> str:
     """Return the status block of one V+V row.
 
@@ -650,10 +657,13 @@ def render_row(
         expected: Slug to expected outcome.
         notebook_href: Link to the executed notebook page, if built.
         figures: URIs of the result figures.
+        download_href: Link to the notebook file (``.ipynb``), if any.
+        download_executed: Whether that file is the executed notebook
+            (else the notebook as shipped, not executed).
 
     Returns:
         A ``div.vv-row`` with outcome, expected outcome, mismatch marker,
-        records, figures and the notebook link.
+        records, figures, the notebook link and the notebook download.
     """
     outcome = row_outcome(results, slug)
     want = row_expected(results, slug, expected)
@@ -705,6 +715,13 @@ def render_row(
         parts.append(
             '<p class="vv-notebook">Executed notebook: not available in '
             "this build.</p>"
+        )
+    if download_href:
+        state = "executed" if download_executed else "not executed"
+        parts.append(
+            f'<p class="vv-download"><a href="{_esc(download_href)}" '
+            f'download="{_esc(slug)}.ipynb">Download {_esc(slug)}.ipynb</a> '
+            f"({state})</p>"
         )
     return '<div class="vv-row">' + "".join(parts) + "</div>"
 
@@ -1029,11 +1046,19 @@ def _simple_directive(node_class):
     return _Directive
 
 
+def _out_href(app, fromdocname, path):
+    base = posixpath.dirname(app.builder.get_target_uri(fromdocname))
+    return posixpath.relpath(path, base or ".")
+
+
+def _download_path(std_id, slug):
+    return f"{DOWNLOADS_DIR}/{std_id}/{slug}.ipynb"
+
+
 def _figures_of(app, fromdocname, slug, std_id, tag):
     names = app.vv_figure_files.get(slug, {}).get(tag, [])
-    base = posixpath.dirname(app.builder.get_target_uri(fromdocname))
     return [
-        posixpath.relpath(f"{FIGURES_DIR}/{std_id}/{slug}/{name}", base or ".")
+        _out_href(app, fromdocname, f"{FIGURES_DIR}/{std_id}/{slug}/{name}")
         for name in names
     ]
 
@@ -1063,6 +1088,12 @@ def process_nodes(app, doctree, fromdocname):
         doc = _notebook_doc(slug, std_id)
         href = doc_href(doc) if doc in env.all_docs else None
         figures = _figures_of(app, fromdocname, slug, std_id, "vv-result")
+        executed = app.vv_downloads.get(slug)
+        download = (
+            None
+            if executed is None
+            else _out_href(app, fromdocname, _download_path(std_id, slug))
+        )
         node.replace_self(
             _raw(
                 render_row(
@@ -1071,6 +1102,8 @@ def process_nodes(app, doctree, fromdocname):
                     expected,
                     notebook_href=href,
                     figures=figures,
+                    download_href=download,
+                    download_executed=bool(executed),
                 )
             )
         )
@@ -1175,6 +1208,37 @@ def _write_figures(app, copied):
     return files
 
 
+def _write_downloads(app, copied):
+    """Write every row's notebook to ``<outdir>/_vv_downloads``.
+
+    The executed notebook where the build has one, else the notebook as
+    shipped in ``jupedsim.validation_verification`` (not executed). Returns
+    slug to whether the written file is the executed notebook.
+    """
+    out = Path(app.outdir) / DOWNLOADS_DIR
+    if out.exists():
+        shutil.rmtree(out)
+    if app.builder.format != "html":
+        return {}
+    shipped = resources.files("jupedsim.validation_verification") / "notebooks"
+    written: dict[str, bool] = {}
+    for std in _coverage(app)["standards"]:
+        for row in std["tests"]:
+            slug = row["slug"]
+            if slug in copied:
+                data = copied[slug][1].read_bytes()
+            else:
+                source = shipped / std["id"] / f"{slug}.ipynb"
+                if not source.is_file():
+                    continue
+                data = source.read_bytes()
+            target = out / std["id"] / f"{slug}.ipynb"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            written[slug] = slug in copied
+    return written
+
+
 def results_digest(results_dir: str | os.PathLike | None) -> str:
     """Return a digest of the run output the report shows.
 
@@ -1221,6 +1285,7 @@ def builder_inited(app):
     _coverage(app)
     copied = _copy_notebooks(app, results_dir)
     app.vv_figure_files = _write_figures(app, copied)
+    app.vv_downloads = _write_downloads(app, copied)
     if app.vv_results is None:
         logger.info("vv_report: no results (fast build); rows show Not run")
     else:

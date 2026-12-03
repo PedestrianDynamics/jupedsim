@@ -867,6 +867,10 @@ if [ -d "$vvd" ]; then
         \( -name 'imo-*.html' -o -name 'iso-*.html' -o -name 'nist-*.html' \
         -o -name 'rimea-*.html' \) | wc -l | tr -d ' ')
     if [ "$n_rows" -eq 70 ]; then ok "vv: 70 row pages"; else bad "vv: 70 row pages (found $n_rows)"; fi
+    # Every row offers its notebook for download (executed, or as shipped).
+    n_nb=$(find "$vvd/_vv_downloads" -name '*.ipynb' 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$n_nb" -eq 70 ]; then ok "vv: 70 notebook downloads"; else bad "vv: 70 notebook downloads (found $n_nb)"; fi
+    count "$vvd/rimea/rimea-1.html" 'href="\.\./_vv_downloads/rimea/rimea-1\.ipynb" download=' 1 "vv row page links its notebook download"
     exactly "$vvd/index.html" 'id="book-version-switcher"' 1 "vv version switcher"
     count "$vvd/index.html" '/vv/versions\.json' 1 "vv switcher reads /vv/versions.json"
     exists "$build_dir/website/vv/versions.json" "vv/versions.json"

@@ -168,7 +168,7 @@ jobs:
               `New preview (built from ${builtSha}):`,
               `- Website: ${url}`,
               `- Documentation: ${docsUrl}`,
-              `- V+V report (rows "Not run"): ${vvUrl}`,
+              `- V+V report: ${vvUrl}`,
               end,
             ].join('\n');
 
