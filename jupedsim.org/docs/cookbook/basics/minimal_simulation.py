@@ -4,7 +4,7 @@
 A room, an exit, a route to the exit and some agents. The simulation runs
 until every agent has left and writes the trajectories to an HDF5 file.
 
-Run: python examples/basics_minimal_simulation.py
+Run: python minimal_simulation.py
 """
 
 import pathlib
@@ -21,7 +21,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("basics_minimal_simulation.h5")
+        output_file=pathlib.Path("minimal_simulation.h5")
     ),
 )
 

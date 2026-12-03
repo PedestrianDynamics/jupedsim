@@ -6,7 +6,7 @@ unless you have a reason. ``every_nth_frame`` writes only every n-th
 iteration, which keeps trajectory files small. The loop stops after a fixed
 simulated time instead of waiting for all agents to leave.
 
-Run: python examples/basics_time_and_output.py
+Run: python time_and_output.py
 """
 
 import pathlib
@@ -24,7 +24,7 @@ simulation = jps.Simulation(
     geometry=geo_builder.build(),
     dt=0.01,  # the default
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("basics_time_and_output.h5"),
+        output_file=pathlib.Path("time_and_output.h5"),
         every_nth_frame=10,  # write 10 frames per simulated second
     ),
 )

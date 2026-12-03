@@ -17,7 +17,7 @@ def rect(x0, y0, x1, y1):
 
 
 def u_stair(**simulation_args):
-    """The U-stair of examples/geometry_multi_level.py.
+    """The U-stair of jupedsim.org/docs/cookbook/geometry/multi_level.py.
 
     Returns a simulation on it, and the region ids of its ground and upper floor.
     """

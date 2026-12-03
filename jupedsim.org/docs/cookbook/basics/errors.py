@@ -6,7 +6,7 @@ is wrong: an agent too close to a wall, a location outside its region, a
 parameter out of range. The ``distribute_*`` functions raise their own
 errors, e.g. ``jps.AgentNumberError`` when not all agents fit.
 
-Run: python examples/basics_errors.py
+Run: python errors.py
 """
 
 import jupedsim as jps

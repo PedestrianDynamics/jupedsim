@@ -12,6 +12,10 @@ The page shows the code that matters for the task and the result to expect; the 
 .. list-table::
     :widths: 25 75
 
+    * - :doc:`Basics <basics>`
+      - A minimal simulation, the time step and output rate, log messages and errors.
+    * - :doc:`Geometry <geometry>`
+      - Walkable areas with obstacles, from WKT files, and with several floors.
     * - :doc:`Routing <routing>`
       - Waypoints, splitting agents between exits, rerouting, direct steering, speed fields, travel times and shortest paths.
 
@@ -19,4 +23,6 @@ The page shows the code that matters for the task and the result to expect; the 
     :maxdepth: 1
     :hidden:
 
+    Basics <basics>
+    Geometry <geometry>
     Routing <routing>

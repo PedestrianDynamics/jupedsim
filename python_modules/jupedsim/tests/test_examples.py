@@ -17,6 +17,10 @@ EXAMPLES = sorted(
 )
 # Lines a script must print, for scripts that promise a specific result.
 EXPECTED_OUTPUT = {
+    "cookbook/basics/time_and_output": [
+        "Stopped at t = 5.00 s after 500 iterations of 0.01 s; 4 agents left"
+    ],
+    "cookbook/basics/errors": ["0 agents in the simulation"],
     "cookbook/routing/round_robin": ["Agents per exit: east 8, north 4"],
     "cookbook/routing/least_targeted": ["Agents per exit: east 6, west 6"],
     "cookbook/routing/first_target": [

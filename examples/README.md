@@ -2,33 +2,24 @@
 
 Each example shows one part of the JuPedSim API in a short script. Everything
 that is not being shown is kept at its simplest: a rectangular room, the
-collision-free speed model, one exit. Start with
-`basics_minimal_simulation.py`; the others change one thing in it.
+collision-free speed model, one exit. They change one thing in the minimal
+simulation of the cookbook, `jupedsim.org/docs/cookbook/basics/`.
 
 Run an example from any directory. Most write their trajectories to
 `<name>.h5` in the current directory; a few write a `.png` or `.csv`
 instead, or nothing:
 
 ```sh
-python examples/basics_minimal_simulation.py
+python examples/agents_query.py
 ```
 
-Recipes for single tasks, such as routing agents, are in the cookbook of
+Recipes for basics, geometry and routing are in the cookbook of
 the documentation (`jupedsim.org/docs/cookbook/`), next to the page that
 explains them. For longer walkthroughs with plots and analysis, see the
 notebooks in the documentation.
 
 | Example | Shows |
 |---------|-------|
-| **Basics** | |
-| `basics_minimal_simulation.py` | The smallest complete simulation: room, exit, route, agents, loop |
-| `basics_time_and_output.py` | Time step `dt`, `every_nth_frame`, stopping after a fixed time |
-| `basics_log_messages.py` | Receiving JuPedSim's log messages in Python's `logging` |
-| `basics_errors.py` | The errors JuPedSim raises (`SimulationError`, `AgentNumberError`) |
-| **Geometry** | |
-| `geometry_obstacles.py` | Building a walkable area with shapely: joined rooms, an obstacle |
-| `geometry_from_wkt.py` | Loading a walkable area from a WKT file in `geometry/` |
-| `geometry_multi_level.py` | Two floors joined by a stair (`connect_regions`) |
 | **Agents** | |
 | `agents_distribute.py` | The `distribute_*` functions for start positions (plot, no simulation) |
 | `agents_desired_speed.py` | Agents with different desired speeds |

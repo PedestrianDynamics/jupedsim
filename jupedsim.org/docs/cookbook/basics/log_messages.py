@@ -5,7 +5,7 @@ The C++ core reports debug, info, warning and error messages through
 callbacks. Here they go to Python's ``logging`` module, so they appear
 with the rest of your program's output and can be filtered by level.
 
-Run: python examples/basics_log_messages.py
+Run: python log_messages.py
 """
 
 import logging

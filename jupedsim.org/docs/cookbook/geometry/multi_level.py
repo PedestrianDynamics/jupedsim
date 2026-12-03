@@ -6,7 +6,7 @@ one edge of a region to one edge of another; the connector between them is
 the stair. Here a U-shaped stair goes from the ground floor up to a landing
 and on to the upper floor. Agents start upstairs and leave downstairs.
 
-Run: python examples/geometry_multi_level.py
+Run: python multi_level.py
 """
 
 import pathlib
@@ -18,6 +18,7 @@ def rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
+# [recipe-start]
 # The hole the stair passes through. (8, 9) splits its west side, so each
 # flight of the stair has an edge of its own to attach to.
 STAIRWELL = [(8, 6), (14, 6), (14, 12), (8, 12), (8, 9)]
@@ -45,12 +46,13 @@ geo_builder.connect_regions(
     to_region=upper,
     to_edge=((8, 9), (8, 12)),
 )
+# [recipe-end]
 
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("geometry_multi_level.h5")
+        output_file=pathlib.Path("multi_level.h5")
     ),
 )
 # Targets and agents name the region they are in.

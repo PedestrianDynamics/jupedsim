@@ -5,7 +5,7 @@ Two rooms and a corridor are joined with ``union``; a pillar is cut out with
 ``difference`` and becomes a hole of the region. Any shapely polygon, or a
 list of points with ``holes``, can be a region.
 
-Run: python examples/geometry_obstacles.py
+Run: python obstacles.py
 """
 
 import pathlib
@@ -13,6 +13,7 @@ import pathlib
 import jupedsim as jps
 import shapely
 
+# [recipe-start]
 left_room = shapely.box(0, 0, 10, 10)
 right_room = shapely.box(15, 0, 25, 10)
 corridor = shapely.box(10, 4, 15, 6)
@@ -27,12 +28,13 @@ region = geo_builder.add_region(polygon=walkable_area, height=0.0)
 # geo_builder.add_region(
 #     boundary=[(0, 0), ...], holes=[[(5, 6), ...]], height=0.0
 # )
+# [recipe-end]
 
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("geometry_obstacles.h5")
+        output_file=pathlib.Path("obstacles.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(24, 4, 25, 6), region)]))

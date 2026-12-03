@@ -4,10 +4,11 @@
 WKT (well-known text) is a plain text format for polygons, and
 ``scripts/dxf2wkt.py`` converts DXF drawings into it. JuPedSim does not
 read WKT itself: shapely reads the file, and the resulting polygon goes to
-``GeometryBuilder`` like any other. The files in ``examples/geometry/`` hold
-a ``GEOMETRYCOLLECTION``; its parts are joined into one polygon.
+``GeometryBuilder`` like any other. The file ``t_shaped_room.wkt`` next to
+this script holds a ``GEOMETRYCOLLECTION``; its parts are joined into one
+polygon.
 
-Run: python examples/geometry_from_wkt.py
+Run: python from_wkt.py
 """
 
 import pathlib
@@ -15,7 +16,8 @@ import pathlib
 import jupedsim as jps
 import shapely
 
-wkt_file = pathlib.Path(__file__).parent / "geometry" / "t_shaped_room.wkt"
+# [recipe-start]
+wkt_file = pathlib.Path(__file__).parent / "t_shaped_room.wkt"
 collection = shapely.from_wkt(wkt_file.read_text())
 walkable_area = shapely.union_all(shapely.get_parts(collection))
 print(
@@ -24,12 +26,13 @@ print(
 
 geo_builder = jps.GeometryBuilder()
 region = geo_builder.add_region(polygon=walkable_area, height=0.0)
+# [recipe-end]
 
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("geometry_from_wkt.h5")
+        output_file=pathlib.Path("from_wkt.h5")
     ),
 )
 # The stem of the T, at the bottom, is the exit.
