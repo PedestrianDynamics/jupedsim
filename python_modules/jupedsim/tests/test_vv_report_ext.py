@@ -273,6 +273,31 @@ def test_row_links_notebook_and_figures():
     assert "Executed notebook: not available in this build" in no_nb
 
 
+def test_row_offers_notebook_download():
+    executed = vv_report.render_row(
+        "imo-1",
+        RESULTS,
+        EXPECTED,
+        download_href="../_vv_downloads/imo/imo-1.ipynb",
+        download_executed=True,
+    )
+    assert 'href="../_vv_downloads/imo/imo-1.ipynb"' in executed
+    assert 'download="imo-1.ipynb"' in executed
+    assert "Download imo-1.ipynb (executed)" in _text(executed)
+    shipped = _text(
+        vv_report.render_row(
+            "imo-1",
+            None,
+            EXPECTED,
+            download_href="../_vv_downloads/imo/imo-1.ipynb",
+        )
+    )
+    assert "Download imo-1.ipynb (not executed)" in shipped
+    assert "Download" not in _text(
+        vv_report.render_row("imo-1", None, EXPECTED)
+    )
+
+
 def test_row_escapes_html():
     results = {
         "provenance": {},
@@ -640,6 +665,36 @@ def test_incremental_build_picks_up_new_notebooks(tmp_path):
     page = (out / "imo/imo-1.html").read_text(encoding="utf-8")
     assert "../_notebooks/imo/imo-1.html" in page
     assert (out / "_notebooks/imo/imo-1.html").is_file()
+
+
+def test_downloads_offer_shipped_then_executed_notebook(tmp_path):
+    pytest.importorskip("myst_nb")
+    import json
+
+    results_dir = tmp_path / "results"
+    _write_results(results_dir, "Pass", notebook=False)
+    src = _project(tmp_path, results_dir)
+    out = _build(src, tmp_path)
+    download = out / "_vv_downloads/imo/imo-1.ipynb"
+    shipped = (
+        pathlib.Path(
+            vv_report.resources.files("jupedsim.validation_verification")
+        )
+        / "notebooks/imo/imo-1.ipynb"
+    )
+    assert download.read_bytes() == shipped.read_bytes()
+    # Every row of the coverage gets its notebook, not only the built pages.
+    assert len(list((out / "_vv_downloads").glob("*/*.ipynb"))) == 70
+    page = (out / "imo/imo-1.html").read_text(encoding="utf-8")
+    assert 'href="../_vv_downloads/imo/imo-1.ipynb"' in page
+    assert "Download imo-1.ipynb (not executed)" in _text(page)
+
+    _write_results(results_dir, "Pass", notebook=True)
+    out = _build(src, tmp_path)
+    assert json.loads(download.read_text()) == _NOTEBOOK
+    assert "Download imo-1.ipynb (executed)" in _page_text(
+        out, "imo/imo-1.html"
+    )
 
 
 def test_results_digest_follows_results_and_notebooks(tmp_path):

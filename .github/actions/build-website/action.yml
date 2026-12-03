@@ -15,15 +15,15 @@ inputs:
     required: false
     default: 'stable'
   include-vv:
-    description: 'target=all only: "true" also builds the V+V report without results (fast mode, every row "Not run") into vv/<version> of the same website, so a PR preview carries all three projects'
+    description: 'target=all only: "true" also builds the V+V report (with vv-results, else in fast mode with every row "Not run") into vv/<version> of the same website, so a PR preview carries all three projects'
     required: false
     default: 'false'
   vv-results:
-    description: 'target=vv only: output directory of python -m jupedsim.validation_verification the report shows; empty builds the report without results (fast mode, every row "Not run")'
+    description: 'target=vv, or target=all with include-vv: output directory of python -m jupedsim.validation_verification the report shows; empty builds the report without results (fast mode, every row "Not run")'
     required: false
     default: ''
   jupedsim-installed:
-    description: 'target=vv only: "true" when an earlier step of the job already installed jupedsim with the vv extra (skips the reinstall, which would compile it again)'
+    description: '"true" when an earlier step of the job already installed jupedsim (with the vv extra for target=vv or include-vv); skips the reinstall, which would compile it again'
     required: false
     default: 'false'
   artifact-name:
@@ -45,7 +45,7 @@ runs:
     # The docs import jupedsim (autoapi, executed notebooks); www does not
     # (it never executes notebooks).
     - name: Install jupedsim
-      if: inputs.target == 'all' && inputs.include-vv != 'true'
+      if: inputs.target == 'all' && inputs.include-vv != 'true' && inputs.jupedsim-installed != 'true'
       shell: bash
       run: python3 -m pip install .
 
@@ -57,7 +57,7 @@ runs:
     # The report imports jupedsim.validation_verification (rows, expected
     # outcomes); it never executes notebooks (the runner did).
     - name: Install jupedsim with the vv extra
-      if: (inputs.target == 'vv' && inputs.jupedsim-installed != 'true') || (inputs.target == 'all' && inputs.include-vv == 'true')
+      if: inputs.jupedsim-installed != 'true' && (inputs.target == 'vv' || (inputs.target == 'all' && inputs.include-vv == 'true'))
       shell: bash
       run: python3 -m pip install ".[vv]"
 
@@ -92,8 +92,8 @@ runs:
           all|www|vv) ;;
           *) echo "::error::input 'target' must be 'all', 'www' or 'vv', got '$TARGET'"; exit 1 ;;
         esac
-        if [ -n "$VV_RESULTS" ] && [ "$TARGET" != vv ]; then
-          echo "::error::input 'vv-results' only goes with target 'vv', got target '$TARGET'"
+        if [ -n "$VV_RESULTS" ] && [ "$TARGET" != vv ] && [ "$INCLUDE_VV" != true ]; then
+          echo "::error::input 'vv-results' only goes with target 'vv' or include-vv, got target '$TARGET'"
           exit 1
         fi
         if [ "$INCLUDE_VV" = true ] && [ "$TARGET" != all ]; then
@@ -108,7 +108,10 @@ runs:
             # Into the same tree: the vv build refreshes the search index
             # when the tree holds www, so it also covers vv/<version>.
             if [ "$INCLUDE_VV" = true ]; then
-              jps-website-tooling build-website --out "$OUT_PATH" --version "$VERSION" --target vv
+              # Without results the report is the fast build: every row "Not run".
+              results=()
+              if [ -n "$VV_RESULTS" ]; then results=(--vv-results "$VV_RESULTS"); fi
+              jps-website-tooling build-website --out "$OUT_PATH" --version "$VERSION" --target vv "${results[@]}"
             fi ;;
           vv)
             # Without results the report is the fast build: every row "Not run".
