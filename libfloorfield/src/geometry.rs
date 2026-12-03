@@ -9,7 +9,7 @@
 //!   wall. Portal edges bound the polygon but do not slow anyone down.
 //! * `cells_inside_polygon` finds the source cells of a destination polygon;
 //!   `interior_point` a point inside it.
-//! * `sobel_gradient` gives the gradient of a travel-time field; agents walk
+//! * `upwind_gradient` gives the gradient of a travel-time field; agents walk
 //!   against it.
 //!
 //! Conventions shared by all functions:
@@ -182,11 +182,14 @@ fn segment_enters_box(p0: [f64; 2], p1: [f64; 2], min: [f64; 2], max: [f64; 2]) 
     enter < leave
 }
 
-/// Sobel gradient of a travel-time field at a cell. Out-of-grid and
-/// unreachable neighbours fall back to the centre value, so the gradient stays
-/// finite next to walls. Computed in f64: the differences of neighbouring
-/// times are small next to the times themselves.
-pub fn sobel_gradient(grid: &GridParams, row: i32, col: i32, tt: &[f32]) -> (f64, f64) {
+/// Upwind gradient of a travel-time field at a cell: along each axis, taken
+/// towards the lower of the two neighbours; zero where neither is lower. If
+/// both are equally low, the one at the higher index counts. If the gradient
+/// then points exactly along a diagonal and the two neighbours across it are
+/// equally low, it turns towards the upper one. Neighbours outside the grid or
+/// unreachable count as not lower. Computed in f64: the differences of
+/// neighbouring times are small next to the times themselves.
+pub fn upwind_gradient(grid: &GridParams, row: i32, col: i32, tt: &[f32]) -> (f64, f64) {
     let w = grid.width as i32;
     let h = grid.height as i32;
     let tc = f64::from(tt[row as usize * grid.width as usize + col as usize]);
@@ -204,11 +207,29 @@ pub fn sobel_gradient(grid: &GridParams, row: i32, col: i32, tt: &[f32]) -> (f64
             v
         }
     };
-    let gx = (get(row - 1, col + 1) + 2. * get(row, col + 1) + get(row + 1, col + 1))
-        - (get(row - 1, col - 1) + 2. * get(row, col - 1) + get(row + 1, col - 1));
-    let gy = (get(row + 1, col - 1) + 2. * get(row + 1, col) + get(row + 1, col + 1))
-        - (get(row - 1, col - 1) + 2. * get(row - 1, col) + get(row - 1, col + 1));
-    (gx / (8.0 * grid.cell_size), gy / (8.0 * grid.cell_size))
+    let slope = |lower_index: f64, higher_index: f64| {
+        if higher_index < tc && higher_index <= lower_index {
+            higher_index - tc
+        } else if lower_index < tc {
+            tc - lower_index
+        } else {
+            0.0
+        }
+    };
+    let mut gx = slope(get(row, col - 1), get(row, col + 1));
+    let mut gy = slope(get(row - 1, col), get(row + 1, col));
+    for (dr, dc) in [(1, -1), (1, 1)] {
+        let across = gx * f64::from(dc) + gy * f64::from(dr);
+        if across != 0.0 {
+            continue;
+        }
+        let (upper, lower) = (get(row + dr, col + dc), get(row - dr, col - dc));
+        if upper == lower && upper < tc {
+            gx += 0.5 * (upper - tc) * f64::from(dc);
+            gy += 0.5 * (upper - tc) * f64::from(dr);
+        }
+    }
+    (gx / grid.cell_size, gy / grid.cell_size)
 }
 
 /// Cells whose centre lies inside the given polygon, as row-major indices.

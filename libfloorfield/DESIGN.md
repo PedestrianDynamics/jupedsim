@@ -35,7 +35,7 @@ is its only consumer.
 |---|---|
 | `lib.rs` | `cxx` bridge: plain input structs shared with C++, and the exposed API |
 | `region_graph.rs` | Checks the unchecked C++ input once; reads seam segments and portals off the rings |
-| `geometry.rs` | Grid placement on a shared lattice, speed-field rasterisation, destination cells, Sobel gradient |
+| `geometry.rs` | Grid placement on a shared lattice, speed-field rasterisation, destination cells, upwind gradient |
 | `fsm.rs` | Fast Sweeping Method eikonal solver; can be seeded and can start warm |
 | `multi_region.rs` | One grid per region, propagation across seams, halo, destinations, queries |
 
@@ -120,13 +120,13 @@ Each decision uses the same layout: **Decision**, **Why**, **Trade-off**, and an
 
   - **Pairing:** `seam_pairs` samples the seam at most half a cell apart. At each sample it takes the nearest walkable cell strictly on the `from` side (`a`) and the nearest strictly on the `to` side (`b`), searching within two cells. Each pair stores a crossing cost: the distance between the two cell centres divided by their mean speed. Every seam is given in both directions, so A→B and B→A each get their own pairs (see 3.4.1 for details).
   - **Propagation:** once A is solved, `T_A(a) + cost` becomes a seed for `b` in B (see 3.5). Both are whole cells on the same lattice, so the value is copied cell to cell without interpolation.
-  - **Halo:** after solving, A's travel time at `a` is written into B's grid at the same lattice cell, the `h` left of the seam, and vice versa. That cell exists in B's grid only because of the padding. This lets B's Sobel gradient look across the seam (see 3.7).
+  - **Halo:** after solving, A's travel time at `a` is written into B's grid at the same lattice cell, the `h` left of the seam, and vice versa. That cell exists in B's grid only because of the padding. This lets B's gradient look across the seam (see 3.7).
   - **Seams off the lattice lines:** these work the same way. Sampling and the side-of-line test do not assume the seam lines up with the grid. See 3.4.1 for a worked example.
 - **Why:**
     - Cells of neighbouring regions coincide exactly, so seeds and halo values move between regions without resampling. The multi-region result equals what a single grid over the whole surface would give.
     - Regions whose bounding boxes overlap (an L next to its neighbour) or that share the same x/y (stacked floors joined by stairs) still get separate fields. Each grid only knows its own polygon, so one region's walkable cells never leak into another's.
     - Each region is solved independently by the plain single-grid FSM (`fsm.rs`). Seams only show up as seeds.
-    - A regular grid allows a simple direction function: a Sobel kernel over the 8 neighbours gives a smooth trajectory.
+    - A regular grid allows a simple direction function: the difference to the lower neighbour along each axis, as in the solver (see 7.7).
     - With a regular grid, no graph is needed in the solver to determine the neighbours; the solver can directly traverse the array, as its neighbours are encoded by the index.
 - **Trade-off:**
     - *Memory:* one `f32` array per region per solved destination, over the whole padded bounding box (see 7.5). Cells outside an L-shaped or slanted polygon are still stored, and where grids overlap, the same lattice cell is stored once per grid. A grid is capped at `MAX_CELLS_PER_REGION = 1e8` cells, which is about 400 MB per region per destination. Exceeding this limit results in an error at construction.
@@ -213,7 +213,7 @@ The B→A direction is the same set mirrored, because it is sampled from B's own
 - **Decision:** Use FSM (Zhao 2005) with a first-order 4-neighbour Godunov stencil. Values only ever decrease, so a previous solution is a valid upper bound for a warm start.
 
 - **Why:** The method is simple and has no priority queue. It costs O(k·N), and a re-solve after a seed improves only relaxes the cells that change. The warm result is equal to a cold one, which a test checks.
-- **Trade-off:** It is first order. Diagonal distances are overestimated by about 7%. Around a point source the gradient's direction is off by at most about 11° and about 2.6° on average (tested bounds). k grows with how often the shortest paths turn, so a maze takes many rounds.
+- **Trade-off:** It is first order. Diagonal distances are overestimated by about 7%. Around a point source the gradient's direction is off by at most about 7° and about 2° on average (tested bounds). k grows with how often the shortest paths turn, so a maze takes many rounds.
 - **Alternatives considered:** 
   - None at this point.
   - Viable alternatives are FMM and FIM (especially for GPU).
@@ -235,9 +235,9 @@ The B→A direction is the same set mirrored, because it is sampled from B's own
 - **Trade-off:** The first query for a destination pays the full solve inside a simulation step.
 
 ### 3.10 Query semantics of `direction()`
-- Returns a unit vector downhill along the Sobel gradient. The field holds one value per cell; the direction at a point is blended bilinearly from the four cell centres around it, so it changes smoothly (why: see 7.6). Cells that are not walkable, have no finite time or belong to the destination are left out. If none counts or the blended directions cancel, the direction of the point's cell is used; if that cell is an obstacle, which happens next to a slanted wall, the nearest walkable cell within two cells.
+- Returns a unit vector downhill along the upwind gradient. The field holds one value per cell; the direction at a point is blended bilinearly from the four cell centres around it, so it changes smoothly (why: see 7.6). Cells that are not walkable, have no finite time or belong to the destination are left out. If none counts or the blended directions cancel, the direction of the point's cell is used; if that cell is an obstacle, which happens next to a slanted wall, the nearest walkable cell within two cells.
 - Inside an area destination it returns zero. Inside a point destination's cell it points towards the point, and returns zero exactly on it.
-- On a ridge, where the gradient vanishes between two equally near exits, the steepest-descent neighbour decides.
+- If both neighbours along an axis are equally low, the one at the higher index counts. If the y-components of the two rows cancel out exactly in the interpolation, only the row holding the point counts; the same for x and the columns. If the gradient points exactly along a diagonal and the two neighbours across it are equally low, it turns towards the upper one. Where no neighbour along an axis is lower, the steepest-descent neighbour decides.
 - `can_route_from` tells whether a point gets an answer: it is covered by the region's grid and a walkable cell lies within two cells. `direction` and `travel_time` fail as not routable where it is false, and only there. The point is not tested against the polygon: the caller knows it lies in the region.
 
 ### 3.11 Fail loudly at construction, never panic across the FFI
@@ -327,6 +327,9 @@ The fast sweeping solver, speed fields, seam seeds and solved travel times are `
 
 ### 7.6 Interpolated direction (discussion #1756)
 `direction()` took the direction of the cell the point lies in, so it jumped at cell borders. An agent alone on the centre line of a 1 m corridor changed direction by about 80° on every step and walked at 0.91 m/s instead of 1.2 m/s. It now blends the directions of the four cell centres around the point bilinearly (`interpolated_direction`, see 3.10). `directions()` still reports the per-cell direction, which is what the blend gives at a cell centre.
+
+### 7.7 Upwind gradient
+The direction used to come from a Sobel kernel, which compares the cells on both sides of a cell. On the axis of a mirror-symmetric layout, e.g. straight in front of a pillar, both sides are equally far from the exit. Where the axis ran through cell centres, the sideways part was therefore exactly zero: an agent on the axis walked into the pillar and stopped there. Where it ran along cell borders, the interpolation cancelled the sideways part the same way, and on a diagonal through cell centres the gradient pointed exactly along it. Now the gradient is taken towards the lower neighbour along each axis, a tie going to the higher index; where the interpolation cancels the sideways part exactly, the row holding the point counts; and a gradient exactly along a diagonal turns towards the upper of the two equally low neighbours across it. Around a point source the direction is off by at most 7.3° and 2.0° on average, against 11.2° and 2.6° with Sobel.
 
 ---
 

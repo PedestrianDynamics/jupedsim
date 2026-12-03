@@ -459,9 +459,8 @@ impl MultiRegionFloorfield {
     /// * Inside an area destination (a cell of one of its pieces): zero.
     /// * Inside the cell of a point destination: straight towards the point,
     ///   zero exactly on it.
-    /// * Where the gradient vanishes outside the destination (a ridge between
-    ///   two equally near exits): towards the neighbouring cell with the
-    ///   steepest descent.
+    /// * Where the gradient vanishes outside the destination: towards the
+    ///   neighbouring cell with the steepest descent.
     ///
     /// Errors: non-finite coordinates (`InvalidInput`); unknown region or
     /// destination; a point outside the region's grid or without a walkable
@@ -1018,7 +1017,7 @@ fn direction_at_cell(
         return None;
     }
     let (row, col) = g.row_col(cell);
-    let (gx, gy) = geometry::sobel_gradient(&g.grid, row, col, query);
+    let (gx, gy) = geometry::upwind_gradient(&g.grid, row, col, query);
     if gx.hypot(gy) > 1e-12 {
         return Some(unit(-gx, -gy));
     }
@@ -1030,6 +1029,10 @@ fn direction_at_cell(
 /// jumping from one cell's to the next's. Cells that are not walkable, have no
 /// finite time or belong to the destination are left out and the weights
 /// renormalised. `None` if no cell counts or the weighted directions cancel.
+///
+/// If the y-components cancel out exactly, only the row of cells holding `p`
+/// counts (on the border between the rows, the upper one); the same for x and
+/// the columns.
 ///
 /// The four cells are never separated by a wall: a cell a wall runs through
 /// is not walkable, and a wall along a cell edge has its other side outside
@@ -1046,14 +1049,15 @@ fn interpolated_direction(
     let fy = (p.1 - g.grid.origin[1]) / cs - 0.5;
     let (c0, r0) = (fx.floor(), fy.floor());
     let (tx, ty) = (fx - c0, fy - r0);
-    let (mut sx, mut sy, mut sw) = (0.0, 0.0, 0.0);
+    // Weighted direction per cell, indexed [row][column] from (r0, c0).
+    let mut around = [[None; 2]; 2];
     for (dr, dc, w) in [
         (0, 0, (1.0 - tx) * (1.0 - ty)),
         (0, 1, tx * (1.0 - ty)),
         (1, 0, (1.0 - tx) * ty),
         (1, 1, tx * ty),
     ] {
-        let (r, c) = (r0 as i64 + dr, c0 as i64 + dc);
+        let (r, c) = (r0 as i64 + dr as i64, c0 as i64 + dc as i64);
         if r < 0 || c < 0 || r >= i64::from(g.grid.height) || c >= i64::from(g.grid.width) {
             continue;
         }
@@ -1062,11 +1066,30 @@ fn interpolated_direction(
             continue;
         }
         let centre = g.grid.cell_center(cell);
-        if let Some((dx, dy)) = direction_at_cell(g, Some(query), cell, None, centre) {
-            sx += w * dx;
-            sy += w * dy;
-            sw += w;
+        around[dr][dc] = direction_at_cell(g, Some(query), cell, None, centre).map(|d| (d, w));
+    }
+    let sum = |keep: &dyn Fn(usize, usize) -> bool| {
+        let (mut sx, mut sy, mut sw) = (0.0, 0.0, 0.0);
+        for (r, c) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
+            if !keep(r, c) {
+                continue;
+            }
+            if let Some(((dx, dy), w)) = around[r][c] {
+                sx += w * dx;
+                sy += w * dy;
+                sw += w;
+            }
         }
+        (sx, sy, sw)
+    };
+    let (mut sx, mut sy, mut sw) = sum(&|_, _| true);
+    if sy.abs() <= 1e-9 * sw {
+        let row = usize::from(ty >= 0.5);
+        (sx, sy, sw) = sum(&|r, _| r == row);
+    }
+    if sx.abs() <= 1e-9 * sw {
+        let column = usize::from(tx >= 0.5);
+        (sx, sy, sw) = sum(&|_, c| c == column);
     }
     if sw <= 0.0 || sx.hypot(sy) <= 1e-6 * sw {
         return None;
@@ -1204,12 +1227,15 @@ mod tests {
 
     const CS: f64 = 0.25;
 
-    fn field(graph: &RegionGraph, cell_size: f64) -> Result<MultiRegionFloorfield> {
-        let settings = FieldSettings {
+    fn settings(cell_size: f64) -> FieldSettings {
+        FieldSettings {
             cell_size,
             wall_influence_radius: 0.5,
-        };
-        MultiRegionFloorfield::new(graph, &settings)
+        }
+    }
+
+    fn field(graph: &RegionGraph, cell_size: f64) -> Result<MultiRegionFloorfield> {
+        MultiRegionFloorfield::new(graph, &settings(cell_size))
     }
 
     fn build(regions: Vec<Region>, seams: Vec<Seam>) -> Result<MultiRegionFloorfield> {
@@ -1847,15 +1873,105 @@ mod tests {
                 piece(0, rect(19.25, 0., 20.25, 4.25)),
             ])
             .unwrap();
-        // The layout is symmetric down to the last bit: the gradient vanishes,
-        // and the steepest descent decides.
-        let tt = ff.travel_times(0, dest).unwrap();
-        let g = &ff.regions[0];
-        let cell = g.local(ff.spec.lattice_cell(10.125, 2.125)).unwrap();
-        let (row, col) = g.row_col(cell);
-        assert_eq!(geometry::sobel_gradient(&g.grid, row, col, &tt), (0.0, 0.0));
         let (dx, dy) = ff.direction(0, 10.125, 2.125, dest).unwrap();
         assert!((dx.hypot(dy) - 1.0).abs() < 1e-12, "({dx}, {dy})");
+        let ahead = time_at(&mut ff, 0, 10.125 + CS * dx, 2.125 + CS * dy, dest);
+        let here = time_at(&mut ff, 0, 10.125, 2.125, dest);
+        assert!(ahead < here, "leads uphill: {ahead} >= {here}");
+    }
+
+    /// 10 x 10 room with the square hole `pillar` (x0, y0, x1, y1) and an
+    /// area destination `exit`.
+    fn room_with_a_pillar(
+        settings: &FieldSettings,
+        pillar: [f64; 4],
+        exit: Ring,
+    ) -> (MultiRegionFloorfield, usize) {
+        let [x0, y0, x1, y1] = pillar;
+        let mut room = region(rect(0., 0., 10., 10.));
+        room.holes.push(ring(&[x0, y0, x0, y1, x1, y1, x1, y0]));
+        let graph = RegionGraph {
+            regions: vec![room],
+            seams: vec![],
+        };
+        let mut ff = MultiRegionFloorfield::new(&graph, settings).unwrap();
+        let dest = ff.add_area_destination(&[piece(0, exit)]).unwrap();
+        (ff, dest)
+    }
+
+    /// Walking from (x, y) ends in the destination.
+    fn assert_arrives(ff: &mut MultiRegionFloorfield, x: f64, y: f64, dest: usize) {
+        let path = walk(ff, 0, x, y, dest);
+        let &(_, ex, ey) = path.last().unwrap();
+        assert_eq!(
+            time_at(ff, 0, ex, ey, dest),
+            0.0,
+            "from ({x}, {y}): stops at ({ex}, {ey}) after {} steps",
+            path.len()
+        );
+    }
+
+    /// From the axis of a mirror-symmetric layout in front of a pillar, where
+    /// the ways round either side are equally long, the way leads round the
+    /// pillar. The axis lies on a cell border or a cell centre (cells are
+    /// centred at k * 0.25 + 0.125).
+    #[test]
+    fn on_the_axis_of_a_pillar_the_way_leads_around_it() {
+        for axis in [5.0, 5.125] {
+            let (mut ff, dest) = room_with_a_pillar(
+                &settings(CS),
+                [4., axis - 1., 6., axis + 1.],
+                rect(9., axis - 1., 10., axis + 1.),
+            );
+            assert_arrives(&mut ff, 1., axis, dest);
+        }
+        let (mut ff, dest) =
+            room_with_a_pillar(&settings(CS), [4., 4., 6., 6.], rect(4., 9., 6., 10.));
+        assert_arrives(&mut ff, 5., 1., dest);
+    }
+
+    /// The same along the diagonals y = x and y = 10 - x.
+    #[test]
+    fn on_a_diagonal_axis_the_way_leads_around_the_pillar() {
+        let (mut ff, dest) =
+            room_with_a_pillar(&settings(CS), [4., 4., 6., 6.], rect(7.5, 7.5, 8.5, 8.5));
+        assert_arrives(&mut ff, 2., 2., dest);
+        let (mut ff, dest) =
+            room_with_a_pillar(&settings(CS), [4., 4., 6., 6.], rect(7.5, 1.5, 8.5, 2.5));
+        assert_arrives(&mut ff, 2., 8., dest);
+    }
+
+    /// A few millimetres off the axis, close in front of the pillar, the way
+    /// leads round the pillar on the agent's own side.
+    #[test]
+    fn just_off_the_axis_of_a_pillar_the_way_keeps_to_its_side() {
+        let narrow_band = FieldSettings {
+            cell_size: 0.2,
+            wall_influence_radius: 0.1,
+        };
+        let (mut ff, dest) =
+            room_with_a_pillar(&narrow_band, [4., 4., 6., 6.], rect(9., 4., 10., 6.));
+        for x in [3.6, 3.6085, 3.8] {
+            for off in [0.002, 0.005, 0.0085, 0.01] {
+                let (_, up) = ff.direction(0, x, 5.0 + off, dest).unwrap();
+                let (_, down) = ff.direction(0, x, 5.0 - off, dest).unwrap();
+                assert!(up > 0.0 && down < 0.0, "x {x}, off {off}: {up} / {down}");
+            }
+        }
+    }
+
+    /// In front of a pillar, too, `directions` agrees with `direction` at every
+    /// cell centre.
+    #[test]
+    fn in_front_of_a_pillar_directions_match_direction_at_every_cell_centre() {
+        for axis in [5.0, 5.125] {
+            let (mut ff, dest) = room_with_a_pillar(
+                &settings(CS),
+                [4., axis - 1., 6., axis + 1.],
+                rect(9., axis - 1., 10., axis + 1.),
+            );
+            assert_directions_match_direction(&mut ff, 0, dest);
+        }
     }
 
     #[test]
@@ -2103,9 +2219,35 @@ mod tests {
         let dest = ff
             .add_area_destination(&[piece(0, rect(18., 0., 19., 1.))])
             .unwrap();
-        for y in [0.5 - 1e-9, 0.5 + 1e-9] {
+        for y in [0.5 - 1e-9, 0.5, 0.5 + 1e-9] {
             let (dx, dy) = ff.direction(0, 5.1, y, dest).unwrap();
             assert!(dx > 0.99 && dy.abs() < 1e-6, "y = {y}: ({dx}, {dy})");
+        }
+    }
+
+    /// `directions` agrees with `direction` at every cell centre of `region`,
+    /// and is NaN where the travel time is not finite.
+    fn assert_directions_match_direction(
+        ff: &mut MultiRegionFloorfield,
+        region: usize,
+        dest: usize,
+    ) {
+        let tt = ff.travel_times(region, dest).unwrap();
+        let dirs = ff.directions(region, dest).unwrap();
+        let grid = *ff.grid(region).unwrap();
+        assert_eq!(dirs.len(), tt.len());
+        for (cell, (d, t)) in (0u32..).zip(dirs.iter().zip(&tt)) {
+            if t.is_finite() {
+                let (x, y) = grid.cell_center(cell);
+                let at = ff.direction(region, x, y, dest).unwrap();
+                let off = (d.0 - at.0).hypot(d.1 - at.1);
+                assert!(off < 1e-12, "region {region}, cell {cell}: {d:?} vs {at:?}");
+            } else {
+                assert!(
+                    d.0.is_nan() && d.1.is_nan(),
+                    "region {region}, cell {cell}: {d:?}"
+                );
+            }
         }
     }
 
@@ -2124,20 +2266,7 @@ mod tests {
         let point = ff.add_point_destination(1, 15.1, 2.2).unwrap();
         for dest in [area, point] {
             for region in 0..ff.region_count() {
-                let tt = ff.travel_times(region, dest).unwrap();
-                let dirs = ff.directions(region, dest).unwrap();
-                let grid = *ff.grid(region).unwrap();
-                assert_eq!(dirs.len(), tt.len());
-                for (cell, (d, t)) in (0u32..).zip(dirs.iter().zip(&tt)) {
-                    if t.is_finite() {
-                        let (x, y) = grid.cell_center(cell);
-                        let at = ff.direction(region, x, y, dest).unwrap();
-                        let off = (d.0 - at.0).hypot(d.1 - at.1);
-                        assert!(off < 1e-12, "cell {cell}: {d:?} vs {at:?}");
-                    } else {
-                        assert!(d.0.is_nan() && d.1.is_nan(), "cell {cell}: {d:?}");
-                    }
-                }
+                assert_directions_match_direction(&mut ff, region, dest);
             }
         }
     }
