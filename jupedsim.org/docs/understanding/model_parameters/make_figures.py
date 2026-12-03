@@ -19,8 +19,8 @@ The sweeps take a few minutes on eight cores; their results are kept
 in sweeps.csv and reused unless --sweep is given. The clips are written
 when missing or with --clips; they need the ffmpeg program with libx264.
 The scenario, the overlap measure and the stall definition follow the
-script of the page time_step.rst, which is in a separate pull request;
-the helpers are copied here so that each page can be reproduced alone.
+script of the page time_step.rst. Each script keeps its own copy of these
+helpers, so that it runs on its own with `uv run`.
 jupedsim is not on PyPI in this version; put a build on the path, e.g.
     PYTHONPATH=build/stage uv run jupedsim.org/docs/understanding/model_parameters/make_figures.py
 """
