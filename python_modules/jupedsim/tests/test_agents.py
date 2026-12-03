@@ -59,6 +59,71 @@ def test_an_agent_follows_its_route_and_is_recorded_on_the_way():
         r.sim.agent("anna")
 
 
+def test_an_unnamed_agent_has_the_empty_name():
+    r = _Room()
+    agent = r.sim.add_agent(r.at(5, 5), route=r.route)
+    assert agent.name == ""
+    assert repr(agent) == f"Agent(id={agent.id}, name='')"
+
+
+@pytest.mark.parametrize("name", ["anna", ""])
+def test_a_removed_agent_is_shown_by_its_id_alone(name):
+    r = _Room()
+    agent = r.sim.add_agent(r.at(5, 5), route=r.route, name=name)
+    r.sim.mark_agent_for_removal(agent)
+    r.sim.iterate()
+    assert repr(agent) == f"Agent(id={agent.id})"
+    assert f"{[agent]}" == f"[Agent(id={agent.id})]"
+
+
+def test_the_empty_name_names_no_agent():
+    r = _Room()
+    r.sim.add_agent(r.at(5, 5), route=r.route, name="")
+    r.sim.add_agent(r.at(5, 7), route=r.route, name="")
+    with pytest.raises(KeyError, match="no agent named ''"):
+        r.sim.agent("")
+
+
+@pytest.mark.parametrize("name, got", [(None, "NoneType"), (7, "int")])
+def test_the_name_of_an_agent_has_to_be_a_string(name, got):
+    r = _Room()
+    for where in ({"route": r.route}, {"steer_to": r.at(5, 8)}):
+        with pytest.raises(
+            TypeError, match=f'^name must be a str, "" for no name, got {got}$'
+        ):
+            r.sim.add_agent(r.at(5, 5), name=name, **where)
+    assert r.sim.agent_count() == 0
+
+
+def test_a_foreign_unnamed_agent_is_shown_with_its_empty_name():
+    r, other = _Room(), _Room()
+    foreign = other.sim.add_agent(other.at(5, 5), route=other.route)
+    with pytest.raises(
+        ValueError,
+        match=rf"^Agent {foreign.id} \(name=''\) belongs to another simulation",
+    ):
+        r.sim.mark_agent_for_removal(foreign)
+
+
+def test_a_foreign_agent_that_left_is_named_by_its_id_alone():
+    r, other = _Room(), _Room()
+    foreign = other.sim.add_agent(
+        other.at(5, 5), route=other.route, name="anna"
+    )
+    with pytest.raises(
+        ValueError,
+        match=rf"^Agent {foreign.id} \(name='anna'\) belongs to another simulation",
+    ):
+        r.sim.mark_agent_for_removal(foreign)
+
+    other.sim.mark_agent_for_removal(foreign)
+    other.sim.iterate()
+    with pytest.raises(
+        ValueError, match=rf"^Agent {foreign.id} belongs to another simulation"
+    ):
+        r.sim.mark_agent_for_removal(foreign)
+
+
 def test_records_cover_all_iterations_of_one_iterate_call():
     r = _Room()
     for x, y in ((3.1, 4.5), (3.3, 5.5)):
@@ -186,6 +251,45 @@ def test_a_location_of_another_geometry_is_rejected():
     )
     shared.add_agent(r.at(2, 5), steer_to=r.at(8, 5))
     assert shared.agent_count() == 1
+
+
+def test_a_location_that_cannot_be_routed_is_rejected():
+    # A slit in the wall, 6 cm wide: no cell of the floor field fits into it.
+    surface = jps.GeometryBuilder()
+    room = surface.add_region(
+        boundary=[
+            (0, 0),
+            (5, 0),
+            (5, 2.47),
+            (7, 2.47),
+            (7, 2.53),
+            (5, 2.53),
+            (5, 5),
+            (0, 5),
+        ],
+        height=0.0,
+    )
+    sim = jps.Simulation(
+        model=jps.CollisionFreeSpeedModel(), geometry=surface.build()
+    )
+    exit_ = sim.add_target(jps.Exit([([(0, 0), (1, 0), (1, 1), (0, 1)], room)]))
+    route = sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
+    in_the_slit = room.at(6.9, 2.5)
+    thin = jps.CollisionFreeSpeedModelState(radius=0.01)
+
+    with pytest.raises(
+        jps.SimulationError, match="^location .* cannot be routed"
+    ):
+        sim.add_agent(in_the_slit, route=route, state=thin)
+    with pytest.raises(
+        jps.SimulationError, match="^steer_to .* cannot be routed"
+    ):
+        sim.add_agent(room.at(4, 4), steer_to=in_the_slit)
+    with pytest.raises(
+        jps.SimulationError, match="^location .* cannot be routed"
+    ):
+        sim.travel_time(exit_, in_the_slit)
+    assert sim.agent_count() == 0
 
 
 def test_custom_models_need_a_state():

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from jupedsim.pyjupedsim import Location
+from jupedsim.pyjupedsim import Location, SimulationError
 from jupedsim.route import Route
 from jupedsim.target import RouteTarget
 
@@ -113,9 +113,9 @@ class Agent:
         return self._id
 
     @property
-    def name(self) -> str | None:
-        """Name of the agent or ``None``."""
-        return self._simulation._obj.agent_name(self._id)
+    def name(self) -> str:
+        """Name of the agent; empty if it has none."""
+        return self._resolve().name
 
     @property
     def route(self) -> Route | None:
@@ -201,8 +201,8 @@ class Agent:
             ValueError: if the arguments do not form one of the calls above, or a
                 handle belongs to another simulation.
             SimulationError: if ``first_target`` is not part of the route, the agent
-                has no route to jump in, the location belongs to another geometry, or
-                the agent is :attr:`leaving`.
+                has no route to jump in, the location belongs to another geometry or
+                cannot be routed, or the agent is :attr:`leaving`.
         """
         sim = self._simulation
         if steer_to is not None:
@@ -239,7 +239,9 @@ class Agent:
         return hash((id(self._simulation), self._id))
 
     def __repr__(self) -> str:
-        name = self.name
-        if name is None:
+        # A handle outlives its agent and has to stay printable then: in a
+        # list, a log line, a notebook cell or a debugger.
+        try:
+            return f"Agent(id={self._id}, name={self.name!r})"
+        except SimulationError:
             return f"Agent(id={self._id})"
-        return f"Agent(id={self._id}, name={name!r})"

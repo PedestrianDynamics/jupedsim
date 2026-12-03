@@ -86,8 +86,8 @@ class RouteTarget:
         return self._id
 
     @property
-    def name(self) -> str | None:
-        """Name of the target or ``None``."""
+    def name(self) -> str:
+        """Name of the target; empty if it has none."""
         return self._simulation._obj.target_name(self._id)
 
     @property
@@ -110,7 +110,4 @@ class RouteTarget:
         return hash((id(self._simulation), self._id))
 
     def __repr__(self) -> str:
-        name = self.name
-        if name is None:
-            return f"RouteTarget(id={self._id})"
-        return f"RouteTarget(id={self._id}, name={name!r})"
+        return f"RouteTarget(id={self._id}, name={self.name!r})"

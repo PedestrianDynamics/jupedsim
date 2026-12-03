@@ -43,15 +43,16 @@ public:
 
     GeometryBuilder();
 
-    /// @p name, if given, is unique among the regions and connectors of the geometry.
-    size_t add_region(Polygon polygon, double height, std::optional<std::string> name = {});
+    /// @p name is unique among the regions and connectors of the geometry, unless empty, which
+    /// means no name.
+    size_t add_region(Polygon polygon, double height, std::string name = {});
 
     size_t connect_regions(
         size_t from_region,
         LineSegment from,
         size_t to_region,
         LineSegment to,
-        std::optional<std::string> name = {});
+        std::string name = {});
 
     /// Creates the geometry from the regions and connections added so far. After success, the
     /// builder cannot be used any more; after an error, it is left unchanged.
@@ -69,7 +70,8 @@ private:
         std::optional<double> height;
         /// Polygons projected to x/y.
         epick::PolyWithHoles poly_with_holes;
-        std::optional<std::string> name;
+        /// Empty if the region has no name.
+        std::string name;
 
         /// Connectors may not be connected again.
         bool is_connectable() const { return height.has_value(); }
@@ -101,7 +103,8 @@ private:
     /// height_tolerance), or overlaps one less than min_headroom above or below it.
     void check_against_floors(const epick::PolyWithHoles& poly_with_holes, double height) const;
     void throw_if_built() const;
-    void throw_if_name_used(const std::optional<std::string>& name) const;
+    /// Throws if another region has @p name, unless it is empty.
+    void throw_if_name_used(const std::string& name) const;
     /// id_and_name() of region @p region_id.
     std::string region_id_and_name(size_t region_id) const;
 

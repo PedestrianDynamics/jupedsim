@@ -82,11 +82,30 @@ bool sorted_by_id(const Agents& agents)
 }
 } // namespace
 
-void Simulation::throw_if_state(State forbidden, const char* operation) const
+void Simulation::check_open(const char* operation) const
 {
-    if((_state & forbidden) != State{}) {
-        throw SimulationError("{} is not allowed in state {}", operation, _state);
+    if(_closed) {
+        throw SimulationError("{} is not allowed in state Closed", operation);
     }
+}
+
+void Simulation::check_not_running(const char* operation) const
+{
+    if(_running != nullptr) {
+        throw SimulationError("{} is not allowed while {} is running", operation, _running);
+    }
+}
+
+void Simulation::check_can_enter(const char* operation) const
+{
+    check_open(operation);
+    check_not_running(operation);
+}
+
+Simulation::ReentrancyGuard Simulation::enter(const char* operation)
+{
+    check_can_enter(operation);
+    return ReentrancyGuard{_running, operation};
 }
 
 Simulation::Simulation(
@@ -103,13 +122,13 @@ Simulation::Simulation(
 
 const SimulationClock& Simulation::clock() const
 {
-    throw_if_state(State::Closed, "clock");
+    check_open("clock");
     return _clock;
 }
 
 void Simulation::set_tracing(bool status)
 {
-    throw_if_state(State::Closed, "set_tracing");
+    check_open("set_tracing");
     if(status) {
         Profiler::instance().enable();
     } else {
@@ -119,8 +138,7 @@ void Simulation::set_tracing(bool status)
 
 void Simulation::iterate()
 {
-    throw_if_state(State::Iterating | State::Closed, "iterate");
-    IterationScope iteration_scope(_state);
+    const auto guard = enter("iterate");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Total Iteration", General);
 
     _reached_targets.clear();
@@ -129,14 +147,9 @@ void Simulation::iterate()
         _removals.clear();
         std::swap(_removals, _marked_for_removal);
         if(!_removals.empty()) {
-            for(const auto& removal : _removals) {
-                if(const auto named = _agent_names.find(removal.agent_id);
-                   named != std::end(_agent_names)) {
-                    _agent_ids_by_name.erase(named->second);
-                    _agent_names.erase(named);
-                }
-            }
-            _agent_removal_system.run(_agents, _stage_manager);
+            // Nothing may throw between taking the removals above and removing the agents, or
+            // the agents stay while their records are gone.
+            _agent_removal_system.run(_agents, _stage_manager, _agent_ids_by_name);
             assert(sorted_by_id(_agents));
         }
     }
@@ -177,20 +190,21 @@ void Simulation::iterate()
 
 void Simulation::close()
 {
-    throw_if_state(State::Iterating, "close");
-    _state = State::Closed;
+    // Closing twice is fine, closing from within an operation is not.
+    check_not_running("close");
+    const ReentrancyGuard guard{_running, "close"};
+    _closed = true;
     _routing_engine.reset();
 }
 
-BaseStage::ID
-Simulation::add_stage(const StageDescription& stage_description, std::optional<std::string> name)
+BaseStage::ID Simulation::add_stage(const StageDescription& stage_description, std::string name)
 {
-    throw_if_state(State::Iterating | State::Closed, "add_target");
+    const auto guard = enter("add_target");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Add Target", Detailed);
-    if(name) {
+    if(!name.empty()) {
         for(const auto& [_, stage] : _stage_manager.stages()) {
             if(stage->name() == name) {
-                throw SimulationError("The target name '{}' is already used.", *name);
+                throw SimulationError("The target name '{}' is already used.", name);
             }
         }
     }
@@ -210,16 +224,15 @@ Simulation::add_stage(const StageDescription& stage_description, std::optional<s
     return _stage_manager.add_stage(std::move(stage));
 }
 
-Route::ID Simulation::add_route(
-    const std::vector<RouteTransitionDescription>& transitions,
-    std::optional<std::string> name)
+Route::ID
+Simulation::add_route(const std::vector<RouteTransitionDescription>& transitions, std::string name)
 {
-    throw_if_state(State::Iterating | State::Closed, "add_route");
+    const auto guard = enter("add_route");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Add Route", Detailed);
-    if(name) {
+    if(!name.empty()) {
         for(const auto& [_, route] : _routes) {
             if(route->name() == name) {
-                throw SimulationError("The route name '{}' is already used.", *name);
+                throw SimulationError("The route name '{}' is already used.", name);
             }
         }
     }
@@ -234,11 +247,11 @@ GenericAgent::ID Simulation::add_agent(
     Route::ID route_id,
     std::optional<BaseStage::ID> first_stage,
     OperationalModelState model,
-    std::optional<std::string> name)
+    std::string name)
 {
-    throw_if_state(State::Iterating | State::Closed, "add_agent");
+    const auto guard = enter("add_agent");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Add Agent", Detailed);
-    check_on_own_geometry(location, "location");
+    check_routable(location, "location");
     check_agent_name(name);
     auto& route = this->route(route_id);
     auto* stage = first_stage ? stage_in(route, *first_stage) : nullptr;
@@ -247,33 +260,38 @@ GenericAgent::ID Simulation::add_agent(
         Route::ID::invalid,
         BaseStage::ID::invalid,
         location,
-        std::move(model)};
+        std::move(model),
+        std::move(name)};
     validate_new_agent(agent);
-    // Only now, so that a rejected agent takes no turn in the route's first transition.
+    seed(agent);
+    // Only now, so that a rejected agent takes no turn in the route's first transition: nothing
+    // from here on can reject it.
     follow(agent, route_id, stage != nullptr ? *stage : *route.first_stage());
-    return emplace_agent(std::move(agent), std::move(name));
+    return emplace_agent(std::move(agent));
 }
 
 GenericAgent::ID Simulation::add_agent(
     const Location& location,
     const Location& steer_to,
     OperationalModelState model,
-    std::optional<std::string> name)
+    std::string name)
 {
-    throw_if_state(State::Iterating | State::Closed, "add_agent");
+    const auto guard = enter("add_agent");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Add Agent", Detailed);
-    check_on_own_geometry(location, "location");
-    check_on_own_geometry(steer_to, "steer_to");
+    check_routable(location, "location");
+    check_routable(steer_to, "steer_to");
     check_agent_name(name);
     GenericAgent agent{
         GenericAgent::ID::invalid,
         Route::ID::invalid,
         BaseStage::ID::invalid,
         location,
-        std::move(model)};
+        std::move(model),
+        std::move(name)};
     agent.current_target = steer_to;
     validate_new_agent(agent);
-    return emplace_agent(std::move(agent), std::move(name));
+    seed(agent);
+    return emplace_agent(std::move(agent));
 }
 
 void Simulation::validate_new_agent(const GenericAgent& agent) const
@@ -289,34 +307,29 @@ void Simulation::validate_new_agent(const GenericAgent& agent) const
     _operational_decision_system.validate_agent(agent, _neighborhood_search, *_geometry);
 }
 
-void Simulation::check_agent_name(const std::optional<std::string>& name) const
+void Simulation::check_agent_name(const std::string& name) const
 {
-    if(name && agent_named(*name)) {
-        throw SimulationError("The agent name '{}' is already used.", *name);
+    if(!name.empty() && agent_named(name)) {
+        throw SimulationError("The agent name '{}' is already used.", name);
     }
-}
-
-std::optional<std::string> Simulation::agent_name(GenericAgent::ID id) const
-{
-    throw_if_state(State::Closed, "agent_name");
-    const auto iter = _agent_names.find(id);
-    return iter == std::end(_agent_names) ? std::nullopt : std::optional{iter->second};
 }
 
 std::optional<GenericAgent::ID> Simulation::agent_named(const std::string& name) const
 {
-    throw_if_state(State::Closed, "agent_named");
+    check_open("agent_named");
     const auto iter = _agent_ids_by_name.find(name);
     return iter == std::end(_agent_ids_by_name) ? std::nullopt : std::optional{iter->second};
 }
 
-GenericAgent::ID Simulation::emplace_agent(GenericAgent&& agent, std::optional<std::string> name)
+void Simulation::seed(GenericAgent& agent)
 {
-    // Only once validated, so that a rejected agent takes no stream from the sequence.
     _operational_decision_system.seed_agent_state(agent.state);
-    if(name) {
-        _agent_ids_by_name.emplace(*name, agent.id);
-        _agent_names.emplace(agent.id, std::move(*name));
+}
+
+GenericAgent::ID Simulation::emplace_agent(GenericAgent&& agent)
+{
+    if(!agent.name.empty()) {
+        _agent_ids_by_name.emplace(agent.name, agent.id);
     }
     _agents.emplace_back(std::move(agent));
     assert(sorted_by_id(_agents));
@@ -330,7 +343,7 @@ GenericAgent::ID Simulation::emplace_agent(GenericAgent&& agent, std::optional<s
 
 Location Simulation::get_location(double x, double y, std::size_t region_id) const
 {
-    throw_if_state(State::Closed, "get_location");
+    check_open("get_location");
     return _geometry->get_location(x, y, region_id);
 }
 
@@ -339,7 +352,7 @@ void Simulation::reroute(
     Route::ID route_id,
     std::optional<BaseStage::ID> first_stage)
 {
-    throw_if_state(State::Iterating | State::Closed, "reroute");
+    const auto guard = enter("reroute");
     auto& agent = reroutable(agent_id);
     auto& route = this->route(route_id);
     follow(agent, route_id, first_stage ? *stage_in(route, *first_stage) : *route.first_stage());
@@ -347,7 +360,7 @@ void Simulation::reroute(
 
 void Simulation::reroute(GenericAgent::ID agent_id, BaseStage::ID first_stage)
 {
-    throw_if_state(State::Iterating | State::Closed, "reroute");
+    const auto guard = enter("reroute");
     auto& agent = reroutable(agent_id);
     if(agent.route_id == Route::ID::invalid) {
         throw SimulationError("The agent has no route; pass route=.");
@@ -357,8 +370,8 @@ void Simulation::reroute(GenericAgent::ID agent_id, BaseStage::ID first_stage)
 
 void Simulation::reroute(GenericAgent::ID agent_id, const Location& steer_to)
 {
-    throw_if_state(State::Iterating | State::Closed, "reroute");
-    check_on_own_geometry(steer_to, "steer_to");
+    const auto guard = enter("reroute");
+    check_routable(steer_to, "steer_to");
     auto& agent = reroutable(agent_id);
     if(agent.stage_id != BaseStage::ID::invalid) {
         _stage_manager.handle_remove_agent(agent.stage_id);
@@ -376,7 +389,7 @@ GenericAgent& Simulation::reroutable(GenericAgent::ID agent_id)
         throw SimulationError(
             "Agent {} leaves the simulation at the beginning of the next iteration; it cannot be "
             "rerouted.",
-            id_and_name(agent_id, agent_name(agent_id)));
+            id_and_name(agent_id, agent.name));
     }
     return agent;
 }
@@ -401,6 +414,18 @@ void Simulation::check_on_own_geometry(const Location& location, const char* wha
     }
 }
 
+void Simulation::check_routable(const Location& location, const char* what) const
+{
+    check_on_own_geometry(location, what);
+    if(!_routing_engine->can_route_from(location)) {
+        throw SimulationError(
+            "{} {} cannot be routed: the floor field has no walkable cell within two cells of "
+            "it.",
+            what,
+            location);
+    }
+}
+
 Route& Simulation::route(Route::ID route_id)
 {
     const auto iter = _routes.find(route_id);
@@ -412,7 +437,7 @@ Route& Simulation::route(Route::ID route_id)
 
 const Route& Simulation::route(Route::ID route_id) const
 {
-    throw_if_state(State::Closed, "route");
+    check_open("route");
     const auto iter = _routes.find(route_id);
     if(iter == std::end(_routes)) {
         throw SimulationError("Unknown route id {}.", route_id);
@@ -422,7 +447,7 @@ const Route& Simulation::route(Route::ID route_id) const
 
 std::vector<Route::ID> Simulation::route_ids() const
 {
-    throw_if_state(State::Closed, "route_ids");
+    check_open("route_ids");
     std::vector<Route::ID> ids{};
     ids.reserve(_routes.size());
     for(const auto& [id, _] : _routes) {
@@ -444,7 +469,7 @@ BaseStage* Simulation::stage_in(const Route& route, BaseStage::ID stage_id) cons
 
 void Simulation::mark_agent_for_removal(GenericAgent::ID id)
 {
-    throw_if_state(State::Iterating | State::Closed, "mark_agent_for_removal");
+    const auto guard = enter("mark_agent_for_removal");
     JPS_TRACE_FUNC;
     const auto agent = find_agent(_agents, id);
     if(agent == std::end(_agents)) {
@@ -458,19 +483,19 @@ void Simulation::mark_agent_for_removal(GenericAgent::ID id)
 
 const std::vector<TargetReachedRecord>& Simulation::reached_targets() const
 {
-    throw_if_state(State::Closed, "reached_targets");
+    check_open("reached_targets");
     return _reached_targets;
 }
 
 bool Simulation::has_agent(GenericAgent::ID id) const
 {
-    throw_if_state(State::Closed, "has_agent");
+    check_open("has_agent");
     return find_agent(_agents, id) != _agents.end();
 }
 
 const GenericAgent& Simulation::agent(GenericAgent::ID id) const
 {
-    throw_if_state(State::Closed, "agent");
+    check_open("agent");
     JPS_TRACE_FUNC;
     const auto iter = find_agent(_agents, id);
     if(iter == _agents.end()) {
@@ -481,7 +506,7 @@ const GenericAgent& Simulation::agent(GenericAgent::ID id) const
 
 GenericAgent& Simulation::agent(GenericAgent::ID id)
 {
-    throw_if_state(State::Closed, "agent");
+    check_open("agent");
     JPS_TRACE_FUNC;
     const auto iter = find_agent(_agents, id);
     if(iter == _agents.end()) {
@@ -492,43 +517,43 @@ GenericAgent& Simulation::agent(GenericAgent::ID id)
 
 const std::vector<RemovalRecord>& Simulation::removed_agents() const
 {
-    throw_if_state(State::Closed, "removed_agents");
+    check_open("removed_agents");
     return _removals;
 }
 
 double Simulation::elapsed_time() const
 {
-    throw_if_state(State::Closed, "elapsed_time");
+    check_open("elapsed_time");
     return _clock.elapsed_time();
 }
 
 double Simulation::dt() const
 {
-    throw_if_state(State::Closed, "dt");
+    check_open("dt");
     return _clock.dt();
 }
 
 uint64_t Simulation::iteration() const
 {
-    throw_if_state(State::Closed, "iteration");
+    check_open("iteration");
     return _clock.iteration();
 }
 
 size_t Simulation::agent_count() const
 {
-    throw_if_state(State::Closed, "agent_count");
+    check_open("agent_count");
     return _agents.size();
 }
 
 AgentContainer<GenericAgent>& Simulation::agents()
 {
-    throw_if_state(State::Closed, "agents");
+    check_open("agents");
     return _agents;
 };
 
 std::vector<GenericAgent::ID> Simulation::agents_in_range(const Location& from, double distance)
 {
-    throw_if_state(State::Closed, "agents_in_range");
+    check_open("agents_in_range");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Agents in Range", Debug);
     check_on_own_geometry(from, "location");
     std::vector<GenericAgent::ID> neighbor_ids{};
@@ -544,7 +569,7 @@ std::vector<GenericAgent::ID> Simulation::agents_in_range(const Location& from, 
 std::vector<GenericAgent::ID>
 Simulation::agents_in_polygon(const Polygon& polygon, std::size_t region_id)
 {
-    throw_if_state(State::Closed, "agents_in_polygon");
+    check_open("agents_in_polygon");
     JPS_SCOPED_TIMER_AND_TRACE(_timer, "Agents in Polygon", Debug);
     std::vector<GenericAgent::ID> result{};
     for(const auto& piece : _geometry->clip_to_region(polygon, region_id)) {
@@ -562,18 +587,18 @@ Simulation::agents_in_polygon(const Polygon& polygon, std::size_t region_id)
 
 OperationalModelType Simulation::model_type() const
 {
-    throw_if_state(State::Closed, "model_type");
+    check_open("model_type");
     return _operational_decision_system.model_type();
 }
 
 const BaseStage* Simulation::stage(BaseStage::ID stage_id) const
 {
-    throw_if_state(State::Closed, "target");
+    check_open("target");
     return _stage_manager.stage(stage_id);
 }
 std::vector<BaseStage::ID> Simulation::stage_ids() const
 {
-    throw_if_state(State::Closed, "targets");
+    check_open("targets");
     std::vector<BaseStage::ID> ids{};
     ids.reserve(_stage_manager.stages().size());
     for(const auto& [id, stage] : _stage_manager.stages()) {
@@ -585,7 +610,7 @@ std::vector<BaseStage::ID> Simulation::stage_ids() const
 
 std::map<std::size_t, TravelTimeGrid> Simulation::travel_times(BaseStage::ID stage_id)
 {
-    throw_if_state(State::Iterating | State::Closed, "travel_times");
+    const auto guard = enter("travel_times");
     const auto& destination = _stage_manager.stage(stage_id)->destination();
     std::map<std::size_t, TravelTimeGrid> grids{};
     for(std::size_t region_id = 0; region_id < _geometry->region_count(); ++region_id) {
@@ -596,14 +621,14 @@ std::map<std::size_t, TravelTimeGrid> Simulation::travel_times(BaseStage::ID sta
 
 double Simulation::travel_time(BaseStage::ID stage_id, const Location& from)
 {
-    throw_if_state(State::Iterating | State::Closed, "travel_time");
-    check_on_own_geometry(from, "location");
+    const auto guard = enter("travel_time");
+    check_routable(from, "location");
     return _stage_manager.stage(stage_id)->destination().travel_time(from);
 }
 
 std::map<std::size_t, SpeedGrid> Simulation::default_speed_fields() const
 {
-    throw_if_state(State::Closed, "default_speed_fields");
+    check_open("default_speed_fields");
     std::map<std::size_t, SpeedGrid> grids{};
     for(std::size_t region_id = 0; region_id < _geometry->region_count(); ++region_id) {
         grids.emplace(region_id, _routing_engine->default_speed(region_id));
@@ -613,20 +638,20 @@ std::map<std::size_t, SpeedGrid> Simulation::default_speed_fields() const
 
 GridInfo Simulation::grid_info(std::size_t region_id) const
 {
-    throw_if_state(State::Closed, "grid_info");
+    check_open("grid_info");
     return _routing_engine->grid_info(region_id);
 }
 
 void Simulation::set_default_speed_field(std::size_t region_id, const std::vector<double>& values)
 {
-    throw_if_state(State::Iterating | State::Closed, "set_default_speed_field");
+    const auto guard = enter("set_default_speed_field");
     _routing_engine->set_default_speed(region_id, values);
 }
 
 std::map<std::size_t, std::optional<SpeedGrid>>
 Simulation::custom_speed_fields(BaseStage::ID stage_id) const
 {
-    throw_if_state(State::Closed, "custom_speed_fields");
+    check_open("custom_speed_fields");
     const auto& destination = _stage_manager.stage(stage_id)->destination();
     std::map<std::size_t, std::optional<SpeedGrid>> grids{};
     for(std::size_t region_id = 0; region_id < _geometry->region_count(); ++region_id) {
@@ -645,25 +670,25 @@ void Simulation::set_custom_speed_field(
     std::size_t region_id,
     const std::vector<double>& values)
 {
-    throw_if_state(State::Iterating | State::Closed, "set_custom_speed_field");
+    const auto guard = enter("set_custom_speed_field");
     _stage_manager.stage(stage_id)->destination().set_speed_override(region_id, values);
 }
 
 bool Simulation::has_custom_speed_field(BaseStage::ID stage_id, std::size_t region_id) const
 {
-    throw_if_state(State::Closed, "has_custom_speed_field");
+    check_open("has_custom_speed_field");
     return _stage_manager.stage(stage_id)->destination().has_speed_override(region_id);
 }
 
 void Simulation::clear_custom_speed_field(BaseStage::ID stage_id, std::size_t region_id)
 {
-    throw_if_state(State::Iterating | State::Closed, "clear_custom_speed_field");
+    const auto guard = enter("clear_custom_speed_field");
     _stage_manager.stage(stage_id)->destination().clear_speed_override(region_id);
 }
 
 const std::shared_ptr<const Geometry>& Simulation::geo() const
 {
-    throw_if_state(State::Closed, "geo");
+    check_open("geo");
     return _geometry;
 }
 

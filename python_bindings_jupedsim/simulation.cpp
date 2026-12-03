@@ -142,7 +142,7 @@ void init_simulation(py::module_& m)
             py::arg("floorfield_options"))
         .def(
             "add_waypoint",
-            [](Simulation& sim, Areas areas, std::optional<std::string> name) {
+            [](Simulation& sim, Areas areas, std::string name) {
                 return sim
                     .add_stage(WaypointDescription{stage_areas(std::move(areas))}, std::move(name))
                     .get_id();
@@ -151,7 +151,7 @@ void init_simulation(py::module_& m)
             py::arg("name"))
         .def(
             "add_exit",
-            [](Simulation& sim, Areas areas, std::optional<std::string> name) {
+            [](Simulation& sim, Areas areas, std::string name) {
                 return sim
                     .add_stage(ExitDescription{stage_areas(std::move(areas))}, std::move(name))
                     .get_id();
@@ -166,7 +166,7 @@ void init_simulation(py::module_& m)
             "add_route",
             [](Simulation& sim,
                const std::vector<std::tuple<std::optional<uint64_t>, py::object>>& transitions,
-               std::optional<std::string> name) {
+               std::string name) {
                 std::vector<RouteTransitionDescription> descriptions{};
                 for(const auto& [source, transition] : transitions) {
                     descriptions.push_back(
@@ -197,7 +197,7 @@ void init_simulation(py::module_& m)
                uint64_t route_id,
                std::optional<uint64_t> first_target_id,
                OperationalModelState state,
-               std::optional<std::string> name) {
+               std::string name) {
                 return sim
                     .add_agent(
                         location,
@@ -220,7 +220,7 @@ void init_simulation(py::module_& m)
                const Location& location,
                const Location& steer_to,
                OperationalModelState state,
-               std::optional<std::string> name) {
+               std::string name) {
                 return sim.add_agent(location, steer_to, std::move(state), std::move(name))
                     .get_id();
             },
@@ -229,10 +229,6 @@ void init_simulation(py::module_& m)
             py::arg("steer_to"),
             py::arg("state"),
             py::arg("name"))
-        .def(
-            "agent_name",
-            [](const Simulation& sim, uint64_t agent_id) { return sim.agent_name(agent_id); },
-            py::arg("agent_id"))
         .def(
             "agent_named",
             [](const Simulation& sim, const std::string& name) -> std::optional<uint64_t> {
@@ -306,6 +302,18 @@ void init_simulation(py::module_& m)
                 }
                 return removals;
             })
+        .def(
+            "check_can_enter",
+            [](const Simulation& sim, const std::string& operation) {
+                sim.check_can_enter(operation.c_str());
+            },
+            py::arg("operation"))
+        .def(
+            "check_not_running",
+            [](const Simulation& sim, const std::string& operation) {
+                sim.check_not_running(operation.c_str());
+            },
+            py::arg("operation"))
         .def("iterate", [](Simulation& sim) { sim.iterate(); })
         .def("close", [](Simulation& sim) { sim.close(); })
         .def("agent_count", [](const Simulation& sim) { return sim.agent_count(); })

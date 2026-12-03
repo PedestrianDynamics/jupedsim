@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "agent_view.hpp"
 #include "floorfield_routing_engine.hpp"
 #include "generic_agent.hpp"
 #include "geometry/geometry.hpp"
@@ -6,6 +7,7 @@
 #include "geometry_fixtures.hpp"
 #include "kernel.hpp"
 #include "mesh_fixtures.hpp"
+#include "operational_model_state.hpp"
 #include "operational_models/agent_rng.hpp"
 #include "operational_models/anticipation_velocity_model/anticipation_velocity_model.hpp"
 #include "operational_models/collision_free_speed_model_tordeux2016/collision_free_speed_model_tordeux2016.hpp"
@@ -24,9 +26,11 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -82,19 +86,122 @@ std::pair<Route::ID, BaseStage::ID> route_to(Simulation& sim, Point position, st
     return {route, stage};
 }
 
+/// A 5 x 5 room with a slit in its east wall, 6 cm wide and 2 m deep: wide enough for a thin
+/// agent to stand in, too narrow for a cell of the floor field, so no route leads out of it.
+test_geometries::SingleRoom room_with_a_slit()
+{
+    return test_geometries::from_polygon(
+        {{0, 0}, {5, 0}, {5, 2.47}, {7, 2.47}, {7, 2.53}, {5, 2.53}, {5, 5}, {0, 5}});
+}
+
+const Point in_the_slit{6.9, 2.5};
+/// Radius of an agent that fits into the slit.
+constexpr double thin = 0.01;
+
+/// A CollisionFreeSpeedModelTordeux2016 whose hooks first run what a test hands them, e.g. a call
+/// back into the simulation.
+class HookedModel : public CollisionFreeSpeedModelTordeux2016
+{
+public:
+    std::function<void()> on_check{};
+    std::function<void()> on_seed{};
+
+    HookedModel() : CollisionFreeSpeedModelTordeux2016(8.0, 0.1, 5.0, 0.02) {}
+
+    void check_model_constraint(const GenericAgent& agent, const AgentView& view) const override
+    {
+        if(on_check) {
+            on_check();
+        }
+        CollisionFreeSpeedModelTordeux2016::check_model_constraint(agent, view);
+    }
+
+    void seed_agent_state(OperationalModelState& state) override
+    {
+        if(on_seed) {
+            on_seed();
+        }
+        CollisionFreeSpeedModelTordeux2016::seed_agent_state(state);
+    }
+};
+
+/// A simulation on a flat 20 x 20 room whose model runs the hooks of a test.
+struct HookedRoom {
+    HookedModel* hooks;
+    test_geometries::SingleRoom room = test_geometries::rectangle({0, 0}, {20, 20});
+    std::size_t room_id = room.room_id;
+    Simulation sim;
+    Route::ID route = route_to(sim, Point{18, 18}, room_id).first;
+
+    HookedRoom() : HookedRoom(std::make_unique<HookedModel>()) {}
+
+    GenericAgent::ID add(Point position, std::string name = {})
+    {
+        return sim.add_agent(at(sim, position, room_id), route, {}, State{}, std::move(name));
+    }
+
+private:
+    explicit HookedRoom(std::unique_ptr<HookedModel> model)
+        : hooks(model.get())
+        , sim(std::move(model), std::move(room.geometry), 0.01, FloorfieldOptions{})
+    {
+    }
+};
+
+/// Expects that add_agent, called again from the hook @p hook of the model while an agent is
+/// being added, is rejected and leaves the agent being added as it is.
+void expect_add_agent_is_rejected_from(std::function<void()> HookedModel::* hook)
+{
+    using testing::HasSubstr;
+    using testing::ThrowsMessage;
+    HookedRoom world;
+    bool reentered = false;
+    world.hooks->*hook = [&] {
+        // An accepted call runs the hooks again.
+        if(std::exchange(reentered, true)) {
+            return;
+        }
+        EXPECT_THAT(
+            [&] { world.add({5, 5}, "anna"); },
+            ThrowsMessage<SimulationError>(
+                HasSubstr("add_agent is not allowed while add_agent is running")));
+        EXPECT_THAT(
+            [&] { world.sim.iterate(); },
+            ThrowsMessage<SimulationError>(
+                HasSubstr("iterate is not allowed while add_agent is running")));
+        EXPECT_THAT(
+            [&] { world.sim.close(); },
+            ThrowsMessage<SimulationError>(
+                HasSubstr("close is not allowed while add_agent is running")));
+    };
+
+    const auto id = world.add({2, 2}, "anna");
+
+    EXPECT_TRUE(reentered);
+    EXPECT_EQ(world.sim.agent_count(), 1u);
+    EXPECT_EQ(world.sim.agent_named("anna"), id);
+    EXPECT_EQ(world.sim.agent(id).location.xy(), Point(2, 2));
+}
+
 /// A simulation whose model gives every agent a random number stream, ready to take agents.
 struct SeededRoom {
     static constexpr std::uint64_t seed = 1234;
     using AgentState = AnticipationVelocityModel::State;
 
-    test_geometries::SingleRoom room = test_geometries::rectangle({0, 0}, {20, 20});
+    test_geometries::SingleRoom room;
     std::size_t room_id = room.room_id;
     Simulation sim{
         std::make_unique<AnticipationVelocityModel>(0.3, seed),
         std::move(room.geometry),
         0.01,
         FloorfieldOptions{}};
-    Route::ID route = route_to(sim, Point{18, 18}, room_id).first;
+    Route::ID route = route_to(sim, Point{1, 4}, room_id).first;
+
+    explicit SeededRoom(
+        test_geometries::SingleRoom on = test_geometries::rectangle({0, 0}, {20, 20}))
+        : room(std::move(on))
+    {
+    }
 
     GenericAgent::ID add(Point position, AgentState state = {})
     {
@@ -538,6 +645,140 @@ TEST(SimulationClose, RejectsFurtherUse)
     EXPECT_THAT([&] { sim.grid_info(flat.room_id); }, closed);
     EXPECT_THAT([&] { sim.get_location(5, 5, flat.room_id); }, closed);
     EXPECT_THAT([&] { sim.geo(); }, closed);
+    EXPECT_NO_THROW(sim.close()) << "closing again changes nothing";
+}
+
+TEST(AddAgent, AnAgentThatCannotBeRoutedIsNotAdded)
+{
+    using testing::HasSubstr;
+    using testing::ThrowsMessage;
+    auto room = room_with_a_slit();
+    Simulation sim{model(), std::move(room.geometry), 0.01, FloorfieldOptions{}};
+    const auto [route, stage] = route_to(sim, Point{2, 2}, room.room_id);
+    const auto spot = at(sim, in_the_slit, room.room_id);
+    State state{};
+    state.radius = thin;
+
+    EXPECT_THAT(
+        [&] { sim.add_agent(spot, route, {}, state, "anna"); },
+        ThrowsMessage<SimulationError>(HasSubstr("cannot be routed")));
+
+    EXPECT_EQ(sim.agent_count(), 0u);
+    EXPECT_EQ(sim.agent_named("anna"), std::nullopt);
+    EXPECT_TRUE(sim.agents_in_range(at(sim, {4.9, 2.5}, room.room_id), 3.0).empty());
+    EXPECT_EQ(sim.stage(stage)->count_targeting(), 0u);
+    EXPECT_TRUE(sim.reached_targets().empty());
+    EXPECT_NO_THROW(sim.iterate());
+}
+
+TEST(Simulation, ALocationThatCannotBeRoutedIsRejectedWhereverItIsHandedIn)
+{
+    using testing::AllOf;
+    using testing::HasSubstr;
+    using testing::ThrowsMessage;
+    auto room = room_with_a_slit();
+    Simulation sim{model(), std::move(room.geometry), 0.01, FloorfieldOptions{}};
+    const auto [route, stage] = route_to(sim, Point{2, 2}, room.room_id);
+    const auto spot = at(sim, in_the_slit, room.room_id);
+    const auto fine = at(sim, {4, 4}, room.room_id);
+    State state{};
+    state.radius = thin;
+    const auto rejected = [](const char* what) {
+        return ThrowsMessage<SimulationError>(
+            AllOf(HasSubstr(what), HasSubstr("cannot be routed")));
+    };
+
+    EXPECT_THAT([&] { sim.add_agent(spot, route, {}, state); }, rejected("location"));
+    EXPECT_THAT([&] { sim.add_agent(spot, fine, state); }, rejected("location"));
+    EXPECT_THAT([&] { sim.add_agent(fine, spot, state); }, rejected("steer_to"));
+    EXPECT_EQ(sim.agent_count(), 0u);
+
+    const auto id = sim.add_agent(fine, route, {}, state);
+    EXPECT_THAT([&] { sim.reroute(id, spot); }, rejected("steer_to"));
+    EXPECT_THAT([&] { sim.travel_time(stage, spot); }, rejected("location"));
+    EXPECT_NO_THROW(sim.iterate());
+}
+
+TEST(Simulation, AgentsInRangeNeedNoRoutableLocation)
+{
+    auto room = room_with_a_slit();
+    Simulation sim{model(), std::move(room.geometry), 0.01, FloorfieldOptions{}};
+    const auto route = route_to(sim, Point{2, 2}, room.room_id).first;
+    State state{};
+    state.radius = thin;
+    // In plain sight of the slit, along its axis.
+    const auto id = sim.add_agent(at(sim, {4.6, 2.5}, room.room_id), route, {}, state);
+
+    EXPECT_EQ(
+        sim.agents_in_range(at(sim, in_the_slit, room.room_id), 2.5),
+        std::vector<GenericAgent::ID>{id});
+}
+
+TEST(Simulation, ALocationOnASeamCanBeRouted)
+{
+    auto rooms = test_geometries::two_rooms();
+    Simulation sim{model(), std::move(rooms.geometry), 0.01, FloorfieldOptions{}};
+    const auto route = route_to(sim, Point{2, 2}, rooms.room_1).first;
+    const auto on_the_seam = at(sim, {10, 5}, rooms.room_1);
+
+    EXPECT_NO_THROW(sim.add_agent(on_the_seam, route, {}, State{}));
+    EXPECT_NO_THROW(sim.iterate());
+}
+
+TEST(AddAgent, IsRejectedFromTheModelsConstraintCheck)
+{
+    expect_add_agent_is_rejected_from(&HookedModel::on_check);
+}
+
+TEST(AddAgent, IsRejectedFromTheModelsSeeding)
+{
+    expect_add_agent_is_rejected_from(&HookedModel::on_seed);
+}
+
+TEST(AddAgent, IsAllowedAgainAfterAnAgentWasRejected)
+{
+    HookedRoom world;
+    world.hooks->on_check = [] { throw SimulationError("rejected"); };
+    EXPECT_THROW(world.add({2, 2}), SimulationError);
+    world.hooks->on_check = {};
+    EXPECT_NO_THROW(world.add({2, 2}));
+    EXPECT_NO_THROW(world.sim.iterate());
+}
+
+/// A simulation whose model rejects agents on demand, with a route that sends agents to two
+/// waypoints in turn.
+struct TakingTurns : HookedRoom {
+    BaseStage::ID wp1 = route_to(sim, Point{16, 4}, room_id).second;
+    BaseStage::ID wp2 = route_to(sim, Point{16, 16}, room_id).second;
+    Route::ID in_turn = sim.add_route(
+        {{std::nullopt,
+          RoundRobinTransitionDescription{{{wp1, std::uint64_t{1}}, {wp2, std::uint64_t{1}}}}}});
+
+    /// The stage an agent added at @p position goes to first.
+    BaseStage::ID first_stage_of_an_agent(Point position)
+    {
+        const auto id = sim.add_agent(at(sim, position, room_id), in_turn, {}, State{});
+        return sim.agent(id).stage_id;
+    }
+
+    void reject_agents(bool reject)
+    {
+        hooks->on_seed =
+            reject ? [] { throw SimulationError("rejected"); } : std::function<void()>{};
+    }
+};
+
+TEST(AddAgent, ARejectedAgentTakesNoTurnAndTargetsNoStage)
+{
+    TakingTurns world;
+    world.reject_agents(true);
+    EXPECT_THROW(world.first_stage_of_an_agent({2, 2}), SimulationError);
+    world.reject_agents(false);
+    EXPECT_EQ(world.sim.stage(world.wp1)->count_targeting(), 0u);
+
+    EXPECT_EQ(world.first_stage_of_an_agent({2, 2}), world.wp1);
+    EXPECT_EQ(world.first_stage_of_an_agent({4, 2}), world.wp2);
+    EXPECT_EQ(world.first_stage_of_an_agent({6, 2}), world.wp1);
 }
 
 TEST(AgentRngSeeding, AgentsAddedFromTheSameStateGetTheirOwnStreams)
@@ -557,6 +798,15 @@ TEST(AgentRngSeeding, ARejectedAgentUsesUpNoStream)
     invalid.radius = -1.0;
     EXPECT_THROW(world.add({2, 2}, invalid), SimulationError);
     EXPECT_TRUE(world.has_stream(world.add({2, 2}), 0));
+}
+
+TEST(AgentRngSeeding, AnAgentThatCannotBeRoutedUsesUpNoStream)
+{
+    SeededRoom world{room_with_a_slit()};
+    SeededRoom::AgentState state{};
+    state.radius = thin;
+    EXPECT_THROW(world.add(in_the_slit, state), SimulationError);
+    EXPECT_TRUE(world.has_stream(world.add({4, 4}), 0));
 }
 
 TEST(AgentRngSeeding, ARemovedAgentsStreamIsNotHandedOutAgain)

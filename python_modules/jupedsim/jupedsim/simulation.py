@@ -28,6 +28,7 @@ from jupedsim.pyjupedsim import (
     MotivationCollisionFreeSpeedModelState,
     OperationalModel,
     Region,
+    SimulationError,
     SocialForceModel,
     SocialForceModelState,
     SpeedGrid,
@@ -153,7 +154,7 @@ class Simulation:
         self._travel_time_changes: dict[int, int] = {}
 
     def add_target(
-        self, description: Waypoint | Exit, *, name: str | None = None
+        self, description: Waypoint | Exit, *, name: str = ""
     ) -> RouteTarget:
         """Add a waypoint or an exit.
 
@@ -166,13 +167,15 @@ class Simulation:
 
         Args:
             description: The :class:`~jupedsim.Waypoint` or :class:`~jupedsim.Exit`.
-            name: Unique among the targets of this simulation, if given. Used in
-                reprs, error messages and :meth:`target`.
+            name: Unique among the targets of this simulation, unless empty, which
+                means no name. Used in reprs, error messages and :meth:`target`.
 
         Returns:
             Handle to the new target.
 
         Raises:
+            TypeError: if ``description`` is neither, or ``name`` is not a ``str``,
+                e.g. ``None``.
             ValueError: if an area has holes, or a region belongs to another geometry.
             SimulationError: if an area does not overlap its region, or the name is
                 already used.
@@ -182,6 +185,7 @@ class Simulation:
                 "description must be a jupedsim.Waypoint or jupedsim.Exit, got "
                 f"{type(description).__name__}"
             )
+        name = self._checked_name(name)
         areas = [
             (area, self._region_id(region))
             for area, region in description.areas
@@ -195,7 +199,7 @@ class Simulation:
         return RouteTarget(self, target_id)
 
     def add_route(
-        self, transitions: Sequence[Transition], *, name: str | None = None
+        self, transitions: Sequence[Transition], *, name: str = ""
     ) -> Route:
         """Add a route: a directed graph of targets, given by its transitions.
 
@@ -211,17 +215,19 @@ class Simulation:
                 directions are ignored. A target that cannot be reached from
                 :data:`~jupedsim.AGENT_LOCATION` but leads into the route is a side
                 entry, see ``first_target`` of :meth:`add_agent`.
-            name: Unique among the routes of this simulation, if given. Used in
-                reprs, error messages and :meth:`route`.
+            name: Unique among the routes of this simulation, unless empty, which
+                means no name. Used in reprs, error messages and :meth:`route`.
 
         Returns:
             Handle to the new route.
 
         Raises:
+            TypeError: if ``name`` is not a ``str``, e.g. ``None``.
             ValueError: if a target belongs to another simulation.
             SimulationError: if the transitions do not form a route as described,
                 or the name is already used.
         """
+        name = self._checked_name(name)
         native = []
         for transition in transitions:
             for target in transition._targets():
@@ -254,7 +260,7 @@ class Simulation:
             | WarpDriverModelState
             | Any
         ) = None,
-        name: str | None = None,
+        name: str = "",
     ) -> Agent:
         """Add an agent to the simulation.
 
@@ -279,20 +285,25 @@ class Simulation:
                 whatever type your :class:`~jupedsim.CustomOperationalModel` expects;
                 required. When adding agents with invalid parameters, or too close to
                 the boundary or other agents, this will cause an error.
-            name: Unique among the agents of this simulation, if given; free again
-                once its agent has left. Used in :meth:`agent`.
+            name: Unique among the agents of this simulation, unless empty, which
+                means no name; free again once its agent has left. Used in
+                :meth:`agent`.
 
         Returns:
             Handle to the new agent.
 
         Raises:
-            TypeError: if ``location`` is not a :class:`~jupedsim.Location`.
+            TypeError: if ``location`` is not a :class:`~jupedsim.Location`, or
+                ``name`` is not a ``str``, e.g. ``None``.
             ValueError: if neither or both of ``route`` and ``steer_to`` are given,
                 or a handle belongs to another simulation.
             SimulationError: if ``first_target`` is not part of the route, a location
-                belongs to another geometry, or the name is already used.
+                belongs to another geometry or cannot be routed (the floor field has
+                no walkable cell within two cells of it, which takes a dead end
+                narrower than two cells), or the name is already used.
         """
         location = self._checked_location(location, "location")
+        name = self._checked_name(name)
         if state is None:
             if self._default_state is None:
                 raise ValueError(
@@ -547,6 +558,9 @@ class Simulation:
         Args:
             count: Number of iterations to advance
         """
+        # Before the writer and the records are touched: called from a model
+        # callback, iterate is rejected and must leave them as they are.
+        self._obj.check_can_enter("iterate")
         if self._writer and self.iteration_count() == 0:
             self._writer.begin_writing(self)
             self._writer.write_iteration_state(self)
@@ -585,6 +599,8 @@ class Simulation:
         The simulation cannot be used afterwards: any further use raises a
         SimulationError.
         """
+        # Before the writer is closed, see iterate. Closing twice is fine.
+        self._obj.check_not_running("close")
         try:
             if self._writer:
                 self._writer.close()
@@ -743,7 +759,8 @@ class Simulation:
         self, key: int | str, handles: list[_Handle], kind: str
     ) -> _Handle:
         if isinstance(key, str):
-            for handle in handles:
+            # The empty name is the name of nothing: whatever has none has it.
+            for handle in handles if key else ():
                 if handle.name == key:
                     return handle
             raise KeyError(f"no {kind} named {key!r}")
@@ -764,9 +781,13 @@ class Simulation:
             )
         if handle._simulation is not self:
             word = "Target" if kind is RouteTarget else kind.__name__
-            raise ValueError(
-                f"{word} {id_and_name(handle)} belongs to another simulation"
-            )
+            try:
+                label = id_and_name(handle)
+            except SimulationError:
+                # The name of an agent that has left its simulation cannot be
+                # read any more; whose handle it is still has to be said.
+                label = str(handle.id)
+            raise ValueError(f"{word} {label} belongs to another simulation")
         return handle
 
     def _region_id(self, region: object) -> int:
@@ -789,6 +810,17 @@ class Simulation:
     def _by_region(self, by_id: dict[int, _Value]) -> dict[Region, _Value]:
         geometry = self.geometry
         return {geometry.region(region_id): v for region_id, v in by_id.items()}
+
+    @staticmethod
+    def _checked_name(name: object) -> str:
+        # The bindings reject anything but a string with a list of their
+        # overloads that never mentions the name. None is the likely mistake:
+        # it is not "no name", the empty string is.
+        if not isinstance(name, str):
+            raise TypeError(
+                f'name must be a str, "" for no name, got {type(name).__name__}'
+            )
+        return name
 
     @staticmethod
     def _checked_location(location: object, what: str) -> Location:

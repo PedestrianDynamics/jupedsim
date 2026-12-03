@@ -181,7 +181,7 @@ protected:
         return {Polygon{test_geometries::rectangle_points(center - half, center + half)}, _room_id};
     }
 
-    BaseStage::ID waypoint(Point center, std::optional<std::string> name = {})
+    BaseStage::ID waypoint(Point center, std::string name = {})
     {
         return _sim.add_stage(WaypointDescription{{square(center)}}, std::move(name));
     }
@@ -236,7 +236,7 @@ TEST_F(AddRoute, WithTwoTransitionsFromOneStageIsRejected)
     EXPECT_THAT(
         [&] { _sim.add_route({fixed({}, wp1), fixed(wp1, wp2), fixed(wp1, wp3)}); },
         ThrowsMessage<SimulationError>(
-            HasSubstr(fmt::format("Target {} (wp1) has 2 outgoing transitions", wp1))));
+            HasSubstr(fmt::format("Target {} (name='wp1') has 2 outgoing transitions", wp1))));
 }
 
 TEST_F(AddRoute, WithATransitionLeavingAnExitIsRejected)
@@ -246,7 +246,7 @@ TEST_F(AddRoute, WithATransitionLeavingAnExitIsRejected)
     EXPECT_THAT(
         [&] { _sim.add_route({fixed({}, exit1), fixed(exit1, wp1)}); },
         ThrowsMessage<SimulationError>(
-            HasSubstr(fmt::format("Target {} (exit1) is an exit", exit1))));
+            HasSubstr(fmt::format("Target {} (name='exit1') is an exit", exit1))));
 }
 
 TEST_F(AddRoute, WithAStageFollowingItselfIsRejected)
@@ -256,7 +256,8 @@ TEST_F(AddRoute, WithAStageFollowingItselfIsRejected)
     EXPECT_THAT(
         [&] { _sim.add_route({fixed({}, wp1), fixed(wp1, wp1)}); },
         ThrowsMessage<SimulationError>(HasSubstr(
-            fmt::format("Target {} (wp1) cannot follow itself; remove the self-transition", wp1))));
+            fmt::format(
+                "Target {} (name='wp1') cannot follow itself; remove the self-transition", wp1))));
     EXPECT_THAT(
         [&] {
             _sim.add_route(
@@ -279,7 +280,9 @@ TEST_F(AddRoute, WithAPartOfItsOwnIsRejected)
         [&] { _sim.add_route({fixed({}, wp1), fixed(wp2, wp3)}); },
         ThrowsMessage<SimulationError>(HasSubstr(
             fmt::format(
-                "Targets {} (wp2), {} are not connected to the rest of the route", wp2, wp3))));
+                "Targets {} (name='wp2'), {} (name='') are not connected to the rest of the route",
+                wp2,
+                wp3))));
 }
 
 TEST_F(AddRoute, WithASideEntryOrALoopIsAccepted)
@@ -299,6 +302,20 @@ TEST_F(AddRoute, WithANameInUseIsRejected)
     EXPECT_THAT(
         [&] { _sim.add_route({fixed({}, wp1)}, "evacuation"); },
         ThrowsMessage<SimulationError>(HasSubstr("'evacuation' is already used")));
+}
+
+TEST_F(AddRoute, TheEmptyNameNamesNoRouteAndNoStage)
+{
+    const auto wp1 = waypoint({5, 5}, "");
+    EXPECT_NO_THROW(waypoint({15, 15}, ""));
+    const auto route = _sim.add_route({fixed({}, wp1)}, "");
+    EXPECT_NO_THROW(_sim.add_route({fixed({}, wp1)}, ""));
+
+    const Simulation& sim = _sim;
+    EXPECT_EQ(sim.stage(wp1)->name(), "");
+    EXPECT_EQ(sim.stage(waypoint({15, 5}))->name(), "") << "like one that was given no name";
+    EXPECT_EQ(sim.route(route).name(), "");
+    EXPECT_EQ(sim.route(_sim.add_route({fixed({}, wp1)})).name(), "");
 }
 
 using FollowRoute = OnAFlatRoom;
@@ -336,7 +353,8 @@ TEST_F(FollowRoute, AFirstStageOutsideTheRouteIsRejected)
     EXPECT_THAT(
         [&] { add_agent({2, 2}, route, wp2); },
         ThrowsMessage<SimulationError>(HasSubstr(
-            fmt::format("Target {} (wp2) is not part of route {} (to wp1).", wp2, route))));
+            fmt::format(
+                "Target {} (name='wp2') is not part of route {} (name='to wp1').", wp2, route))));
     EXPECT_EQ(_sim.agent_count(), 0u);
 }
 
@@ -468,6 +486,23 @@ TEST_F(FollowRoute, AnAgentNameIsFreeAgainOnceItsAgentHasLeft)
     EXPECT_NO_THROW(_sim.add_agent(at({5, 5}), route, {}, State{}, "anna"));
 }
 
+TEST_F(FollowRoute, AnAgentCarriesItsName)
+{
+    const auto route = _sim.add_route({fixed({}, waypoint({15, 15}))});
+    const auto named = _sim.add_agent(at({2, 2}), route, {}, State{}, "anna");
+    const auto unnamed = add_agent({5, 5}, route);
+    EXPECT_EQ(_sim.agent(named).name, "anna");
+    EXPECT_EQ(_sim.agent(unnamed).name, "");
+}
+
+TEST_F(FollowRoute, TheEmptyNameNamesNoAgent)
+{
+    const auto route = _sim.add_route({fixed({}, waypoint({15, 15}))});
+    _sim.add_agent(at({2, 2}), route, {}, State{}, "");
+    EXPECT_NO_THROW(_sim.add_agent(at({5, 5}), route, {}, State{}, ""));
+    EXPECT_EQ(_sim.agent_named(""), std::nullopt);
+}
+
 TEST_F(FollowRoute, RerouteWithinTheRouteJumpsToTheStage)
 {
     const auto wp1 = waypoint({2, 2});
@@ -549,10 +584,10 @@ TEST_F(RouteFormatter, ShowsIdNameAndTargets)
     const Simulation& sim = _sim;
     EXPECT_EQ(
         fmt::format("{}", sim.route(named)),
-        fmt::format("Route(id={}, name=r, targets=[{}, {}])", named, wp1, wp2));
+        fmt::format("Route(id={}, name='r', targets=[{}, {}])", named, wp1, wp2));
     EXPECT_EQ(
         fmt::format("{}", sim.route(unnamed)),
-        fmt::format("Route(id={}, targets=[{}])", unnamed, wp1));
+        fmt::format("Route(id={}, name='', targets=[{}])", unnamed, wp1));
 }
 
 using RecordFormatter = OnAFlatRoom;

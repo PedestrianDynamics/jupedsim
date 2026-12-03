@@ -43,7 +43,7 @@ void init_region(py::module_& m)
         .def_property_readonly(
             "name",
             [](const RegionHandle& r) { return r.name; },
-            clean_doc("Name of the region or ``None``.").c_str())
+            clean_doc("Name of the region; empty if it has none.").c_str())
         .def(
             "at",
             [](const RegionHandle& r, double x, double y) {
@@ -83,9 +83,6 @@ void init_region(py::module_& m)
             py::arg("other").none(true))
         .def("__hash__", [](const RegionHandle& r) { return std::hash<std::size_t>{}(r.id); })
         .def("__repr__", [](const RegionHandle& r) {
-            if(r.name) {
-                return py::str("Region(id={}, name={!r})").format(r.id, *r.name);
-            }
-            return py::str("Region(id={})").format(r.id);
+            return py::str("Region(id={}, name={!r})").format(r.id, r.name);
         });
 }

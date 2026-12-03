@@ -11,7 +11,6 @@
 
 #include <cstddef>
 #include <limits>
-#include <optional>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -223,8 +222,19 @@ TEST(GeometryBuilderRegionName, ReachesTheGeometry)
     const auto geometry = builder.build();
 
     EXPECT_EQ(geometry->region_name(ground), "ground");
-    EXPECT_EQ(geometry->region_name(upper), std::nullopt);
+    EXPECT_EQ(geometry->region_name(upper), "");
     EXPECT_EQ(geometry->region_name(stair), "stair");
+}
+
+TEST(GeometryBuilderRegionName, TheEmptyNameNamesNoRegion)
+{
+    GeometryBuilder builder{};
+    const auto ground = builder.add_region({{{0, 0}, {10, 0}, {10, 10}, {0, 10}}, {}}, 0.0, "");
+    std::size_t upper{};
+    EXPECT_NO_THROW(
+        upper = builder.add_region({{{14, 0}, {20, 0}, {20, 10}, {14, 10}}, {}}, 1.0, ""));
+    EXPECT_NO_THROW(
+        builder.connect_regions(ground, {{10, 0}, {10, 10}}, upper, {{14, 0}, {14, 10}}, ""));
 }
 
 TEST(GeometryBuilderRegionName, UsedTwiceIsRejected)
@@ -253,10 +263,10 @@ TEST(GeometryBuilderRegionName, FollowsTheIdInMessages)
 
     expect_error(
         [&] { builder.add_region({{{5, 5}, {15, 5}, {15, 8}, {5, 8}}, {}}, 0.0); },
-        "New region overlaps with region 0 (ground).");
+        "New region overlaps with region 0 (name='ground').");
     expect_error(
         [&] { builder.add_region({{{5, 25}, {15, 25}, {15, 28}, {5, 28}}, {}}, 0.0); },
-        "New region overlaps with region 1.");
+        "New region overlaps with region 1 (name='').");
 }
 
 TEST(GeometryBuilder, FailedAddOrConnectLeavesTheBuilderUnchanged)
