@@ -741,14 +741,15 @@ if [ "$have_www" -eq 1 ]; then
     count "$g" '<mtable' 1 "www math: amsmath align rendered"
     count "$g" 'id="notebook-articles"' 1 "writing guide documents notebook articles"
     # Landing page: hero + [DOCS] rows into /docs/stable/ (each target exists
-    # in the docs build) + articles/notes rows (<= 5 each).
+    # in the docs build) + [V+V] rows into /vv/stable/ (each target is a page
+    # of the report project) + articles/notes rows (<= 5 each).
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
     exactly "$si" '<h1 class="hero-title">Pedestrian dynamics, simulated</h1>' 1 "www landing: hero title"
     exactly "$si" '<a class="btn btn-solid" href="/docs/stable/">Get started →</a>' 1 "www landing: Get started -> /docs/stable/"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
-    exactly "$si" '<div class="rows docutils container">' 1 "www landing: [DOCS] rows"
+    exactly "$si" '<div class="rows docutils container">' 2 "www landing: [DOCS] + [V+V] rows"
     exactly "$si" '<li><p><a href="/docs/(stable|v1x)/[^"]*">' 5 "www landing: five docs rows"
     count "$si" '<li><p><a href="/docs/v1x/v1\.4\.2/">1\.x documentation \(archive\)</a>' 1 "www landing: 1.x archive row -> v1.4.2"
     exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + notes rows"
@@ -766,6 +767,17 @@ sys.exit(len(rows) != 4 or bool(missing))
 P
     ); then ok "www landing: docs rows exist in the docs build ($res)"
     else bad "www landing: docs rows exist in the docs build ($res)"; fi
+    if res=$(python - "$si" "$org/vv" <<'P'
+import pathlib, re, sys
+html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+vv = pathlib.Path(sys.argv[2])
+rows = re.findall(r'<li><p><a href="/vv/stable/([^"]*)\.html">', html)
+missing = [r for r in rows if not (vv / f"{r}.md").is_file()]
+print(f"{len(rows)} rows, missing: {missing or '-'}")
+sys.exit(len(rows) != 5 or bool(missing))
+P
+    ); then ok "www landing: V+V rows are pages of the report ($res)"
+    else bad "www landing: V+V rows are pages of the report ($res)"; fi
     none "$out/www/index.html" 'Last updated' "www pages carry no build-date footer"
     none "$out/www/notes/2026-09-28-new-website.html" 'Last updated' "notes carry no build-date footer"
     # /notes/ is the archive: it lists every note (only the landing page is limited).

@@ -32,28 +32,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           # The artifact holds the whole website with the docs under
-          # docs/stable/, where the PR preview serves them (and Pagefind
-          # indexes them); releases are built and published by docs.yml.
+          # docs/stable/ and the V+V report under vv/stable/, where the PR
+          # preview serves them (and Pagefind indexes them); releases are
+          # built and published by docs.yml and vv.yml.
           version: stable
           target: all
-          retention-days: 1
-
-  report:
-    name: Build the V+V report (fast)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-      # Fast mode: no vv-results, so no V+V notebook runs and every row shows
-      # "Not run"; the report with results is built by vv.yml on a release.
-      # Its own artifact name: the PR previews download "website".
-      - name: Build the report
-        uses: ./.github/actions/build-website
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          version: stable
-          target: vv
-          artifact-name: website-vv
+          # Fast mode: no V+V notebook runs, every row shows "Not run"; the
+          # report with results is built by vv.yml on a release.
+          include-vv: true
           retention-days: 1

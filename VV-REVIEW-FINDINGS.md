@@ -22,7 +22,8 @@ Task 5 I1/I2, Task 6 I1, Task 7 I1, Task 12 I1, Task 13 I1, per their `fixed` li
 had a Critical finding). Task 15 I1 was only documented in the HANDOVER (open item 9) and is
 listed below. Every numbered finding of every review appears either in its task's `fixed` line
 or in a `deferred-minor` line: no finding was silently dropped. The 36 `deferred-minor` lines
-plus Task 15 I1 map to 23 open entries (some merged) and 7 resolved ones.
+plus Task 15 I1 map to 21 open entries (some merged) and 9 resolved ones (two of them,
+T13-M6 and T14-M3, resolved after the plan, on the PR).
 
 ## Summary
 
@@ -44,11 +45,9 @@ plus Task 15 I1 map to 23 open entries (some merged) and 7 resolved ones.
 | [T12-M7/T15-M4](#t12-m7--t15-m4-report-page-texts-name-things-a-jupedsim-reader-cannot-find) | Report page texts name unreachable things | Report project | open | user |
 | [T15-M6](#t15-m6-report-index-names-the-runner-without-the-extra-and---out) | Index page runner command incomplete | Report project | open | user |
 | [T15-M8](#t15-m8-full-report-paging-goes-row--notebook--row) | Paging row → notebook → row | Report project | open | user |
-| [T13-M6](#t13-m6-previewsrebase_links-rewrites-only-docsversionsjson) | `rebase_links` ignores `vv/` | Website tooling | open | later work |
 | [T13-M7](#t13-m7-executed-notebook-pages-dominate-the-search-index) | Notebook pages dominate search index | Website tooling | open | user |
 | [T15-M7](#t15-m7-website-vv-passes-no---source-sha) | `website-vv` passes no `--source-sha` | CMake | open | user |
 | [T14-M2](#t14-m2-vvstable-is-a-dead-link-until-the-first-vvyml-publish) | Dead `/vv/stable/` link before first publish | CI workflows | open | user |
-| [T14-M3](#t14-m3-fast-report-built-in-a-separate-job-pr-previews-lack-it) | Fast report in separate job; previews lack it | CI workflows | open | later work |
 | [T14-M5](#t14-m5-vvyml-notebook-jobs-cannot-run-before-the-20-release) | `vv.yml` cannot run before 2.0 | CI workflows | open | user |
 | [T14-M6](#t14-m6-concurrency-only-on-the-publish-job) | Concurrency only on `publish` | CI workflows | open | later work |
 | T1-M3, T3-M4, T3-M5, T3-M6, T3-M7, T4-M1, T11-M4 | see [Resolved deferred findings](#resolved-deferred-findings) | various | resolved | — |
@@ -401,21 +400,6 @@ Counts: 23 open, 0 partly resolved, 7 resolved, 0 silently dropped.
 
 ## Website tooling and CMake
 
-### T13-M6: `previews.rebase_links` rewrites only `docs/versions.json`
-
-- **Origin:** `reviews/task-13.md` Minor 6 (range `8f3f27c14..dc7b9acef`).
-- **Files (HEAD):** `jupedsim.org/tools/jps_website_tooling/previews.py:149-175`
-  (`rebase_links`; `:173` takes only `tree / "docs" / "versions.json"`).
-- **Problem:** in a PR preview, `docs` URLs in `versions.json` get the preview prefix
-  (`/pull-requests/42/docs/stable/`), `vv` URLs stay `/vv/stable/` (reproduced on a synthetic
-  tree).
-- **Why it matters:** once a preview contains the report, its version switcher leads to the
-  live site.
-- **Suggested fix:** loop over both kinds (with a test), or keep the report out of previews.
-- **Why deferred:** belongs with putting the report into PR previews (Task 14), which Task 14
-  did not do (see T14-M3).
-- **State: open.** Latent while previews carry no report.
-
 ### T13-M7: executed-notebook pages dominate the search index
 
 - **Origin:** `reviews/task-13.md` Minor 7 (range `8f3f27c14..dc7b9acef`); design-level
@@ -468,27 +452,6 @@ Counts: 23 open, 0 partly resolved, 7 resolved, 0 silently dropped.
 - **Why deferred:** recorded for the handover.
 - **State: open.** No local Pages ref (`gh-pages`, `gh-pages-new`, their remotes as last
   fetched) has a `vv/` directory; the remote state was not fetched.
-
-### T14-M3: fast report built in a separate job; PR previews lack it
-
-- **Origin:** `reviews/task-14.md` Minor 3 (range `8820b702a..b8ef3aabf`).
-- **Files (HEAD):** `.github/workflows/build-documentation.yml:41-59` (job `report`, artifact
-  `website-vv`), `.github/actions/build-website/action.yml:55-58` (installs `".[vv]"` unless
-  `jupedsim-installed` is `"true"`, which the `report` job does not set),
-  `.github/workflows/deploy-previews.yml:131-132` (comment).
-- **Problem:** (a) the fast report is uploaded as `website-vv`, which nothing consumes, so the
-  PR preview has no report: `[V+V]` (rebased to `/pull-requests/<N>/vv/stable/`) is a dead link
-  on every preview page, and a PR that edits `jupedsim.org/vv/` cannot be previewed. The
-  comment in `deploy-previews.yml` still names `[DOCS V1]` as the only link that 404s.
-  (b) The job runs `pip install ".[vv]"`, compiling jupedsim a second time on every PR push,
-  push to master/`rls-*` and weekly run, to render pages on which every row says "Not run";
-  the fast report needs only `import jupedsim.validation_verification` and Sphinx.
-- **Why it matters:** no preview for report changes; a second full build per CI run.
-- **Suggested fix:** build the fast report into the same tree in the `build` job (e.g. an
-  action input that adds it to `target: all`), which fixes both; at least extend the comment
-  in `deploy-previews.yml`.
-- **Why deferred:** restructuring the action and previews was out of scope.
-- **State: open.** Neither the restructuring nor the comment change was made.
 
 ### T14-M5: `vv.yml` notebook jobs cannot run before the 2.0 release
 
@@ -589,3 +552,5 @@ Counts: 23 open, 0 partly resolved, 7 resolved, 0 silently dropped.
 | T3-M7 | Dead premovement xfail branch in `test_scenarios_all_vv_files.py` | Task 6, `a037de9ea` (`_NEEDS_PREMOVEMENT` / `_premovement_available` removed); the Task 6 review ran `-m slow -k premovement`: 3 passed. |
 | T4-M1 | Task 4 log note said only `rimea-14` uses flow spawning; `rimea-7` does too (all 50 agents), so the seeding change alters its exit targets | Correcting `deferred-minor` line in `progress.log` (Task 4) and the `rimea-7` section of `$BD/vv-port/port-notes.md` (Task 7), outside the repository. Row check unaffected. |
 | T11-M4 | Overlapping size figures in the Task 11 log (public package and `internal/validation_verification` counted twice) | Restated in the HANDOVER (Task 15): 164 files, 2.03 MB uncompressed / 0.49 MB compressed, ≈ 11 % of the 4.43 MB wheel. Outside the repository. |
+| T13-M6 | `previews.rebase_links` rewrote only `docs/versions.json`; in a preview the report's version switcher would lead to the live site | commit "vv: put the V+V report into PR previews and onto the landing page": `rebase_links` also rebases `vv/versions.json` (`jupedsim.org/tools/jps_website_tooling/previews.py`), test `test_rebase_links_rebases_vv_versions`. Takes effect for previews once merged: `deploy-previews.yml` runs the tooling of the default branch. |
+| T14-M3 | The fast report was built in a separate CI job into an artifact nothing used, so PR previews had no report (dead `[V+V]` link) and jupedsim was compiled twice per run | commit "vv: put the V+V report into PR previews and onto the landing page": action input `include-vv` builds the fast report into the same `website` artifact (`.github/actions/build-website/action.yml`); `build-documentation.yml` sets it and drops the `report` job; `deploy-previews.yml` lists the report's preview URL in the PR body. |

@@ -1,6 +1,6 @@
 # .github/actions/build-website/action.yml
 name: 'Build Website'
-description: 'Builds jupedsim.org (www + docs, www alone, or the V+V report) with Sphinx, warnings are errors; uploads the website artifact'
+description: 'Builds jupedsim.org (www + docs [+ the V+V report in fast mode], www alone, or the V+V report) with Sphinx, warnings are errors; uploads the website artifact'
 
 inputs:
   python-version:
@@ -14,6 +14,10 @@ inputs:
     description: 'Version directory name under docs/ or vv/ (release tag, or stable); unused for target=www'
     required: false
     default: 'stable'
+  include-vv:
+    description: 'target=all only: "true" also builds the V+V report without results (fast mode, every row "Not run") into vv/<version> of the same website, so a PR preview carries all three projects'
+    required: false
+    default: 'false'
   vv-results:
     description: 'target=vv only: output directory of python -m jupedsim.validation_verification the report shows; empty builds the report without results (fast mode, every row "Not run")'
     required: false
@@ -41,7 +45,7 @@ runs:
     # The docs import jupedsim (autoapi, executed notebooks); www does not
     # (it never executes notebooks).
     - name: Install jupedsim
-      if: inputs.target == 'all'
+      if: inputs.target == 'all' && inputs.include-vv != 'true'
       shell: bash
       run: python3 -m pip install .
 
@@ -53,12 +57,12 @@ runs:
     # The report imports jupedsim.validation_verification (rows, expected
     # outcomes); it never executes notebooks (the runner did).
     - name: Install jupedsim with the vv extra
-      if: inputs.target == 'vv' && inputs.jupedsim-installed != 'true'
+      if: (inputs.target == 'vv' && inputs.jupedsim-installed != 'true') || (inputs.target == 'all' && inputs.include-vv == 'true')
       shell: bash
       run: python3 -m pip install ".[vv]"
 
     - name: Install the report requirements
-      if: inputs.target == 'vv'
+      if: inputs.target == 'vv' || (inputs.target == 'all' && inputs.include-vv == 'true')
       shell: bash
       run: python3 -m pip install -r jupedsim.org/vv/requirements.txt
 
@@ -77,6 +81,7 @@ runs:
         TARGET: ${{ inputs.target }}
         VERSION: ${{ inputs.version }}
         VV_RESULTS: ${{ inputs.vv-results }}
+        INCLUDE_VV: ${{ inputs.include-vv }}
       run: |
         # Sphinx warnings fail the build (the default). The docs' notebooks are
         # executed; www and the report never execute notebooks.
@@ -91,11 +96,20 @@ runs:
           echo "::error::input 'vv-results' only goes with target 'vv', got target '$TARGET'"
           exit 1
         fi
+        if [ "$INCLUDE_VV" = true ] && [ "$TARGET" != all ]; then
+          echo "::error::input 'include-vv' only goes with target 'all', got target '$TARGET'"
+          exit 1
+        fi
         # Runs at the repository root: the source is ./jupedsim.org. Strict
         # (warnings fail the build) is the default.
         case "$TARGET" in
           all)
-            jps-website-tooling build-website --out "$OUT_PATH" --version "$VERSION" --target all ;;
+            jps-website-tooling build-website --out "$OUT_PATH" --version "$VERSION" --target all
+            # Into the same tree: the vv build refreshes the search index
+            # when the tree holds www, so it also covers vv/<version>.
+            if [ "$INCLUDE_VV" = true ]; then
+              jps-website-tooling build-website --out "$OUT_PATH" --version "$VERSION" --target vv
+            fi ;;
           vv)
             # Without results the report is the fast build: every row "Not run".
             results=()
@@ -111,11 +125,16 @@ runs:
         OUT_PATH: ${{ runner.temp }}/website
         TARGET: ${{ inputs.target }}
         VERSION: ${{ inputs.version }}
+        INCLUDE_VV: ${{ inputs.include-vv }}
       run: |
         set -euo pipefail
         # The report alone has no www pages.
         case "$TARGET" in
-          all) expected="$OUT_PATH/index.html $OUT_PATH/docs/$VERSION/index.html" ;;
+          all)
+            expected="$OUT_PATH/index.html $OUT_PATH/docs/$VERSION/index.html"
+            if [ "$INCLUDE_VV" = true ]; then
+              expected="$expected $OUT_PATH/vv/$VERSION/index.html"
+            fi ;;
           vv) expected="$OUT_PATH/vv/$VERSION/index.html" ;;
           *) expected="$OUT_PATH/index.html" ;;
         esac
