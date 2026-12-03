@@ -1,46 +1,35 @@
 # Examples
 
-Each example shows one part of the JuPedSim API in a short script. Everything
-that is not being shown is kept at its simplest: a rectangular room, the
-collision-free speed model, one exit. They change one thing in the minimal
-simulation of the cookbook, `jupedsim.org/docs/cookbook/basics/`.
+Recipes for single tasks are in the cookbook of the documentation
+(`jupedsim.org/docs/cookbook/`), and an example for each built-in model is in
+its section of the model overview (`jupedsim.org/docs/pedestrian_models/`).
+Each script lives next to the page that explains it. For longer walkthroughs
+with plots and analysis, see the notebooks in the documentation.
 
-Run an example from any directory. Most write their trajectories to
-`<name>.h5` in the current directory; a few write a `.png` or `.csv`
-instead, or nothing:
-
-```sh
-python examples/models_social_force.py
-```
-
-Recipes for single tasks are in the cookbook of
-the documentation (`jupedsim.org/docs/cookbook/`), next to the page that
-explains them. For longer walkthroughs with plots and analysis, see the
-notebooks in the documentation.
+This folder keeps what the documentation does not show yet:
 
 | Example | Shows |
 |---------|-------|
-| **Models** | |
-| `models_collision_free_speed.py` | Collision-free speed model and its agent parameters |
 | `models_collision_free_speed_tordeux2016.py` | Collision-free speed model as published in 2016 |
 | `models_motivation_collision_free_speed.py` | Motivation collision-free speed model |
-| `models_anticipation_velocity.py` | Anticipation velocity model |
-| `models_social_force.py` | Social force model |
-| `models_generalized_centrifugal_force.py` | Generalized centrifugal force model |
-| `models_warp_driver.py` | WarpDriver model |
 
-## Adding an example
+Run an example from any directory. It writes its trajectories to `<name>.h5`
+in the current directory:
 
-- One topic per file, named `<topic>_<what>.py` with a topic from the table.
-- Start with the SPDX line and a docstring: `Shows:` in one line, a short
-  explanation, and `Run:`.
-- Use the public API only and close the simulation with `with simulation:`.
-- Cap every loop, fix seeds, and keep the run under a few seconds.
-- `python_modules/jupedsim/tests/test_examples.py` runs every example.
+```sh
+python examples/models_motivation_collision_free_speed.py
+```
+
+## Adding a recipe
+
+Add new recipes to the cookbook, not here. How to write one is explained in
+`jupedsim.org/www/articles/writing-guide.md`, section *Cookbook recipes*.
+`python_modules/jupedsim/tests/test_examples.py` runs every recipe and the
+examples in this folder.
 
 ## Other files
 
-- `geometry/`: WKT, DXF and OBJ files used by examples and tests.
+- `geometry/`: WKT, DXF and OBJ files, some of them used by tests.
 - `simulation_viewer.py`: a small 3D viewer for a running simulation,
   `SimulationViewer(simulation).run()` (needs pyvista and trame).
 - `benchmark_distribute_until_filled.py`, `benchmark_models/`: benchmarks,

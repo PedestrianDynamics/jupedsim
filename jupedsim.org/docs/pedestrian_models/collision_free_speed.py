@@ -6,7 +6,7 @@ parameters belong to every agent, in ``CollisionFreeSpeedModelState``, so
 agents can differ. For all parameters with units and defaults see
 ``help(jps.CollisionFreeSpeedModelState)`` or the API reference.
 
-Run: python examples/models_collision_free_speed.py
+Run: python collision_free_speed.py
 """
 
 import pathlib
@@ -21,11 +21,12 @@ walkable_area = shapely.union(
 geo_builder = jps.GeometryBuilder()
 region = geo_builder.add_region(polygon=walkable_area, height=0.0)
 
+# [recipe-start]
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("models_collision_free_speed.h5")
+        output_file=pathlib.Path("collision_free_speed.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(13, 4, 14, 6), region)]))
@@ -50,6 +51,7 @@ for position in positions:
             range_neighbor_repulsion=0.15,  # m
         ),
     )
+# [recipe-end]
 
 with simulation:
     while simulation.agent_count() > 0 and simulation.iteration_count() < 10000:

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Shows: the anticipation velocity model and its parameters.
+"""Shows: the WarpDriver model and its parameters.
 
-Model-wide parameters go to ``AnticipationVelocityModel``; the parameters of
-every agent go to ``AnticipationVelocityModelState``, so agents can differ.
-For all parameters with units and defaults see
-``help(jps.AnticipationVelocityModelState)`` or the API reference.
+Model-wide parameters go to ``WarpDriverModel``; the parameters of every
+agent go to ``WarpDriverModelState``, so agents can differ. For all
+parameters with units and defaults see ``help(jps.WarpDriverModelState)`` or
+the API reference.
 
-Run: python examples/models_anticipation_velocity.py
+Run: python warp_driver.py
 """
 
 import pathlib
@@ -21,14 +21,17 @@ walkable_area = shapely.union(
 geo_builder = jps.GeometryBuilder()
 region = geo_builder.add_region(polygon=walkable_area, height=0.0)
 
+# [recipe-start]
 simulation = jps.Simulation(
-    model=jps.AnticipationVelocityModel(
-        pushout_strength=0.3,
+    model=jps.WarpDriverModel(
+        time_horizon=2.0,  # s, how far ahead agents predict collisions
+        step_size=0.5,  # gradient descent step size
+        num_samples=20,  # points sampled on the predicted path
         rng_seed=42,  # agents draw random numbers from this seed
     ),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("models_anticipation_velocity.h5")
+        output_file=pathlib.Path("warp_driver.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(13, 4, 14, 6), region)]))
@@ -45,14 +48,12 @@ for position in positions:
     simulation.add_agent(
         region.at(*position),
         route=route,
-        state=jps.AnticipationVelocityModelState(
+        state=jps.WarpDriverModelState(
             desired_speed=1.2,  # m/s
-            radius=0.2,  # m
-            anticipation_time=1.0,  # s, how far ahead agents look
-            reaction_time=0.3,  # s
-            time_gap=1.06,  # s
+            radius=0.15,  # m
         ),
     )
+# [recipe-end]
 
 with simulation:
     while simulation.agent_count() > 0 and simulation.iteration_count() < 10000:

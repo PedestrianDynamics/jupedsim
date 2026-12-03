@@ -9,18 +9,25 @@ import pytest
 REPO_ROOT = pathlib.Path(__file__).parents[3]
 EXAMPLES_DIR = REPO_ROOT / "examples"
 TOPICS = ("basics", "geometry", "agents", "routing", "models", "output")
-# The cookbook recipes live beside their pages in the documentation.
-COOKBOOK_DIR = REPO_ROOT / "jupedsim.org" / "docs" / "cookbook"
+# Recipes live beside their pages in the documentation.
+DOCS_DIR = REPO_ROOT / "jupedsim.org" / "docs"
+DOCS_SCRIPTS = ("cookbook/*/*.py", "pedestrian_models/*.py")
 EXAMPLES = sorted(
     [path for topic in TOPICS for path in EXAMPLES_DIR.glob(f"{topic}_*.py")]
-    + list(COOKBOOK_DIR.glob("*/*.py"))
+    + [path for pattern in DOCS_SCRIPTS for path in DOCS_DIR.glob(pattern)]
 )
-# Lines a script must print, for scripts that promise a specific result.
+# The end of a line a script must print, for scripts that promise a result.
+ALL_AGENTS_LEFT = ": 0 agents still inside"
 EXPECTED_OUTPUT = {
+    "cookbook/basics/minimal_simulation": [ALL_AGENTS_LEFT],
     "cookbook/basics/time_and_output": [
         "Stopped at t = 5.00 s after 500 iterations of 0.01 s; 4 agents left"
     ],
     "cookbook/basics/errors": ["0 agents in the simulation"],
+    "cookbook/geometry/obstacles": [ALL_AGENTS_LEFT],
+    "cookbook/geometry/from_wkt": [ALL_AGENTS_LEFT],
+    "cookbook/geometry/multi_level": [ALL_AGENTS_LEFT],
+    "cookbook/agents/change_state": [ALL_AGENTS_LEFT],
     "cookbook/agents/add_and_remove": ["13 agents still walking at the end"],
     "cookbook/output/custom_writer": ["frame,id,x,y,z,region_id"],
     "cookbook/routing/round_robin": ["Agents per exit: east 8, north 4"],
@@ -32,12 +39,18 @@ EXPECTED_OUTPUT = {
     "cookbook/routing/direct_steering": ["0 agents still inside"],
     "cookbook/routing/travel_times": ["Same as the live grid: True"],
     "cookbook/routing/shortest_path": ["Is (9, 2) walkable? False"],
+    "cookbook/models/custom_python": [ALL_AGENTS_LEFT],
+    "pedestrian_models/collision_free_speed": [ALL_AGENTS_LEFT],
+    "pedestrian_models/anticipation_velocity": [ALL_AGENTS_LEFT],
+    "pedestrian_models/generalized_centrifugal_force": [ALL_AGENTS_LEFT],
+    "pedestrian_models/social_force": [ALL_AGENTS_LEFT],
+    "pedestrian_models/warp_driver": [ALL_AGENTS_LEFT],
 }
 
 
 def _example_id(path):
-    if path.is_relative_to(COOKBOOK_DIR):
-        return path.relative_to(COOKBOOK_DIR.parent).with_suffix("").as_posix()
+    if path.is_relative_to(DOCS_DIR):
+        return path.relative_to(DOCS_DIR).with_suffix("").as_posix()
     return path.stem
 
 
@@ -61,5 +74,5 @@ def test_example_runs(example, tmp_path):
     )
     assert result.returncode == 0, result.stderr
     printed = result.stdout.splitlines()
-    for line in EXPECTED_OUTPUT.get(_example_id(example), []):
-        assert line in printed, result.stdout
+    for end in EXPECTED_OUTPUT.get(_example_id(example), []):
+        assert any(line.endswith(end) for line in printed), result.stdout
