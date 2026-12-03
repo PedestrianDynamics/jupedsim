@@ -14,6 +14,20 @@ hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 
 # Pedestrian dynamics, simulated
 
+## V+V
+
+Verification of the current release against the test cases of IMO, RiMEA,
+NIST and ISO: one page per test case with its outcome, recorded values and
+executed notebook.
+
+:::{container} rows
+- <a href="/vv/stable/index.html">Summary</a>
+- <a href="/vv/stable/imo/index.html">IMO MSC.1/Circ.1533</a>
+- <a href="/vv/stable/rimea/index.html">RiMEA 4.1.1</a>
+- <a href="/vv/stable/nist/index.html">NIST TN 1822</a>
+- <a href="/vv/stable/iso/index.html">ISO 20414:2020</a>
+:::
+
 ## [Articles](articles/index.md)
 
 Longer pieces on modelling, validation and the use of JuPedSim, and release

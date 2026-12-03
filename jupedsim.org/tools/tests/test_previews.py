@@ -142,6 +142,29 @@ def test_rebase_links_result_and_symlinked_html_skipped(tmp_path: Path) -> None:
     assert 'href="/pull-requests/42/docs/v1x/v1.4.2/"' in routing
 
 
+def test_rebase_links_rebases_vv_versions(tmp_path: Path) -> None:
+    # The V+V report has its own version switcher under vv/.
+    tree = make_preview_tree(tmp_path)
+    (tree / "vv").mkdir()
+    (tree / "vv" / "versions.json").write_text(
+        json.dumps(
+            [
+                {"name": "stable", "url": "/vv/stable/", "preferred": True},
+                {"name": "x", "url": "https://www.jupedsim.org/vv/x/"},
+            ]
+        )
+        + "\n"
+    )
+    result = previews.rebase_links(tree, PREFIX)
+    assert result.urls == 2
+    entries = json.loads((tree / "vv" / "versions.json").read_text())
+    assert entries[0]["url"] == "/pull-requests/42/vv/stable/"
+    assert entries[1]["url"] == "https://www.jupedsim.org/vv/x/"
+    assert json.loads((tree / "docs" / "versions.json").read_text())[0][
+        "url"
+    ] == ("/pull-requests/42/docs/dev/")
+
+
 def test_rebase_is_idempotent(tmp_path: Path) -> None:
     tree = make_preview_tree(tmp_path)
     previews.rebase_links(tree, PREFIX)
