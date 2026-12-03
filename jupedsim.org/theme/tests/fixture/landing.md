@@ -3,6 +3,8 @@ template: landing
 description: "A landing page for the fixture & its checks."
 cta_primary: "Get started|/docs/stable/"
 cta_secondary: "GitHub|https://github.com/PedestrianDynamics/jupedsim"
+hero_kicker: "Jülich Pedestrian Simulator"
+hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->

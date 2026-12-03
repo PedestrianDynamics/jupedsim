@@ -1,0 +1,293 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* layout.css — the page shell: sticky top bar (topbar.html), page grid,
+   left track (drawer nav, version select, docs tree; sidebar.html), TOC
+   column, drawers, prev/next, anchors, footer (footer.html), logo, print
+   hides.
+
+   Bar, left to right: menu button (< 56rem), brand, nav, search button
+   (< 56rem), search form (>= 56rem), theme toggle, TOC button (< 72rem).
+   From 72rem up the bar's contents sit on the page grid: brand over the left
+   track, toggle at the TOC track's right edge.
+
+   Breakpoints:  < 56rem  menu drawer + toc drawer, opened from the bar
+                 56-72rem left track column, toc drawer (bar button)
+                 >= 72rem left track + text + toc columns, centred        */
+
+/* Bracketed monospace labels: bar/drawer items, theme toggle, landing.
+   Link colours are element-qualified (a.class, specificity 0,1,1, later in
+   the cascade) so basic.css's a:visited { color: #551A8B } cannot repaint
+   visited links: the theme has no visited style. */
+.bracket-label,
+a.bracket-label {
+  font: 500 0.72rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Bar ------------------------------------------------------------------ */
+/* No overflow clipping on the bar or its inner box: the search results
+   drop down out of it. */
+.site-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--bar-h);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.site-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 0 1.25rem;
+}
+
+.site-bar .book-brand { flex: none; display: block; color: var(--ink); text-decoration: none; }
+.site-bar .book-brand-title { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+
+/* Logo: a.book-brand > img.book-logo-light + img.book-logo-dark. The dark
+   rules are screen-only, so print always gets the light logo; the media
+   query covers visitors without JavaScript. */
+.book-brand .book-logo { display: block; width: auto; height: 2rem; }
+.book-brand .book-logo-dark { display: none; }
+@media screen {
+  :root[data-theme="dark"] .book-brand .book-logo-light { display: none; }
+  :root[data-theme="dark"] .book-brand .book-logo-dark { display: block; }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .book-brand .book-logo-light { display: none; }
+  :root:not([data-theme]) .book-brand .book-logo-dark { display: block; }
+}
+
+.site-nav { margin-left: auto; }
+.site-nav ul { display: flex; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.site-nav a, .site-nav-drawer a { display: block; padding: 0.35rem 0; white-space: nowrap; text-decoration: none; }
+.site-nav a:hover, .site-nav-drawer a:hover { color: var(--ink); }
+.site-nav a[aria-current="page"],
+.site-nav-drawer a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline 2px;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.5em;
+}
+
+.book-theme-toggle {
+  flex: none;
+  padding: 0.35rem 0;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.book-theme-toggle:hover { color: var(--ink); }
+.book-theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Buttons (labels for the checkboxes before the bar); shown per breakpoint. */
+.site-bar-btn { display: none; flex: none; padding: 0.3rem; color: var(--ink-soft); cursor: pointer; }
+.site-bar-btn:hover { color: var(--ink); }
+.site-bar-btn svg { display: block; width: 1.35rem; height: 1.35rem; }
+/* The hidden checkbox keeps keyboard focus; show it on its button. */
+#menu-control:focus-visible ~ .site-bar .site-bar-menu,
+#search-control:focus-visible ~ .site-bar .site-bar-search-btn,
+#toc-control:focus-visible ~ .site-bar .site-bar-toc { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Drawer nav: the bar's items, in the menu drawer below 56rem only. */
+.site-nav-drawer { display: none; }
+.site-nav-drawer ul { margin: 0; padding: 0; list-style: none; }
+.site-nav-drawer a { padding: 0.5rem 0.5rem; }
+.site-nav-drawer:not(:last-child) { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+
+/* Page grid ------------------------------------------------------------ */
+/* A column: bar, main, footer. main takes the leftover height, so the footer
+   ends a short page at the bottom of the screen instead of below it. */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.book { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 0 auto; }
+.book-control { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.book-page { min-width: 0; display: flex; flex-direction: column; }
+.book-page > .report { width: 100%; flex: 1; }
+
+/* Drawer overlays. */
+.book-overlay { display: none; position: fixed; top: var(--bar-h); right: 0; bottom: 0; left: 0; z-index: 14; background: rgba(0, 0, 0, 0.35); }
+#menu-control:checked ~ .book-overlay-menu, #toc-control:checked ~ .book-overlay-toc { display: block; }
+
+/* Left track: version select + docs tree (sidebar.html) ----------------- */
+.book-menu { padding: 1.5rem 1.25rem; display: flex; flex-direction: column; font-size: 0.92rem; background: var(--paper); }
+/* The stock toctree (ul > li.toctree-l1 > a + ul), docs pages only.
+   Expansion is CSS-only: only the current l1 branch shows its children. */
+.book-tree ul { list-style: none; margin: 0; padding: 0; }
+.book-tree ul ul { margin: 0.2rem 0 0.6rem 0.4rem; padding-left: 0.6rem; border-left: 1px solid var(--rule); }
+.book-tree a { display: block; padding: 0.3rem 0.5rem; color: var(--ink-soft); text-decoration: none; border-radius: 4px; line-height: 1.35; }
+.book-tree a:hover { color: var(--ink); background: var(--panel); }
+.book-tree li.toctree-l1 > ul { display: none; }
+.book-tree li.toctree-l1.current > ul { display: block; }
+.book-tree li.toctree-l1 { margin: 0.1rem 0; }
+/* Sphinx marks the current page with a.current (no aria-current). */
+.book-tree a.current { color: var(--accent-ink); font-weight: 600; background: var(--panel); }
+/* Version select above the tree: same box as #book-search-input;
+   switcher.js unhides it. */
+.book-version-switcher {
+  display: block;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0.35rem 0.65rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.book-version-switcher[hidden] { display: none; }
+.book-version-switcher:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* TOC ------------------------------------------------------------------ */
+.book-toc { padding: 4.5rem 1.25rem 2rem 0; font-size: 0.85rem; background: var(--paper); }
+.book-toc-title { margin: 0 0 0.5rem; font: 600 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+#TableOfContents ul { list-style: none; margin: 0; padding: 0; }
+#TableOfContents ul ul { padding-left: 0.85rem; }
+#TableOfContents a { display: block; padding: 0.2rem 0; color: var(--ink-soft); text-decoration: none; line-height: 1.4; overflow-wrap: anywhere; }
+#TableOfContents a:hover { color: var(--ink); }
+#TableOfContents :is(code, .pre) { white-space: normal; }
+
+/* Prev/next ------------------------------------------------------------- */
+.book-pagenav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--measure);
+  width: 100%;
+  margin: -3rem auto 0;
+  padding: 0 1.5rem 2rem;
+  font-size: 0.9rem;
+}
+.book-pagenav a { color: var(--ink-soft); text-decoration: none; max-width: 48%; }
+.book-pagenav a:hover { color: var(--ink); }
+.book-pagenav-next { margin-left: auto; text-align: right; }
+.book-pagenav small { display: block; font: 600 0.64rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.25rem; }
+@media (max-width: 640px) { .book-pagenav { padding: 0 1.1rem; } }
+
+/* Breakpoints ---------------------------------------------------------- */
+/* Closed drawers are visibility:hidden so their links leave the tab order
+   and the accessibility tree; they open under the sticky bar. */
+@media (max-width: 55.99rem) {
+  .book-menu {
+    position: fixed;
+    top: var(--bar-h);
+    bottom: 0;
+    left: 0;
+    z-index: 15;
+    width: min(var(--book-menu-w), 85vw);
+    overflow-y: auto;
+    border-right: 1px solid var(--rule);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+  #menu-control:checked ~ .book .book-menu { transform: none; visibility: visible; }
+  /* Narrow bar: menu + search buttons instead of the nav and search box. */
+  .site-bar-inner { gap: 0.6rem; padding: 0 0.75rem; }
+  .site-nav { display: none; }
+  .site-bar-menu, .site-bar-search-btn { display: block; }
+  .site-bar-search-btn { margin-left: auto; }
+  .site-nav-drawer { display: block; }
+  .book-theme-toggle { font-size: 0.66rem; }
+}
+/* TOC drawer below 72rem (the column only fits from 72rem up). */
+@media (max-width: 71.99rem) {
+  .book-toc {
+    position: fixed;
+    top: var(--bar-h);
+    bottom: 0;
+    right: 0;
+    z-index: 15;
+    width: min(var(--book-toc-w), 85vw);
+    padding: 1.5rem 1.25rem;
+    overflow-y: auto;
+    border-left: 1px solid var(--rule);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+  #toc-control:checked ~ .book .book-toc { transform: none; visibility: visible; }
+  .site-bar-toc { display: block; }
+}
+@media (min-width: 56rem) {
+  .book { grid-template-columns: var(--book-menu-w) minmax(0, 1fr); }
+  .book-menu {
+    position: sticky;
+    top: var(--bar-h);
+    max-height: calc(100vh - var(--bar-h));
+    overflow-y: auto;
+    border-right: 1px solid var(--rule);
+  }
+  /* The left track is inline: its checkbox and overlay are not needed. */
+  #menu-control, .book-overlay-menu { display: none !important; }
+  #search-control { display: none; }
+  /* Site pages: the left track stays empty (no border) ... */
+  .book--no-tree > .book-menu { border-right: 0; }
+}
+@media (min-width: 56rem) and (max-width: 71.99rem) {
+  /* ... and is dropped where the TOC column is not shown either. */
+  .book.book--no-tree { grid-template-columns: minmax(0, 1fr); }
+  .book--no-tree > .book-menu { display: none; }
+}
+/* Centred book: from 72rem up the three columns keep their widths and the
+   group is centred, so spare width ends up outside the sidebars instead of
+   between them and the text. Pages without a TOC keep the (empty) TOC track,
+   so the text column sits in the same place on every page. */
+@media (min-width: 72rem) {
+  .book {
+    grid-template-columns: var(--book-menu-w) minmax(0, var(--measure)) var(--book-toc-w);
+    justify-content: center;
+  }
+  .book-overlay, #toc-control { display: none !important; }
+  .book-toc { position: sticky; top: var(--bar-h); max-height: calc(100vh - var(--bar-h)); overflow-y: auto; }
+  /* The bar's contents: same width as the centred grid; same padding as
+     .book-menu / .book-toc. */
+  .site-bar-inner {
+    max-width: calc(var(--book-menu-w) + var(--measure) + var(--book-toc-w));
+    margin: 0 auto;
+  }
+}
+
+/* Anchors: headings and targets land below the sticky bar. */
+:target,
+.report-body :is(h1, h2, h3, h4, h5, h6),
+.report-body dt[id] { scroll-margin-top: calc(var(--bar-h) + 1rem); }
+
+/* Footer ---------------------------------------------------------------- */
+/* After </main> on every page; the inner box has the bar's width and
+   padding, so the text starts under the brand mark. */
+.site-footer { border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--ink-soft); }
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem 1.25rem 2rem;
+}
+@media (min-width: 72rem) {
+  .site-footer-inner {
+    max-width: calc(var(--book-menu-w) + var(--measure) + var(--book-toc-w));
+    margin: 0 auto;
+  }
+}
+@media (max-width: 55.99rem) {
+  .site-footer-inner { padding: 1.25rem 0.75rem 1.5rem; }
+}
+.site-footer-text { margin: 0; }
+.site-footer-links { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.site-footer-links li + li::before { content: "\00b7"; content: "\00b7" / ""; margin: 0 0.6em; }
+.site-footer a { color: var(--ink); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Print ---------------------------------------------------------------- */
+@media print {
+  body { display: block; min-height: 0; }
+  .book { display: block; }
+  .book-menu, .book-toc, .book-overlay, .book-pagenav, .book-control,
+  .site-bar, .site-footer { display: none !important; }
+}

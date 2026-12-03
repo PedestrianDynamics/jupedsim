@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 /* theme.js — light/dark/auto toggle. Stores "light" or "dark" in
    localStorage under "theme"; "auto" removes the key and follows
    prefers-color-scheme. The head snippet applies the same rule before
@@ -15,8 +16,9 @@
     var s = stored();
     return s === 'light' || s === 'dark' ? s : 'auto';
   }
-  function apply() {
-    var m = mode();
+  // The one place that applies a mode: data-theme (resolved), data-theme-mode
+  // (as chosen) and the button label.
+  function setMode(m) {
     root.dataset.theme = m === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : m;
     root.dataset.themeMode = m;
     var b = document.getElementById('book-theme-toggle');
@@ -30,14 +32,11 @@
         try {
           if (next === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, next);
         } catch (e) { /* storage unavailable: still switch for this page */ }
-        if (next === 'auto') { root.dataset.theme = mq && mq.matches ? 'dark' : 'light'; }
-        else { root.dataset.theme = next; }
-        root.dataset.themeMode = next;
-        b.textContent = 'Theme: ' + next;
+        setMode(next);
       });
     }
-    apply();
+    setMode(mode());
   }
-  if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { setMode(mode()); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

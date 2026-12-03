@@ -113,7 +113,15 @@ FIXTURE_MODE=site-no-notfound build fixture-plain -T -W --keep-going -E -b html 
     -D html_theme_options.logo_dark= -D html_theme_options.nav_section=docs "$fixture"
 # bad-template.md (template: nope) is only part of this build; without -W,
 # its one warning is asserted below.
-FIXTURE_MODE=bad-template build fixture-badtpl -T --keep-going -E -b html "$fixture"
+# It also drops the logo (logo_light empty): the brand falls back to the site name.
+FIXTURE_MODE=bad-template build fixture-badtpl -T --keep-going -E -b html \
+    -D html_theme_options.logo_light= -D html_theme_options.logo_dark= "$fixture"
+# List options are Python objects from conf.py; a string (here via -D) is
+# ignored with one warning instead of being parsed. html_css_files: a project
+# stylesheet must load after the theme's (ordering asserted below).
+build fixture-strnav -T --keep-going -E -b html \
+    -D 'html_theme_options.nav_items=[{"title":"X","url":"/x/"}]' \
+    -D html_css_files=project.css "$fixture"
 if [ -f "$org/www/conf.py" ]; then
     build www -T -W --keep-going -E -b html "$org/www"
     have_www=1
@@ -350,6 +358,68 @@ count "$api" 'headerlink' 1 "headerlink"
 count "$fs/search.html" 'searchtools\.js' 1 "search page loads searchtools.js"
 count "$fs/search.html" 'name="q" aria-labelledby="search-documentation"' 1 "search page query input"
 count "$fs/_static/pygments.css" '\.highlight \.k \{ color: #007020' 1 "friendly pygments style"
+# Dark syntax colours: generated from Pygments github-dark at build time,
+# scoped to the dark theme (data-theme and no-JS), screen only.
+pd="$fs/_static/pygments-dark.css"
+for d in "$fs" "$out/www" "$out/docs"; do
+    exists "$d/_static/pygments-dark.css" "pygments-dark.css written (${d#"$out"/})"
+done
+count "$pd" '\[data-theme="dark"\] \.highlight \.kn \{ color: #FF7B72; font-weight: normal; font-style: normal; background-color: transparent; border: 0 \}' 1 "dark .kn: github-dark colour, light bold reset"
+block "$pd" '[data-theme="dark"] .highlight .c {' '}' dark-comment
+count "$out/blocks/dark-comment.html" 'font-style: italic' 1 "dark comment stays italic"
+none "$out/blocks/dark-comment.html" 'font-style: normal' "dark comment: no italic reset"
+if res=$(python - "$fs/_static/pygments.css" "$pd" <<'P2'
+import re, sys
+# .hll (emphasised lines) is the theme's own rule (content.css).
+light = set(re.findall(r"^\.highlight \.([\w-]+) \{", open(sys.argv[1]).read(), re.M)) - {"hll"}
+dark = open(sys.argv[2]).read()
+miss = [c for c in sorted(light)
+        for pre in ('[data-theme="dark"]', ":root:not([data-theme])")
+        if f"{pre} .highlight .{c} {{" not in dark]
+print(f"{len(light)} light classes; missing: {miss or '-'}")
+sys.exit(bool(miss) or not light)
+P2
+); then ok "every light token class has both dark rules ($res)"
+else bad "every light token class has both dark rules ($res)"; fi
+if res=$(python - "$pd" <<'P2'
+import re, sys
+media, bad, n = None, [], 0
+for i, line in enumerate(open(sys.argv[1], encoding="utf-8"), 1):
+    if line.startswith("@media"):
+        media = line
+    elif line.startswith("}"):
+        media = None
+    elif ".highlight" in line:
+        n += 1
+        if not (media or "").startswith("@media screen"):
+            bad.append(str(i))
+print(f"{n} rules")
+sys.exit(bool(bad) or n == 0)
+P2
+); then ok "pygments-dark.css rules screen-only ($res)"
+else bad "pygments-dark.css rules screen-only ($res)"; fi
+before "$page" '<head>' '_static/pygments.css' '_static/pygments-dark.css' "pygments-dark.css loads after pygments.css"
+# Written before the pages, so its link gets Sphinx's ?v=<crc32> cache-buster.
+crc=$(python -c 'import sys, zlib; print("%08x" % zlib.crc32(open(sys.argv[1], "rb").read().replace(b"\r", b"")))' "$pd" 2>/dev/null)
+count "$page" "_static/pygments-dark\.css\?v=${crc:-none}\"" 1 "pygments-dark.css link carries its checksum (${crc:-none})"
+# Emphasised lines (.hll) are the theme's: github-dark's grey #6e7681 leaves
+# its tokens at 1.5-2.4:1 contrast. Every dark token rule resets what the
+# light style may set (weight, style, background, border) unless it sets it.
+none "$pd" '\.hll' "pygments-dark.css leaves .hll to the theme"
+count "$fs/_static/content.css" '\.report-body \.highlight \.hll \{ background-color: light-dark\(#ffffcc, rgba\(255, 255, 0, 0\.12\)\); \}' 1 "theme .hll: pale yellow in both palettes"
+if res=$(python - "$pd" <<'P2'
+import re, sys
+rules = re.findall(r"^\s*(\S.*?\.highlight \.[\w-]+) \{([^}]*)\}", open(sys.argv[1]).read(), re.M)
+bad = [sel for sel, body in rules
+       if not all(p + ":" in body for p in ("font-weight", "font-style", "background-color", "border"))]
+print(f"{len(rules)} rules; incomplete: {bad[:5] or '-'}")
+sys.exit(bool(bad) or not rules)
+P2
+); then ok "dark token rules reset weight/style/background/border ($res)"
+else bad "dark token rules reset weight/style/background/border ($res)"; fi
+count "$pd" '\[data-theme="dark"\] \.highlight \.gd \{ color: #FFA198; background-color: #490202;' 1 "dark .gd keeps its own background"
+if [ ! -e "$fs/_static/chroma-dark.css" ]; then ok "chroma-dark.css gone"; else bad "chroma-dark.css gone"; fi
+none "$page" 'chroma-dark' "page links no chroma-dark.css"
 
 echo "== docs mode ($fd/index.html)"
 count "$fd/index.html" 'book-version-switcher' 1 "version switcher"
@@ -372,12 +442,13 @@ count "$out/fixture-plain/index.html" 'toctree-l1' 1 "fixture-plain renders the 
 none "$out/fixture-plain/404.html" 'toctree-l1' "404 without notfound has no tree"
 none "$out/fixture-plain/404.html" 'class="book-tree"' "404 without notfound has no empty li.book-tree"
 count "$out/fixture-plain/404.html" 'href="/docs/stable/"' 1 "404 without notfound keeps nav links"
-count "$fs/_static/sphinx.css" 'li\.toctree-l1\.current > ul' 1 "sidebar expansion css"
-none "$fs/_static/book.css" 'display: block math' "book.css stays verbatim (math fix lives in sphinx.css)"
-count "$fs/_static/sphinx.css" 'math\[display="block"\] \{ display: block math' 1 "block MathML layout css"
-count "$fs/_static/sphinx.css" '@media screen and \(min-width: 72rem\) \{ :root \{ --measure: 53rem; \} \}' 1 "wide-screen measure only inside min-width 72rem"
-count "$fs/_static/sphinx.css" '--measure:' 1 "sphinx.css sets --measure nowhere else"
-count "$fs/_static/sphinx.css" 'grid-template-columns: var\(--book-menu-w\) minmax\(0, var\(--measure\)\) var\(--book-toc-w\);' 1 "centred three-column book on wide screens"
+count "$fs/_static/layout.css" 'li\.toctree-l1\.current > ul' 1 "sidebar expansion css"
+count "$fs/_static/content.css" 'math\[display="block"\] \{ display: block math' 1 "block MathML layout css"
+count "$fs/_static/tokens.css" '@media screen and \(min-width: 72rem\) \{ :root \{ --measure: 53rem; \} \}' 1 "wide-screen measure only inside min-width 72rem"
+exactly "$fs/_static/tokens.css" '--measure:' 2 "tokens.css sets --measure twice (base + wide screens)"
+cat "$fs"/_static/{tokens,content,layout,components}.css >"$out/blocks/theme-all.css" 2>/dev/null
+exactly "$out/blocks/theme-all.css" '--measure:' 2 "--measure set nowhere but tokens.css"
+count "$fs/_static/layout.css" 'grid-template-columns: var\(--book-menu-w\) minmax\(0, var\(--measure\)\) var\(--book-toc-w\);' 1 "centred three-column book on wide screens"
 
 echo "== landing"
 # template: landing -> landing.html: hero (kicker, title, lede, CTAs, figure)
@@ -408,19 +479,34 @@ exactly "$land" '<div class="hero-text" data-pagefind-body>' 1 "landing: hero te
 # The fixture landing page has no toc key: template: landing alone drops the TOC.
 none "$fixture/landing.md" '^toc:' "landing fixture has no toc key"
 # basic.css pads <figure>; the hero figure fills its grid cell.
-count "$fs/_static/site.css" '^\.hero-figure \{ margin: 0; padding: 0; \}' 1 "hero figure: no basic.css margin/padding"
+count "$fs/_static/components.css" '^\.hero-figure \{ margin: 0; padding: 0; \}' 1 "hero figure: no basic.css margin/padding"
 exactly "$land" 'data-pagefind-meta="title:Fixture landing"' 1 "landing: Pagefind title"
 count "$land" '<title>Fixture landing' 1 "landing: <title> = page title"
 before "$land" '<section class="hero">' 'class="hero-text"' 'class="hero-figure"' "landing: hero text before the figure"
 before "$land" '<article class="landing"' '</section>' 'class="report-body landing-body"' "landing: body after the hero"
 exactly "$page" '<main class="book book--no-tree">' 1 "article: no book--landing"
 none "$page" 'class="hero' "article: no hero"
+# hero_kicker / hero_caption come from front matter; without them the hero
+# has neither (landing-bare.md), and the theme template holds no site text.
+bare="$fs/landing-bare.html"
+exactly "$bare" 'class="hero-figure"' 1 "bare landing: figure"
+none "$bare" 'hero-kicker' "bare landing: no kicker without hero_kicker"
+none "$bare" '<figcaption' "bare landing: no figcaption without hero_caption"
+none "$theme_dir/jupedsim_book/landing.html" 'Jülich Pedestrian Simulator|Trajectories through a bottleneck' "landing.html holds no site text"
+for f in "$theme_dir"/jupedsim_book/*.html; do
+    none "$f" 'Hugo' "no Hugo reference in ${f##*/}"
+done
 # Unknown template value: one warning naming page and value, default page.
 bt="$out/fixture-badtpl.log"
 exactly "$bt" ': (WARNING|ERROR|CRITICAL):' 1 "bad template: exactly one warning"
 exactly "$bt" 'bad-template[^ ]*: WARNING: .*nope' 1 "bad template: warning names page and value"
 count "$out/fixture-badtpl/bad-template.html" '<article class="report"' 1 "bad template: default page template"
 none "$out/fixture-badtpl/bad-template.html" 'class="hero|book--landing' "bad template: no landing markup"
+exactly "$out/fixture-badtpl/index.html" '<span class="book-brand-title">JuPedSim</span>' 1 "no logo: brand shows the site name"
+none "$out/fixture-badtpl/index.html" 'class="book-logo' "no logo: no <img>"
+count "$fs/articles/kitchen.html" 'class="versionchanged"' 1 "versionchanged directive"
+count "$fs/articles/kitchen.html" 'class="versionremoved"' 1 "versionremoved directive"
+count "$fs/articles/tiny.html" 'output stderr' 1 "notebook stderr output"
 # CTA parsing: "Label|url"; missing | / empty label or url -> skipped + warning.
 if res=$(cd "$theme_dir" && python - 2>&1 <<'P'
 import sys
@@ -439,13 +525,47 @@ sys.exit(bool(bad))
 P
 ); then ok "CTA parsing ($(echo "$res" | tail -1))"
 else bad "CTA parsing ($res)"; fi
+# Theme options: Python lists/dicts only; strings (JSON or literal) are not
+# parsed. _as_list still splits a comma string (theme.conf defaults).
+if res=$(cd "$theme_dir" && python - 2>&1 <<'P2'
+import sys
+import jupedsim_book as jb
+A = {"title": "A", "url": "/a/", "external": False}
+cases = [
+    (jb._nav_items([{"title": " A ", "url": "/a/", "external": "yes"}]),
+     [{"title": "A", "url": "/a/", "external": True}]),
+    (jb._nav_items({"title": "A", "url": "/a/"}), [A]),
+    (jb._nav_items(None), []),
+    (jb._nav_items(""), []),
+    (jb._nav_items('[{"title": "A", "url": "/a/"}]'), []),
+    (jb._nav_items([("A", "/a/")]), []),
+    (jb._as_dict('{"a/": "A"}', "kicker_by_prefix"), {}),
+    (jb._as_dict({"a/": 1}, "kicker_by_prefix"), {"a/": "1"}),
+    (jb._as_dict(None, "kicker_by_prefix"), {}),
+    (jb._as_list("a/, b/"), ["a/", "b/"]),
+    (jb._as_list(["a/"]), ["a/"]),
+    (jb._as_list(""), []),
+]
+bad = [(i, got, want) for i, (got, want) in enumerate(cases) if got != want]
+print(bad or "all cases")
+sys.exit(bool(bad))
+P2
+); then ok "theme option parsing ($(echo "$res" | tail -1))"
+else bad "theme option parsing ($res)"; fi
+sn="$out/fixture-strnav.log"
+exactly "$sn" 'WARNING: jupedsim_book: nav_items must be a list' 1 "string nav_items: one warning"
+none "$out/fixture-strnav/index.html" 'href="/x/"' "string nav_items: not parsed into links"
+# Theme CSS sits between extension CSS (priority 500) and the project's
+# html_css_files (800): it restyles the former, the latter overrides it.
+sp="$out/fixture-strnav/index.html"
+before "$sp" '<head>' '_static/copybutton.css' '_static/tokens.css' "theme css loads after extension css"
+before "$sp" '<head>' '_static/pygments-dark.css' '_static/project.css' "project html_css_files load after the theme css"
 exists "$theme_dir/jupedsim_book/hero-figure.svg" "hero-figure.svg in the theme"
 hf_size=$(wc -c <"$theme_dir/jupedsim_book/hero-figure.svg" 2>/dev/null | tr -d ' ')
 if [ -n "$hf_size" ] && [ "$hf_size" -le 15360 ]; then ok "hero-figure.svg <= 15360 bytes ($hf_size)"
 else bad "hero-figure.svg <= 15360 bytes (${hf_size:-missing})"; fi
 none "$theme_dir/jupedsim_book/hero-figure.svg" '(fill|stroke)="#|style=' "hero-figure.svg: colours only via classes"
-count "$fs/_static/site.css" '--alert: #c22f1f' 1 "--alert light token"
-count "$fs/_static/site.css" '--alert: #e04b30' 2 "--alert dark token (data-theme + auto)"
+exactly "$fs/_static/tokens.css" '--alert: light-dark\(#c22f1f, #e04b30\)' 1 "--alert token (light, dark)"
 
 echo "== top bar"
 # One bar per page; brand, search and theme toggle only in the bar; the left
@@ -496,10 +616,21 @@ check_nav "$fs/notes/2026-01-02-second.html" site-note /notes/
 check_nav "$fd/articles/kitchen.html" docs-kitchen /docs/stable/
 check_nav "$fd/index.html" docs-index /docs/stable/
 count "$page" '<a class="bracket-label" href="/docs/v1x/v1\.4\.2/">\[Docs v1&nbsp;<span aria-hidden="true">↗</span>\]</a>' 2 "Docs v1 -> /docs/v1x/v1.4.2/ with ↗ (bar + drawer)"
-exists "$fs/_static/site.css" "site.css shipped"
-count "$fs/_static/site.css" 'scroll-margin-top' 1 "site.css sets scroll-margin-top"
-count "$fs/_static/site.css" '--bar-h' 1 "site.css defines --bar-h"
-before "$page" '<head>' '_static/book.css' '_static/site.css' "site.css loads after book.css"
+for f in tokens content layout components; do exists "$fs/_static/$f.css" "$f.css shipped"; done
+for f in jupedsim-style book site sphinx; do
+    if [ ! -e "$fs/_static/$f.css" ]; then ok "old $f.css gone"; else bad "old $f.css gone"; fi
+done
+none "$page" '_static/(jupedsim-style|book|site|sphinx)\.css' "page links no old stylesheet"
+count "$fs/_static/layout.css" 'scroll-margin-top' 1 "layout.css sets scroll-margin-top"
+count "$fs/_static/tokens.css" '--bar-h' 1 "tokens.css defines --bar-h"
+before "$page" '<head>' '_static/tokens.css' '_static/content.css' "content.css loads after tokens.css"
+before "$page" '<head>' '_static/content.css' '_static/layout.css' "layout.css loads after content.css"
+before "$page" '<head>' '_static/layout.css' '_static/components.css' "components.css loads after layout.css"
+exactly "$fs/_static/layout.css" 'grid-template-columns' 4 "layout.css: one grid rule per breakpoint state"
+cat "$fs"/_static/{tokens,content,layout,components}.css >"$out/blocks/theme-all.css" 2>/dev/null
+exactly "$out/blocks/theme-all.css" '^\.book-pagenav \{' 1 ".book-pagenav defined once"
+exactly "$out/blocks/theme-all.css" '^\.report-body figure \{' 1 ".report-body figure defined once"
+exactly "$out/blocks/theme-all.css" '^\.book-search-results \{' 1 ".book-search-results defined once"
 for f in "$theme_dir/jupedsim_book/theme.conf" "$fixture/conf.py" "$org/www/conf.py" \
     "$org/docs/conf.py"; do
     none "$f" 'nav_before|nav_after|nav_title' "no nav_before/nav_after/nav_title in ${f#"$repo"/}"
@@ -524,12 +655,12 @@ for p in "$fs/index.html" "$page" "$fs/notes/index.html" "$fs/404.html" "$fs/sea
     exactly "$out/blocks/$b.html" "$footer_links" 1 "footer links GitHub · RSS · 1.x docs ($l)"
     count "$out/blocks/$b.html" 'href="/docs/v1x/v1\.4\.2/"' 1 "footer links the 1.x docs ($l)"
 done
-count "$fs/_static/site.css" '\.site-footer' 1 "site.css styles the footer"
+count "$fs/_static/layout.css" '\.site-footer' 1 "layout.css styles the footer"
 # Short pages: body is a column and main takes the leftover height, so the
 # footer ends the screen instead of starting below it (smoke: footer-in-view).
-count "$fs/_static/site.css" '^body \{ display: flex; flex-direction: column; min-height: 100vh; \}' 1 "body is a full-height column"
-count "$fs/_static/site.css" '^\.book \{ flex: 1 0 auto; \}' 1 "main takes the leftover height"
-none "$fs/_static/site.css" 'book-(menu|toc) \{[^}]* height: calc\(100vh' "sticky columns cap their height (max-height), they do not set it"
+count "$fs/_static/layout.css" '^body \{ display: flex; flex-direction: column; min-height: 100vh; \}' 1 "body is a full-height column"
+count "$fs/_static/layout.css" '^\.book \{ display: grid; grid-template-columns: minmax\(0, 1fr\); flex: 1 0 auto; \}' 1 "main takes the leftover height"
+none "$fs/_static/layout.css" 'book-(menu|toc) \{[^}]* height: calc\(100vh' "sticky columns cap their height (max-height), they do not set it"
 
 echo "== colour restraint"
 # The accent is kept for running-text links, focus, the bar's active item
@@ -556,9 +687,43 @@ sys.exit(bool(hits or missing))
 P
 ); then ok "no accent in kicker/TOC/tree/select/list/row/button/footer/pagenav rules ($res)"
 else bad "no accent in kicker/TOC/tree/select/list/row/button/footer/pagenav rules ($res)"; fi
-block "$fs/_static/jupedsim-style.css" '.report-kicker {' '}' kicker-rule
+block "$fs/_static/content.css" '.report-kicker {' '}' kicker-rule
 count "$out/blocks/kicker-rule.html" 'color: var\(--ink-soft\);' 1 ".report-kicker is ink-soft"
 none "$out/blocks/kicker-rule.html" 'accent' ".report-kicker rule has no accent"
+
+echo "== colour tokens"
+# Every dark colour is written once, as the second value of a light-dark()
+# token in tokens.css; color-scheme (OS, data-theme, print) picks the value,
+# so no stylesheet repeats the palette for the no-JS case.
+if res=$(python - "$fs/_static" <<'P2'
+import pathlib, re, sys
+d = pathlib.Path(sys.argv[1])
+text = "".join((d / f"{n}.css").read_text(encoding="utf-8").lower()
+               for n in ("tokens", "content", "layout", "components"))
+bad = []
+for h in ("111318", "e6e8ec", "a9afb8", "878e97", "2a2e36", "1b1e25", "8b90ff",
+          "a5a9ff", "6b93ff", "4cbf86", "a98bf0", "e0a030", "ef6a6a", "e04b30"):
+    n = text.count("#" + h)
+    inside = len(re.findall(r"light-dark\([^;]*#" + h, text))
+    if n != 1 or inside != 1:
+        bad.append(f"#{h}: {n}x, {inside}x in light-dark()")
+print("; ".join(bad) or "each once, in light-dark()")
+sys.exit(bool(bad))
+P2
+); then ok "dark palette defined once ($res)"
+else bad "dark palette defined once ($res)"; fi
+for f in tokens content components; do
+    none "$fs/_static/$f.css" 'prefers-color-scheme' "no prefers-color-scheme in $f.css"
+done
+# tokens.css holds exactly one: :root[data-theme="dark"] { color-scheme: dark; }.
+exactly "$fs/_static/tokens.css" 'data-theme="dark"' 1 "tokens.css: data-theme=dark only sets color-scheme"
+for f in content components; do
+    none "$fs/_static/$f.css" 'data-theme="dark"' "no data-theme=dark rule in $f.css"
+done
+exactly "$fs/_static/tokens.css" 'color-scheme: light dark;' 1 "tokens.css: color-scheme follows the OS by default"
+count "$fs/_static/tokens.css" ':root\[data-theme="light"\] \{ color-scheme: light; \}' 1 "data-theme=light forces light"
+count "$fs/_static/tokens.css" ':root\[data-theme="dark"\] \{ color-scheme: dark; \}' 1 "data-theme=dark forces dark"
+count "$fs/_static/tokens.css" ':root, :root\[data-theme\] \{ color-scheme: light;' 1 "print forces light"
 
 echo "== logo"
 # Two theme-shipped <img> marks (light + dark), not an inlined brand <svg>;
@@ -619,12 +784,12 @@ if [ -d "$logo_src" ]; then
 else
     echo "SKIP: mark sources ($logo_src does not exist)"
 fi
-exists "$fs/_static/jupedsim-style.css" "base stylesheet shipped"
-count "$fs/_static/sphinx.css" '^\.book-brand \.book-logo-dark \{ display: none; \}' 1 "dark logo hidden by default (print, light)"
-count "$fs/_static/sphinx.css" ':root\[data-theme="dark"\] \.book-brand \.book-logo-dark \{ display: block; \}' 1 "dark logo shown for data-theme=dark"
-count "$fs/_static/sphinx.css" ':root:not\(\[data-theme\]\) \.book-brand \.book-logo-dark \{ display: block; \}' 1 "dark logo shown for prefers-color-scheme without JS"
-count "$fs/_static/sphinx.css" ':root\[data-theme="dark"\] \.book-brand \.book-logo-light \{ display: none; \}' 1 "light logo hidden for data-theme=dark"
-count "$fs/_static/sphinx.css" ':root:not\(\[data-theme\]\) \.book-brand \.book-logo-light \{ display: none; \}' 1 "light logo hidden for prefers-color-scheme without JS"
+exists "$fs/_static/tokens.css" "base stylesheet shipped"
+count "$fs/_static/layout.css" '^\.book-brand \.book-logo-dark \{ display: none; \}' 1 "dark logo hidden by default (print, light)"
+count "$fs/_static/layout.css" ':root\[data-theme="dark"\] \.book-brand \.book-logo-dark \{ display: block; \}' 1 "dark logo shown for data-theme=dark"
+count "$fs/_static/layout.css" ':root:not\(\[data-theme\]\) \.book-brand \.book-logo-dark \{ display: block; \}' 1 "dark logo shown for prefers-color-scheme without JS"
+count "$fs/_static/layout.css" ':root\[data-theme="dark"\] \.book-brand \.book-logo-light \{ display: none; \}' 1 "light logo hidden for data-theme=dark"
+count "$fs/_static/layout.css" ':root:not\(\[data-theme\]\) \.book-brand \.book-logo-light \{ display: none; \}' 1 "light logo hidden for prefers-color-scheme without JS"
 # Theme-switching logo rules sit only inside `@media screen` blocks (print
 # keeps the light logo).
 if res=$(python -c '
@@ -641,7 +806,7 @@ for i, line in enumerate(open(sys.argv[1], encoding="utf-8"), 1):
             bad.append(str(i))
 if n != 4 or bad:
     sys.exit(f"{n} rules, outside @media screen: lines {bad}")
-' "$fs/_static/sphinx.css" 2>&1); then
+' "$fs/_static/layout.css" 2>&1); then
     ok "logo theme rules screen-only"
 else
     bad "logo theme rules screen-only ($res)"
@@ -746,10 +911,24 @@ P
     exactly "$out/www/articles/index.html" 'book-pagenav' 0 "articles index: no prev/next (would repeat its first row)"
     exactly "$out/www/articles/index.html" 'class="report-kicker"' 0 "articles index: no kicker"
     exactly "$out/www/notes/index.html" 'book-pagenav' 0 "notes index: no prev/next"
-    count "$out/www/articles/writing-guide.html" 'class="book-pagenav-prev" href="index\.html" rel="prev"' 1 "first article <- articles index"
+    first_art=$(awk '/^```\{toctree\}/{t=1; next} t && /^```/{exit} t && NF && !/^:/{print; exit}' "$org/www/articles/index.md")
+    count "$out/www/articles/$first_art.html" 'class="book-pagenav-prev" href="index\.html" rel="prev"' 1 "first article ($first_art) <- articles index"
 else
     bad "real www built (jupedsim.org/www/conf.py missing)"
 fi
+
+echo "== shotdiff"
+# shotdiff.py: nothing to compare is an error (exit 2), not a pass.
+mkdir -p "$out/sd/empty" "$out/sd/a" "$out/sd/b"
+python -c 'import sys; from PIL import Image; Image.new("RGB", (2, 2)).save(sys.argv[1])' "$out/sd/a/x.png"
+python "$theme_dir/tests/shotdiff.py" "$out/sd/empty" "$out/sd/b" --out "$out/sd/d" >"$out/sd/empty.log" 2>&1
+rc=$?
+if [ "$rc" -eq 2 ] && grep -q 'SHOTDIFF nothing compared' "$out/sd/empty.log"; then ok "shotdiff: empty baseline exits 2"
+else bad "shotdiff: empty baseline exits 2 (rc $rc: $(tail -1 "$out/sd/empty.log"))"; fi
+python "$theme_dir/tests/shotdiff.py" "$out/sd/a" "$out/sd/b" --out "$out/sd/d" --common >"$out/sd/common.log" 2>&1
+rc=$?
+if [ "$rc" -eq 2 ]; then ok "shotdiff: --common with no shared names exits 2"
+else bad "shotdiff: --common with no shared names exits 2 (rc $rc: $(tail -1 "$out/sd/common.log"))"; fi
 
 # jps_website_tooling against a fake gh-pages tree: the pre-2.0 docs/stable
 # stub dir becomes a symlink (versions), Pagefind indexes the www pages plus a 2.x

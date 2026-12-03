@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* tokens.css — custom properties (colours, fonts, widths), the document
+   base (box sizing, body type, focus ring) and the print palette. Every
+   other stylesheet uses these tokens; besides them only the logo swap
+   (layout.css) and the generated pygments-dark.css mention dark mode.
+
+   Colours are light-dark(<light>, <dark>) pairs, resolved by color-scheme:
+   "light dark" follows the OS (also for visitors without JavaScript), the
+   head snippet's data-theme="light|dark" overrides it, print forces light. */
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #111318);
+  --ink: light-dark(#16181d, #e6e8ec);
+  --ink-soft: light-dark(#515761, #a9afb8);
+  --ink-faint: light-dark(#6b7179, #878e97);
+  --rule: light-dark(#e4e7eb, #2a2e36);
+  --panel: light-dark(#f6f7f9, #1b1e25);
+  --accent: light-dark(#4b52e0, #8b90ff);
+  --accent-ink: light-dark(#353cb8, #a5a9ff);
+  /* Admonition kinds (content.css). */
+  --note: light-dark(#3566c9, #6b93ff);
+  --tip: light-dark(#2a8a5c, #4cbf86);
+  --important: light-dark(#7a4fd6, #a98bf0);
+  --warning: light-dark(#c07a0a, #e0a030);
+  --caution: light-dark(#c83b3b, #ef6a6a);
+  /* The one red agent in the landing hero figure. */
+  --alert: light-dark(#c22f1f, #e04b30);
+  --quote-rule: light-dark(#c9ced5, var(--rule));
+  --sans: "Inter", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --measure: 44rem;
+  --book-menu-w: 17rem;
+  --book-toc-w: 14rem;
+  --bar-h: 3.5rem;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* From 72rem up (sidebar + report + TOC inline) the report column may grow
+   20% (~92 instead of ~75 characters per line). It only raises a max-width
+   cap, so it takes effect once the viewport exceeds ~75rem. */
+@media screen and (min-width: 72rem) { :root { --measure: 53rem; } }
+
+/* Base ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-feature-settings: "kern", "liga", "calt";
+  text-rendering: optimizeLegibility;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  body { font-size: 1rem; }
+}
+
+/* Print ----------------------------------------------------------------- */
+@page { size: A4; margin: 20mm 18mm 22mm; }
+
+@media print {
+  :root, :root[data-theme] { color-scheme: light; --ink: #000; --ink-soft: #333; --ink-faint: #666; --rule: #bbb; --panel: #f3f3f3; --accent-ink: #000; }
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { font-size: 10.5pt; }
+  body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+}

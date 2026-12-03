@@ -14,8 +14,9 @@ the mobile drawers, print styles, JS console errors and external requests. Build
     python jupedsim.org/theme/tests/smoke.py http://localhost:8000 --shots /tmp/shots
 
 Prints one ok/FAIL line per check and ends with "SMOKE <n> ok / <m> fail"
-(exit 1 on any failure). Screenshots (light/dark at 390, 1024, 1440 and
-1920 px) go to --shots for a human look.
+(exit 1 on any failure). Full-page screenshots (light/dark at 390, 1024,
+1440 and 1920 px, plus print at 1024 px) go to --shots for a human look and
+for shotdiff.py against an earlier run.
 """
 
 import argparse
@@ -26,6 +27,7 @@ import tempfile
 import urllib.request
 
 try:
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
     from playwright.sync_api import sync_playwright
 except ImportError:
     sys.exit("smoke.py: skipped, playwright is not installed")
@@ -50,6 +52,9 @@ API = args.api
 NOTEBOOK = "/docs/stable/notebooks/getting_started.html"
 ARTICLE = "/articles/writing-guide.html"
 CONCEPT = "/docs/stable/concepts/routing.html"
+# Pagefind loads its WASM and index chunks on a page's first search: slow on
+# a loaded machine.
+PAGEFIND_MS = 30000
 SHOTS = args.shots or tempfile.mkdtemp(prefix="jupedsim-smoke-")
 os.makedirs(SHOTS, exist_ok=True)
 results = []
@@ -183,7 +188,7 @@ def search_results_on_top(browser):
         inp.click()
         inp.type("routing", delay=30)
         page.wait_for_selector(
-            "#book-search-results:not([hidden]) li a", timeout=10000
+            "#book-search-results:not([hidden]) li a", timeout=PAGEFIND_MS
         )
         page.wait_for_timeout(300)
         hit = page.evaluate("""() => {
@@ -413,6 +418,21 @@ def bar_one_line(browser):
         page = browser.new_page(viewport={"width": width, "height": 900})
         for path in ("/", "/docs/stable/"):
             page.goto(BASE + path)
+            # "load" also fires when a stylesheet request failed (a loaded
+            # dev server drops some): measure only a styled page.
+            try:
+                page.wait_for_function(
+                    "getComputedStyle(document.querySelector('.site-bar'))"
+                    ".position === 'sticky'",
+                    timeout=3000,
+                )
+            except PlaywrightTimeoutError:
+                check(
+                    f"bar-one-line ({width}px, {path})",
+                    False,
+                    "theme CSS not applied (server dropped a request?)",
+                )
+                continue
             res = page.evaluate("""() => {
               const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
               const h = document.querySelector('.site-bar').getBoundingClientRect().height;
@@ -737,7 +757,8 @@ def muted_contrast(browser):
                 inp.click()
                 inp.type("routing", delay=30)
                 page.wait_for_selector(
-                    "#book-search-results:not([hidden]) li a", timeout=10000
+                    "#book-search-results:not([hidden]) li a",
+                    timeout=PAGEFIND_MS,
                 )
                 page.wait_for_timeout(300)
             for k, v in page.evaluate(CONTRAST_JS, named).items():
@@ -829,7 +850,7 @@ def search(browser):
         inp.click()
         inp.type(word, delay=30)
         page.wait_for_selector(
-            "#book-search-results:not([hidden]) li a", timeout=10000
+            "#book-search-results:not([hidden]) li a", timeout=PAGEFIND_MS
         )
         page.wait_for_timeout(500)
         hrefs = page.eval_on_selector_all(
@@ -1007,6 +1028,115 @@ def mobile(browser):
     ctx.close()
 
 
+# Dark-mode colours compared between the JS theme (data-theme="dark") and a
+# visitor without JavaScript (prefers-color-scheme only): (selector, computed
+# properties). A probe missing on the page is a failure, so a content change
+# cannot silently shrink the comparison.
+DARK_PROBES = [
+    ("body", ["backgroundColor", "color"]),
+    (".report-body p a", ["color", "textDecorationColor"]),
+    *(
+        (sel, props)
+        for kind in ("note", "tip", "important", "warning")
+        for sel, props in (
+            (f".report-body div.admonition.{kind}", ["borderLeftColor"]),
+            (
+                f".report-body div.admonition.{kind} > p.admonition-title",
+                ["color"],
+            ),
+        )
+    ),
+    (".report-body .highlight .kn", ["color", "fontWeight"]),
+    (".report-body .highlight .s2", ["color"]),
+    (".report-body .highlight .hll", ["backgroundColor"]),
+]
+KN = ".report-body .highlight .kn"
+
+
+def _probe(page):
+    return page.evaluate(
+        """probes => probes.map(([sel, props]) => {
+          const e = document.querySelector(sel);
+          return e ? props.map(p => getComputedStyle(e)[p]) : null;
+        })""",
+        DARK_PROBES,
+    )
+
+
+def nojs_matches_js_dark(browser):
+    vals = {}
+    for js in (True, False):
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 900},
+            color_scheme="dark",
+            java_script_enabled=js,
+        )
+        page = ctx.new_page()
+        # "load", not DOMContentLoaded: without scripts the latter fires
+        # before the stylesheets are applied.
+        page.goto(BASE + ARTICLE, wait_until="load")
+        vals[js] = _probe(page)
+        ctx.close()
+    missing, mismatch = [], []
+    for (sel, props), a, b in zip(DARK_PROBES, vals[True], vals[False]):
+        if a is None or b is None:
+            missing.append(sel)
+            continue
+        for prop, x, y in zip(props, a, b):
+            if x != y:
+                mismatch.append(f"{sel} {prop}: {x} vs {y}")
+    check("no-JS dark: probes present", not missing, ", ".join(missing))
+    check(
+        "no-JS dark: same colours as the JS dark theme",
+        not mismatch,
+        "; ".join(mismatch),
+    )
+    body_bg = (vals[True][0] or ["?"])[0]
+    kn = dict(zip((s for s, _ in DARK_PROBES), vals[True])).get(KN)
+    check(
+        "JS dark theme: code keyword github-dark",
+        bool(kn) and kn[0] == "rgb(255, 123, 114)",
+        str(kn),
+    )
+    hll = dict(zip((s for s, _ in DARK_PROBES), vals[True])).get(
+        ".report-body .highlight .hll"
+    )
+    check(
+        "JS dark theme: emphasised line faint yellow",
+        bool(hll) and hll[0] == "rgba(255, 255, 0, 0.12)",
+        str(hll),
+    )
+    check(
+        "JS dark theme: body background dark",
+        body_bg == "rgb(17, 19, 24)",
+        body_bg,
+    )
+
+
+def light_on_dark_os(browser):
+    ctx = browser.new_context(
+        viewport={"width": 1280, "height": 900}, color_scheme="dark"
+    )
+    ctx.add_init_script("try{localStorage.setItem('theme','light')}catch(e){}")
+    page = ctx.new_page()
+    page.goto(BASE + ARTICLE)
+    bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    kn = page.evaluate(
+        f"getComputedStyle(document.querySelector('{KN}')).color"
+    )
+    check(
+        "theme=light on a dark OS: code keyword friendly",
+        kn == "rgb(0, 112, 32)",
+        kn,
+    )
+    check(
+        "theme=light on a dark OS: body background white",
+        bg == "rgb(255, 255, 255)",
+        bg,
+    )
+    ctx.close()
+
+
 def printing(browser):
     ctx = browser.new_context(
         viewport={"width": 1280, "height": 900}, color_scheme="dark"
@@ -1031,10 +1161,26 @@ def printing(browser):
         f"body={bg} html={html_bg}",
     )
     check("print: text dark", lum(ink)[0] < 0.4, ink)
+    kn = page.evaluate(
+        f"getComputedStyle(document.querySelector('{KN}')).color"
+    )
+    check(
+        "print (theme=dark): code keyword friendly", kn == "rgb(0, 112, 32)", kn
+    )
     check(
         "print: no top bar",
         page.eval_on_selector(".site-bar", "e => getComputedStyle(e).display")
         == "none",
+    )
+    logo = page.evaluate(
+        """[...document.querySelectorAll('.book-logo')].map(
+          e => e.className + ':' + getComputedStyle(e).display)"""
+    )
+    check(
+        "print (theme=dark): light logo shown, dark logo hidden",
+        any("book-logo-light:block" in x for x in logo)
+        and any("book-logo-dark:none" in x for x in logo),
+        str(logo),
     )
     page.pdf(path=f"{SHOTS}/article-print.pdf")
     ctx.close()
@@ -1048,9 +1194,42 @@ def shots(browser):
         "articles": "/articles/",
         "concept": CONCEPT,
         "api": API,
+        "notebook": NOTEBOOK,
     }
     widths = (390, 1024, 1440, 1920)
+    # Transitions, the caret, fading overlay scrollbars and animated GIFs
+    # (frame at capture time) would make two runs differ (shotdiff.py);
+    # hidden GIFs keep their box.
+    freeze = (
+        "*{transition:none!important;caret-color:transparent!important;"
+        "scrollbar-width:none!important}"
+        'img[src$=".gif"]{visibility:hidden!important}'
+    )
     n = 0
+
+    def snap(page, path, name, js=True):
+        page.goto(BASE + path)
+        page.wait_for_load_state("networkidle")
+        # Images without width/height change the page height until decoded.
+        if js:
+            page.wait_for_function(
+                "Array.from(document.images).every(i => i.complete)"
+            )
+        page.evaluate(
+            "Promise.all(Array.from(document.images)"
+            ".map(i => i.decode().catch(() => null)))"
+        )
+        if js:
+            page.add_style_tag(content=freeze)
+        else:
+            # add_style_tag waits for a load event page JS would deliver.
+            page.evaluate(
+                """css => { const s = document.createElement('style');
+                  s.textContent = css; document.head.append(s); }""",
+                freeze,
+            )
+        page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True)
+
     for scheme in ("light", "dark"):
         for width in widths:
             ctx = browser.new_context(
@@ -1058,14 +1237,32 @@ def shots(browser):
             )
             page = ctx.new_page()
             for name, path in pages.items():
-                page.goto(BASE + path)
-                page.wait_for_load_state("networkidle")
-                page.screenshot(
-                    path=f"{SHOTS}/{name}-{width}-{scheme}.png", full_page=False
-                )
+                snap(page, path, f"{name}-{width}-{scheme}")
                 n += 1
             ctx.close()
-    want = 2 * len(widths) * len(pages)
+    ctx = browser.new_context(
+        viewport={"width": 1024, "height": 900}, color_scheme="light"
+    )
+    page = ctx.new_page()
+    page.emulate_media(media="print")
+    for name in ("article", "api"):
+        snap(page, pages[name], f"{name}-print")
+        n += 1
+    ctx.close()
+    # Without JavaScript (dark OS): for a human look and shotdiff --common
+    # against the JS shots of the same name.
+    os.makedirs(f"{SHOTS}/nojs", exist_ok=True)
+    ctx = browser.new_context(
+        viewport={"width": 1440, "height": 900},
+        color_scheme="dark",
+        java_script_enabled=False,
+    )
+    page = ctx.new_page()
+    for name in ("article", "notebook"):
+        snap(page, pages[name], f"nojs/{name}-1440-dark", js=False)
+        n += 1
+    ctx.close()
+    want = 2 * len(widths) * len(pages) + 4
     check("screenshots written", n == want, f"{n} of {want}")
 
 
@@ -1099,6 +1296,8 @@ with sync_playwright() as p:
         unique_ids,
         theme,
         mobile,
+        nojs_matches_js_dark,
+        light_on_dark_os,
         printing,
         shots,
     ):
@@ -1146,15 +1345,6 @@ with sync_playwright() as p:
         "info docs pages external requests (known, out of scope): "
         + ", ".join(docs_ext)
     )
-    ctx.close()
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
-    page = ctx.new_page()
-    for name, path in (("notebook", NOTEBOOK), ("api", API)):
-        page.goto(BASE + path)
-        page.wait_for_load_state("networkidle")
-        page.screenshot(
-            path=f"{SHOTS}/{name}-desktop-light-full.png", full_page=True
-        )
     ctx.close()
     browser.close()
 
