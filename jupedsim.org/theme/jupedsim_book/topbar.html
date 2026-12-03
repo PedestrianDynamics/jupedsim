@@ -3,13 +3,14 @@
     search button (narrow) + form, theme toggle, TOC button (below 72rem).
     The labels toggle the checkboxes that precede the bar in layout.html.
     Brand: light-ink logo for the light theme, light-on-dark copy for the
-    dark theme; sphinx.css shows one (dark only on screen). The link's
+    dark theme; layout.css shows one (dark only on screen). The link's
     aria-label names it in every theme (the hidden <img> leaves the
     accessibility tree); the dark copy is aria-hidden. Without a distinct
     logo_dark the one <img> has no -light class, so the dark rules never
     hide it. width/height come from each file's viewBox (logo_*_size,
     __init__.py) so the layout box exists before load; omitted when the size
     is unknown. -#}
+{%- from "macros.html" import nav_list -%}
 {%- set logo_light = theme_logo_light|trim %}
 {%- set logo_dark = theme_logo_dark|trim or logo_light %}
 <header class="site-bar">
@@ -23,11 +24,7 @@
 {%- else %}<span class="book-brand-title">{{ theme_site_name }}</span>{% endif -%}
 </a>
 <nav class="site-nav" aria-label="Site">
-<ul>
-{%- for item in nav_items %}
-<li><a class="bracket-label" href="{{ item.url|e }}"{% if item.active %} aria-current="page"{% endif %}>[{{ item.title|e }}{% if item.external %}&nbsp;<span aria-hidden="true">↗</span>{% endif %}]</a></li>
-{%- endfor %}
-</ul>
+{{ nav_list(nav_items) }}
 </nav>
 <label for="search-control" class="site-bar-btn site-bar-search-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></label>
 <form class="book-search" action="{{ pathto('search') }}" method="get" role="search">

@@ -1,0 +1,245 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* components.css — reusable pieces inside the shell: bar search and its
+   results, post lists and row lists (notes-list), buttons, and the landing
+   page (landing.html: hero, figure, sections). */
+
+/* Search ---------------------------------------------------------------- */
+/* Bar search box (topbar.html) and its Pagefind results (search.js); below
+   56rem the box opens as a row under the bar (search button). */
+.book-search { position: relative; flex: none; width: 12rem; }
+#book-search-input {
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+#book-search-input::placeholder { color: var(--ink-faint); }
+.book-search-results {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  z-index: 30;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  margin: 0.3rem 0 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  overflow: auto;
+  font-size: 0.9rem;
+}
+.book-search-results[hidden] { display: none; }
+.book-search-results a { display: block; padding: 0.45rem 0.7rem; color: var(--ink); text-decoration: none; }
+.book-search-results a:hover, .book-search-results a:focus { background: var(--panel); }
+.book-search-results small { display: block; margin-bottom: 0.15rem; font: 600 0.64rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+/* Pagefind result: title line, then a muted excerpt. */
+.book-search-results .book-search-title { display: block; }
+.book-search-results .book-search-excerpt { display: block; margin-top: 0.15rem; font-size: 0.8rem; color: var(--ink-faint); }
+.book-search-results mark { background: none; color: var(--ink); font-weight: 600; }
+.book-search-empty { padding: 0.45rem 0.7rem; color: var(--ink-faint); }
+@media (max-width: 55.99rem) {
+  .site-bar .book-search { display: none; }
+  #search-control:checked ~ .site-bar .book-search {
+    display: block;
+    position: absolute;
+    top: var(--bar-h);
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: 0.6rem 0.75rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+  .book-search-results { left: 0.75rem; right: 0.75rem; width: auto; }
+}
+
+/* Post lists (home, sections) ----------------------------------------- */
+.post-list { list-style: none; margin: 0; padding: 0; }
+.post-list-item { padding: 1.2rem 0; border-bottom: 1px solid var(--rule); }
+.post-list-item:first-child { padding-top: 0; }
+.post-list-kicker { margin: 0 0 0.35rem; font: 600 0.68rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+/* .post-list scope: outranks `.report-body a` (the list sits in the body). */
+.post-list .post-list-title { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.012em; color: var(--ink); text-decoration: none; }
+.post-list .post-list-title:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.post-list-desc { margin: 0.35rem 0 0; color: var(--ink-soft); }
+
+/* Rows ----------------------------------------------------------------- */
+/* notes-list :style: rows|rows-desc (ul.post-rows) and hand-written bullet
+   lists in a `rows` container: full-width rows between hairlines. Each row
+   is one link, so the whole row (including its empty right side) is the
+   click target: date (muted mono), title (ink), arrow (muted) and, for
+   rows-desc, a muted description line under the title. */
+.post-rows,
+.report-body ul.post-rows,
+.report-body .rows ul {
+  list-style: none;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+/* A row list right under the report header (e.g. /notes/): the header's
+   bottom rule already separates them, so the list drops its own top rule. */
+.report-body > section:first-of-type > h1:first-of-type + ul.post-rows,
+.report-body > section:first-of-type > h1:first-of-type + .rows ul { border-top: 0; }
+.post-rows > .post-row,
+.report-body .rows li { margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.report-body .rows li > p { margin: 0; }
+.post-rows a.post-row-link {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.post-row-date {
+  grid-column: 1;
+  font: 500 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.post-row-title { grid-column: 2; font-weight: 600; letter-spacing: -0.01em; }
+.post-row-arrow { grid-column: 3; }
+.post-row-desc { grid-column: 2; margin-top: 0.2rem; font-size: 0.92rem; color: var(--ink-soft); }
+.report-body .rows li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.report-body .rows li a::after { content: "\2192"; content: "\2192" / ""; font-weight: 400; }
+.post-row-arrow,
+.report-body .rows li a::after { color: var(--ink-soft); transition: transform 0.15s ease; }
+.post-rows a.post-row-link:hover .post-row-title,
+.report-body .rows li a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.post-rows a.post-row-link:hover .post-row-arrow,
+.report-body .rows li a:hover::after { color: var(--ink); transform: translateX(0.2rem); }
+@media (max-width: 35.99rem) {
+  /* Narrow: the date moves above the title. */
+  .post-rows a.post-row-link { grid-template-columns: minmax(0, 1fr) auto; }
+  .post-row-date { grid-column: 1 / -1; }
+  .post-row-title, .post-row-desc { grid-column: 1; }
+  .post-row-arrow { grid-column: 2; }
+}
+
+/* Buttons --------------------------------------------------------------- */
+/* Square, monospace, uppercase; .btn is outlined, .btn-solid filled with
+   ink; hover swaps ink and paper. */
+.btn,
+.btn-solid,
+a.btn,
+a.btn-solid,
+.report-body a:is(.btn, .btn-solid) {
+  display: inline-block;
+  padding: 0.7rem 0.9rem;
+  font: 600 0.72rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover,
+.report-body a.btn:hover { color: var(--paper); background: var(--ink); }
+.btn-solid,
+a.btn-solid,
+.report-body a.btn-solid { color: var(--paper); background: var(--ink); }
+.btn-solid:hover,
+.report-body a.btn-solid:hover { color: var(--ink); background: var(--paper); }
+:is(.btn, .btn-solid):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* landing ---------------------------------------------------------------- */
+/* landing.html: hero (text + figure) above the page body. From 72rem up the
+   page spans the text and TOC tracks; the left track stays empty, so the
+   hero text starts where every page's text column starts. --alert
+   (tokens.css) is the one red agent in the hero figure, used nowhere else. */
+@media (min-width: 72rem) {
+  .book--landing .book-page { grid-column: 2 / 4; }
+}
+.landing {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--book-toc-w));
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    padding: 3rem 0;
+  }
+}
+.hero-kicker { margin: 0; }
+.hero-title {
+  margin: 1rem 0 0;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@media (min-width: 56rem) {
+  .hero-title { font-size: 2.6rem; }
+}
+.hero-lede {
+  max-width: 34rem;
+  margin: 1.1rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+.hero-figure { margin: 0; padding: 0; }
+.hero-figure svg { display: block; width: 100%; height: auto; }
+.hero-figure figcaption { margin-top: 0.5rem; font-size: 0.7rem; color: var(--ink-faint); }
+.hf-frame { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+.hf-wall { fill: var(--ink); }
+.hf-traj { fill: none; stroke: var(--ink-faint); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+.hf-agent { fill: var(--ink-soft); }
+.hf-alert { fill: var(--alert); }
+/* Body sections: each h2 is a bracketed label, not a heading look, followed
+   by a muted one-line subtitle. */
+.landing-body h2 {
+  margin: 3rem 0 0.4rem;
+  padding-top: 0;
+  border-top: 0;
+  font: 600 0.78rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.landing-body h2::before { content: "["; }
+.landing-body h2::after { content: "]"; }
+.landing-body h2 > a.headerlink { display: none; }
+.landing-body h2 + p { margin: 0 0 1rem; font-size: 0.9rem; color: var(--ink-soft); }
+/* Rows into the 1.x archive (or off-site) end in ↗ instead of →. */
+.report-body .rows li a:is([href*="/docs/v1x/"], [href^="http:"], [href^="https:"])::after { content: "\2197"; content: "\2197" / ""; }
+@media (max-width: 640px) {
+  .landing { padding: 0 1.1rem 4rem; }
+}
