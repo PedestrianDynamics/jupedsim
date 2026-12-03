@@ -29,7 +29,7 @@ What did you observe?
       - Inspect the initial positions.
         If bodies already overlap, check the spacing used to place the agents: :ref:`overlapping start <overlapping-start>`.
         If overlaps develop during the run, check the neighbour or wall repulsion and repeat with a smaller time step: :ref:`neighbour-repulsion`, :ref:`wall-repulsion`, :ref:`dt-sweep`.
-    * - Even a single agent stops in front of a narrow door.
+    * - With the social force model, even a single agent stops in front of a narrow door.
       - Look at the wall repulsion from the two door corners: :ref:`single-agent-door`.
     * - The flow through a door stops and does not resume.
       - Plot the number of agents through the door against time, for several seeds: :ref:`clogging`.
