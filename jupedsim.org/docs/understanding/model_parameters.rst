@@ -226,9 +226,9 @@ When an agent is added, :meth:`~jupedsim.Simulation.add_agent` checks its state 
 It raises a :class:`~jupedsim.SimulationError` when the agent starts too close to another agent or to a wall, or when a parameter is outside the limits of its model.
 The start checks differ between the models:
 
-- the speed models reject an agent whose body overlaps another body, or whose centre is closer to a wall than its radius;
-- the social force model rejects an agent whose centre is closer to another centre than its radius, or closer to a wall than half its radius.
-  Therefore, it accepts agents whose bodies overlap each other or a wall;
+- the collision-free speed models and the anticipation velocity model reject an agent whose body overlaps another body, or whose centre is closer to a wall than its radius;
+- the social force model and the WarpDriver model reject an agent whose centre is closer to another centre than its own radius, or closer to a wall than half its radius.
+  Therefore, they accept agents whose bodies overlap each other or a wall;
 - the generalized centrifugal force model rejects overlapping ellipses, and centres closer to a wall than half of the larger of ``a_min`` and ``b_max``.
 
 The parameter limits are, for example:
@@ -255,7 +255,7 @@ Recommendations
 ===============
 
 1. **Start from the defaults** and change one parameter at a time.
-   Place agents at least one body width apart, since the force models accept overlapping bodies at the start.
+   Place agents at least one body width apart, since the social force and WarpDriver models accept overlapping bodies at the start.
 2. **Watch overlaps and backward motion together** when you change a repulsion.
    With a force model, removing one of them tends to bring the other.
 3. **Keep the wall repulsion above zero.**
