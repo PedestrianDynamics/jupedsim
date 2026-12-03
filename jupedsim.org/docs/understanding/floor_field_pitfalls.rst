@@ -60,10 +60,10 @@ Symptoms
     * - Agents ignore a narrow passage and take a longer way around, without any error.
       - The passage closed on the grid without leaving walkable cells inside it, and another way exists.
       - :ref:`the-silent-case`
-    * - ``add_agent`` fails with ``Floor field: (x, y) is not walkable in region 0``.
+    * - ``add_agent`` fails with ``location (x, y, z, region=0) cannot be routed: the floor field has no walkable cell within two cells of it.``
       - The agent is placed in a closed passage.
       - :ref:`agents-in-a-closed-passage`
-    * - ``iterate()`` fails with the same message in the middle of a simulation, and keeps failing.
+    * - ``iterate()`` fails with ``Floor field: (x, y) is not walkable in region 0`` in the middle of a simulation, and keeps failing.
       - An agent got into a closed passage: by direct steering, by overshooting a waypoint, or squeezed in by other agents.
       - :ref:`agents-in-a-closed-passage`
     * - In a corridor, agents keep to a few lanes near the centre line instead of using the width.
@@ -137,7 +137,7 @@ Agents in a closed passage
 ==========================
 
 An agent on a route needs a walkable cell near it: the floor field takes the direction of the nearest walkable cell within about two cells.
-Further into a closed passage, ``add_agent`` fails with ``Floor field: (x, y) is not walkable in region 0``.
+Further into a closed passage, ``add_agent`` fails with ``location (x, y, z, region=0) cannot be routed: the floor field has no walkable cell within two cells of it.``
 In a 0.35 m corridor with ``cell_size=0.2``, agents placed 0.1 m and 0.3 m into the closed corridor were accepted, at 0.5 m they were rejected.
 
 An agent can still get there during the simulation:
@@ -159,7 +159,7 @@ An agent can still get there during the simulation:
     Top: an agent under direct steering (blue path) walks into it; put on a route there, it makes ``iterate()`` fail.
     Bottom: a crowd waiting 1.5 m before the corridor squeezes an agent (red) into it.
 
-Every following ``iterate()`` fails with the same message, as long as the agent stays there.
+Then ``iterate()`` fails with ``Floor field: (x, y) is not walkable in region 0``, and so does every following ``iterate()`` as long as the agent stays there.
 Steering the agent out of the passage, for example with ``agent.reroute(steer_to=...)``, lets the simulation continue.
 The better fix is to avoid closed passages in the first place: choose a cell size at which the passage is open, or remove the passage from the geometry if agents are not meant to use it.
 
@@ -173,7 +173,8 @@ In a corridor, the field therefore points from both walls towards the centre lin
 In the 1 m corridor of the figure, the field direction is 29° to 37° off the corridor axis with the default radius, and 41° to 49° with 0.5 m.
 Agents keep to a few lanes near the centre line instead of using the width.
 With 0.1 m, the field points along the corridor; agents spread out, and many walk right next to the walls.
-In discussion `#1756 <https://github.com/PedestrianDynamics/jupedsim/discussions/1756>`__, the flow of 100 agents through such a corridor was about 1.4 /s with a radius of 0.5 m and 1.57 /s with 0.1 m.
+In the run of the figure, the flow of 50 agents through the corridor was 1.47 /s with a radius of 0.5 m, 1.39 /s with the default and 1.57 /s with 0.1 m.
+Discussion `#1756 <https://github.com/PedestrianDynamics/jupedsim/discussions/1756>`__ reports the flow of 100 agents through such a corridor.
 
 .. figure:: floor_field_pitfalls/centre_line.png
     :width: 100%

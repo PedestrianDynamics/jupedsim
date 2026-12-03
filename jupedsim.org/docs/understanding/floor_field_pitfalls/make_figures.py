@@ -750,6 +750,24 @@ def cost_table():
         cost(cell_size)
 
 
+def corridor_angles():
+    """Field direction off the axis in the middle of the 1 m corridor."""
+    polygon, exit_area = bottleneck()
+    print("Field direction in the 1 m corridor, degrees off its axis")
+    for radius in (0.5, 0.3, 0.1):
+        sim, region, exit_ = simulation(
+            polygon, exit_area, wall_influence_radius=radius
+        )
+        grid = sim.travel_times(exit_)[region]
+        rows, cols = window(grid, (10.5, 12.5), (4.5, 5.5))
+        d = grid.directions[np.ix_(rows, cols)]
+        angles = np.abs(np.degrees(np.arctan2(d[..., 1], d[..., 0])))
+        print(
+            f"  wall_influence_radius {radius}: "
+            f"{angles.min():.0f} to {angles.max():.0f}"
+        )
+
+
 def main():
     plt.rcParams["font.family"] = "DejaVu Sans"
     figure_narrow_corridor()
@@ -757,6 +775,7 @@ def main():
     print(f"Slanted corridor figure, offsets (dy, state): {cases}")
     flows = figure_centre_line()
     print("Flow through the 1 m corridor, 50 agents:", flows)
+    corridor_angles()
     errors, t, error = figure_agents_in_closed_corridor()
     print("Direct steering, then a route:", *errors, sep="\n  ")
     print(
