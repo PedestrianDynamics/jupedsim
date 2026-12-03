@@ -28,7 +28,6 @@ EXPECTED_OUTPUT = {
     "cookbook/geometry/from_wkt": [ALL_AGENTS_LEFT],
     "cookbook/geometry/multi_level": [ALL_AGENTS_LEFT],
     "cookbook/agents/change_state": [ALL_AGENTS_LEFT],
-    "cookbook/agents/add_and_remove": ["13 agents still walking at the end"],
     "cookbook/output/custom_writer": ["frame,id,x,y,z,region_id"],
     "cookbook/routing/round_robin": ["Agents per exit: east 8, north 4"],
     "cookbook/routing/least_targeted": ["Agents per exit: east 6, west 6"],

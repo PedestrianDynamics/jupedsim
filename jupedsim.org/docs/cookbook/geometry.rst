@@ -16,7 +16,7 @@ Here two rooms and a corridor are joined with ``union_all``, and a pillar is cut
     :start-after: # [recipe-start]
     :end-before: # [recipe-end]
 
-All 5 agents walk around the pillar and through the corridor to the exit in the right room.
+All 5 agents walk from the left room through the corridor to the exit in the right room.
 
 Full script: :download:`obstacles.py <geometry/obstacles.py>`
 

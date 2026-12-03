@@ -44,8 +44,8 @@ route = simulation.add_route(
     ]
 )
 
-whole_route = simulation.add_agent(room.at(1, 5), route=route)
 # [recipe-start]
+whole_route = simulation.add_agent(room.at(1, 5), route=route)
 from_b = simulation.add_agent(
     room.at(1, 3), route=route, first_target=waypoint_b
 )
