@@ -6,7 +6,7 @@ walkable area of a geometry, around obstacles and across floors. It keeps
 ``wall_clearance()`` metres away from walls. It works without a simulation;
 direct steering (``steer_to=``) uses the same kind of path.
 
-Run: python examples/routing_shortest_path.py
+Run: python shortest_path.py
 """
 
 import math

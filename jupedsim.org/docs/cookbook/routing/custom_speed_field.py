@@ -10,7 +10,7 @@ straight in. ``clear_custom_speed_field`` goes back to the default.
 ``FloorfieldOptions`` sets the grid the floor fields are computed on: its
 cell size and how far from walls agents are slowed down.
 
-Run: python examples/routing_custom_speed_field.py
+Run: python custom_speed_field.py
 """
 
 import pathlib
@@ -29,7 +29,7 @@ simulation = jps.Simulation(
         wall_influence_radius=0.3,  # m
     ),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_custom_speed_field.h5")
+        output_file=pathlib.Path("custom_speed_field.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 4, 20, 6), room)]))
@@ -42,12 +42,14 @@ to_meeting_point = simulation.add_route(
 )
 
 # Slow down the middle of the room, for the exit only.
+# [recipe-start]
 grid = simulation.default_speed_fields()[room]
 x, y = grid.cell_centers
 in_slow_area = (8 < x) & (x < 12) & (2 < y) & (y < 8)
 simulation.set_custom_speed_field(
     exit_, room, np.where(in_slow_area, 0.1, 1.0) * grid.values
 )
+# [recipe-end]
 print(f"Floor field cell size: {grid.cell_size} m")
 print(
     f"exit has its own speeds: {simulation.has_custom_speed_field(exit_, room)}"

@@ -8,7 +8,7 @@ A route here leads through waypoint A, then B, then the exit.
   agent's current route while it walks.
 - ``agent.current_target`` tells where an agent heads now.
 
-Run: python examples/routing_first_target.py
+Run: python first_target.py
 """
 
 import pathlib
@@ -22,7 +22,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_first_target.h5")
+        output_file=pathlib.Path("first_target.h5")
     ),
 )
 waypoint_a = simulation.add_target(
@@ -45,12 +45,14 @@ route = simulation.add_route(
 )
 
 whole_route = simulation.add_agent(room.at(1, 5), route=route)
+# [recipe-start]
 from_b = simulation.add_agent(
     room.at(1, 3), route=route, first_target=waypoint_b
 )
 jumper = simulation.add_agent(room.at(1, 7), route=route)
 for name, agent in [("whole_route", whole_route), ("from_b", from_b)]:
     print(f"{name} heads for {agent.current_target.name}")
+# [recipe-end]
 
 with simulation:
     simulation.iterate(200)  # 2 s

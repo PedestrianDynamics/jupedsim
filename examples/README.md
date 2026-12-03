@@ -13,8 +13,10 @@ instead, or nothing:
 python examples/basics_minimal_simulation.py
 ```
 
-For longer walkthroughs with plots and analysis, see the notebooks in the
-documentation.
+Recipes for single tasks, such as routing agents, are in the cookbook of
+the documentation (`jupedsim.org/docs/cookbook/`), next to the page that
+explains them. For longer walkthroughs with plots and analysis, see the
+notebooks in the documentation.
 
 | Example | Shows |
 |---------|-------|
@@ -33,18 +35,6 @@ documentation.
 | `agents_change_state.py` | Changing an agent's parameters while the simulation runs |
 | `agents_add_and_remove.py` | Adding agents during a run, `mark_agent_for_removal` |
 | `agents_query.py` | `agent_locations`, `agents_in_range`, `agents_in_polygon`, `agent(name)` |
-| **Routing** | |
-| `routing_waypoints.py` | A route through waypoints to an exit, `reached_targets` |
-| `routing_round_robin.py` | `RoundRobinTransition`: split agents over exits by weight |
-| `routing_least_targeted.py` | `LeastTargetedTransition`: the exit fewest agents head for |
-| `routing_reroute.py` | `agent.reroute()`: change an agent's route during the run |
-| `routing_first_target.py` | `first_target=`: join a route midway or jump ahead, `current_target` |
-| `routing_direct_steering.py` | `steer_to`: send an agent to a location without a route |
-| `routing_nearest_area.py` | A target with several areas; agents take the nearest |
-| `routing_speed_fields.py` | A speed field that makes agents route around a slow area |
-| `routing_custom_speed_field.py` | A speed field for one target only, `FloorfieldOptions` |
-| `routing_travel_times.py` | The floor field: `travel_times`, `travel_time`, saving it to HDF5 |
-| `routing_shortest_path.py` | `SurfaceMeshShortestPathRoutingEngine`: shortest path between two points |
 | **Models** | |
 | `models_collision_free_speed.py` | Collision-free speed model and its agent parameters |
 | `models_collision_free_speed_tordeux2016.py` | Collision-free speed model as published in 2016 |

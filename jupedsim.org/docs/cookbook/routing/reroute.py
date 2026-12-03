@@ -6,7 +6,7 @@ declared blocked and ``agent.reroute()`` puts every agent on the route to
 the west exit. ``reroute`` can also jump to another target of the current
 route (``first_target=``) or steer the agent to a location (``steer_to=``).
 
-Run: python examples/routing_reroute.py
+Run: python reroute.py
 """
 
 import pathlib
@@ -20,7 +20,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_reroute.h5")
+        output_file=pathlib.Path("reroute.h5")
     ),
 )
 east = simulation.add_target(
@@ -35,9 +35,11 @@ for y in (3, 5, 7):
     simulation.add_agent(room.at(8, y), route=to_east)
 
 with simulation:
+    # [recipe-start]
     simulation.iterate(300)  # 3 s towards the east exit
     for agent in simulation.agents():
         agent.reroute(route=to_west)
+    # [recipe-end]
     print(f"t = {simulation.elapsed_time():.1f} s: east blocked, go west")
 
     while simulation.agent_count() > 0 and simulation.iteration_count() < 5000:

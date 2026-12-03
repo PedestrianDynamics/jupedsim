@@ -10,7 +10,7 @@ agents walk.
 ``set_default_speed_field`` applies to every target in a region;
 ``set_custom_speed_field`` applies to one target only.
 
-Run: python examples/routing_speed_fields.py
+Run: python speed_fields.py
 """
 
 import pathlib
@@ -25,7 +25,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_speed_fields.h5")
+        output_file=pathlib.Path("speed_fields.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 4, 20, 6), room)]))
@@ -33,12 +33,14 @@ route = simulation.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
 
 # Slow down an area in the middle of the room to 10 % of the walking speed.
 # It reaches further up than down, so the way around below is shorter.
+# [recipe-start]
 grid = simulation.default_speed_fields()[room]
 x, y = grid.cell_centers
 in_slow_area = (8 < x) & (x < 12) & (3 < y) & (y < 9)
 simulation.set_default_speed_field(
     room, np.where(in_slow_area, 0.1, 1.0) * grid.values
 )
+# [recipe-end]
 
 for y_start in (4.5, 5.0, 5.5):
     simulation.add_agent(room.at(2, y_start), route=route)

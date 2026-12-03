@@ -8,7 +8,7 @@ here it walks the corners of a square, one after another, using
 send it on. Steered agents never leave on their own; remove them with
 ``mark_agent_for_removal``.
 
-Run: python examples/routing_direct_steering.py
+Run: python direct_steering.py
 """
 
 import pathlib
@@ -24,7 +24,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_direct_steering.h5")
+        output_file=pathlib.Path("direct_steering.h5")
     ),
 )
 agent = simulation.add_agent(room.at(2, 2), steer_to=room.at(*CORNERS[0]))

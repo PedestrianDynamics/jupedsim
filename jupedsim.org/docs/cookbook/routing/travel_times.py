@@ -9,8 +9,8 @@ value. Travel times are computed at the speeds of the speed field (up to
 ``Hdf5TrajectoryWriter(write_travel_times=True)`` stores the fields
 in the trajectory file, where ``Hdf5TrajectoryLoader`` reads them back.
 
-Run: python examples/routing_travel_times.py
-(needs matplotlib; writes routing_travel_times.h5 and .png)
+Run: python travel_times.py
+(needs matplotlib; writes travel_times.h5 and .png)
 """
 
 import pathlib
@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import shapely
 
-output_file = pathlib.Path("routing_travel_times.h5")
+output_file = pathlib.Path("travel_times.h5")
 
 walkable_area = shapely.box(0, 0, 20, 10).difference(shapely.box(8, 0, 10, 7))
 geo_builder = jps.GeometryBuilder()
@@ -58,5 +58,5 @@ image = ax.imshow(
 )
 ax.plot(*walkable_area.exterior.xy, color="black")
 fig.colorbar(image, label="travel time to the exit / s")
-fig.savefig("routing_travel_times.png", dpi=100, bbox_inches="tight")
-print("Wrote routing_travel_times.png")
+fig.savefig("travel_times.png", dpi=100, bbox_inches="tight")
+print("Wrote travel_times.png")

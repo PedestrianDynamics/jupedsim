@@ -6,7 +6,7 @@ always leads to the same next target. Here agents walk from where they
 stand to waypoint A, then to waypoint B, then to the exit.
 ``reached_targets()`` reports every target an agent reaches.
 
-Run: python examples/routing_waypoints.py
+Run: python waypoints.py
 """
 
 import pathlib
@@ -20,10 +20,11 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_waypoints.h5")
+        output_file=pathlib.Path("waypoints.h5")
     ),
 )
 
+# [recipe-start]
 waypoint_a = simulation.add_target(
     jps.Waypoint([(jps.circle_to_polygon(center=(15, 5), radius=1), room)]),
     name="A",
@@ -42,6 +43,7 @@ route = simulation.add_route(
         jps.FixedTransition(waypoint_b, exit_),
     ]
 )
+# [recipe-end]
 for x, y in [(2, 2), (3, 3), (2, 4)]:
     simulation.add_agent(room.at(x, y), route=route)
 

@@ -5,7 +5,7 @@
 proportion to their weights. With weights 2 : 1, two of every three agents
 take the east exit and one takes the north exit.
 
-Run: python examples/routing_round_robin.py
+Run: python round_robin.py
 """
 
 import collections
@@ -20,9 +20,10 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("routing_round_robin.h5")
+        output_file=pathlib.Path("round_robin.h5")
     ),
 )
+# [recipe-start]
 east = simulation.add_target(
     jps.Exit([(shapely.box(9, 4, 10, 6), room)]), name="east"
 )
@@ -32,6 +33,7 @@ north = simulation.add_target(
 route = simulation.add_route(
     [jps.RoundRobinTransition(jps.AGENT_LOCATION, {east: 2, north: 1})]
 )
+# [recipe-end]
 positions = jps.distribute_by_number(
     polygon=shapely.box(0, 0, 4, 4),
     number_of_agents=12,
@@ -47,4 +49,6 @@ with simulation:
     while simulation.agent_count() > 0 and simulation.iteration_count() < 5000:
         simulation.iterate()
         exit_count.update(r.exit.name for r in simulation.removed_agents())
-print(f"Agents per exit: {dict(exit_count)}")
+print(
+    f"Agents per exit: east {exit_count['east']}, north {exit_count['north']}"
+)
