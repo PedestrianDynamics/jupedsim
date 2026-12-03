@@ -41,7 +41,7 @@ The length of that jump is what to compare with the geometry and with the distan
     * - 0.1 s
       - 12 cm
 
-For comparison: agents have a radius of 0.15 m to 0.3 m, the collision-free speed model keeps agents about 2 cm from walls (``range_geometry_repulsion=0.021``), and the anticipation velocity model 10 cm (``wall_buffer_distance=0.1``).
+For comparison: agents have a radius of 0.15 m to 0.3 m, the wall repulsion of the collision-free speed model decays within about 2 cm (``range_geometry_repulsion=0.021``), and the anticipation velocity model keeps agents 10 cm from walls (``wall_buffer_distance=0.1``).
 
 Symptoms
 ========
@@ -104,7 +104,7 @@ What changes with ``dt``:
   The flow of the anticipation velocity model does not change, except at 0.075 s, where one of five runs stopped with 30 of 40 agents through.
   This model can clog at a door with any time step, so a single stuck run does not show an effect of ``dt``.
 - **Overlaps.**
-  The collision-free speed model starts to overlap walls at 0.05 s, when a step (6 cm) is several times the 2 cm it keeps from walls.
+  The collision-free speed model starts to overlap walls at 0.05 s, when a step (6 cm) is several times the 2 cm within which its wall repulsion decays.
   The 2016 variant overlaps walls already at 0.01 s, and the overlap grows with ``dt`` to 11 cm at 0.1 s, about one step.
   How often grows as well: at 0.02 s, 0.16 % of the checked positions of the 2016 variant overlapped a wall, at 0.1 s 3.5 %; for the collision-free speed model 0.14 % at 0.05 s and 1.3 % at 0.1 s.
   The anticipation velocity model lets agents overlap each other from 0.05 s, the WarpDriver model from 0.075 s; these overlaps are rare, at most 0.14 % of the positions.
@@ -141,7 +141,7 @@ For some models, the parameters give an indication of the largest ``dt``:
   :math:`\Delta t \le \min\{T/2,\ \ell(\sqrt{2}-1)/(v_0\sqrt{2})\}`,
   with the time gap :math:`T`, the agent's diameter :math:`\ell` and its desired speed :math:`v_0` [#cfsm]_.
   With its defaults (:math:`T` = 1 s, :math:`\ell` = 0.4 m, :math:`v_0` = 1.2 m/s) this gives 0.098 s, and its agents did not overlap each other in the sweep.
-  For :class:`~jupedsim.CollisionFreeSpeedModel` it gives 0.076 s (:math:`T` = 0.956 s, :math:`\ell` = 0.31 m), as an indication only, since that model differs from the 2016 one; its agents overlapped each other once, by 6 mm, at 0.075 s.
+  For :class:`~jupedsim.CollisionFreeSpeedModel` it gives 0.076 s (:math:`T` = 0.956 s, :math:`\ell` = 0.31 m), as an indication only, since that model differs from the 2016 one; its agents did not overlap each other in the sweep either.
   The bound says nothing about walls: both models overlapped walls well below it.
 - **Social force model.**
   When two agents touch, ``body_force`` acts as a spring on the agent's ``mass``.
