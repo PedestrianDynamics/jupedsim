@@ -5,7 +5,7 @@
 agent. Here all agents walk slowly until t = 5 s; then, as if an alarm
 went off, they speed up.
 
-Run: python examples/agents_change_state.py
+Run: python change_state.py
 """
 
 import pathlib
@@ -19,7 +19,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("agents_change_state.h5")
+        output_file=pathlib.Path("change_state.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(29, 0, 30, 4), corridor)]))
@@ -33,8 +33,10 @@ for y in (1, 2, 3):
 
 with simulation:
     simulation.iterate(500)  # 5 s at the slow speed
+    # [recipe-start]
     for agent in simulation.agents():
         agent.state.desired_speed = 1.5
+    # [recipe-end]
     print(f"t = {simulation.elapsed_time():.1f} s: speed up to 1.5 m/s")
 
     while simulation.agent_count() > 0 and simulation.iteration_count() < 5000:

@@ -21,6 +21,8 @@ EXPECTED_OUTPUT = {
         "Stopped at t = 5.00 s after 500 iterations of 0.01 s; 4 agents left"
     ],
     "cookbook/basics/errors": ["0 agents in the simulation"],
+    "cookbook/agents/add_and_remove": ["13 agents still walking at the end"],
+    "cookbook/output/custom_writer": ["frame,id,x,y,z,region_id"],
     "cookbook/routing/round_robin": ["Agents per exit: east 8, north 4"],
     "cookbook/routing/least_targeted": ["Agents per exit: east 6, west 6"],
     "cookbook/routing/first_target": [

@@ -7,7 +7,7 @@
   or inside an area.
 - ``agent(name)``: one agent by the name given in ``add_agent``.
 
-Run: python examples/agents_query.py
+Run: python query.py
 """
 
 import jupedsim as jps
@@ -34,6 +34,7 @@ simulation.add_agent(room.at(2, 5.2), route=route, name="anna")
 with simulation:
     simulation.iterate(300)  # 3 s
 
+    # [recipe-start]
     ids, xyz, region_ids = simulation.agent_locations()
     print(f"{len(ids)} agents, mean x = {xyz[:, 0].mean():.2f} m")
 
@@ -47,3 +48,4 @@ with simulation:
 
     anna = simulation.agent("anna")
     print(f"anna (id {anna.id}) is at {anna.location.xy}")
+    # [recipe-end]

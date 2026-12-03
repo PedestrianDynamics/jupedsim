@@ -5,7 +5,7 @@ Every agent has its own model state. ``desired_speed`` (m/s) is the speed
 an agent walks at when nothing is in its way. Two groups start side by side
 in a corridor: the fast group arrives at the exit first.
 
-Run: python examples/agents_desired_speed.py
+Run: python desired_speed.py
 """
 
 import pathlib
@@ -19,12 +19,13 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("agents_desired_speed.h5")
+        output_file=pathlib.Path("desired_speed.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 0, 20, 4), corridor)]))
 route = simulation.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
 
+# [recipe-start]
 speed_of_agent = {}
 for y, speed in [(0.5, 0.6), (1.5, 0.6), (2.5, 1.5), (3.5, 1.5)]:
     agent = simulation.add_agent(
@@ -33,6 +34,7 @@ for y, speed in [(0.5, 0.6), (1.5, 0.6), (2.5, 1.5), (3.5, 1.5)]:
         state=jps.CollisionFreeSpeedModelState(desired_speed=speed),
     )
     speed_of_agent[agent.id] = speed
+# [recipe-end]
 
 with simulation:
     while simulation.agent_count() > 0 and simulation.iteration_count() < 5000:

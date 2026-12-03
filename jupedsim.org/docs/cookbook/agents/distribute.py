@@ -6,8 +6,8 @@ a minimum distance to each other and to the polygon's boundary. Pass a
 ``seed`` to get the same positions on every run. No simulation is run here;
 the positions are plotted.
 
-Run: python examples/agents_distribute.py
-(needs matplotlib; writes agents_distribute.png)
+Run: python distribute.py
+(needs matplotlib; writes distribute.png)
 """
 
 import jupedsim as jps
@@ -46,5 +46,5 @@ for ax, (title, points) in zip(axes.flat, positions.items()):
     ax.set_title(f"{title}\n{len(points)} agents", fontsize=9)
     ax.set_aspect("equal")
     ax.set_axis_off()
-fig.savefig("agents_distribute.png", dpi=100, bbox_inches="tight")
-print("Wrote agents_distribute.png")
+fig.savefig("distribute.png", dpi=100, bbox_inches="tight")
+print("Wrote distribute.png")

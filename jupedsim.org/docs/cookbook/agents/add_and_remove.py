@@ -5,7 +5,7 @@ A source adds a new agent every second while there is space at the
 entrance. Agents that reach the far end of the corridor are removed with
 ``mark_agent_for_removal``; ``removed_agents`` reports who left.
 
-Run: python examples/agents_add_and_remove.py
+Run: python add_and_remove.py
 """
 
 import pathlib
@@ -22,7 +22,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("agents_add_and_remove.h5")
+        output_file=pathlib.Path("add_and_remove.h5")
     ),
 )
 # A waypoint at the far end: agents stop there instead of leaving.
@@ -33,6 +33,7 @@ route = simulation.add_route([jps.FixedTransition(jps.AGENT_LOCATION, end)])
 far_end = shapely.box(18, 0, 20, 4)
 
 
+# [recipe-start]
 def add_agent_at_source(simulation):
     """Add one agent per second if nobody stands at the source."""
     source = corridor.at(*SOURCE_POSITION)
@@ -53,6 +54,7 @@ with simulation:
         add_agent_at_source(simulation)
         remove_agents_at_far_end(simulation)
         simulation.iterate()
+        # [recipe-end]
         for record in simulation.removed_agents():
             print(f"t = {record.time:4.1f} s: removed agent {record.agent_id}")
     print(f"{simulation.agent_count()} agents still walking at the end")

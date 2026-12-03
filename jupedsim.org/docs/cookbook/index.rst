@@ -16,8 +16,14 @@ The page shows the code that matters for the task and the result to expect; the 
       - A minimal simulation, the time step and output rate, log messages and errors.
     * - :doc:`Geometry <geometry>`
       - Walkable areas with obstacles, from WKT files, and with several floors.
+    * - :doc:`Agents <agents>`
+      - Start positions, desired speeds, changing parameters during the run, adding and removing agents, and finding them.
     * - :doc:`Routing <routing>`
       - Waypoints, splitting agents between exits, rerouting, direct steering, speed fields, travel times and shortest paths.
+    * - :doc:`Movement models <models>`
+      - Your own movement model in Python.
+    * - :doc:`Output <output>`
+      - Trajectories in HDF5 and in your own format.
 
 .. toctree::
     :maxdepth: 1
@@ -25,4 +31,7 @@ The page shows the code that matters for the task and the result to expect; the 
 
     Basics <basics>
     Geometry <geometry>
+    Agents <agents>
     Routing <routing>
+    Movement models <models>
+    Output <output>

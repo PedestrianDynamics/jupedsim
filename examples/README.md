@@ -10,22 +10,16 @@ Run an example from any directory. Most write their trajectories to
 instead, or nothing:
 
 ```sh
-python examples/agents_query.py
+python examples/models_social_force.py
 ```
 
-Recipes for basics, geometry and routing are in the cookbook of
+Recipes for single tasks are in the cookbook of
 the documentation (`jupedsim.org/docs/cookbook/`), next to the page that
 explains them. For longer walkthroughs with plots and analysis, see the
 notebooks in the documentation.
 
 | Example | Shows |
 |---------|-------|
-| **Agents** | |
-| `agents_distribute.py` | The `distribute_*` functions for start positions (plot, no simulation) |
-| `agents_desired_speed.py` | Agents with different desired speeds |
-| `agents_change_state.py` | Changing an agent's parameters while the simulation runs |
-| `agents_add_and_remove.py` | Adding agents during a run, `mark_agent_for_removal` |
-| `agents_query.py` | `agent_locations`, `agents_in_range`, `agents_in_polygon`, `agent(name)` |
 | **Models** | |
 | `models_collision_free_speed.py` | Collision-free speed model and its agent parameters |
 | `models_collision_free_speed_tordeux2016.py` | Collision-free speed model as published in 2016 |
@@ -34,10 +28,6 @@ notebooks in the documentation.
 | `models_social_force.py` | Social force model |
 | `models_generalized_centrifugal_force.py` | Generalized centrifugal force model |
 | `models_warp_driver.py` | WarpDriver model |
-| `models_custom_python.py` | Writing your own model in Python (`CustomOperationalModel`) |
-| **Output** | |
-| `output_hdf5_write_and_load.py` | Writing trajectories to HDF5 and reading them back |
-| `output_custom_writer.py` | Writing trajectories in your own format (CSV) |
 
 ## Adding an example
 

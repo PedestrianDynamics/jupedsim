@@ -10,7 +10,7 @@ Each row holds z and the region besides (x, y): on floors stacked above
 each other, (x, y) alone does not say where an agent is. The writer reads
 all agents at once with ``Simulation.agent_locations()``.
 
-Run: python examples/output_custom_writer.py
+Run: python custom_writer.py
 """
 
 import csv
@@ -22,6 +22,7 @@ from jupedsim.simulation import Simulation
 from shapely import Polygon
 
 
+# [recipe-start]
 class CsvTrajectoryWriter(TrajectoryWriter):
     """Write trajectory data to a CSV file."""
 
@@ -68,13 +69,16 @@ class CsvTrajectoryWriter(TrajectoryWriter):
             self._file = None
 
 
+# [recipe-end]
+
+
 def main():
     p1 = Polygon([(0, 0), (10, 0), (10, 10), (0, 10)])
     p2 = Polygon([(10, 4), (20, 4), (20, 6), (10, 6)])
     geo_builder = jps.GeometryBuilder()
     region = geo_builder.add_region(polygon=p1.union(p2), height=0.0)
 
-    output_file = pathlib.Path("output_custom_writer.csv")
+    output_file = pathlib.Path("custom_writer.csv")
 
     simulation = jps.Simulation(
         model=jps.CollisionFreeSpeedModel(),

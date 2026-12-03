@@ -12,7 +12,7 @@ another agent stands close ahead. Python models are much slower than the
 built-in ones. For a complete model see
 ``python_modules/jupedsim_examples/jupedsim_examples/models/pysocial_force.py``.
 
-Run: python examples/models_custom_python.py
+Run: python custom_python.py
 """
 
 import dataclasses
@@ -22,6 +22,7 @@ import jupedsim as jps
 import shapely
 
 
+# [recipe-start]
 @dataclasses.dataclass(frozen=True)
 class StopAndGoState:
     desired_speed: float = 1.2  # m/s
@@ -42,13 +43,16 @@ class StopAndGoModel(jps.CustomOperationalModel):
         return new_state, (dx * speed * step.dt, dy * speed * step.dt)
 
 
+# [recipe-end]
+
+
 geo_builder = jps.GeometryBuilder()
 corridor = geo_builder.add_region(polygon=shapely.box(0, 0, 20, 2), height=0.0)
 simulation = jps.Simulation(
     model=StopAndGoModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("models_custom_python.h5")
+        output_file=pathlib.Path("custom_python.h5")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 0, 20, 2), corridor)]))

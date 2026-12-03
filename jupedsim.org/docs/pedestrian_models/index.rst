@@ -10,7 +10,8 @@ Pedestrian Models
 JuPedSim allows creating pedestrian simulations with different microscopic
 models. Below is a list of all the models that are currently available. Please
 refer to the links in the respective section for a detailed discussion of the
-respective model.
+respective model. To write a model of your own in Python, see
+:doc:`/cookbook/models`.
 
 
 **************************

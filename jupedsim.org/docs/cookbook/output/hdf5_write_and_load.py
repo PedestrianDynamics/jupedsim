@@ -10,10 +10,10 @@ Extra dependencies for this example (beyond JuPedSim itself):
 
     pip install matplotlib
 
-The script writes ``output_hdf5_write_and_load.h5`` and ``.png`` to the
+The script writes ``hdf5_write_and_load.h5`` and ``.png`` to the
 current working directory.
 
-Run: python examples/output_hdf5_write_and_load.py
+Run: python hdf5_write_and_load.py
 """
 
 import pathlib
@@ -33,7 +33,7 @@ def main() -> None:
     region = geo_builder.add_region(
         polygon=corridor.union(room1.union(room2)), height=0.0
     )
-    out = pathlib.Path("output_hdf5_write_and_load.h5")
+    out = pathlib.Path("hdf5_write_and_load.h5")
     with jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=4) as writer:
         sim = jps.Simulation(
             model=jps.CollisionFreeSpeedModel(),
