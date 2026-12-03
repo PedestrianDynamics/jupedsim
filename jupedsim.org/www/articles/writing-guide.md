@@ -43,8 +43,10 @@ When the recipe promises a specific outcome, check that outcome.
 - Give the complete script with `:download:` and state the result the reader
   should see.
 - `python_modules/jupedsim/tests/test_examples.py` runs every script under
-  `cookbook/`. When the page promises a result, print it in a fixed order and
-  add the printed line to `EXPECTED_OUTPUT` in that test.
+  `cookbook/` and the model examples in `pedestrian_models/`. When the page
+  promises a result, print it in a fixed order and add the end of the printed
+  line to `EXPECTED_OUTPUT` in that test. Leave out times and other values
+  that can differ in the last digit between platforms.
 
 ## Front matter
 
