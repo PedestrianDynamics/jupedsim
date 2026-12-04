@@ -41,6 +41,8 @@ Where to go
      - Short, runnable answers to *How do I ...?*
    * - :doc:`Examples <notebooks/index>`
      - Complete scenarios with analysis: bottlenecks, corners, lane formation, model comparison.
+   * - :doc:`Understanding simulation behaviour <understanding/index>`
+     - A result looks wrong? Symptoms, their causes and what to check.
    * - :doc:`API reference <api/jupedsim/index>`
      - Every class and function.
 

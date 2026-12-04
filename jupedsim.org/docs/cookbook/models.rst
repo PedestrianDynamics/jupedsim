@@ -1,6 +1,6 @@
-===============
-Movement models
-===============
+=================
+Pedestrian models
+=================
 
 The built-in models and their parameters are described in :doc:`/pedestrian_models/index`.
 This recipe adds a model of your own.

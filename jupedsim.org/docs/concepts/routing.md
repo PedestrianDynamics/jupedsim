@@ -112,6 +112,8 @@ plot_simulation(simulation);
 A target area must lie inside the walkable area, with enough room for agents
 to step into it.
 
+Recipe: {ref}`Let agents take the nearest of several doors`.
+
 ## Routes
 
 A route is a directed network: the targets are its nodes, the **transitions**
@@ -249,6 +251,8 @@ print("Agents per exit:", {name: counts[name] for name in sorted(counts)})
 plot_paths(simulation, paths, exits);
 ```
 
+Recipe: {ref}`Split agents between exits in a fixed ratio`.
+
 ### Least-targeted transition
 
 A {class}`~jupedsim.LeastTargetedTransition` sends an agent to the target
@@ -290,12 +294,17 @@ print("Agents per exit:", {name: counts[name] for name in sorted(counts)})
 plot_paths(simulation, paths, exits);
 ```
 
+Recipe: {ref}`Send each agent to the exit fewest agents head for`.
+
 ## Rerouting during a run
 
 {meth}`Agent.reroute() <jupedsim.Agent.reroute>` changes where an agent goes
 while the simulation runs; the change takes effect in the next iteration. It
 puts the agent on another route, lets it jump to another target of its route,
 or steers it directly to a location.
+
+Recipes: {ref}`Change an agent's route during the run`,
+{ref}`Start an agent in the middle of a route`.
 
 ### Direct steering
 
@@ -331,6 +340,9 @@ paths[agent.id] += more_paths[agent.id]
 plot_paths(simulation, paths, exits);
 ```
 
+Recipe: {ref}`Steer an agent to a location without a route`. The example
+{doc}`/notebooks/direct_steering` steers a leader and its followers.
+
 ## Way finding
 
 ### Floor fields
@@ -355,8 +367,10 @@ fig.colorbar(image, label="travel time to the exit / s", shrink=0.6);
 The floor field is computed on a grid, so a narrow passage can be closed on
 the grid although it is open in the geometry; see
 {doc}`/understanding/floor_field_pitfalls`. Speed fields lower the speed in
-parts of the grid, which makes agents take another path; see the
-{doc}`routing recipes </cookbook/routing>`.
+parts of the grid, which makes agents take another path; see
+{ref}`Make agents walk around a slow area` and
+{ref}`Use a speed field for one target only`. {ref}`Plot travel times` reads
+the floor fields of a simulation.
 
 ### Shortest path
 
@@ -377,3 +391,5 @@ path = np.array(engine.get_shortest_path((2, 2, 0), (18, 8, 0)))
 ax = plot_simulation(simulation)
 ax.plot(path[:, 0], path[:, 1], color="C3");
 ```
+
+Recipe: {ref}`Find the shortest path between two points`.

@@ -67,6 +67,8 @@ walkable_area = shapely.union_all(shapely.get_parts(shapely.from_wkt(wkt)))
 walkable_area.equals(rooms)
 ```
 
+Recipe: {ref}`Load a walkable area from a WKT file`.
+
 ## Obstacles
 
 Obstacles are areas the agents walk around. An obstacle that touches the
@@ -82,7 +84,11 @@ plot_geometry(ground_floor(floor));
 ```
 
 An obstacle must not split the region into two parts: the result of
-`difference` is then no longer one polygon.
+`difference` is then no longer one polygon. A narrow passage between obstacles
+can be closed for the routing although it is open in the geometry; see
+{ref}`narrow-passages-close`.
+
+Recipe: {ref}`Build a walkable area with obstacles`.
 
 ## Requirements for regions
 
@@ -221,6 +227,8 @@ The rules for several regions:
   in height where they overlap.
 - {meth}`~jupedsim.GeometryBuilder.build` checks that all regions form one
   connected surface and that no connector passes through another region.
+
+Recipe: {ref}`Join two floors with a stair`.
 
 ## Walking on the surface
 

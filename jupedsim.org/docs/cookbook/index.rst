@@ -20,7 +20,7 @@ The page shows the code that matters for the task and the result to expect; the 
       - Start positions, desired speeds, changing parameters during the run, adding and removing agents, and finding them.
     * - :doc:`Routing <routing>`
       - Waypoints, splitting agents between exits, rerouting, direct steering, speed fields, travel times and shortest paths.
-    * - :doc:`Movement models <models>`
+    * - :doc:`Pedestrian models <models>`
       - Your own movement model in Python.
     * - :doc:`Output <output>`
       - Trajectories in HDF5 and in your own format.
@@ -33,5 +33,5 @@ The page shows the code that matters for the task and the result to expect; the 
     Geometry <geometry>
     Agents <agents>
     Routing <routing>
-    Movement models <models>
+    Pedestrian models <models>
     Output <output>

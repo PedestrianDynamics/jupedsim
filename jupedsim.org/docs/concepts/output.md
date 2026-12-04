@@ -57,12 +57,14 @@ with simulation:
 
 The writer records every n-th iteration, not every n-th second: with a time
 step `dt` of 0.01 s and `every_nth_frame=10`, the file holds 10 frames per
-second. A change of `dt` changes the frame rate, too.
+second. A change of `dt` changes the frame rate, too; see {ref}`output-rate`.
 
 The writer buffers what it records. Leaving the `with` block closes the
 simulation and its writer, which writes the rest of the trajectories and
 completes the file. Without a `with` block, call
 {meth}`~jupedsim.Simulation.close` when the simulation is done.
+
+Recipe: {ref}`Write trajectories to HDF5 and read them back`.
 
 ## Reading trajectories
 
@@ -147,5 +149,5 @@ The simulation calls
 {meth}`~jupedsim.Simulation.agent_locations` returns the ids, positions and
 regions of all agents at once. Record the height and the region besides
 `(x, y)`: on floors above each other, `(x, y)` alone does not tell where an
-agent is. The {doc}`output recipes </cookbook/output>` contain a complete CSV
-writer.
+agent is. The recipe {ref}`Write trajectories in your own format` contains a
+complete CSV writer.
