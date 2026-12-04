@@ -16,7 +16,7 @@
 - Gregor Jaeger
 - Gregor Laemmel
 - Guido Basten
-- Jette Schumann
+- Jette Degenhardt
 - Kai Kratz
 - Karthik Krish
 - Michael Behrisch
@@ -27,6 +27,7 @@
 - Qiancheng Xu
 - Ralf Leibold
 - Tao Zhong
+- Thomas Chatagnon
 - Tobias Schrödter
 - Ulrich Kemloh
 - Weichen Liao

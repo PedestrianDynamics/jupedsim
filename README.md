@@ -37,19 +37,8 @@ Please consult our [documentation](http://jupedsim.org).
 ## Contributing
 
 JuPedSim is licensed under [GNU LGPLv3](LICENSE). We are open to
-contributions. 
+contributions. Read [how to contribute](CONTRIBUTING.md).
 
-> [!NOTE]
-> For contributions beyond trivial fixes we require you to first
-> interact with us through GitHub discussions.
-
-> [!IMPORTANT]
-> We require all commits with AI-generated code to be flagged with
-> a git trailer naming the model and the provider's no-reply address, e.g.:
-> `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-
-If you have found an issue with JuPedSim and want to report it, open a new GitHub
-discussion, ideally with a reproducer that helps us diagnose the issue.
 
 ### Questions
 
