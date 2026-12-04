@@ -1,0 +1,53 @@
+# Plot style of the JuPedSim website and documentation.
+#
+# The grid is off, since most plots are maps of a geometry; turn it on
+# per axis for charts, e.g. ax.grid(axis="y").
+#
+# Colours: use the cycle slots "C0" to "C5" instead of colour names, so
+# that a plot follows the style.
+#
+# docs/conf.py points MATPLOTLIBRC here, so every notebook executed in the
+# docs build uses it. Figure scripts load it with
+#     plt.style.use("<path>/jupedsim.org/theme/jupedsim.mplstyle")
+
+font.family: DejaVu Sans
+font.size: 10
+
+figure.facecolor: white
+figure.dpi: 100
+savefig.dpi: 150
+savefig.bbox: tight
+
+axes.facecolor: white
+axes.edgecolor: bfbfbf
+axes.linewidth: 0.8
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+axes.axisbelow: True
+axes.titlelocation: left
+axes.titlesize: 10
+axes.titlecolor: 2b2b2b
+axes.labelsize: 9
+axes.labelcolor: dimgrey
+axes.prop_cycle: cycler("color", ["3f6fb5", "d7301f", "2a9d8f", "f08c4a", "7aa6d6", "8c96a3"])
+
+grid.color: ebebeb
+grid.linewidth: 0.8
+
+xtick.labelsize: 9
+ytick.labelsize: 9
+xtick.labelcolor: dimgrey
+ytick.labelcolor: dimgrey
+xtick.color: bfbfbf
+ytick.color: bfbfbf
+
+legend.frameon: True
+legend.facecolor: white
+legend.framealpha: 0.8
+legend.edgecolor: lightgrey
+legend.fontsize: 9
+legend.labelcolor: dimgrey
+
+lines.linewidth: 1.6
+image.cmap: cividis

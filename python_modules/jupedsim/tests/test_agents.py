@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
+import math
+
 import jupedsim as jps
 import pytest
 
@@ -180,6 +182,33 @@ def test_a_steered_agent_reports_its_arrival_once():
     assert arrival.agent_id == agent.id
     assert isinstance(arrival.target, jps.Location)
     assert arrival.target.xy == spot.xy
+
+
+def test_a_steered_agent_jumping_past_its_target_arrives():
+    surface = jps.GeometryBuilder()
+    room = surface.add_region(
+        boundary=[(0, 0), (10, 0), (10, 10), (0, 10)], height=0.0
+    )
+    sim = jps.Simulation(
+        model=jps.CollisionFreeSpeedModelTordeux2016(),
+        geometry=surface.build(),
+        dt=0.1,
+    )
+    target = room.at(6.2, 5)
+    agent = sim.add_agent(
+        room.at(2, 5),
+        steer_to=target,
+        state=jps.CollisionFreeSpeedModelTordeux2016State(desired_speed=4.0),
+    )
+    arrivals = []
+    for _ in range(30):
+        sim.iterate()
+        arrivals += sim.reached_targets()
+        # The agent never stands close to its target.
+        assert math.dist(agent.location.xy, target.xy) > 0.1
+    (arrival,) = arrivals
+    assert arrival.location.xy == pytest.approx((6.4, 5))
+    assert arrival.time == pytest.approx(1.1)
 
 
 @pytest.mark.parametrize(

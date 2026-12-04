@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 
+#include "agent_generations.hpp"
 #include "generic_agent.hpp"
 #include "geometry/location.hpp"
 #include "records.hpp"
@@ -30,28 +31,23 @@ public:
     template <typename Agents>
     void record_reached(
         Agents&& agents,
+        const AgentGenerations& generations,
         const StageManager& stage_manager,
         double time,
         std::vector<TargetReachedRecord>& reached,
         std::vector<RemovalRecord>& leaving) const
     {
         for(auto& agent : agents) {
-            if(agent.target_reached) {
-                continue;
-            }
-            if(agent.route_id == Route::ID::invalid) {
-                const auto& target = std::get<Location>(agent.current_target);
-                if(has_reached(agent.location, target)) {
-                    agent.target_reached = true;
-                    reached.push_back({agent.id, target, time, agent.location});
-                }
-                continue;
-            }
-            const auto* stage = stage_manager.stage(agent.stage_id);
-            if(!stage->is_reached_by(agent)) {
+            if(agent.target_reached || !has_reached_target(agent, generations, stage_manager)) {
                 continue;
             }
             agent.target_reached = true;
+            if(agent.route_id == Route::ID::invalid) {
+                const auto& target = std::get<Location>(agent.current_target);
+                reached.push_back({agent.id, target, time, agent.location});
+                continue;
+            }
+            const auto* stage = stage_manager.stage(agent.stage_id);
             reached.push_back({agent.id, stage->id(), time, agent.location});
             if(dynamic_cast<const Exit*>(stage) != nullptr) {
                 agent.leaving = true;
@@ -80,5 +76,21 @@ public:
             agent.current_target = next->destination();
             agent.target_reached = false;
         }
+    }
+
+private:
+    static bool has_reached_target(
+        const GenericAgent& agent,
+        const AgentGenerations& generations,
+        const StageManager& stage_manager)
+    {
+        if(agent.route_id != Route::ID::invalid) {
+            return stage_manager.stage(agent.stage_id)->is_reached_by(agent);
+        }
+        const auto from = generations.previous_location(agent.id);
+        return came_close_to_target(
+            from.value_or(agent.location),
+            agent.location,
+            std::get<Location>(agent.current_target));
     }
 };

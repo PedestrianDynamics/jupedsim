@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "agent_generations.hpp"
 #include "agent_rng.hpp"
 #include "generic_agent.hpp"
 #include "geometry/geometry.hpp"
@@ -29,7 +30,7 @@ namespace
 /// round. Without `seed`, their states keep the empty stream a delegating model that forgot to
 /// seed them would hand over.
 template <typename Model>
-AgentContainer<GenericAgent>
+AgentGenerations
 head_on_pairs(const Geometry& geometry, Model model, bool reverse, bool seed = true)
 {
     constexpr std::size_t count = 6;
@@ -44,11 +45,11 @@ head_on_pairs(const Geometry& geometry, Model model, bool reverse, bool seed = t
         }
         states.push_back(seeded);
     }
-    AgentContainer<GenericAgent> agents{};
+    AgentGenerations agents{};
     for(std::size_t offset = 0; offset < count; ++offset) {
         const std::size_t index = reverse ? count - 1 - offset : offset;
         const double row = static_cast<double>(index / 2);
-        auto& agent = agents.emplace_back(
+        auto& agent = agents.current().emplace_back(
             GenericAgent::ID::invalid,
             jps::UniqueID<Route>::invalid,
             jps::UniqueID<BaseStage>::invalid,
@@ -65,22 +66,22 @@ void expect_results_independent_of_step_order(const Model& model_a, const Model&
     auto room = test_geometries::rectangle({0, 0}, {20, 20});
     auto in_order = head_on_pairs(*room.geometry, model_a, false);
     auto reversed = head_on_pairs(*room.geometry, model_b, true);
-    const auto initial = in_order;
+    const auto initial = in_order.current();
 
     NeighborhoodSearch<GenericAgent> in_order_search{2.2};
     NeighborhoodSearch<GenericAgent> reversed_search{2.2};
     OperationalDecisionSystem in_order_system{std::make_unique<Model>(model_a)};
     OperationalDecisionSystem reversed_system{std::make_unique<Model>(model_b)};
     for(int step = 0; step < 10; ++step) {
-        in_order_search.update(in_order);
-        reversed_search.update(reversed);
+        in_order_search.update(in_order.current());
+        reversed_search.update(reversed.current());
         in_order_system.run(0.05, 0.0, in_order_search, *room.geometry, in_order);
         reversed_system.run(0.05, 0.0, reversed_search, *room.geometry, reversed);
     }
 
-    for(std::size_t index = 0; index < in_order.size(); ++index) {
-        const auto& first = in_order[index];
-        const auto& second = reversed[in_order.size() - 1 - index];
+    for(std::size_t index = 0; index < initial.size(); ++index) {
+        const auto& first = in_order.current()[index];
+        const auto& second = reversed.current()[initial.size() - 1 - index];
         // Rounding may differ, as neighbors are summed in a different order. A draw that went
         // to another agent shows up far above that.
         EXPECT_NEAR(first.location.xy().x(), second.location.xy().x(), 1e-9);
@@ -98,7 +99,7 @@ void expect_unseeded_states_to_be_refused(const Model& model)
     auto room = test_geometries::rectangle({0, 0}, {20, 20});
     auto agents = head_on_pairs(*room.geometry, model, false, false);
     NeighborhoodSearch<GenericAgent> search{2.2};
-    search.update(agents);
+    search.update(agents.current());
     OperationalDecisionSystem system{std::make_unique<Model>(model)};
     EXPECT_THROW(system.run(0.05, 0.0, search, *room.geometry, agents), SimulationError);
 }

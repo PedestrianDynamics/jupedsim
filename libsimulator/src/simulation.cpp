@@ -57,29 +57,6 @@ std::vector<AreaPiece> pieces_of(const Geometry& geometry, const std::vector<Sta
     }
     return pieces;
 }
-
-/// The agent with @p id in @p agents, or their end. Agents are sorted by id: ids only grow,
-/// agents are appended, and removal keeps their order.
-template <typename Agents>
-auto find_agent(Agents& agents, GenericAgent::ID id)
-{
-    const auto iter = std::lower_bound(
-        std::begin(agents),
-        std::end(agents),
-        id,
-        [](const GenericAgent& agent, GenericAgent::ID wanted) { return agent.id < wanted; });
-    return iter != std::end(agents) && iter->id == id ? iter : std::end(agents);
-}
-
-/// Whether @p agents are sorted by id, as find_agent() requires.
-template <typename Agents>
-bool sorted_by_id(const Agents& agents)
-{
-    return std::is_sorted(
-        std::begin(agents), std::end(agents), [](const GenericAgent& a, const GenericAgent& b) {
-            return a.id < b.id;
-        });
-}
 } // namespace
 
 void Simulation::check_open(const char* operation) const
@@ -156,24 +133,24 @@ void Simulation::iterate()
         if(!_removals.empty()) {
             // Nothing may throw between taking the removals above and removing the agents, or
             // the agents stay while their records are gone.
-            _agent_removal_system.run(_agents, _stage_manager, _agent_ids_by_name);
-            assert(sorted_by_id(_agents));
+            _agent_removal_system.run(_agents.current(), _stage_manager, _agent_ids_by_name);
+            assert(_agents.sorted_by_id());
         }
     }
 
     {
         JPS_SCOPED_TIMER_AND_TRACE(_timer, "Neighborhood Search", Detailed);
-        _neighborhood_search.update(_agents);
+        _neighborhood_search.update(_agents.current());
     }
 
     {
         JPS_SCOPED_TIMER_AND_TRACE(_timer, "Strategical Decision System", General);
-        _stategical_decision_system.run(_routes, _agents, _stage_manager);
+        _stategical_decision_system.run(_routes, _agents.current(), _stage_manager);
     }
 
     {
         JPS_SCOPED_TIMER_AND_TRACE(_timer, "Tactical Decision System", General);
-        _tactical_decision_system.run(*_routing_engine, _agents);
+        _tactical_decision_system.run(*_routing_engine, _agents.current());
     }
 
     {
@@ -183,15 +160,20 @@ void Simulation::iterate()
         // Agents moved during the operational step; rebuild the grid so cell membership
         // reflects the new positions for queries before the next iteration (agents_in_range,
         // add_agent validation).
-        _neighborhood_search.update(_agents);
-        assert(sorted_by_id(_agents));
+        _neighborhood_search.update(_agents.current());
+        assert(_agents.sorted_by_id());
     }
     _clock.advance();
 
     {
         JPS_SCOPED_TIMER_AND_TRACE(_timer, "Strategical Decision System", General);
         _stategical_decision_system.record_reached(
-            _agents, _stage_manager, _clock.elapsed_time(), _reached_targets, _marked_for_removal);
+            _agents.current(),
+            _agents,
+            _stage_manager,
+            _clock.elapsed_time(),
+            _reached_targets,
+            _marked_for_removal);
     }
 }
 
@@ -338,14 +320,20 @@ GenericAgent::ID Simulation::emplace_agent(GenericAgent&& agent)
     if(!agent.name.empty()) {
         _agent_ids_by_name.emplace(agent.name, agent.id);
     }
-    _agents.emplace_back(std::move(agent));
-    assert(sorted_by_id(_agents));
-    _neighborhood_search.add_agent(_agents.back());
-    const IteratorPair added(std::prev(std::end(_agents)), std::end(_agents));
+    auto& agents = _agents.current();
+    agents.emplace_back(std::move(agent));
+    assert(_agents.sorted_by_id());
+    _neighborhood_search.add_agent(agents.back());
+    const IteratorPair added(std::prev(std::end(agents)), std::end(agents));
     _stategical_decision_system.record_reached(
-        added, _stage_manager, _clock.elapsed_time(), _reached_targets, _marked_for_removal);
+        added,
+        _agents,
+        _stage_manager,
+        _clock.elapsed_time(),
+        _reached_targets,
+        _marked_for_removal);
     _tactical_decision_system.run(*_routing_engine, added);
-    return _agents.back().id;
+    return agents.back().id;
 }
 
 Location Simulation::get_location(double x, double y, std::size_t region_id) const
@@ -478,8 +466,8 @@ void Simulation::mark_agent_for_removal(GenericAgent::ID id)
 {
     const auto guard = enter("mark_agent_for_removal");
     JPS_TRACE_FUNC;
-    const auto agent = find_agent(_agents, id);
-    if(agent == std::end(_agents)) {
+    auto* agent = _agents.find(id);
+    if(agent == nullptr) {
         throw NotFoundError("Unknown agent id {}", id);
     }
     if(!agent->leaving) {
@@ -497,29 +485,29 @@ const std::vector<TargetReachedRecord>& Simulation::reached_targets() const
 bool Simulation::has_agent(GenericAgent::ID id) const
 {
     check_open("has_agent");
-    return find_agent(_agents, id) != _agents.end();
+    return _agents.find(id) != nullptr;
 }
 
 const GenericAgent& Simulation::agent(GenericAgent::ID id) const
 {
     check_open("agent");
     JPS_TRACE_FUNC;
-    const auto iter = find_agent(_agents, id);
-    if(iter == _agents.end()) {
+    auto* agent = _agents.find(id);
+    if(agent == nullptr) {
         throw NotFoundError("Trying to access unknown Agent {}", id);
     }
-    return *iter;
+    return *agent;
 }
 
 GenericAgent& Simulation::agent(GenericAgent::ID id)
 {
     check_open("agent");
     JPS_TRACE_FUNC;
-    const auto iter = find_agent(_agents, id);
-    if(iter == _agents.end()) {
+    auto* agent = _agents.find(id);
+    if(agent == nullptr) {
         throw NotFoundError("Trying to access unknown Agent {}", id);
     }
-    return *iter;
+    return *agent;
 }
 
 const std::vector<RemovalRecord>& Simulation::removed_agents() const
@@ -549,13 +537,13 @@ uint64_t Simulation::iteration() const
 size_t Simulation::agent_count() const
 {
     check_open("agent_count");
-    return _agents.size();
+    return _agents.current().size();
 }
 
 AgentContainer<GenericAgent>& Simulation::agents()
 {
     check_open("agents");
-    return _agents;
+    return _agents.current();
 };
 
 std::vector<GenericAgent::ID> Simulation::agents_in_range(const Location& from, double distance)
