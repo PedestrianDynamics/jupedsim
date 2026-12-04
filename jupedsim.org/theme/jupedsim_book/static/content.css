@@ -1,5 +1,100 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
-/* Adapter: stock Sphinx markup -> jupedsim-style tokens (filled in later tasks). */
+/* content.css — the article: report header and footer, body typography and
+   every piece of Sphinx/docutils/myst-nb markup inside .report-body (code,
+   admonitions, tables, API signatures, notebook cells, math, footnotes,
+   figures, lists, the search and index pages), with their print rules. */
+
+.report { max-width: var(--measure); margin: 0 auto; padding: 4.5rem 1.5rem 6rem; }
+
+/* Header --------------------------------------------------------------- */
+.report-header { padding-bottom: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
+.report-kicker {
+  margin: 0 0 1.1rem;
+  font: 600 0.72rem/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.report-title {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.report-title code { font-size: 0.8em; }
+.report-subtitle { margin: 1rem 0 0; font-size: 1.2rem; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+.report-meta { margin: 1.4rem 0 0; font-size: 0.875rem; color: var(--ink-soft); }
+.meta-item + .meta-item::before { content: "\00b7"; margin: 0 0.6em; color: var(--ink-faint); }
+
+/* Body typography ------------------------------------------------------ */
+.report-body > :first-child { margin-top: 0; }
+.report-body p { margin: 0 0 1.1em; text-wrap: pretty; }
+.report-body h1, .report-body h2, .report-body h3, .report-body h4, .report-body h5, .report-body h6 {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.report-body h1 { font-size: 1.9rem; margin: 3rem 0 1rem; }
+.report-body h2 { font-size: 1.5rem; margin: 2.8rem 0 0.9rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
+.report-body h3 { font-size: 1.2rem; margin: 2.1rem 0 0.6rem; }
+.report-body h4 { font-size: 1rem; margin: 1.8rem 0 0.5rem; }
+.report-body h5, .report-body h6 { font-size: 0.9rem; margin: 1.5rem 0 0.4rem; color: var(--ink-soft); }
+.report-body h2 + h3, .report-body h3 + h4 { margin-top: 1.2rem; }
+
+.report-body a { color: var(--accent-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; text-decoration-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); }
+.report-body a:hover { text-decoration-color: currentColor; }
+.report-body strong { font-weight: 600; }
+.report-body s, .report-body del { color: var(--ink-faint); }
+.report-body hr { border: 0; border-top: 1px solid var(--rule); margin: 2.6rem 0; }
+.report-body img { max-width: 100%; height: auto; border-radius: 6px; }
+
+.report-body ul, .report-body ol { margin: 0 0 1.1em; padding-left: 1.5em; }
+.report-body li { margin: 0.3em 0; }
+.report-body li > ul, .report-body li > ol { margin: 0.3em 0 0.4em; }
+.report-body li > p { margin-bottom: 0.5em; }
+
+.report-body dl { margin: 0 0 1.2em; }
+.report-body dt { font-weight: 600; margin-top: 0.8em; }
+.report-body dd { margin: 0.2em 0 0.6em 1.5em; }
+
+/* Code ---------------------------------------------------------------- */
+.report-body code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--panel);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+/* Tables -------------------------------------------------------------- */
+.report-body table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.45; }
+.report-body th { text-align: left; font-weight: 600; padding: 0.55em 0.8em; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.report-body td { padding: 0.55em 0.8em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.report-body th:first-child, .report-body td:first-child { padding-left: 0; }
+.report-body th:last-child, .report-body td:last-child { padding-right: 0; }
+.report-body td code { font-size: 0.88em; }
+
+/* Quotes --------------------------------------------------------------- */
+.report-body blockquote { margin: 1.6rem 0; padding: 0.1rem 0 0.1rem 1.2rem; border-left: 3px solid var(--quote-rule); color: var(--ink-soft); }
+.report-body blockquote > :last-child { margin-bottom: 0; }
+
+/* Details, footer ------------------------------------------------------ */
+.report-body details { margin: 1.2rem 0; padding: 0.6rem 1rem; border: 1px solid var(--rule); border-radius: 8px; }
+.report-body summary { cursor: pointer; font-weight: 600; }
+.report-body details[open] > summary { margin-bottom: 0.6rem; }
+
+.report-footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--ink-faint); }
+.report-footer code { font-family: var(--mono); font-size: 0.95em; }
+
+@media (max-width: 640px) {
+  .report { padding: 2.5rem 1.1rem 4rem; }
+  .report-title { font-size: 2rem; }
+  .report-subtitle { font-size: 1.05rem; }
+}
 
 /* base ----------------------------------------------------------------- */
 /* The report header repeats the page title; hide the document's own h1
@@ -25,7 +120,7 @@
 /* code ----------------------------------------------------------------- */
 /* Sphinx: div.highlight-<lang>[data-lang] > div.highlight > pre (+ button.copybtn).
    Node classes may precede highlight-* (doctest, :class:); myst-nb outputs are 3c's.
-   Mirrors jupedsim-style' pre.highlight panel; the label sits on the outer div. */
+   Panel = div.highlight; the language label sits on the outer div. */
 .report-body div:is([class^="highlight-"], [class*=" highlight-"]):not(.output) { position: relative; margin: 1.5rem 0; }
 .report-body div.code-block-caption + div { margin-top: 0; }
 .report-body div:is([class^="highlight-"], [class*=" highlight-"]):not(.output) > div.highlight {
@@ -71,13 +166,17 @@
 }
 .report-body .highlight button.copybtn:hover { background-color: var(--panel); color: var(--ink); }
 .report-body .highlight button.copybtn:active { background-color: var(--rule); }
-.report-body button.copybtn.success { border-color: #2a8a5c; color: #2a8a5c; }
+.report-body button.copybtn.success { border-color: var(--tip); color: var(--tip); }
 .report-body button.copybtn:focus-visible { opacity: 1; }
+/* Emphasised lines (:emphasize-lines:): a faint wash in both palettes, so
+   the tokens on it keep their contrast (pygments-dark.css leaves .hll out). */
+.report-body .highlight .hll { background-color: light-dark(#ffffcc, rgba(255, 255, 0, 0.12)); }
 
 /* admonitions ---------------------------------------------------------- */
-/* div.admonition.<kind> > p.admonition-title = jupedsim-style .callout/.callout-title. */
+/* div.admonition.<kind> > p.admonition-title: panel with a coloured left rule. */
 .report-body div.admonition,
-.report-body div.deprecated, div.versionremoved,
+.report-body div.deprecated,
+.report-body div.versionremoved,
 .report-body div.versionadded,
 .report-body div.versionchanged {
   --callout: var(--accent-ink);
@@ -107,26 +206,18 @@
   color: var(--callout);
   margin-right: 0.4em;
 }
-.report-body :is(div.admonition.note, div.admonition.seealso, div.admonition.hint, div.versionadded, div.versionchanged) { --callout: #3566c9; }
-.report-body div.admonition.tip { --callout: #2a8a5c; }
-.report-body div.admonition.important { --callout: #7a4fd6; }
-.report-body :is(div.admonition.warning, div.admonition.attention, div.deprecated, div.versionremoved) { --callout: #c07a0a; }
-.report-body :is(div.admonition.caution, div.admonition.danger, div.admonition.error) { --callout: #c83b3b; }
-@media screen {
-  [data-theme="dark"] .report-body :is(div.admonition.note, div.admonition.seealso, div.admonition.hint, div.versionadded, div.versionchanged) { --callout: #6b93ff; }
-  [data-theme="dark"] .report-body div.admonition.tip { --callout: #4cbf86; }
-  [data-theme="dark"] .report-body div.admonition.important { --callout: #a98bf0; }
-  [data-theme="dark"] .report-body :is(div.admonition.warning, div.admonition.attention, div.deprecated, div.versionremoved) { --callout: #e0a030; }
-  [data-theme="dark"] .report-body :is(div.admonition.caution, div.admonition.danger, div.admonition.error) { --callout: #ef6a6a; }
-  [data-theme="dark"] .report-body button.copybtn.success { border-color: #4cbf86; color: #4cbf86; }
-}
+.report-body :is(div.admonition.note, div.admonition.seealso, div.admonition.hint, div.versionadded, div.versionchanged) { --callout: var(--note); }
+.report-body div.admonition.tip { --callout: var(--tip); }
+.report-body div.admonition.important { --callout: var(--important); }
+.report-body :is(div.admonition.warning, div.admonition.attention, div.deprecated, div.versionremoved) { --callout: var(--warning); }
+.report-body :is(div.admonition.caution, div.admonition.danger, div.admonition.error) { --callout: var(--caution); }
 @media print {
   .report-body :is(div.admonition, div.deprecated, div.versionremoved, div.versionadded, div.versionchanged) { background: #fff; break-inside: avoid; }
   .report-body :is(p.admonition-title, .versionmodified) { color: #000; }
 }
 
 /* tables --------------------------------------------------------------- */
-/* table.docutils (+ .longtable/.autosummary) = jupedsim-style table rules. basic.css
+/* table.docutils (+ .longtable/.autosummary). basic.css
    sets `table.docutils td/th` (0,1,2) with #aaa rules and 1px padding, and centres
    .align-default; out-specify it. Stock markup has no .table-wrap, so the table
    itself is the scroll box (display:block): wide tables scroll inside the column,
@@ -273,11 +364,10 @@
 .report-body div.math:hover a.headerlink { opacity: 1; }
 .report-body div.math > a.headerlink { position: absolute; right: 0; top: 0; }
 .report-body span.eqno { float: right; color: var(--ink-faint); }
-/* book.css sets plain "display: block", which disables MathML layout. */
-.report-body math[display="block"] { display: block math; }
+.report-body math[display="block"] { display: block math; margin: 0; }
 
 /* footnotes ------------------------------------------------------------ */
-/* Mirrors jupedsim-style .footnotes; stock docutils uses aside.footnote-list. */
+/* docutils footnotes: a.footnote-reference in the text, aside.footnote-list at the end. */
 .report-body a.footnote-reference { font-size: 0.75em; line-height: 0; vertical-align: super; text-decoration: none; }
 .report-body a.footnote-reference .fn-bracket { display: none; }
 .report-body aside.footnote-list {
@@ -295,7 +385,8 @@
 .report-body aside.footnote:target { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 4px; }
 
 /* figures -------------------------------------------------------------- */
-.report-body figure { margin-block: 1.6rem; padding: 0; }
+/* basic.css pads <figure>; the figure spans the text column. */
+.report-body figure { margin: 1.6rem 0; padding: 0; }
 .report-body figure img { display: block; margin: 0 auto; }
 .report-body figcaption {
   margin-top: 0.5rem;
@@ -308,7 +399,7 @@
 .report-body :is(figcaption, table.docutils > caption) span.caption-number { font-style: normal; font-weight: 600; color: var(--ink); }
 
 /* lists ---------------------------------------------------------------- */
-/* Definition lists follow jupedsim-style dl rules; basic.css adds nothing but
+/* Definition lists: bold terms; basic.css adds nothing but
    dl.simple spacing. classifier = type after the term (numpydoc/rst). */
 .report-body dl:not(.py, .field-list) > dt { font-weight: 600; margin-top: 0.8em; }
 .report-body dl:not(.py, .field-list) > dd { margin: 0.2em 0 0.6em 1.5em; }
@@ -375,80 +466,32 @@
 .report-body table.indextable tr.cap td { padding-top: 1rem; border-bottom: 1px solid var(--rule); }
 .report-body table.indextable tr.cap strong { font: 600 0.8rem/1 var(--mono); letter-spacing: 0.1em; }
 
+/* Print ----------------------------------------------------------------- */
 @media print {
+  .report { max-width: none; padding: 0; }
+  .report-header { break-after: avoid; page-break-after: avoid; padding-bottom: 1.2rem; margin-bottom: 1.6rem; }
+  .report-title { font-size: 22pt; }
+  .report-subtitle { font-size: 12pt; }
+  .report-kicker { color: #000; }
+
+  .report-body h1, .report-body h2, .report-body h3, .report-body h4 { break-after: avoid; page-break-after: avoid; }
+  .report-body h2 { margin-top: 2rem; padding-top: 1rem; }
+  .report-body p, .report-body li { orphans: 3; widows: 3; }
+
+  .report-body a { color: inherit; text-decoration: none; }
+  .report-body p a[href^="http"]::after, .report-body li a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font: 0.8em var(--mono);
+    color: #555;
+    word-break: break-all;
+  }
+
+  .report-body table { font-size: 9pt; }
+  .report-body thead { display: table-header-group; }
+  .report-body tr, .report-body blockquote, .report-body img, .report-body dl { break-inside: avoid; page-break-inside: avoid; }
+  .report-body details { border: 0; padding: 0; }
+  .report-footer { margin-top: 2.5rem; }
   .report-body pre,
   .report-body div:is([class^="highlight-"], [class*=" highlight-"]):not(.output) > div.highlight > pre { white-space: pre-wrap; overflow: visible; }
   .report-body :is(table.docutils, dl.py > dt.sig, div.math, div.cell_output pre) { overflow: visible; }
-}
-
-/* logo ----------------------------------------------------------------- */
-/* topbar.html: a.book-brand > img.book-logo-light + img.book-logo-dark
-   (sized in site.css). The head snippet sets data-theme before paint (auto
-   resolved from prefers-color-scheme); the media query covers visitors
-   without JavaScript. Dark rules are screen-only, so print always gets the
-   light logo. */
-.book-brand .book-logo { display: block; }
-.book-brand .book-logo-dark { display: none; }
-@media screen {
-  :root[data-theme="dark"] .book-brand .book-logo-light { display: none; }
-  :root[data-theme="dark"] .book-brand .book-logo-dark { display: block; }
-}
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .book-brand .book-logo-light { display: none; }
-  :root:not([data-theme]) .book-brand .book-logo-dark { display: block; }
-}
-
-/* sidebar -------------------------------------------------------------- */
-/* sidebar.html puts the stock toctree (ul > li.toctree-l1 > a + ul) in
-   nav.book-tree (docs pages only). Expansion is CSS-only: only the current
-   l1 branch shows its children. */
-.book-tree li.toctree-l1 > ul { display: none; }
-.book-tree li.toctree-l1.current > ul { display: block; }
-.book-tree li.toctree-l1 { margin: 0.1rem 0; }
-/* Sphinx marks the current page with a.current (no aria-current). */
-.book-tree a.current { color: var(--accent-ink); font-weight: 600; background: var(--panel); }
-/* Version select above the tree: same box as #book-search-input;
-   switcher.js unhides it. */
-.book-version-switcher {
-  display: block;
-  width: 100%;
-  margin: 0 0 1rem;
-  padding: 0.35rem 0.65rem;
-  font: inherit;
-  font-size: 0.85rem;
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-}
-.book-version-switcher[hidden] { display: none; }
-.book-version-switcher:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-
-/* Pagefind results (search.js): title line, then a muted excerpt. */
-.book-search-results .book-search-title { display: block; }
-.book-search-results .book-search-excerpt { display: block; margin-top: 0.15rem; font-size: 0.8rem; color: var(--ink-faint); }
-.book-search-results mark { background: none; color: var(--ink); font-weight: 600; }
-
-/* Pages without a TOC (toc: false, search, genindex) drop the TOC column. */
-@media (min-width: 72rem) {
-  .book:not(:has(> .book-toc)) { grid-template-columns: var(--book-menu-w) minmax(0, 1fr); }
-}
-
-/* wide-screens ----------------------------------------------------------
-   From 72rem up (sidebar + report + TOC inline) the report column may grow
-   20% (--measure 44rem -> 53rem; ~92 instead of ~75 characters per line).
-   It only raises a max-width cap, so it takes effect once the viewport
-   exceeds ~75rem; phones, tablets and the drawer layouts are unchanged. */
-@media screen and (min-width: 72rem) { :root { --measure: 53rem; } }
-
-/* Centred book: from 72rem up the three columns keep their widths and the
-   group is centred, so spare width ends up outside the sidebars instead of
-   between them and the text. Pages without a TOC keep the (empty) TOC track,
-   so the text column sits in the same place on every page. */
-@media screen and (min-width: 72rem) {
-  .book,
-  .book:not(:has(> .book-toc)) {
-    grid-template-columns: var(--book-menu-w) minmax(0, var(--measure)) var(--book-toc-w);
-    justify-content: center;
-  }
 }

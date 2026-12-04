@@ -19,6 +19,19 @@ the installed `jupedsim` package, so a model here is importable as
   model). A model that proves itself here may later be reimplemented in
   C++, but there is no promise of that.
 
+## Models
+
+| Module | Model | Paper |
+|--------|-------|-------|
+| `rvo` | `ReciprocalVelocityObstacleModel`: Reciprocal Velocity Obstacles | van den Berg, Lin, Manocha, ICRA 2008 |
+| `orca` | `ORCAModel`: Optimal Reciprocal Collision Avoidance | van den Berg, Guy, Lin, Manocha, ISRR 2009 (2011) |
+| `pledestrians` | `PLEdestriansModel`: least-effort velocity choice (needs scipy) | Guy et al., SCA 2010 |
+| `sph_crowds` | `SPHCrowdModel`: SPH for extreme densities, with social force or RVO navigation | van Toll, Chatagnon et al., Computers & Graphics 2021 |
+| `universal_power_law` | `UniversalPowerLawModel`: anticipatory time-to-collision force | Karamouzas, Skinner, Guy, PRL 2014 |
+
+Each model's class docstring gives the equations, the parameters and the
+known limitations. `examples/example_community_models.py` runs any of them.
+
 ## Template
 
 Use the Python social force model as a starting point:
@@ -48,5 +61,4 @@ the installed package. It shows how to:
 4. Add a test and a short usage example for the model.
 5. State known limitations and deviations from the original publication.
 
-Further collections of Python models:
-[A_bunch_of_models](https://github.com/ThoChat/A_bunch_of_models).
+Further tests of the model implementations and comparisons with results of the source papers are available at [A_bunch_of_models](https://github.com/ThoChat/A_bunch_of_models).

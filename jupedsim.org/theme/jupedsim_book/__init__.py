@@ -1,37 +1,21 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Sphinx theme/extension ``jupedsim_book``: page-context keys for the templates."""
 
-import ast
 import datetime
 import functools
-import json
 import math
 import os
 import re
 import xml.etree.ElementTree as ET
 
 from docutils import nodes
+from pygments.formatters import HtmlFormatter
 from sphinx.util import logging
 
 logger = logging.getLogger(__name__)
 
 _SKIP_TOC_PAGES = {"search", "genindex", "py-modindex"}
 _HIDDEN_NODES = (nodes.raw, nodes.comment, nodes.system_message)
-
-
-def _parse(value):
-    """Parse a string option (JSON or Python literal); return other values as is."""
-    if not isinstance(value, str):
-        return value
-    value = value.strip()
-    if not value:
-        return None
-    for parser in (json.loads, ast.literal_eval):
-        try:
-            return parser(value)
-        except Exception:
-            pass
-    return value
 
 
 _NAV_KEYS = ("title", "url", "section", "prefix", "external")
@@ -45,6 +29,17 @@ def _warn_nav_item(entry, option="nav_items"):
     )
 
 
+@functools.cache
+def _warn_option(option, value, shape):
+    """Warn once per build about a theme option of the wrong type."""
+    logger.warning(
+        "jupedsim_book: %s must be a %s (set it in conf.py); got %s; ignored",
+        option,
+        shape,
+        value,
+    )
+
+
 def _as_bool(value):
     if isinstance(value, str):
         return value.strip().lower() in ("1", "true", "yes", "on")
@@ -54,27 +49,25 @@ def _as_bool(value):
 def _nav_items(value, option="nav_items"):
     """Normalise ``nav_items`` or ``footer_links`` to a list of dicts.
 
-    Accepts a list of dicts (or ``(title, url)`` pairs), a single dict, or
-    their JSON/Python-literal string form. Keeps ``title``, ``url``,
-    ``section``, ``prefix`` (strings) and ``external`` (bool); other keys
-    are dropped. Entries without ``title``/``url`` are skipped with a warning.
+    Accepts a list of dicts or a single dict, as set in ``conf.py``; empty
+    (``None``, ``""``: the ``theme.conf`` default) is ``[]``. Anything else,
+    e.g. a string from ``-D``, is ignored with a warning. Keeps ``title``,
+    ``url``, ``section``, ``prefix`` (strings) and ``external`` (bool); other
+    keys are dropped. Entries without ``title``/``url`` are skipped with a
+    warning.
     """
-    value = _parse(value)
-    if not value:
+    if value is None or value == "":
         return []
     if isinstance(value, dict):
         value = [value]
     if not isinstance(value, (list, tuple)):
-        _warn_nav_item(repr(value), option)
+        _warn_option(option, repr(value), "list of {title, url, ...} dicts")
         return []
     items = []
     for entry in value:
+        item = {}
         if isinstance(entry, dict):
             item = {k: entry[k] for k in _NAV_KEYS if entry.get(k) is not None}
-        elif isinstance(entry, (list, tuple)) and len(entry) == 2:
-            item = {"title": entry[0], "url": entry[1]}
-        else:
-            item = {}
         for key in ("title", "url", "section", "prefix"):
             if key in item:
                 item[key] = str(item[key]).strip()
@@ -98,21 +91,18 @@ def _nav_active(items, nav_section, pagename):
     return ""
 
 
-def _as_dict(value):
-    value = _parse(value)
+def _as_dict(value, option):
+    """A dict option as ``{str: str}``; empty is ``{}``, other types warn."""
+    if value is None or value == "":
+        return {}
     if isinstance(value, dict):
         return {str(k): str(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return {
-            str(item[0]): str(item[1])
-            for item in value
-            if isinstance(item, (list, tuple)) and len(item) == 2
-        }
+    _warn_option(option, repr(value), "dict")
     return {}
 
 
 def _as_list(value):
-    value = _parse(value)
+    """A list option as strings; a string is split at commas (theme.conf)."""
     if not value:
         return []
     if isinstance(value, str):
@@ -365,7 +355,9 @@ def _on_page_context(app, pagename, templatename, context, doctree):
     def _in_section(prefix):
         return pagename.startswith(prefix) and pagename != prefix + "index"
 
-    kicker_by_prefix = _as_dict(context.get("theme_kicker_by_prefix"))
+    kicker_by_prefix = _as_dict(
+        context.get("theme_kicker_by_prefix"), "kicker_by_prefix"
+    )
     # A section's listing page (``articles/index``, ``notes/index``): its
     # title already names the section and the bar marks it as current, so
     # there is no default kicker, and no prev/next (the next page would be
@@ -419,13 +411,97 @@ def _on_page_context(app, pagename, templatename, context, doctree):
     return template
 
 
+_DARK_PREFIXES = (
+    ("@media screen", '[data-theme="dark"] .highlight'),
+    (
+        "@media screen and (prefers-color-scheme: dark)",
+        ":root:not([data-theme]) .highlight",
+    ),
+)
+
+
+# Properties a light style may set on a token; a dark rule that does not set
+# one resets it, so nothing of the light style shows through.
+_TOKEN_RESETS = (
+    ("font-weight", "normal"),
+    ("font-style", "normal"),
+    ("background-color", "transparent"),
+    ("border", "0"),
+)
+
+
+def _reset_light_props(rule):
+    """Append ``_TOKEN_RESETS`` declarations the rule does not set itself."""
+    head, sep, rest = rule.partition("{")
+    body, close, tail = rest.partition("}")
+    decls = [d.strip() for d in body.split(";") if d.strip()]
+    for prop, value in _TOKEN_RESETS:
+        if not any(d.startswith(prop) for d in decls):
+            decls.append(f"{prop}: {value}")
+    return f"{head}{sep} {'; '.join(decls)} {close}{tail}"
+
+
+def dark_pygments_css(style: str = "github-dark") -> str:
+    """Return dark-theme syntax colours for the Pygments style ``style``.
+
+    The token rules are scoped to the dark theme twice: ``data-theme="dark"``
+    (set by the head snippet) and, for visitors without JavaScript, a dark
+    ``prefers-color-scheme`` without ``data-theme``; both screen-only, so
+    print keeps the light colours. Rules reset the font weight and style,
+    background and border they do not set, so nothing of the light style
+    (bold, italic, ``.cs`` background, ``.err`` border) carries over.
+    Emphasised lines (``.hll``) are left to the theme (content.css).
+
+    Args:
+        style: Name of a Pygments style.
+
+    Returns:
+        The stylesheet text.
+    """
+    formatter = HtmlFormatter(style=style)
+    out = [
+        "/* SPDX-License-Identifier: LGPL-3.0-or-later */",
+        f"/* Generated by jupedsim_book from the Pygments style {style!r}. */",
+    ]
+    for media, prefix in _DARK_PREFIXES:
+        out.append(media + " {")
+        out += [
+            "  " + _reset_light_props(line)
+            for line in formatter.get_token_style_defs(prefix)
+        ]
+        out.append("}")
+    return "\n".join(out) + "\n"
+
+
+def _write_dark_pygments(app):
+    """Write ``_static/pygments-dark.css`` before any page is written.
+
+    Sphinx copies static files next to it without removing it, and the pages
+    then link it with a ``?v=<checksum>`` cache-buster.
+    """
+    if app.builder.format != "html":
+        return
+    static = os.path.join(app.outdir, "_static")
+    os.makedirs(static, exist_ok=True)
+    with open(
+        os.path.join(static, "pygments-dark.css"), "w", encoding="utf-8"
+    ) as f:
+        f.write(dark_pygments_css())
+
+
 def setup(app):
     app.add_html_theme(
         "jupedsim_book", os.path.dirname(os.path.abspath(__file__))
     )
-    app.add_css_file("sphinx.css", priority=900)
+    # After extension CSS (priority 500: myst-nb, copybutton, graphviz),
+    # which the theme restyles, and before the project's html_css_files
+    # (800), which override it; order: tokens, content, layout, components.
+    for css in ("tokens.css", "content.css", "layout.css", "components.css"):
+        app.add_css_file(css, priority=700)
+    app.add_css_file("pygments-dark.css", priority=700)
     app.add_js_file("theme.js", loading_method="defer")
     app.add_js_file("search.js", loading_method="defer")
     app.add_js_file("switcher.js", loading_method="defer")
     app.connect("html-page-context", _on_page_context)
+    app.connect("builder-inited", _write_dark_pygments)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

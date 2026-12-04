@@ -183,7 +183,7 @@ fn iter_range(len: usize, rev: bool) -> Indices {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geometry::{sobel_gradient, GridParams};
+    use crate::geometry::{upwind_gradient, GridParams};
 
     /// On a uniform speed field the travel time must equal euclidean distance.
     #[test]
@@ -347,7 +347,7 @@ mod tests {
         dx: f64,
         dy: f64,
     ) -> f64 {
-        let (gx, gy) = sobel_gradient(grid, row as i32, col as i32, u);
+        let (gx, gy) = upwind_gradient(grid, row as i32, col as i32, u);
         let cos = (gx * dx + gy * dy) / ((gx * gx + gy * gy).sqrt() * (dx * dx + dy * dy).sqrt());
         cos.clamp(-1.0, 1.0).acos().to_degrees()
     }
@@ -388,11 +388,11 @@ mod tests {
             }
         }
         let mean = sum / n as f64;
-        // Measured with the 4-neighbour stencil: max 11.2 deg, mean 2.6 deg.
-        // The error decays slowly with distance: max ~11 deg within 10 cells,
-        // ~8 deg at 10-20, ~3 deg beyond 40. The bounds sit just above.
-        assert!(max < 12.0, "max gradient angle error {max:.2} deg");
-        assert!(mean < 3.0, "mean gradient angle error {mean:.2} deg");
+        // Measured: max 7.3 deg, mean 2.0 deg. The error decays with
+        // distance: max ~7 deg within 10 cells, ~5 deg at 10-20, ~2.5 deg
+        // beyond 40. The bounds sit just above.
+        assert!(max < 8.0, "max gradient angle error {max:.2} deg");
+        assert!(mean < 2.2, "mean gradient angle error {mean:.2} deg");
     }
 
     /// Behind a wall corner the wave restarts at the corner, so the gradient
@@ -426,9 +426,9 @@ mod tests {
             }
         }
         let mean = sum / n as f64;
-        // Measured with the 4-neighbour stencil: max 8.0 deg, mean 2.2 deg.
-        assert!(max < 9.0, "max gradient angle error {max:.2} deg");
-        assert!(mean < 2.5, "mean gradient angle error {mean:.2} deg");
+        // Measured: max 7.0 deg, mean 1.8 deg.
+        assert!(max < 7.5, "max gradient angle error {max:.2} deg");
+        assert!(mean < 2.0, "mean gradient angle error {mean:.2} deg");
     }
 
     /// Cells with speed 0 are obstacles and stay unreachable.

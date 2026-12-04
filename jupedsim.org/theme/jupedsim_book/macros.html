@@ -1,0 +1,11 @@
+{#- SPDX-License-Identifier: LGPL-3.0-or-later -#}
+{#- nav_list(items): the bracketed site links of the top bar (topbar.html)
+    and of the menu drawer (sidebar.html); items come from nav_items
+    (__init__.py), the active one carries aria-current. -#}
+{%- macro nav_list(items) -%}
+<ul>
+{%- for item in items %}
+<li><a class="bracket-label" href="{{ item.url|e }}"{% if item.active %} aria-current="page"{% endif %}>[{{ item.title|e }}{% if item.external %}&nbsp;<span aria-hidden="true">↗</span>{% endif %}]</a></li>
+{%- endfor %}
+</ul>
+{%- endmacro %}

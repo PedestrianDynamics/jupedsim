@@ -51,6 +51,12 @@ Admonitions
 .. versionadded:: 1.2
    Added a thing.
 
+.. versionchanged:: 1.3
+   Changed a thing.
+
+.. versionremoved:: 2.0
+   Removed a thing.
+
 Code
 ----
 
