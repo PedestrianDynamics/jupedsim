@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["matplotlib", "numpy", "shapely"]
+# dependencies = ["h5py", "hdf5plugin", "matplotlib", "numpy", "shapely"]
 # ///
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Figures and numbers of the page time_step.rst.
