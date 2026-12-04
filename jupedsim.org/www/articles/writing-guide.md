@@ -251,6 +251,11 @@ is reported as a build warning with the file and line.
 A figure with a caption. Put images next to the article or in `jupedsim.org/www/_static/`.
 ```
 
+Draw plots with the site's plot style: a script that makes figures loads
+`jupedsim.org/theme/jupedsim.mplstyle` with `plt.style.use(...)` and picks
+colours from the slots `"C0"` to `"C5"`. Notebooks in the documentation get
+the style without loading it.
+
 ## Footnotes
 
 Footnotes use labels[^label] and are collected at the end of the page[^2].

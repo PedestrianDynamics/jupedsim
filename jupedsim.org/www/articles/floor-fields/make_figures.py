@@ -1,6 +1,14 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["matplotlib", "numpy", "pillow", "seaborn", "shapely"]
+# dependencies = [
+#     "h5py",
+#     "hdf5plugin",
+#     "matplotlib",
+#     "numpy",
+#     "pillow",
+#     "seaborn",
+#     "shapely",
+# ]
 # ///
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Figures of the article floor-fields.md, written next to this script.
@@ -23,6 +31,10 @@ import seaborn as sns
 import shapely
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.patches import Rectangle
+
+plt.style.use(
+    Path(__file__).resolve().parents[3] / "theme" / "jupedsim.mplstyle"
+)
 
 RECORD_EVERY = 20  # iterations, 0.2 s at the default dt
 SNAPSHOT_IT = 800  # 8 s: the update at 8 s has just been applied
@@ -129,7 +141,7 @@ def run_both():
     return d
 
 
-NORTH_C, SOUTH_C = "#4575b4", "#d73027"
+NORTH_C, SOUTH_C = "C0", "C1"
 TT_CMAP = sns.cubehelix_palette(rot=-0.25, light=0.95, dark=0.15, as_cmap=True)
 SP_CMAP = sns.cubehelix_palette(
     start=2.8, rot=0.1, light=0.95, dark=0.25, reverse=True, as_cmap=True
@@ -140,10 +152,10 @@ def style_room(ax, areas=True):
     ax.set_xlim(0, 20)
     ax.set_ylim(0, 10)
     ax.set_aspect("equal")
-    ax.grid(False)
+    ax.spines[["left", "bottom"]].set_visible(False)
     ax.set_xticks([0, 5, 10, 15, 20])
     ax.set_yticks([0, 5, 10])
-    ax.tick_params(axis="both", which="both", length=0, labelcolor="dimgrey")
+    ax.tick_params(length=0)
     ax.add_patch(Rectangle((0, 0), 20, 10, fill=False, ec="dimgrey", lw=1.0))
     if not areas:
         return
@@ -243,13 +255,12 @@ def travel_time_figure(out):
         bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none", alpha=0.85),
     )
     cb = fig.colorbar(im, ax=ax, shrink=0.85, pad=0.02)
-    cb.set_label("travel time to the north exit [s]", color="dimgrey")
+    cb.set_label("travel time to the north exit [s]")
     cb.outline.set_visible(False)
-    cb.ax.tick_params(length=0, labelcolor="dimgrey")
-    ax.set_xlabel("x [m]", color="dimgrey")
-    ax.set_ylabel("y [m]", color="dimgrey")
-    sns.despine(left=True, bottom=True)
-    fig.savefig(out / "travel-time.png", dpi=150, bbox_inches="tight")
+    cb.ax.tick_params(length=0)
+    ax.set_xlabel("x [m]")
+    ax.set_ylabel("y [m]")
+    fig.savefig(out / "travel-time.png")
     plt.close(fig)
 
 
@@ -290,12 +301,7 @@ def congestion_figure(d, out):
         )
         style_room(ax)
         draw_agents(ax, *agents_at(d, run, t_snap))
-        ax.set_title(
-            f"{title}: travel time to the exit at {t_snap:.0f} s",
-            fontsize=10,
-            color="dimgrey",
-            loc="left",
-        )
+        ax.set_title(f"{title}: travel time to the exit at {t_snap:.0f} s")
     b.annotate(
         "queue slows the field,\nthe SE area is now quicker",
         xy=(12.8, 5.6),
@@ -306,9 +312,9 @@ def congestion_figure(d, out):
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.8),
     )
     cb = fig.colorbar(im_tt, ax=[a, b], shrink=0.9, pad=0.015)
-    cb.set_label("travel time [s]", color="dimgrey")
+    cb.set_label("travel time [s]")
     cb.outline.set_visible(False)
-    cb.ax.tick_params(length=0, labelcolor="dimgrey")
+    cb.ax.tick_params(length=0)
 
     im_sp = c.imshow(
         np.ma.masked_invalid(d["updated_speed"]),
@@ -320,16 +326,11 @@ def congestion_figure(d, out):
     )
     style_room(c)
     draw_agents(c, *agents_at(d, "updated", t_snap))
-    c.set_title(
-        f"(c) speed field used for (b) at {t_snap:.0f} s",
-        fontsize=10,
-        color="dimgrey",
-        loc="left",
-    )
+    c.set_title(f"(c) speed field used for (b) at {t_snap:.0f} s")
     cb2 = fig.colorbar(im_sp, ax=c, shrink=0.9, pad=0.03)
-    cb2.set_label("speed field [m/s]", color="dimgrey")
+    cb2.set_label("speed field [m/s]")
     cb2.outline.set_visible(False)
-    cb2.ax.tick_params(length=0, labelcolor="dimgrey")
+    cb2.ax.tick_params(length=0)
 
     for run, color, ls, label in [
         ("static", "dimgrey", "--", "without update"),
@@ -351,13 +352,11 @@ def congestion_figure(d, out):
         e.plot(t_end, 0, "o", color=color, ms=5, clip_on=False, zorder=6)
     e.set_xlim(0, 24)
     e.set_ylim(0, 100)
-    e.set_xlabel("time [s]", color="dimgrey")
-    e.set_ylabel("agents in the room", color="dimgrey")
-    e.set_title(
-        "(d) agents in the room", fontsize=10, color="dimgrey", loc="left"
-    )
-    e.grid(alpha=0.7, linewidth=1, axis="y")
-    e.tick_params(axis="both", which="both", length=0, labelcolor="dimgrey")
+    e.set_xlabel("time [s]")
+    e.set_ylabel("agents in the room")
+    e.set_title("(d) agents in the room")
+    e.grid(axis="y")
+    e.tick_params(length=0)
     handles = [
         plt.Line2D(
             [], [], marker="o", ls="", color=NORTH_C, label="leaves by NE"
@@ -368,26 +367,15 @@ def congestion_figure(d, out):
     ]
     leg1 = e.legend(
         loc="upper right",
-        frameon=True,
-        facecolor="white",
-        framealpha=0.8,
-        edgecolor="lightgrey",
-        labelcolor="dimgrey",
         fontsize=8.5,
     )
     e.add_artist(leg1)
     e.legend(
         handles=handles,
         loc="center right",
-        frameon=True,
-        facecolor="white",
-        framealpha=0.8,
-        edgecolor="lightgrey",
-        labelcolor="dimgrey",
         fontsize=8.5,
     )
-    sns.despine(left=True, bottom=True)
-    fig.savefig(out / "congestion.png", dpi=150, bbox_inches="tight")
+    fig.savefig(out / "congestion.png")
     plt.close(fig)
 
 
@@ -431,7 +419,7 @@ def congestion_gif(d, out):
             color="dimgrey",
             bbox=dict(fc="white", ec="none", alpha=0.8),
         )
-        ax.set_title(title, fontsize=10, color="dimgrey", loc="left")
+        ax.set_title(title)
         scat.append((run, n, s, txt))
     fig.text(
         0.5,
@@ -441,7 +429,6 @@ def congestion_gif(d, out):
         fontsize=8.5,
         color="dimgrey",
     )
-    sns.despine(left=True, bottom=True)
 
     def frame(i):
         t = times[i]
@@ -464,7 +451,6 @@ def congestion_gif(d, out):
 
 def main():
     out = Path(__file__).parent
-    sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
     d = run_both()
     travel_time_figure(out)
     congestion_figure(d, out)
