@@ -39,7 +39,7 @@ The length of that jump is what to compare with the geometry and with the distan
     * - 0.1 s
       - 12 cm
 
-For comparison: agents have a radius of 0.15 m to 0.3 m, the wall repulsion of the collision-free speed model decays within about 2 cm (``range_geometry_repulsion=0.021``), and the anticipation velocity model keeps agents 10 cm from walls (``wall_buffer_distance=0.1``).
+For comparison: agents have a radius of 15 cm to 30 cm, the wall repulsion of the collision-free speed model decays within about 2 cm (``range_geometry_repulsion=0.021``), and the anticipation velocity model keeps agents 10 cm from walls (``wall_buffer_distance=0.1``).
 
 Symptoms
 ========
