@@ -116,7 +116,13 @@ regex = 'project\(JuPedSim\s+VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
 addopts = "--import-mode=importlib"
 
 [tool.ruff]
-extend-exclude = ["third-party", "jupedsim.org/docs"]
+extend-exclude = [
+    "third-party",
+    "jupedsim.org/docs/conf.py",
+    "jupedsim.org/docs/_scripts",
+    "jupedsim.org/docs/notebooks",
+    "jupedsim.org/docs/**/*.md",
+]
 line-length = 80
 indent-width = 4
 target-version = "py312"

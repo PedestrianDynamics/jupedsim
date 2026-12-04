@@ -23,9 +23,12 @@ from jupedsim.pyjupedsim import (
     GeneralizedCentrifugalForceModel,
     GeneralizedCentrifugalForceModelState,
     Geometry,
+    InvalidTypeError,
+    InvalidValueError,
     Location,
     MotivationCollisionFreeSpeedModel,
     MotivationCollisionFreeSpeedModelState,
+    NotFoundError,
     OperationalModel,
     Region,
     SimulationError,
@@ -123,7 +126,7 @@ class Simulation:
         elif isinstance(model, CustomOperationalModel):
             the_model = _PythonModel(model)
         else:
-            raise TypeError(
+            raise InvalidTypeError(
                 "model must be a built-in operational model instance or a "
                 "CustomOperationalModel instance, got "
                 f"{type(model).__name__}"
@@ -181,7 +184,7 @@ class Simulation:
                 already used.
         """
         if not isinstance(description, Waypoint | Exit):
-            raise TypeError(
+            raise InvalidTypeError(
                 "description must be a jupedsim.Waypoint or jupedsim.Exit, got "
                 f"{type(description).__name__}"
             )
@@ -306,17 +309,17 @@ class Simulation:
         name = self._checked_name(name)
         if state is None:
             if self._default_state is None:
-                raise ValueError(
+                raise InvalidValueError(
                     "custom models need state=; pass your model's agent state"
                 )
             state = self._default_state()
         elif not isinstance(state, tuple(_STATE_TYPES.values())):
             state = _CustomModelState(state)
         if (route is None) == (steer_to is None):
-            raise ValueError("use route= or steer_to=, one of them")
+            raise InvalidValueError("use route= or steer_to=, one of them")
         if steer_to is not None:
             if first_target is not None:
-                raise ValueError(
+                raise InvalidValueError(
                     "first_target= selects a target of route=; it does not apply "
                     "to steer_to="
                 )
@@ -715,16 +718,16 @@ class Simulation:
         if isinstance(key, str):
             agent_id = self._obj.agent_named(key)
             if agent_id is None:
-                raise KeyError(f"no agent named {key!r}")
+                raise NotFoundError(f"no agent named {key!r}")
             return Agent(self, agent_id)
         # The native lookup crashes on anything but an int.
         if isinstance(key, bool) or not isinstance(key, int):
-            raise TypeError(
+            raise InvalidTypeError(
                 f"key must be an agent id or name, got {type(key).__name__}"
             )
         # Fails on a closed simulation with its own error.
         if not self._obj.has_agent(key):
-            raise KeyError(f"no agent with id {key}")
+            raise NotFoundError(f"no agent with id {key}")
         return Agent(self, key)
 
     def target(self, key: int | str) -> RouteTarget:
@@ -763,20 +766,20 @@ class Simulation:
             for handle in handles if key else ():
                 if handle.name == key:
                     return handle
-            raise KeyError(f"no {kind} named {key!r}")
+            raise NotFoundError(f"no {kind} named {key!r}")
         if isinstance(key, bool) or not isinstance(key, int):
-            raise TypeError(
+            raise InvalidTypeError(
                 f"key must be a {kind} id or name, got {type(key).__name__}"
             )
         for handle in handles:
             if handle.id == key:
                 return handle
-        raise KeyError(f"no {kind} with id {key}")
+        raise NotFoundError(f"no {kind} with id {key}")
 
     def _own(self, handle: object, kind: type[_Handle], what: str) -> _Handle:
         """``handle``, checked to be a ``kind`` of this simulation."""
         if not isinstance(handle, kind):
-            raise TypeError(
+            raise InvalidTypeError(
                 f"{what} must be a {kind.__name__}, got {type(handle).__name__}"
             )
         if handle._simulation is not self:
@@ -787,14 +790,16 @@ class Simulation:
                 # The name of an agent that has left its simulation cannot be
                 # read any more; whose handle it is still has to be said.
                 label = str(handle.id)
-            raise ValueError(f"{word} {label} belongs to another simulation")
+            raise InvalidValueError(
+                f"{word} {label} belongs to another simulation"
+            )
         return handle
 
     def _region_id(self, region: object) -> int:
         """Id of ``region``, checked to be a :class:`~jupedsim.Region` of this
         simulation's geometry."""
         if not isinstance(region, Region):
-            raise TypeError(
+            raise InvalidTypeError(
                 f"region must be a Region, got {type(region).__name__}"
             )
         try:
@@ -802,7 +807,7 @@ class Simulation:
         except KeyError:
             own = None
         if own != region:
-            raise ValueError(
+            raise InvalidValueError(
                 f"Region {id_and_name(region)} belongs to another geometry"
             )
         return region.id
@@ -817,7 +822,7 @@ class Simulation:
         # overloads that never mentions the name. None is the likely mistake:
         # it is not "no name", the empty string is.
         if not isinstance(name, str):
-            raise TypeError(
+            raise InvalidTypeError(
                 f'name must be a str, "" for no name, got {type(name).__name__}'
             )
         return name
@@ -825,7 +830,7 @@ class Simulation:
     @staticmethod
     def _checked_location(location: object, what: str) -> Location:
         if not isinstance(location, Location):
-            raise TypeError(
+            raise InvalidTypeError(
                 f"{what} must be a Location, e.g. region.at(x, y), got "
                 f"{type(location).__name__}"
             )
