@@ -6,8 +6,9 @@
 #include "IteratorPair.hpp"
 #include "OperationalModel.hpp"
 #include "Stage.hpp"
-#include "Visitor.hpp"
 
+#include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <memory>
 #include <variant>
 
