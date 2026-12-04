@@ -17,7 +17,7 @@ What did you observe?
       - Where to look
     * - Agents take a detour although the passage is open in your geometry.
       - Plot the floor field and check whether the passage is open on the routing grid: :ref:`the-silent-case`, :ref:`check-the-floor-field`.
-    * - Agents form lanes near the centre of an otherwise empty corridor.
+    * - Agents walk in lanes at a fixed distance from the walls of a corridor.
       - Inspect the direction field and the effect of ``wall_influence_radius``: :ref:`speed-near-walls`.
     * - The bottleneck flow changes when you change ``dt``.
       - Compare the flow at ``dt`` and ``dt / 2`` over several seeds: :ref:`dt-sweep`, :ref:`choosing-dt`.
@@ -41,7 +41,7 @@ The pages
     :widths: 25 75
 
     * - :doc:`Floor fields <floor_field_pitfalls>`
-      - How the routing grid sees the geometry: closed passages, detours, and lanes near the centre line.
+      - How the routing grid sees the geometry: closed passages, detours, and lanes along walls.
     * - :doc:`Time step <time_step>`
       - What a larger ``dt`` does to overlaps, flows and thin targets, and how to choose it.
     * - :doc:`Model parameters <model_parameters>`

@@ -526,11 +526,13 @@ def figure_centre_line():
         gridspec_kw={"width_ratios": [5, 1]},
         sharey=True,
     )
-    flows = {}
+    flows, lanes = {}, {}
     bins = np.linspace(4.5, 5.5, 21)
     for (ax, side), radius in zip(axes, radii):
         polygon, grid, inside, flow = crowd_through_bottleneck(radius)
         flows[radius] = flow
+        y = inside[:, 1]
+        lanes[radius] = round(float(np.median(np.minimum(y - 4.5, 5.5 - y))), 2)
         draw_cells(ax, grid, xlim, ylim)
         draw_arrows(ax, grid, xlim, ylim, color="#59636e")
         draw_walls(ax, polygon)
@@ -555,9 +557,9 @@ def figure_centre_line():
         "where agents\nwalk across", loc="left", fontsize=9, color="dimgrey"
     )
     fig.suptitle(
-        "1 m corridor: with a large wall influence radius the field points "
-        "to the centre line and agents\nkeep to a few lanes; with 0.1 m it "
-        "points along the corridor and agents also walk at the walls",
+        "1 m corridor: the field points away from the walls only in the "
+        "cells next to them;\nagents walk in two lanes, which move closer "
+        "to the walls with a smaller wall influence radius",
         x=0.01,
         ha="left",
         color=INK,
@@ -568,7 +570,7 @@ def figure_centre_line():
         "agent positions across the corridor, 50 agents",
     )
     save(fig, "centre_line.png")
-    return flows
+    return flows, lanes
 
 
 def figure_agents_in_closed_corridor():
@@ -762,10 +764,8 @@ def corridor_angles():
         rows, cols = window(grid, (10.5, 12.5), (4.5, 5.5))
         d = grid.directions[np.ix_(rows, cols)]
         angles = np.abs(np.degrees(np.arctan2(d[..., 1], d[..., 0])))
-        print(
-            f"  wall_influence_radius {radius}: "
-            f"{angles.min():.0f} to {angles.max():.0f}"
-        )
+        rows_deg = " ".join(f"{a:.0f}" for a in angles.mean(axis=1))
+        print(f"  wall_influence_radius {radius}, rows bottom to top: {rows_deg}")
 
 
 def main():
@@ -773,8 +773,9 @@ def main():
     figure_narrow_corridor()
     cases = figure_slanted_corridor()
     print(f"Slanted corridor figure, offsets (dy, state): {cases}")
-    flows = figure_centre_line()
+    flows, lanes = figure_centre_line()
     print("Flow through the 1 m corridor, 50 agents:", flows)
+    print("Distance of agents from the nearer wall, median:", lanes)
     corridor_angles()
     errors, t, error = figure_agents_in_closed_corridor()
     print("Direct steering, then a route:", *errors, sep="\n  ")

@@ -64,7 +64,7 @@ Symptoms
     * - ``iterate()`` fails with ``Floor field: (x, y) is not walkable in region 0`` in the middle of a simulation, and keeps failing.
       - An agent got into a closed passage: by direct steering, by overshooting a waypoint, or squeezed in by other agents.
       - :ref:`agents-in-a-closed-passage`
-    * - In a corridor, agents keep to a few lanes near the centre line instead of using the width.
+    * - In a corridor, agents walk in lanes at a fixed distance from the walls.
       - Within ``wall_influence_radius`` of the walls the field points away from them.
       - :ref:`speed-near-walls`
 
@@ -146,7 +146,7 @@ An agent can still get there during the simulation:
 - **By overshooting a waypoint.**
   With the social force model, an agent heading for a waypoint at the mouth of the closed corridor ran about 0.4 m into it, with no other agent nearby, and ``iterate()`` failed after 2 s.
 - **Squeezed in by other agents.**
-  With the collision-free speed model, 150 agents led to a waypoint 1.5 m before the closed corridor squeezed one of them about 0.4 m into it, and ``iterate()`` failed after 21 s.
+  With the collision-free speed model, 150 agents led to a waypoint 1.5 m before the closed corridor squeezed one of them about 0.4 m into it, and ``iterate()`` failed after 15 s.
   With the social force model, the same setup ran for 60 s without an error.
 
 .. figure:: floor_field_pitfalls/agents_in_closed_corridor.png
@@ -167,11 +167,11 @@ Speed near walls
 ================
 
 Within ``wall_influence_radius`` (default 0.3 m) of a wall, the field is slowed down, so routes keep a distance from walls.
-In a corridor, the field therefore points from both walls towards the centre line.
-In the 1 m corridor of the figure, the field direction is 29° to 37° off the corridor axis with the default radius, and 41° to 49° with 0.5 m.
-Agents keep to a few lanes near the centre line instead of using the width.
-With 0.1 m, the field points along the corridor; agents spread out, and many walk right next to the walls.
-In the run of the figure, the flow of 50 agents through the corridor was 1.47 /s with a radius of 0.5 m, 1.39 /s with the default and 1.57 /s with 0.1 m.
+In the 1 m corridor of the figure, only the cells next to the walls point away from them: 48° off the corridor axis with the default radius and 60° with 0.5 m.
+The cells in between point along the corridor, and with 0.1 m all cells do.
+Agents walk in two lanes along the walls and rarely in the middle.
+The radius moves these lanes: the median distance of an agent's centre from the nearer wall was 0.28 m with 0.5 m, 0.26 m with the default and 0.22 m with 0.1 m, where agents with a radius of 0.15 m walk 7 cm from the wall.
+In the run of the figure, the flow of 50 agents through the corridor was 1.49 /s with a radius of 0.5 m, 1.47 /s with the default and 1.56 /s with 0.1 m; with one run each, these differences are within the scatter between seeds.
 Discussion `#1756 <https://github.com/PedestrianDynamics/jupedsim/discussions/1756>`__ reports the flow of 100 agents through such a corridor.
 
 .. figure:: floor_field_pitfalls/centre_line.png
