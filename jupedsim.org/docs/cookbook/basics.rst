@@ -33,6 +33,7 @@ The loop stops after a fixed simulated time instead of waiting for all agents to
 
 The run stops at 5 s after 500 iterations, with all 4 agents still in the room.
 With ``every_nth_frame=10`` the file holds 10 frames per simulated second.
+What a larger ``dt`` does to the results is explained in :doc:`/understanding/time_step`; how the writer records, in :doc:`/concepts/output`.
 
 Full script: :download:`time_and_output.py <basics/time_and_output.py>`
 
