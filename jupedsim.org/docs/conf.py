@@ -24,6 +24,12 @@ sys.path.insert(
 import jupedsim
 from sphinx.errors import ConfigError
 
+# Notebook kernels inherit the environment, so all of their matplotlib
+# figures (including pedpy plots) use the site's plot style.
+os.environ["MATPLOTLIBRC"] = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../theme/jupedsim.mplstyle")
+)
+
 project = "JuPedSim"
 author = "The JuPedSim Development Team"
 copyright = (
