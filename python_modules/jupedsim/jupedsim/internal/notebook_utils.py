@@ -15,12 +15,60 @@ import pandas as pd
 import pedpy
 import plotly.graph_objects as go
 import plotly.io as pio
+import shapely
+import shapely.plotting
 from jupedsim.hdf5_serialization import Hdf5TrajectoryLoader
+from jupedsim.target import Exit
 
 # Fix for plotly 6.x wrt animations in jupyter notebooks
 pio.renderers.default = "sphinx_gallery"
 
 DUMMY_SPEED = -1000
+
+
+def plot_simulation(simulation, ax=None):
+    """Draw the regions, targets and agents of a simulation as they are now.
+
+    Waypoints are drawn in the first colour of the plot style, exits in the
+    second; targets with a name are labelled. A cross marks the location a
+    steered agent is steered to.
+
+    Args:
+        simulation: The :class:`~jupedsim.Simulation` to draw.
+        ax: Matplotlib axes to draw into; a new figure if not given.
+
+    Returns:
+        The axes.
+    """
+    if ax is None:
+        _, ax = plt.subplots()
+    ax.set_aspect("equal")
+    for region in simulation.geometry.regions():
+        shapely.plotting.plot_polygon(
+            shapely.from_wkt(region.polygon().as_wkt()),
+            ax=ax,
+            add_points=False,
+            facecolor="0.95",
+            edgecolor="0.4",
+        )
+    for target in simulation.targets():
+        color = "C1" if isinstance(target.description, Exit) else "C0"
+        for area, _ in target.description.areas:
+            polygon = shapely.Polygon(area)
+            shapely.plotting.plot_polygon(
+                polygon, ax=ax, add_points=False, color=color, alpha=0.35
+            )
+            if target.name:
+                point = polygon.representative_point()
+                ax.annotate(
+                    target.name, (point.x, point.y), ha="center", va="center"
+                )
+    _, xyz, _ = simulation.agent_locations()
+    ax.scatter(xyz[:, 0], xyz[:, 1], s=12, color="0.15", zorder=3)
+    for agent in simulation.agents():
+        if agent.route is None:
+            ax.plot(*agent.current_target.xy, "x", color="C3", zorder=4)
+    return ax
 
 
 def read_hdf5_file(
