@@ -23,8 +23,7 @@ first.
 
 **Notes** are short, dated news items. Name the file
 `jupedsim.org/www/notes/YYYY-MM-DD-slug.md`; the notes index picks it up automatically,
-newest first, and the note appears in the RSS feed at `/notes/feed.xml` and on
-the landing page.
+newest first, and the note appears in the RSS feed at `/notes/feed.xml`.
 
 ## Cookbook recipes
 
