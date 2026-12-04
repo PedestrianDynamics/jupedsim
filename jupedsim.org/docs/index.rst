@@ -6,64 +6,55 @@ JuPedSim
    :maxdepth: 1
    :hidden:
 
-   Getting started <notebooks/getting_started>
+   Quickstart <notebooks/getting_started>
+   User guide <user_guide/index>
    Cookbook <cookbook/index>
-   Understanding simulation behaviour <understanding/index>
-   Concepts <concepts/index>
-   Pedestrian Models <pedestrian_models/index>
-   Notebooks <notebooks/index>
+   Examples <notebooks/index>
+   API reference <api/jupedsim/index>
    Debugging <debugging/index>
+   Cite JuPedSim <citation/citation>
    History <history>
    Disclaimer <disclaimer>
-   API reference <api/jupedsim/index>
-   Cite JuPedSim <citation/citation>
 
+*JuPedSim*, the Jülich Pedestrian Simulator, is an open-source library for the microscopic simulation of pedestrian dynamics.
+It combines a C++ core, which runs the simulation efficiently, with a Python API for setting up scenarios: the walkable area, the routes of the agents and the pedestrian model that moves them.
+Trajectories are written to HDF5, ready for analysis with `PedPy <https://pedpy.readthedocs.io>`__.
+*JuPedSim* was initiated at the Institute for Civil Safety (IAS-7) of Forschungszentrum Jülich and is developed together with a community of contributors.
 
-**Useful links**:
-`Python Packages <https://pypi.org/project/jupedsim/>`__ |
-`Source Repository <https://github.com/PedestrianDynamics/jupedsim>`__ |
-`Issues <https://github.com/PedestrianDynamics/jupedsim/issues>`__ |
-`Discussions <https://github.com/PedestrianDynamics/jupedsim/discussions>`__
-
-What is JuPedSim
-================
-
-*JuPedSim* is a Python package with a C++ core to simulate pedestrian dynamics.
-This project originally started in 2010 as a C++ based CLI application. However
-looking at how this application was used and abused we decided to rewrite
-*JuPedSim* as a Python package.
-
-.. note::
-   If you find references to versions < 0.10 you need to be aware that they
-   refer to the old CLI application.
-
-If you are interested to learn about the history of this project, see
-:ref:`here <history>`.
-
-Where to get it
-===============
-
-It is easiest to install directly with pip from
-`PyPi.org <https://pypi.org/project/jupedsim/>`_:
-
-.. code::
+.. code:: sh
 
     pip install jupedsim
 
+*JuPedSim* supports Python 3.12 to 3.14.
 
-For information how to build *JuPedSim* from source, visit our `GitHub repository <https://github.com/PedestrianDynamics/jupedsim/>`_.
+Where to go
+===========
 
-Main features
-=============
-*JuPedSim* offers a Python interface, to set up and conduct pedestrian dynamics simulations.
-With *JuPedSim* you can simulate small, simple layouts as bottleneck, but you can also simulate large, complex scenarios.
-In these complex scenarios, different crowd management measures can be modeled with built-in modules.
+.. list-table::
+   :widths: 25 75
 
-For simulating the pedestrian movement and interactions *JuPedSim* offers two different microscopic models out of the box.
-The Collision Free Speed Model, as the name imply a speed model.
-And a force model with the Generalized Centrifugal Force Model.
+   * - :doc:`Quickstart <notebooks/getting_started>`
+     - Simulate a bottleneck experiment and compare the flow with the measurement.
+   * - :doc:`User guide <user_guide/index>`
+     - How *JuPedSim* describes and runs a scenario, and why a simulation behaves as it does.
+   * - :doc:`Cookbook <cookbook/index>`
+     - Short, runnable answers to *How do I ...?*
+   * - :doc:`Examples <notebooks/index>`
+     - Complete scenarios with analysis: bottlenecks, corners, lane formation, model comparison.
+   * - :doc:`API reference <api/jupedsim/index>`
+     - Every class and function.
 
-With *JuPedSim* different decisions-making processes in the agents route choice can be modeled.
-These routes may consist of multiple steps the agents have to complete.
-A step is completed when an agent reaches its target.
-After each completion one of the built-in deciders can be used to conditionally modify the agents next target.
+What *JuPedSim* offers
+======================
+
+- **Pedestrian models:** collision-free speed models, the anticipation velocity model, the generalized centrifugal force model, the social force model and the warp driver model, or your own model written in Python.
+- **Geometry:** walkable areas from shapely polygons, split into regions; floors at different heights joined by stairs.
+- **Routing:** routes through waypoints to exits, with transitions that choose the next target always the same, in turn or by load.
+  Floor fields lead agents around obstacles; speed fields change the path they take.
+  Direct steering sends a single agent to any location.
+- **Output:** trajectories and travel times in HDF5.
+
+`PyPI <https://pypi.org/project/jupedsim/>`__ |
+`Source <https://github.com/PedestrianDynamics/jupedsim>`__ |
+`Issues <https://github.com/PedestrianDynamics/jupedsim/issues>`__ |
+`Discussions <https://github.com/PedestrianDynamics/jupedsim/discussions>`__
