@@ -2,7 +2,7 @@
 # libfmt
 ################################################################################
 set(FMT_INSTALL OFF)
-add_subdirectory(fmt-10.2.1)
+add_subdirectory(fmt-12.2.1)
 set_target_properties(fmt PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     SYSTEM ON
