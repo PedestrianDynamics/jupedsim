@@ -32,6 +32,6 @@ Each row holds the height ``z`` and the region besides ``(x, y)``, because on fl
     :end-before: # [recipe-end]
 
 The CSV file starts with the header ``frame,id,x,y,z,region_id``.
-How the simulation calls a trajectory writer is explained in :doc:`/concepts/custom_serialization`.
+How the simulation calls a trajectory writer is explained in :doc:`/concepts/output`.
 
 Full script: :download:`custom_writer.py <output/custom_writer.py>`

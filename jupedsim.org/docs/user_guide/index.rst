@@ -15,8 +15,8 @@ For short solutions to single tasks, see the :doc:`/cookbook/index`.
       - Targets, routes and transitions; rerouting and direct steering; way finding with floor fields.
     * - :doc:`Pedestrian models </pedestrian_models/index>`
       - The models that move the agents, and their parameters.
-    * - :doc:`Output </concepts/custom_serialization>`
-      - Writing trajectories: the HDF5 writer, its file layout and writers of your own.
+    * - :doc:`Output </concepts/output>`
+      - Writing and reading trajectories and travel times, the HDF5 file format, writers of your own.
     * - :doc:`Understanding simulation behaviour </understanding/index>`
       - Behaviour you may see in your runs, how it arises and what to change.
 
@@ -27,5 +27,5 @@ For short solutions to single tasks, see the :doc:`/cookbook/index`.
     Geometry </concepts/geometry>
     Routing </concepts/routing>
     Pedestrian models </pedestrian_models/index>
-    Output </concepts/custom_serialization>
+    Output </concepts/output>
     Understanding simulation behaviour </understanding/index>
