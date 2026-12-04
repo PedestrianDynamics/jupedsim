@@ -26,9 +26,12 @@ from sphinx.errors import ConfigError
 
 # Notebook kernels inherit the environment, so all of their matplotlib
 # figures (including pedpy plots) use the site's plot style.
-os.environ["MATPLOTLIBRC"] = os.path.abspath(
+_MPLSTYLE = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "../theme/jupedsim.mplstyle")
 )
+if not os.path.isfile(_MPLSTYLE):
+    raise ConfigError(f"Plot style not found: {_MPLSTYLE}")
+os.environ["MATPLOTLIBRC"] = _MPLSTYLE
 
 project = "JuPedSim"
 author = "The JuPedSim Development Team"
