@@ -879,7 +879,7 @@ if [ "$have_www" -eq 1 ]; then
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
     exactly "$si" '<div class="rows docutils container">' 1 "www landing: [DOCS] rows"
-    exactly "$si" '<li><p><a href="/docs/(stable|v1x)/[^"]*">' 5 "www landing: five docs rows"
+    exactly "$si" '<li><p><a href="/docs/(stable|v1x)/[^"]*">' 6 "www landing: six docs rows"
     count "$si" '<li><p><a href="/docs/v1x/v1\.4\.2/">1\.x documentation \(archive\)</a>' 1 "www landing: 1.x archive row -> v1.4.2"
     exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + notes rows"
     exactly "$si" '<div class="hero-text" data-pagefind-body>' 1 "www landing: hero text indexed by Pagefind"
@@ -892,7 +892,7 @@ docs = pathlib.Path(sys.argv[2])
 rows = re.findall(r'<li><p><a href="/docs/stable/([^"]*)">', html)
 missing = [r for r in rows if not (docs / (r or "index.html")).is_file()]
 print(f"{len(rows)} rows, missing: {missing or '-'}")
-sys.exit(len(rows) != 4 or bool(missing))
+sys.exit(len(rows) != 5 or bool(missing))
 P
     ); then ok "www landing: docs rows exist in the docs build ($res)"
     else bad "www landing: docs rows exist in the docs build ($res)"; fi
