@@ -2,53 +2,41 @@
 template: landing
 toc: false
 kicker: JuPedSim
-description: "Open-source framework for simulating pedestrian dynamics: a C++ core with several operational models, driven from a Python API with shapely geometry, routes and targets, and HDF5 trajectory output."
-cta_primary: "Get started|/docs/stable/"
-cta_secondary: "GitHub|https://github.com/PedestrianDynamics/jupedsim"
+description: "JuPedSim is open-source research software for simulating how people move through buildings and public spaces. 
+In Python, you define the scenario, describe the people in it and specify how they choose their routes. JuPedSim calculates each person's trajectory and records it for analysis."
+cta_primary: "Run your first simulation|/docs/stable/notebooks/getting_started.html"
+cta_secondary: "Verification results|https://pedestriandynamics.org/jupedsim-web-community/"
 hero_kicker: "Jülich Pedestrian Simulator"
 hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Pedestrian dynamics, simulated
+# Pedestrian dynamics for research
 
-## Docs
+## Research software from Jülich
 
-Installation, concepts, notebooks and the API reference of the current release.
+JuPedSim began in 2010 at the Institute for Civil Safety (IAS-7) of
+Forschungszentrum Jülich, where we run experiments on pedestrian dynamics and
+develop the models that describe them. It grew with every project, every
+Master's and PhD thesis, and with the contributions of a lively community of researchers and practitioners. 
+It is free under the LGPL-3.0, and we have nothing to sell.
 
-% Raw <a>: MyST would resolve /docs/… as a local cross-reference. The 1.x
-% row ends in ↗ via components.css (rows into /docs/v1x/), not in its text.
+We think a simulation should be written down, not clicked together. In
+JuPedSim a scenario is a Python script: the geometry, the people, the model and
+its parameters, the routes, and every rule you add, for example closing an exit
+during the run and sending the people heading for it elsewhere. Nobody decided
+in advance which questions you are allowed to ask. The models and the routing
+run in C++ and Rust for computational reasons; Python keeps the study readable, and verifiable. 
+Everyone can change one assumption and run it again if necessary. 
+Even a coding agent can write such a script from your description, and you read what it wrote.
+[Why we think so →](articles/simulation-as-a-program.md)
 
-:::{container} rows
-- <a href="/docs/stable/notebooks/getting_started.html">Getting started</a>
-- <a href="/docs/stable/concepts/index.html">Concepts</a>
-- <a href="/docs/stable/notebooks/index.html">Notebooks</a>
-- <a href="/docs/stable/api/jupedsim/index.html">API reference</a>
-- <a href="/docs/v1x/v1.4.2/">1.x documentation (archive)</a>
-:::
-
-## Articles
-
-Longer pieces on modelling, validation and the use of JuPedSim.
-
-```{notes-list}
-:dirs: articles
-:limit: 5
-:style: rows
-```
-
-## Notes
-
-News about releases and the project.
-
-```{notes-list}
-:dirs: notes
-:limit: 5
-:style: rows
-```
-
-<p><a class="btn" href="/notes/">All notes →</a> <a class="btn" href="/notes/feed.xml">RSS</a></p>
+We also think results must be open to checking. Verification tests from IMO,
+RiMEA, NIST and ISO run on continuous integration so that the developement of the software is measured and tested with each commit. 
+The <a href="https://pedestriandynamics.org/jupedsim-web-community/">results page</a>
+shows, test by test, what the standard asks, what JuPedSim produced and which
+version was tested.
 
 ```{toctree}
 :hidden:
