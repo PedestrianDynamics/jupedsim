@@ -159,7 +159,8 @@ The results can change well below them.
 Targets shorter than a step
 ===========================
 
-An agent reaches a target when it stands in the target's area after a step.
+An agent reaches a stage, such as a waypoint or an exit, when it stands in the stage's area after a step.
+An agent steered to a point reaches it when its last step passed within 5 cm of the point.
 If a step is longer than the target is wide, the agent can jump over it, then turn back, jump over it again, and so on.
 There is no error: the agent simply never arrives.
 
@@ -172,7 +173,7 @@ There is no error: the agent simply never arrives.
     With ``dt=0.3`` the step is 0.36 m: the positions land just before and just behind the waypoint, never inside, and the agent turns back after every step.
 
 With direct steering to a point, the social force model shows the problem described by Köster et al. [#koster2013]_: the agent overshoots the point in every step and keeps moving around it.
-With ``dt=0.5`` it jumps 34 cm across the point at full speed and never reaches it; with ``dt=0.1`` it reaches the point but still moves around it at 0.43 m/s after 20 s; with the default ``dt`` it comes to rest.
+With ``dt=0.5`` a step passes over the point, so the agent counts as having reached it after 1.0 s, but it keeps jumping 34 cm across the point at full speed; with ``dt=0.1`` it still moves around the point at 0.43 m/s after 20 s; with the default ``dt`` it comes to rest.
 
 .. figure:: time_step/orbit.png
     :width: 100%
@@ -216,7 +217,7 @@ Discussion `#1306 <https://github.com/PedestrianDynamics/jupedsim/discussions/13
 The figures and the numbers on this page come from
 `make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/time_step/make_figures.py>`__,
 next to the source of this page.
-They were computed with *JuPedSim* at commit `d43237a <https://github.com/PedestrianDynamics/jupedsim/commit/d43237a77>`__.
+They were computed with *JuPedSim* at commit `880378e <https://github.com/PedestrianDynamics/jupedsim/commit/880378eca>`__.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash

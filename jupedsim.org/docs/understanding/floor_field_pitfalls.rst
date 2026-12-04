@@ -282,7 +282,7 @@ Here ``exit_`` is the target returned by :meth:`~jupedsim.Simulation.add_target`
 The figure and the numbers on this page come from
 `make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/floor_field_pitfalls/make_figures.py>`__,
 next to the source of this page.
-They were computed with *JuPedSim* at commit `d43237a <https://github.com/PedestrianDynamics/jupedsim/commit/d43237a77>`__.
+They were computed with *JuPedSim* at commit `880378e <https://github.com/PedestrianDynamics/jupedsim/commit/880378eca>`__.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash

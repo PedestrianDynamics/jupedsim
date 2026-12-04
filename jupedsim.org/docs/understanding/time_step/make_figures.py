@@ -482,7 +482,9 @@ def figure_orbit():
         ax.set_xlim(-0.5, 1.15)
         ax.set_ylim(-0.3, 0.5)
         ax.set_aspect("equal")
-        arrival = "reaches the point" if reached else "never reaches it"
+        arrival = (
+            f"reached after {reached:.1f} s" if reached else "never reached"
+        )
         style_axis(ax, f"dt = {dt} s: {arrival}")
         ax.text(
             0.02,
