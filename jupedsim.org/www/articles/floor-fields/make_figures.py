@@ -1,6 +1,14 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["matplotlib", "numpy", "pillow", "seaborn", "shapely"]
+# dependencies = [
+#     "h5py",
+#     "hdf5plugin",
+#     "matplotlib",
+#     "numpy",
+#     "pillow",
+#     "seaborn",
+#     "shapely",
+# ]
 # ///
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Figures of the article floor-fields.md, written next to this script.
