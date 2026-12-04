@@ -159,7 +159,7 @@ The results can change well below them.
 Targets shorter than a step
 ===========================
 
-An agent reaches a stage, such as a waypoint or an exit, when it stands in the stage's area after a step.
+An agent reaches a target, such as a waypoint or an exit, when it stands in the target's area after a step.
 An agent steered to a point reaches it when its last step passed within 5 cm of the point.
 If a step is longer than the target is wide, the agent can jump over it, then turn back, jump over it again, and so on.
 There is no error: the agent simply never arrives.
