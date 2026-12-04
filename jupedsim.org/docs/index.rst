@@ -8,6 +8,7 @@ JuPedSim
 
    Getting started <notebooks/getting_started>
    Cookbook <cookbook/index>
+   Understanding simulation behaviour <understanding/index>
    Concepts <concepts/index>
    Pedestrian Models <pedestrian_models/index>
    Notebooks <notebooks/index>
