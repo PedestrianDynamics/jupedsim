@@ -216,6 +216,7 @@ Discussion `#1306 <https://github.com/PedestrianDynamics/jupedsim/discussions/13
 The figures and the numbers on this page come from
 `make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/time_step/make_figures.py>`__,
 next to the source of this page.
+They were computed with *JuPedSim* at commit `d43237a <https://github.com/PedestrianDynamics/jupedsim/commit/d43237a77>`__.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash
