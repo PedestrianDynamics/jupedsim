@@ -74,20 +74,20 @@ A repulsion strong enough to prevent overlaps makes agents oscillate, and a repu
 The figure shows this for the social force model.
 At 0.1 times the default, 12.2 % of the agents overlap another agent.
 At the default, no agent overlaps.
-However, 8.0 % of all steps go backward, and at 30 times the default 11.1 %.
-At the same time, the flow drops from 0.61 /s to 0.33 /s.
+However, 7.4 % of all steps go backward, and at 30 times the default 10.8 %.
+At the same time, the flow drops from 0.48 /s to 0.28 /s.
 
 .. raw:: html
 
     <video controls muted playsinline preload="metadata" width="100%" src="../_static/model_parameters/duality.mp4"></video>
 
-The generalized centrifugal force model overlaps already at its defaults: 30.1 % of the agents overlap another one.
-The flow is 0.41 /s.
+The generalized centrifugal force model overlaps already at its defaults: 23.8 % of the agents overlap another one.
+The flow is 0.44 /s.
 The default ellipse of a standing agent is 0.8 m wide (``b_max=0.4``), so two slow agents do not fit side by side into the 1.2 m door.
-However, the width is not the main reason for the low flow: with ``b_max=0.2`` the overlaps drop to 12.0 %, but the flow rises only to 0.47 /s.
+However, the width is not the main reason for the low flow: with ``b_max=0.2`` the overlaps drop to 10.4 %, but the flow rises only to 0.53 /s.
 At 3 times the default strength, no agent overlaps.
-However, only 14 of 30 agents pass the door within 90 s.
-At 10 times the default, all 5 runs stop after 0.89 s on average with ``path hit a wall``.
+However, only 16 of 30 agents pass the door within 90 s.
+At 10 times the default, all 5 runs stop after 0.97 s on average with ``path hit a wall``.
 The repulsion between the starting positions throws agents against the walls, as the clip shows.
 
 .. raw:: html
@@ -105,7 +105,7 @@ The social force model shows the same failure with its default parameters, when 
 We place 80 agents at least 0.5 m apart.
 With the default radius of 0.3 m, many bodies overlap at the start, and :meth:`~jupedsim.Simulation.add_agent` accepts them (see :ref:`model-checks`).
 The contact force between overlapping bodies (``body_force``, 120000 N/m) accelerates the agents.
-Within a few steps, the speeds grow to up to 309 m/s, i.e. 3 m per step (5 seeds; 248 m/s in the run of the clip).
+Within a few steps, the speeds grow to up to 310 m/s, i.e. 3 m per step (5 seeds; 248 m/s in the run of the clip).
 All 5 runs stop after 0.05 s to 0.08 s with ``path hit a wall``.
 In the clip, the black lines show the next step of the fast agents, which reaches through the walls.
 
@@ -120,7 +120,7 @@ The remedy is a start without overlaps: with a radius of 0.26 m at the same posi
 The speed models have no contact force and do not show this failure.
 
 The collision-free speed model shows no overlaps at any strength, since an agent stops before it touches the agent in front of it.
-However, backward steps increase from 2.2 % at the default to 18.9 % at 30 times the default, and the flow drops from 1.80 /s to 1.27 /s.
+However, backward steps increase from 1.8 % at the default to 20.5 % at 30 times the default, and the flow drops from 1.85 /s to 1.17 /s.
 
 .. _wall-repulsion:
 
@@ -135,11 +135,11 @@ We vary ``obstacle_scale`` of the social force model (default 2000 N), ``strengt
     Wall overlaps, flow and failed runs against the strength of the wall repulsion (mean over 5 seeds).
 
 Without wall repulsion, nothing keeps an agent of the collision-free speed model away from a wall.
-All 5 runs stop after 3.5 s on average with ``path hit a wall``.
+All 5 runs stop after 3.9 s on average with ``path hit a wall``.
 At 0.1 times the default, the runs complete.
-However, 0.93 % of the agents overlap a wall, and the flow rises from 1.80 /s to 2.09 /s, since the door is effectively wider.
+However, 0.51 % of the agents overlap a wall, and the flow rises from 1.85 /s to 2.12 /s, since the door is effectively wider.
 The social force model does not stop without wall repulsion.
-Instead, 11.4 % of its agents overlap a wall, and 3.0 % at 0.1 times the default.
+Instead, 20.0 % of its agents overlap a wall, and 5.5 % at 0.1 times the default.
 The wall repulsion of the generalized centrifugal force model has little effect up to 3 times its default.
 
 .. raw:: html
@@ -147,7 +147,7 @@ The wall repulsion of the generalized centrifugal force model has little effect 
     <video controls muted playsinline preload="metadata" width="100%" src="../_static/model_parameters/no_wall_repulsion.mp4"></video>
 
 Too much wall repulsion makes the door narrower.
-At 10 times the default, only 27 of 30 agents of the social force model pass within 90 s, and the flow drops from 0.61 /s to 0.34 /s.
+At 10 times the default, only 24 of 30 agents of the social force model pass within 90 s, and the flow drops from 0.48 /s to 0.34 /s.
 
 .. _single-agent-door:
 
@@ -193,23 +193,23 @@ We call a run stalled when no agent has passed the door for 30 s while agents ar
     Right: one run of the anticipation velocity model with a 0.8 m door after 150 s.
 
 The :class:`~jupedsim.AnticipationVelocityModel` with its default values (radius 0.2 m, time gap 1.06 s) stalls in 10 of 10 runs at a 0.8 m door, i.e. at a ratio of door width to radius of 4.
-Between 1 and 31 of the 80 agents pass before the flow stops.
+Between 4 and 54 of the 80 agents pass before the flow stops.
 Two agents stand side by side in front of the door and block each other.
 After 150 s, the fastest agent moves at about 1 cm/s.
 At a 1.2 m door, no run stalls.
-However, with a time gap of 0.3 s, 10 of 20 runs stall at the 1.2 m door.
+However, with a time gap of 0.3 s, 3 of 20 runs stall at the 1.2 m door.
 
 .. raw:: html
 
     <video controls muted playsinline preload="metadata" width="100%" src="../_static/model_parameters/clogging.mp4"></video>
 
 The collision-free speed model with its defaults (radius 0.155 m) does not stall in any of the 10 runs at either door.
-However, with the radius and time gap of Xu et al. (0.2 m and 0.3 s), it stalls in 9 of 10 runs at the 0.8 m door, and only 27 of 80 agents pass on average.
+However, with the radius and time gap of Xu et al. (0.2 m and 0.3 s), it stalls in 6 of 10 runs at the 0.8 m door, and only 39 of 80 agents pass on average.
 
 A clog does not raise an error.
 The simulation runs on with agents at rest until it reaches the end time.
 To detect it, plot the number of agents that passed the door against time and look for a plateau while agents are still waiting.
-Since clogs are random, check several seeds: at the 0.8 m door between 1 and 31 agents passed, depending on the seed.
+Since clogs are random, check several seeds: at the 0.8 m door between 4 and 54 agents passed, depending on the seed.
 
 .. _silent-parameters:
 
@@ -218,7 +218,7 @@ Parameters that change the result without a symptom
 
 Most parameters change the result without any visible problem.
 For example, the time gap of the collision-free speed model sets the flow.
-At the 1.2 m door with 80 agents, the flow is 1.88 ± 0.11 /s with the default of 0.956 s, 2.91 ± 0.14 /s with 0.5 s and 3.81 ± 0.10 /s with 0.3 s (mean ± standard deviation over 10 seeds).
+At the 1.2 m door with 80 agents, the flow is 1.96 ± 0.08 /s with the default of 0.956 s, 3.00 ± 0.07 /s with 0.5 s and 4.17 ± 0.10 /s with 0.3 s (mean ± standard deviation over 10 seeds).
 That is a factor of 2, and every run looks plausible.
 Therefore, choose such parameters on the basis of data for your scenario, for example flows through bottlenecks or the relation between speed and density.
 A match with the same data used for the choice does not validate the model.

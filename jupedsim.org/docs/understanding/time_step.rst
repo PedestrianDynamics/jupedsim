@@ -95,24 +95,26 @@ The smallest time step serves as the reference.
 What changes with ``dt``:
 
 - **Results.**
-  The flow of the collision-free speed model varies by up to 9 % between seeds.
-  Up to 0.01 s, the differences to the reference stay within that scatter; from 0.02 s on, the flow decreases steadily, by 5 % at 0.02 s and 10 % at 0.1 s.
-  The flow of the 2016 variant stays within 7 % of the reference up to 0.02 s, and is 20 % lower at 0.05 s and 35 % at 0.1 s.
-  The flows of the WarpDriver model and the social force model change by at most 5 % up to the largest ``dt`` they ran at, and so does the flow of the generalized centrifugal force model up to 0.02 s.
-  The flow of the anticipation velocity model does not change, except at 0.075 s, where one of five runs stopped with 30 of 40 agents through.
+  The flow of the collision-free speed model decreases steadily with ``dt``: by 3 % at 0.005 s, 8 % at 0.01 s, 10 % at 0.02 s and 15 % at 0.1 s.
+  At the reference, its standard deviation between seeds is 8 %, so the decrease at the default is about one standard deviation.
+  The flow of the 2016 variant stays within 3 % of the reference up to 0.02 s, and is 8 % lower at 0.05 s and 14 % at 0.1 s.
+  The flow of the WarpDriver model changes by at most 4 %, that of the social force model by at most 5 % up to 0.05 s.
+  At 0.075 s, two agents of the social force model did not pass the door in every run.
+  The flow of the generalized centrifugal force model is 6 % lower at 0.01 s and 10 % at 0.02 s.
+  The flow of the anticipation velocity model changes by at most 6 %; at the reference, one of five runs stopped with 30 of 40 agents through.
   This model can clog at a door with any time step, so a single stuck run does not show an effect of ``dt``.
 - **Overlaps.**
   The collision-free speed model starts to overlap walls at 0.05 s, when a step (6 cm) is several times the 2 cm within which its wall repulsion decays.
   The 2016 variant overlaps walls already at 0.01 s, and the overlap grows with ``dt`` to 11 cm at 0.1 s, about one step.
-  How often grows as well: at 0.02 s, 0.16 % of the checked positions of the 2016 variant overlapped a wall, at 0.1 s 3.5 %; for the collision-free speed model 0.14 % at 0.05 s and 1.3 % at 0.1 s.
-  The anticipation velocity model lets agents overlap each other from 0.05 s, the WarpDriver model from 0.075 s; these overlaps are rare, at most 0.14 % of the positions.
+  How often grows as well: at 0.02 s, 0.22 % of the checked positions of the 2016 variant overlapped a wall, at 0.1 s 4.7 %; for the collision-free speed model 0.23 % at 0.05 s and 1.7 % at 0.1 s.
+  The anticipation velocity model lets agents overlap each other from 0.02 s, the WarpDriver model at 0.005 s and from 0.05 s; these overlaps are rare, at most 0.56 % of the positions.
 - **Errors.**
-  The generalized centrifugal force model failed with ``move_on_surface(): path hit a wall`` in all runs from 0.05 s on, the social force model in three of five runs at 0.1 s.
+  The generalized centrifugal force model failed with ``move_on_surface(): path hit a wall`` in all runs from 0.05 s on, the social force model in four of five runs at 0.1 s.
   Their forces are stiff: a step that is too long turns a small overlap into a large push.
 - **Run time** halves with every doubling of ``dt``.
 
-With the default of 0.01 s, no run failed and only the 2016 variant overlapped walls, by 4 mm.
-At 0.02 s, the flow of the collision-free speed model was already 5 % lower than at the reference.
+With the default of 0.01 s, no run failed and only the 2016 variant overlapped walls, by 6 mm.
+At 0.02 s, the flow of the collision-free speed model was 10 % lower than at the reference, 3 % lower than at the default.
 Discussion `#1306 <https://github.com/PedestrianDynamics/jupedsim/discussions/1306>`__ found the same direction for the collision-free speed model of *JuPedSim* 1.x: 2.42/s to 2.57/s at 0.01 s against 2.31/s to 2.38/s at 0.02 s.
 
 Numerical or model?
@@ -123,7 +125,7 @@ To tell the two apart, compare with a smaller ``dt``: an effect that shrinks wit
 In the sweep, the wall overlaps of both collision-free speed models are numerical: they grow with the step.
 
 The generalized centrifugal force model shows both.
-With its defaults, its flow is low, 0.40 /s, at every ``dt`` up to 0.02 s, within 3 % of the reference.
+With its defaults, its flow is low, 0.42 /s to 0.46 /s, at every ``dt`` up to 0.02 s, within 10 % of the reference.
 The low flow therefore comes from the model and its parameters, not from ``dt``.
 From 0.05 s on, every run fails, which is numerical.
 
@@ -138,7 +140,7 @@ For some models, the parameters give an indication of the largest ``dt``:
   For the model of Tordeux et al. (:class:`~jupedsim.CollisionFreeSpeedModelTordeux2016`), agents stay apart in discrete time if
   :math:`\Delta t \le \min\{T/2,\ \ell(\sqrt{2}-1)/(v_0\sqrt{2})\}`,
   with the time gap :math:`T`, the agent's diameter :math:`\ell` and its desired speed :math:`v_0` [#cfsm]_.
-  With its defaults (:math:`T` = 1 s, :math:`\ell` = 0.4 m, :math:`v_0` = 1.2 m/s) this gives 0.098 s, and its agents did not overlap each other in the sweep.
+  With its defaults (:math:`T` = 1 s, :math:`\ell` = 0.4 m, :math:`v_0` = 1.2 m/s) this gives 0.098 s, and its agents overlapped each other in the sweep only at 0.1 s, just above that bound.
   For :class:`~jupedsim.CollisionFreeSpeedModel` it gives 0.076 s (:math:`T` = 0.956 s, :math:`\ell` = 0.31 m), as an indication only, since that model differs from the 2016 one; its agents did not overlap each other in the sweep either.
   The bound says nothing about walls: both models overlapped walls well below it.
 - **Social force model.**
@@ -203,7 +205,7 @@ Recommendations:
    Run your scenario with ``dt`` and with ``dt / 2``, with several seeds, and compare the quantities you report, such as flow, evacuation time or densities.
    If the difference is within the scatter between seeds, ``dt`` is small enough for your question.
 3. **Do not go above 0.01 s without such a check.**
-   At 0.02 s the flow of the collision-free speed model was already 5 % lower, and from 0.05 s on the sweep above shows errors, overlaps or shifted results for most models.
+   At 0.02 s the flow of the collision-free speed model was 10 % lower than at the reference, and from 0.05 s on the sweep above shows errors, overlaps or shifted results for most models.
 4. **Keep the step short** compared with the agent radius, the distance the model keeps from walls and the width of the smallest target: at 1.2 m/s, every 0.01 s of ``dt`` adds 1.2 cm to the step.
 5. **Use a smaller** ``dt`` **for stiffer force models**, for example a larger ``body_force`` or a smaller ``mass`` in the social force model, and for studies of physical contact between agents.
    Contact forces act on a much shorter time scale than walking; such studies need their own convergence check (see discussion `#1632 <https://github.com/PedestrianDynamics/jupedsim/discussions/1632>`__).
