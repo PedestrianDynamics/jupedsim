@@ -1,0 +1,178 @@
+{
+  "project_version": "2.0",
+  "config": {
+    "simulation_settings": {
+      "simulationParams": {
+        "max_simulation_time": 300,
+        "dt": 0.01,
+        "model_type": "CollisionFreeSpeedModel",
+        "strength_neighbor_repulsion": 2.6,
+        "range_neighbor_repulsion": 0.1,
+        "gcfm_strength_neighbor_repulsion": 0.3,
+        "gcfm_strength_geometry_repulsion": 0.2,
+        "gcfm_max_neighbor_interaction_distance": 2,
+        "gcfm_max_geometry_interaction_distance": 2,
+        "gcfm_max_neighbor_repulsion_force": 9,
+        "gcfm_max_geometry_repulsion_force": 3,
+        "mass": 80,
+        "tau": 0.5,
+        "a_v": 1,
+        "a_min": 0.2,
+        "b_min": 0.2,
+        "b_max": 0.4,
+        "relaxation_time": 0.5,
+        "agent_strength": 2000,
+        "agent_range": 0.08,
+        "sfm_obstacle_scale": 2000,
+        "sfm_body_force": 120000,
+        "sfm_friction": 240000,
+        "T": 1,
+        "s0": 0.5
+      },
+      "numberOfSimulations": 1,
+      "baseSeed": 42
+    },
+    "ui_state": {
+      "useShortestPaths": false,
+      "boundaries": [
+        {
+          "mode": "manual"
+        }
+      ]
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          0.020000000000000018,
+          14.612847509639678
+        ],
+        [
+          0.49320590416778565,
+          14.612847509639678
+        ],
+        [
+          0.49320590416778565,
+          13.609856642188753
+        ],
+        [
+          0.020000000000000018,
+          13.609856642188753
+        ],
+        [
+          0.020000000000000018,
+          14.612847509639678
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    },
+    "jps-exits_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          9.526774449247098,
+          14.614510194144922
+        ],
+        [
+          9.999980353414884,
+          14.614510194144922
+        ],
+        [
+          9.999980353414884,
+          13.611519326693994
+        ],
+        [
+          9.526774449247098,
+          13.611519326693994
+        ],
+        [
+          9.526774449247098,
+          14.614510194144922
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          4.036771977631543,
+          0.9428322112769614
+        ],
+        [
+          6.027663563838731,
+          0.9428322112769614
+        ],
+        [
+          6.027663563838731,
+          0.035590475790142316
+        ],
+        [
+          4.036771977631543,
+          0.035590475790142316
+        ],
+        [
+          4.036771977631543,
+          0.9428322112769614
+        ]
+      ],
+      "parameters": {
+        "number": 1,
+        "radius": 0.15,
+        "v0": 1,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "percentage": null,
+        "distribution_mode": "by_number",
+        "use_flow_spawning": false,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": [
+        {
+          "journey_id": "journey-1785941801497-sc7xv0",
+          "weight": 50
+        },
+        {
+          "journey_id": "journey-1785941952060-2hlm4h",
+          "weight": 50
+        }
+      ]
+    }
+  },
+  "checkpoints": {},
+  "zones": {},
+  "journeys": [],
+  "transitions": [],
+  "obstacles": {},
+  "journeys_v2": [
+    {
+      "id": "journey-1785941801497-sc7xv0",
+      "name": "Route 1",
+      "color": "#4949DF",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    },
+    {
+      "id": "journey-1785941952060-2hlm4h",
+      "name": "Route 2",
+      "color": "#DF4955",
+      "sequence": [
+        "jps-exits_1"
+      ]
+    }
+  ],
+  "walkable_area_wkt": "POLYGON((0 0, 0 15, 10 15, 10.000000000000002 0, 0 0))"
+}

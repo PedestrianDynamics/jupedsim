@@ -213,3 +213,63 @@ def test_cli_versions(
     (docs / "versions.json").unlink()
     (docs / "versions.json").mkdir()
     assert main(["versions", str(docs)]) == 1
+
+
+# -- the V+V report: the same layout under vv/ ------------------------------
+
+
+def test_vv_entries_and_writers(tmp_path: Path) -> None:
+    vv = tmp_path / "vv"
+    for name in ("v2.0.0", "v2.1.0"):
+        (vv / name).mkdir(parents=True)
+    content = entries(vv, kind="vv")
+    assert [e["url"] for e in content] == [
+        "https://www.jupedsim.org/vv/stable/",
+        "https://www.jupedsim.org/vv/v2.1.0/",
+        "https://www.jupedsim.org/vv/v2.0.0/",
+    ]
+    result = write_versions(vv, kind="vv")
+    assert result.stable == "v2.1.0"
+    assert json.loads((vv / "versions.json").read_text()) == content
+    assert str((vv / "stable").readlink()) == "v2.1.0"
+    dev = tmp_path / "vv-dev"
+    dev.mkdir()
+    write_dev_versions(dev, "dev", kind="vv")
+    assert json.loads((dev / "versions.json").read_text()) == [
+        {"name": "dev", "version": "dev", "url": "/vv/dev/", "preferred": True}
+    ]
+    # The default kind stays docs.
+    assert entries(vv)[0]["url"] == f"{PREFIX}stable/"
+
+
+def test_cli_versions_vv_kind_from_directory_name(tmp_path: Path) -> None:
+    vv = tmp_path / "vv"
+    for name in ("v2.0.0", "v2.1.0"):
+        (vv / name).mkdir(parents=True)
+    assert main(["versions", str(vv)]) == 0
+    assert str((vv / "stable").readlink()) == "v2.1.0"
+    urls = [e["url"] for e in json.loads((vv / "versions.json").read_text())]
+    assert urls == [
+        "https://www.jupedsim.org/vv/stable/",
+        "https://www.jupedsim.org/vv/v2.1.0/",
+        "https://www.jupedsim.org/vv/v2.0.0/",
+    ]
+
+
+def test_cli_versions_kind_option(tmp_path: Path) -> None:
+    report = tmp_path / "report"
+    (report / "v2.1.0").mkdir(parents=True)
+    assert main(["versions", str(report), "--kind", "vv"]) == 0
+    urls = [
+        e["url"] for e in json.loads((report / "versions.json").read_text())
+    ]
+    assert urls == [
+        "https://www.jupedsim.org/vv/stable/",
+        "https://www.jupedsim.org/vv/v2.1.0/",
+    ]
+    assert main(["versions", str(report), "--kind", "docs"]) == 0
+    urls = [
+        e["url"] for e in json.loads((report / "versions.json").read_text())
+    ]
+    assert urls[0] == "https://www.jupedsim.org/docs/stable/"
+    assert main(["versions", str(report), "--kind", "www"]) == 2

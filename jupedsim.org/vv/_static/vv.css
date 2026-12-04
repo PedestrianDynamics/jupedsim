@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* V+V report: status badges, summary cards, legend, row block and tables.
+   Grew out of the jupedsim-web-community Hugo site (custom.css). */
+
+:root {
+  --vv-line: #d0d7de; --vv-panel: #f6f8fa; --vv-muted: #4b5563;
+  --vv-pass-bg: #dff3e6; --vv-pass-fg: #0b4d26;
+  --vv-fail-bg: #fbe3e3; --vv-fail-fg: #8a1010;
+  --vv-error-bg: #fbe3e3; --vv-error-fg: #8a1010;
+  --vv-local-bg: #e6e9fb; --vv-local-fg: #25318f;
+  --vv-pending-bg: #fdf1d3; --vv-pending-fg: #6b4700;
+  --vv-notrun-bg: #eceff2; --vv-notrun-fg: #3b434c;
+  --vv-unsup-bg: #f3e6f7; --vv-unsup-fg: #5b2470;
+  --vv-radius: 6px; --vv-gap: 16px;
+}
+:root[data-theme="dark"] {
+  --vv-line: #343c45; --vv-panel: #1c2128; --vv-muted: #aab3bd;
+  --vv-pass-bg: #123522; --vv-pass-fg: #9be3b4;
+  --vv-fail-bg: #471818; --vv-fail-fg: #ffb3b3;
+  --vv-error-bg: #471818; --vv-error-fg: #ffb3b3;
+  --vv-local-bg: #1f2650; --vv-local-fg: #b9c3ff;
+  --vv-pending-bg: #3d3010; --vv-pending-fg: #f3d58a;
+  --vv-notrun-bg: #272d34; --vv-notrun-fg: #c3cad2;
+  --vv-unsup-bg: #3a2145; --vv-unsup-fg: #e6bff3;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --vv-line: #343c45; --vv-panel: #1c2128; --vv-muted: #aab3bd;
+    --vv-pass-bg: #123522; --vv-pass-fg: #9be3b4;
+    --vv-fail-bg: #471818; --vv-fail-fg: #ffb3b3;
+    --vv-error-bg: #471818; --vv-error-fg: #ffb3b3;
+    --vv-local-bg: #1f2650; --vv-local-fg: #b9c3ff;
+    --vv-pending-bg: #3d3010; --vv-pending-fg: #f3d58a;
+    --vv-notrun-bg: #272d34; --vv-notrun-fg: #c3cad2;
+    --vv-unsup-bg: #3a2145; --vv-unsup-fg: #e6bff3;
+  }
+}
+
+/* Status badges */
+.vv-badge { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 0.8rem;
+  font-weight: 700; letter-spacing: 0.03em; border: 1px solid currentColor; white-space: nowrap; line-height: 1.4; }
+.vv-badge-pass { background: var(--vv-pass-bg); color: var(--vv-pass-fg); }
+.vv-badge-fail { background: var(--vv-fail-bg); color: var(--vv-fail-fg); }
+.vv-badge-error { background: var(--vv-error-bg); color: var(--vv-error-fg); border-style: dashed; }
+.vv-badge-scripted { background: var(--vv-local-bg); color: var(--vv-local-fg); }
+.vv-badge-pending { background: var(--vv-pending-bg); color: var(--vv-pending-fg); }
+.vv-badge-not-run { background: var(--vv-notrun-bg); color: var(--vv-notrun-fg); }
+.vv-badge-not-supported { background: var(--vv-unsup-bg); color: var(--vv-unsup-fg); }
+.vv-mismatch { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700;
+  color: var(--vv-fail-fg); border: 1px dashed currentColor; white-space: nowrap; }
+.vv-blocking { font-size: 0.8rem; color: var(--vv-muted); white-space: nowrap; }
+
+/* Summary cards */
+.vv-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vv-gap); margin: 1.5rem 0 0; }
+@media (max-width: 40rem) { .vv-cards { grid-template-columns: minmax(0, 1fr); } }
+.vv-card { border: 1px solid var(--vv-line); border-radius: var(--vv-radius); background: var(--vv-panel); padding: var(--vv-gap);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto; gap: 4px 12px; }
+.vv-card h2 { font-size: 1.333rem; line-height: 1.2; border: 0; margin: 0; padding: 0; letter-spacing: normal; }
+.vv-card h2 a { text-decoration: none; }
+.vv-card h2 a:hover { text-decoration: underline; }
+.vv-card .vv-full { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: 0.875rem; color: var(--vv-muted); }
+.vv-card .vv-count { grid-column: 2; grid-row: 1; margin: 0; font-size: 1.333rem; font-weight: 700; line-height: 1.2;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vv-card .vv-count span { font-size: 0.875rem; font-weight: 400; color: var(--vv-muted); }
+.vv-chips { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 12px 0 0; align-content: start; }
+.vv-chips .vv-badge { display: flex; justify-content: space-between; gap: 12px;
+  padding: 3px 10px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.vv-chips .vv-zero { background: transparent; color: var(--vv-muted); border-color: var(--vv-line); font-weight: 400; }
+.vv-card .vv-foot { grid-column: 1 / -1; margin: 8px 0 0; font-size: 0.875rem; color: var(--vv-muted); }
+
+/* Legend */
+.vv-legend { display: grid; gap: 8px; margin: 20px 0 0; font-size: 0.875rem; color: var(--vv-muted); }
+.vv-legend > span { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.vv-legend .vv-badge { text-align: center; }
+.vv-legend b { font-weight: 400; }
+
+/* Row block */
+.vv-row { margin: 1rem 0; }
+.vv-status .vv-label { font-size: 0.875rem; color: var(--vv-muted); margin-left: 0.5rem; }
+.vv-status .vv-label:first-child { margin-left: 0; }
+.vv-note { color: var(--vv-muted); }
+.vv-records { list-style: none; padding: 0; margin: 1rem 0; }
+.vv-record { border: 1px solid var(--vv-line); border-radius: var(--vv-radius); padding: 8px 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.vv-record p { margin: 4px 0; }
+.vv-record .vv-range, .vv-record .vv-run, .vv-record-notes { color: var(--vv-muted); font-size: 0.875rem; }
+.vv-record-notes { margin: 4px 0 0; padding-left: 1.25rem; }
+.vv-items { margin: 0; padding-left: 1.25rem; }
+.vv-values-wrap { overflow-x: auto; }
+.vv-values-table { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.vv-error { white-space: pre-wrap; font-size: 0.8rem; }
+.vv-figure img { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--vv-line); }
+.vv-figure figcaption { font-size: 0.875rem; color: var(--vv-muted); }
+
+/* Standard table */
+table.vv-table { width: 100%; }
+.vv-table th, .vv-table td { vertical-align: top; text-align: left; }

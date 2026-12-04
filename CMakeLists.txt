@@ -315,6 +315,32 @@ if(BUILD_WEBSITE AND UNIX)
         DEPENDS pyjupedsim pyjupedsim_stubs
         USES_TERMINAL
     )
+    # The V+V report (jupedsim.org/vv) is not part of `website`: website-vv
+    # runs every V+V notebook first (hours), website-vv-fast renders the
+    # report without results (every row "Not run"). Both write
+    # <build>/website/vv/<version>/. The comparison with the expected
+    # outcomes is skipped until the 2.0 release. The runner exits non-zero
+    # when a row is Error, which stops website-vv before the report; its
+    # results.json is complete, so render it (Error rows included) with
+    #   <build>/build-website --target vv --vv-results <build>/vv-run/website
+    set(vv-results ${PROJECT_BINARY_DIR}/vv-run/website)
+    add_custom_target(website-vv
+        COMMENT "Building the V+V report (all V+V notebooks executed)"
+        COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${PROJECT_BINARY_DIR}/stage
+            ${Python_EXECUTABLE} -m jupedsim.validation_verification
+            --out ${vv-results} --jobs 8 --skip-comparison-with-expected
+            --version v${PROJECT_VERSION}
+        COMMAND ${PROJECT_BINARY_DIR}/build-website --target vv
+            --vv-results ${vv-results}
+        DEPENDS pyjupedsim pyjupedsim_stubs
+        USES_TERMINAL
+    )
+    add_custom_target(website-vv-fast
+        COMMENT "Building the V+V report (no V+V results, notebooks not executed)"
+        COMMAND ${PROJECT_BINARY_DIR}/build-website --target vv
+        DEPENDS pyjupedsim pyjupedsim_stubs
+        USES_TERMINAL
+    )
 endif()
 
 ################################################################################

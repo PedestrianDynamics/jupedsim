@@ -12,11 +12,14 @@ from jps_website_tooling.cli import main
 from jps_website_tooling.errors import ToolError, UsageError
 from jps_website_tooling.git import check_pages_checkout
 from jps_website_tooling.publish import (
+    REDIRECT_HTML,
     WWW_EXCLUDES,
     PublishResult,
     publish,
     publish_docs,
+    publish_vv,
     publish_www,
+    redirect_html,
     rsync_tree,
     stage_docs,
 )
@@ -517,3 +520,192 @@ def test_publish_pushes_to_the_checked_out_branch(
         == "on other"
     )
     assert pages_repo.message() == "seed"  # gh-pages-new untouched
+
+
+# -- the V+V report: publish vv ---------------------------------------------
+
+
+def vv_build(tmp: Path, version: str, files: dict[str, str]) -> Path:
+    """A build-website output with ``vv/<version>/`` holding ``files``.
+
+    The build also holds www pages and a docs version, which ``publish vv``
+    must not publish.
+
+    Args:
+        tmp: Parent directory.
+        version: The report version directory name.
+        files: Relative path to content, under ``vv/<version>/``.
+
+    Returns:
+        The build directory.
+    """
+    build = tmp / "vv-build"
+    write(build / "index.html", page("buildsite"))
+    write(build / "docs" / version / "index.html", page("builddocs"))
+    for rel, content in files.items():
+        write(build / "vv" / version / rel, content)
+    return build
+
+
+def test_vv_redirect_mirrors_the_docs_redirect() -> None:
+    assert redirect_html("docs") == REDIRECT_HTML
+    assert redirect_html("vv") == REDIRECT_HTML.replace("/docs/", "/vv/")
+
+
+def test_vv_publish(
+    pages_repo: PagesRepo, tmp_path: Path, stub_pagefind: None
+) -> None:
+    docs(pages_repo, docs_build(tmp_path, "v2.0.0", {"index.html": page("d")}))
+    before = pages_repo.tree()
+    build = vv_build(
+        tmp_path,
+        "v2.0.0",
+        {"index.html": page("report"), "rimea/rimea-1.html": page("row")},
+    )
+    result = publish_vv(build, "v2.0.0", pages_repo.checkout, SOURCE_SHA)
+    assert result.changed and result.pages_sha == pages_repo.tip()
+    assert pages_repo.message() == "vv: publish v2.0.0 (abcdef123)"
+    tree = pages_repo.tree()
+    assert (tree / "vv/v2.0.0/rimea/rimea-1.html").read_text() == page("row")
+    assert (tree / "vv/stable").readlink() == Path("v2.0.0")
+    content = json.loads((tree / "vv/versions.json").read_text())
+    assert [e["name"] for e in content] == ["stable", "v2.0.0"]
+    assert content[0]["url"] == "https://www.jupedsim.org/vv/stable/"
+    redirect = (tree / "vv/index.html").read_text()
+    assert (
+        'location.replace("/vv/stable/" + location.search + location.hash)'
+        in redirect
+    )
+    assert 'content="0; url=/vv/stable/"' in redirect
+    assert (tree / "pagefind/stub.txt").is_file()
+    # docs/ and the www pages are untouched; the build's www pages and docs
+    # are not published by vv.
+    assert snapshot(tree / "docs") == snapshot(before / "docs")
+    assert (tree / "docs/stable").readlink() == Path("v2.0.0")
+    for kept in ("CNAME", ".nojekyll", "old.html"):
+        assert (tree / kept).read_bytes() == (before / kept).read_bytes()
+    assert not (tree / "index.html").exists()
+    changed = run_git(
+        ["diff", "--name-only", "HEAD~1", "HEAD"], tree
+    ).splitlines()
+    assert changed and all(
+        p.startswith(("vv/", "pagefind/")) for p in changed
+    ), changed
+
+
+def test_vv_refuses_bad_input(
+    pages_repo: PagesRepo, tmp_path: Path, stub_pagefind: None
+) -> None:
+    build = vv_build(tmp_path, "v2.0.0", {"index.html": page("x")})
+    tip = pages_repo.tip()
+    with pytest.raises(UsageError, match="vX.Y.Z"):
+        publish_vv(build, "2.0.0", pages_repo.checkout, SOURCE_SHA)
+    with pytest.raises(UsageError, match="source sha"):
+        publish_vv(build, "v2.0.0", pages_repo.checkout, "master")
+    with pytest.raises(UsageError, match="vv/v2.0.1/index.html"):
+        publish_vv(build, "v2.0.1", pages_repo.checkout, SOURCE_SHA)
+    # A docs-only build is not a report build.
+    only_docs = docs_build(tmp_path, "v2.0.0", {"index.html": page("x")})
+    with pytest.raises(UsageError, match="vv/v2.0.0/index.html"):
+        publish_vv(only_docs, "v2.0.0", pages_repo.checkout, SOURCE_SHA)
+    assert pages_repo.tip() == tip
+
+
+def test_vv_replaces_existing_version_dir(
+    pages_repo: PagesRepo, tmp_path: Path, stub_pagefind: None
+) -> None:
+    first = vv_build(
+        tmp_path / "a",
+        "v2.0.0",
+        {"index.html": page("x"), "stale.html": page("stale")},
+    )
+    publish_vv(first, "v2.0.0", pages_repo.checkout, SOURCE_SHA)
+    second = vv_build(tmp_path / "b", "v2.0.0", {"index.html": page("y")})
+    publish_vv(second, "v2.0.0", pages_repo.checkout, SOURCE_SHA)
+    tree = pages_repo.tree()
+    assert not (tree / "vv/v2.0.0/stale.html").exists()
+    assert (tree / "vv/v2.0.0/index.html").read_text() == page("y")
+    # A second release moves stable; the first stays published.
+    third = vv_build(tmp_path / "c", "v2.1.0", {"index.html": page("z")})
+    publish_vv(third, "v2.1.0", pages_repo.checkout, SOURCE_SHA)
+    tree = pages_repo.tree()
+    assert (tree / "vv/stable").readlink() == Path("v2.1.0")
+    assert (tree / "vv/v2.0.0/index.html").is_file()
+    names = [
+        e["name"] for e in json.loads((tree / "vv/versions.json").read_text())
+    ]
+    assert names == ["stable", "v2.1.0", "v2.0.0"]
+
+
+def test_www_and_docs_publish_keep_vv(
+    pages_repo: PagesRepo, tmp_path: Path, stub_pagefind: None
+) -> None:
+    publish_vv(
+        vv_build(tmp_path, "v2.0.0", {"index.html": page("r")}),
+        "v2.0.0",
+        pages_repo.checkout,
+        SOURCE_SHA,
+    )
+    before = pages_repo.tree()
+    publish_www(
+        www_build(tmp_path, {"index.html": page("home")}),
+        pages_repo.checkout,
+        SOURCE_SHA,
+    )
+    docs(pages_repo, docs_build(tmp_path, "v2.0.0", {"index.html": page("d")}))
+    tree = pages_repo.tree()
+    assert snapshot(tree / "vv") == snapshot(before / "vv")
+    assert (tree / "vv/stable").readlink() == Path("v2.0.0")
+    assert "/vv" in WWW_EXCLUDES
+
+
+def test_cli_publish_vv(
+    pages_repo: PagesRepo,
+    tmp_path: Path,
+    stub_pagefind: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    build = vv_build(tmp_path, "v2.0.0", {"index.html": page("r")})
+    args = [
+        "publish",
+        "vv",
+        "--build",
+        str(build),
+        "--version",
+        "v2.0.0",
+        "--checkout",
+        str(pages_repo.checkout),
+        "--source-sha",
+        SOURCE_SHA,
+    ]
+    assert main(args) == 0
+    tip = pages_repo.tip()
+    assert f"pages_sha={tip}\nchanged=true\n" in capsys.readouterr().out
+    assert main(args) == 0
+    assert f"pages_sha={tip}\nchanged=false\n" in capsys.readouterr().out
+    assert main(args[:2] + args[4:]) == 2  # --build is required
+    without_version = [a for a in args if a not in ("--version", "v2.0.0")]
+    assert main(without_version) == 2
+
+
+def test_publish_vv_real_pagefind(
+    pages_repo: PagesRepo, tmp_path: Path
+) -> None:
+    # The real indexer: vv/stable (the published report) is indexed next to
+    # the docs; versioned report directories are not.
+    from tests.test_pagefind import fragments
+
+    docs(
+        pages_repo,
+        docs_build(tmp_path, "v2.0.0", {"index.html": page("pptwozero")}),
+    )
+    publish_vv(
+        vv_build(tmp_path, "v2.0.0", {"index.html": page("ppreport")}),
+        "v2.0.0",
+        pages_repo.checkout,
+        SOURCE_SHA,
+    )
+    found = fragments(pages_repo.tree() / "pagefind")
+    assert [c for u, c in found if u == "/vv/stable/"] == ["ppreport."]
+    assert [c for u, c in found if u == "/docs/stable/"] == ["pptwozero."]
+    assert not any(u.startswith("/vv/v2") for u, _ in found)

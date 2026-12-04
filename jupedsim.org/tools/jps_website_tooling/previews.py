@@ -12,7 +12,8 @@ preview is published every such URL is moved under that prefix:
   protocol-relative (``//host``) and absolute (``https://``) URLs, relative
   links and fragments are left alone, and values that already carry the
   prefix are not changed again, so a second run changes nothing;
-- ``docs/versions.json``: root-absolute ``url`` values get the prefix.
+- ``docs/versions.json`` and ``vv/versions.json`` (the V+V report's version
+  switcher): root-absolute ``url`` values get the prefix.
 
 PR builds use the docs version ``stable``, so ``docs/stable/`` is a plain
 directory in the build and the Pagefind index already covers it; nothing
@@ -170,8 +171,11 @@ def rebase_links(tree: Path, prefix: str) -> RebaseResult:
         n = rebase_html(path, prefix)
         files += bool(n)
         links += n
-    versions = tree / "docs" / "versions.json"
-    urls = rebase_versions(versions, prefix) if versions.is_file() else 0
+    urls = 0
+    for kind in ("docs", "vv"):
+        versions = tree / kind / "versions.json"
+        if versions.is_file():
+            urls += rebase_versions(versions, prefix)
     return RebaseResult(files, links, urls)
 
 

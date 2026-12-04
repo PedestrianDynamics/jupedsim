@@ -240,6 +240,7 @@ html_theme_options = {
             "prefix": "notes/",
         },
         {"title": "Docs", "url": "/docs/stable/", "section": "docs"},
+        {"title": "V+V", "url": "/vv/stable/", "section": "vv"},
         {
             "title": "Docs v1",
             "url": "/docs/v1x/v1.4.2/",

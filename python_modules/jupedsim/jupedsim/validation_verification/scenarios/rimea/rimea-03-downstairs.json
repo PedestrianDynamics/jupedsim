@@ -1,0 +1,166 @@
+{
+  "project_version": "2.0",
+  "config": {
+    "simulation_settings": {
+      "simulationParams": {
+        "max_simulation_time": 60,
+        "dt": 0.01,
+        "model_type": "CollisionFreeSpeedModel",
+        "strength_neighbor_repulsion": 2.6,
+        "range_neighbor_repulsion": 0.1,
+        "gcfm_strength_neighbor_repulsion": 0.3,
+        "gcfm_strength_geometry_repulsion": 0.2,
+        "gcfm_max_neighbor_interaction_distance": 2,
+        "gcfm_max_geometry_interaction_distance": 2,
+        "gcfm_max_neighbor_repulsion_force": 9,
+        "gcfm_max_geometry_repulsion_force": 3,
+        "mass": 80,
+        "tau": 0.5,
+        "a_v": 1,
+        "a_min": 0.2,
+        "b_min": 0.2,
+        "b_max": 0.4,
+        "relaxation_time": 0.5,
+        "agent_strength": 2000,
+        "agent_range": 0.08,
+        "sfm_obstacle_scale": 2000,
+        "sfm_body_force": 120000,
+        "sfm_friction": 240000,
+        "T": 1,
+        "s0": 0.5
+      },
+      "numberOfSimulations": 1,
+      "baseSeed": 42
+    },
+    "ui_state": {
+      "useShortestPaths": false,
+      "boundaries": [
+        {
+          "mode": "manual"
+        }
+      ]
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          10.2,
+          0.8
+        ],
+        [
+          10.4,
+          0.8
+        ],
+        [
+          10.4,
+          1.2
+        ],
+        [
+          10.2,
+          1.2
+        ],
+        [
+          10.2,
+          0.8
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          0,
+          0.75
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.5,
+          1.25
+        ],
+        [
+          0,
+          1.25
+        ],
+        [
+          0,
+          0.75
+        ]
+      ],
+      "parameters": {
+        "number": 1,
+        "radius": 0.15,
+        "v0": 1,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false,
+        "percentage": null,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    }
+  },
+  "checkpoints": {},
+  "zones": {
+    "jps-zones_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          0,
+          0
+        ],
+        [
+          10.4,
+          0
+        ],
+        [
+          10.4,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "speed_factor": 0.75
+    }
+  },
+  "journeys": [],
+  "transitions": [],
+  "obstacles": {},
+  "journeys_v2": [
+    {
+      "id": "jps-journeys_0",
+      "name": "jps-journeys_0",
+      "color": "#10b981",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    }
+  ],
+  "walkable_area_wkt": "POLYGON((0 0, 10.4 0, 10.4 2, 0 2, 0 0))"
+}

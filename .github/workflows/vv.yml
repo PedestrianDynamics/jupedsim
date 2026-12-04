@@ -1,0 +1,235 @@
+name: Publish the V+V Report
+
+on:
+  release:
+    # 'released' fires for a published release and for a pre-release that is
+    # promoted to a release; never for drafts or pre-releases ('published'
+    # would miss the promotion).
+    types: [released]
+  workflow_dispatch:
+
+# Only the publish job pushes (Pages branch, source tag); the run, report and
+# resolve jobs run third-party code (pip install, notebooks) with a read-only
+# token.
+permissions:
+  contents: read
+
+env:
+  # Python of every job in this workflow.
+  PYTHON_VERSION: "3.14"
+  # Every publisher writes to this branch; release day flips it to gh-pages.
+  PAGES_BRANCH: gh-pages-new
+
+jobs:
+  resolve:
+    name: Resolve the report version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      commits_since: ${{ steps.resolve.outputs.commits_since }}
+      source_sha: ${{ steps.resolve.outputs.source_sha }}
+    steps:
+      # The default ref is the dispatched branch or the release tag, pinned to
+      # github.sha. Full history and all tags: the tooling compares the
+      # branch with its release tags and refuses a shallow clone.
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the website tooling
+        run: python3 -m pip install ./jupedsim.org/tools
+      # On a dispatch the checkout is on rls-X.Y, on a release it is detached
+      # at the release tag; the tooling tells the two apart itself (the same
+      # rules as the docs: anything else is refused here).
+      - name: Resolve
+        id: resolve
+        run: jps-website-tooling resolve --checkout .
+
+  run:
+    name: Run the V+V notebooks (${{ matrix.standard }})
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      # Every standard runs to the end, so one failing standard does not
+      # hide the results of the others (the report still waits for all).
+      fail-fast: false
+      matrix:
+        standard: [imo, rimea, nist, iso]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.source_sha }}
+          submodules: true
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install jupedsim with the vv extra
+        run: python3 -m pip install ".[vv]"
+      # Exits non-zero when a row is Error (the run job fails, the report
+      # is not built); the results are uploaded either way.
+      - name: Run the notebooks of ${{ matrix.standard }}
+        env:
+          STANDARD: ${{ matrix.standard }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+        # --timeout: seconds per notebook (runner default 3600). Several
+        # notebooks start their own workers, so on a small or noisy runner the
+        # slowest (rimea-4, iso-15) take about half an hour; a timeout is an
+        # Error row that blocks the publish. 7200 keeps headroom inside the
+        # job's 300 minutes.
+        # remove for the 2.0 release: all 1.4 V+V results must hold
+        # (the --skip-comparison-with-expected line and the backslash before it)
+        run: |
+          python3 -m jupedsim.validation_verification --standard "$STANDARD" \
+            --out "$RUNNER_TEMP/vv-run/$STANDARD" --jobs "$(nproc)" \
+            --timeout 7200 \
+            --source-sha "$SOURCE_SHA" --version "$VERSION" \
+            --skip-comparison-with-expected
+      - name: Store the results of ${{ matrix.standard }}
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vv-run-${{ matrix.standard }}
+          path: ${{ runner.temp }}/vv-run/${{ matrix.standard }}/
+          retention-days: 30
+          if-no-files-found: error
+
+  report:
+    name: Build the V+V report
+    needs: [resolve, run]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.source_sha }}
+          submodules: true
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      # The merge imports jupedsim.validation_verification; the build-website
+      # action below reuses this install (jupedsim-installed).
+      - name: Install jupedsim with the vv extra
+        run: python3 -m pip install ".[vv]"
+      # One directory per standard: vv-run/vv-run-<standard>/.
+      - name: Download the results of every standard
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vv-run-*
+          path: ${{ runner.temp }}/vv-run
+      # Checks that the runs carry the same source commit and version, writes
+      # the combined results.json and compares the outcomes.
+      - name: Merge the results
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+        # remove for the 2.0 release: all 1.4 V+V results must hold
+        # (the --skip-comparison-with-expected line and the backslash before it)
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m jupedsim.validation_verification \
+            --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
+            --out vv-run/all --source-sha "$SOURCE_SHA" --version "$VERSION" \
+            --skip-comparison-with-expected
+      - name: Build the report
+        uses: ./.github/actions/build-website
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          version: ${{ needs.resolve.outputs.version }}
+          target: vv
+          vv-results: ${{ runner.temp }}/vv-run/all
+          jupedsim-installed: 'true'
+          # Long enough to re-run a failed publish from the same artifact.
+          retention-days: 30
+
+  publish:
+    name: Publish the V+V report
+    needs: [resolve, report]
+    # One report publish at a time (a pending one can still be replaced by a
+    # newer pending one; re-run it within the artifact's 30-day retention).
+    # The docs and www publishers use their own groups; all race on the
+    # Pages branch through the tooling's push-retry loop.
+    concurrency:
+      group: pages-vv
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source (website tooling, tag target)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.source_sha }}
+          path: jupedsim
+      - name: Checkout the Pages branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PAGES_BRANCH }}
+          path: pages
+      - name: Download the website artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: ${{ runner.temp }}/html
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the website tooling
+        run: python3 -m pip install ./jupedsim/jupedsim.org/tools
+      # publish vv: checks the artifact, replaces vv/<version>/, rewrites
+      # vv/stable and vv/versions.json, writes the /vv/ redirect, rebuilds
+      # the Pagefind index and pushes with retries.
+      - name: Publish the report
+        id: publish
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+        run: |
+          jps-website-tooling publish vv --build "$RUNNER_TEMP/html" --version "$VERSION" \
+            --checkout pages --source-sha "$SOURCE_SHA"
+      # vv-<version>-<commits_since>-<TS> on the source commit; runs also when
+      # nothing changed on the Pages branch.
+      - name: Tag the source commit
+        id: tag
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          COMMITS_SINCE: ${{ needs.resolve.outputs.commits_since }}
+          SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+          PAGES_SHA: ${{ steps.publish.outputs.pages_sha }}
+        run: |
+          # A release has no commits after its tag: the flag is left out then.
+          since=()
+          if [ "$COMMITS_SINCE" -gt 0 ]; then since=(--commits-since "$COMMITS_SINCE"); fi
+          jps-website-tooling tag vv --version "$VERSION" "${since[@]}" \
+            --checkout jupedsim --source-sha "$SOURCE_SHA" --pages-sha "$PAGES_SHA"
+      # Also after a failed tag push: the Pages commit landed and is named.
+      - name: Summary
+        if: always() && steps.publish.outcome == 'success'
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          COMMITS_SINCE: ${{ needs.resolve.outputs.commits_since }}
+          SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+          PAGES_SHA: ${{ steps.publish.outputs.pages_sha }}
+          CHANGED: ${{ steps.publish.outputs.changed }}
+          SOURCE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          {
+            echo "## V+V report published"
+            echo "- version: $VERSION ($COMMITS_SINCE commits after the release tag)"
+            echo "- source: $SOURCE_SHA"
+            echo "- Pages commit ($PAGES_BRANCH): $PAGES_SHA (changed: $CHANGED)"
+            echo "- source tag: $SOURCE_TAG"
+            # remove for the 2.0 release: all 1.4 V+V results must hold
+            # (this line)
+            echo "- the comparison with the expected outcomes is off until the 2.0 release"
+          } >> "$GITHUB_STEP_SUMMARY"
