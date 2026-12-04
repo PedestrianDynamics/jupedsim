@@ -694,7 +694,7 @@ def draw_stuck_agents(ax):
     buffer = jps.AnticipationVelocityModelState().wall_buffer_distance
     for y in (4 - 0.4 + buffer, 4 + 0.4 - buffer):
         ax.plot([8, 10], [y, y], color=ALERT, lw=0.8, ls="--")
-    ax.set_xlim(5.5, 10.2)
+    ax.set_xlim(5.5, 10.4)
     ax.set_ylim(1.8, 6.2)
     ax.set_aspect("equal")
     ax.set_xticks([])
@@ -706,12 +706,12 @@ def draw_stuck_agents(ax):
         f"fastest at {max(speeds) * 100:.0f} cm/s"
     )
     ax.text(
-        10.15,
+        10.08,
         4,
         "wall buffer",
         color=ALERT,
         fontsize=8,
-        ha="right",
+        ha="left",
         va="center",
         rotation=90,
     )

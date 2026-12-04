@@ -524,9 +524,9 @@ def figure_centre_line():
     fig, axes = plt.subplots(
         len(radii),
         2,
-        figsize=(8.0, 7.0),
+        figsize=(7.5, 8.5),
         layout="constrained",
-        gridspec_kw={"width_ratios": [5, 1]},
+        gridspec_kw={"width_ratios": [4, 1]},
         sharey=True,
     )
     flows, lanes = {}, {}
