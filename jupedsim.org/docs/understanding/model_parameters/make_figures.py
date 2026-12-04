@@ -43,16 +43,19 @@ from matplotlib.collections import LineCollection, PolyCollection
 from shapely import affinity, box, unary_union
 
 HERE = Path(__file__).parent
+plt.style.use(
+    Path(__file__).resolve().parents[3] / "theme" / "jupedsim.mplstyle"
+)
 SWEEPS_CSV = HERE / "sweeps.csv"
 CLIP_DIR = HERE.parent.parent / "_static" / "model_parameters"
 INK = "#2b2b2b"
-ALERT = "#d7301f"
-PATH = "#3f6fb5"
+ALERT = "C1"
+PATH = "C0"
 COLOURS = {
-    "SocialForceModel": "#d7301f",
-    "GeneralizedCentrifugalForceModel": "#f08c4a",
-    "CollisionFreeSpeedModel": "#3f6fb5",
-    "AnticipationVelocityModel": "#2a9d8f",
+    "SocialForceModel": "C1",
+    "GeneralizedCentrifugalForceModel": "C3",
+    "CollisionFreeSpeedModel": "C0",
+    "AnticipationVelocityModel": "C2",
 }
 MARKERS = {
     "SocialForceModel": "^",
@@ -545,13 +548,9 @@ def door_numbers():
 
 
 def style_axis(ax, title):
-    ax.set_title(title, loc="left", fontsize=10, color=INK)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("0.75")
-    ax.tick_params(length=0, labelcolor="dimgrey")
-    ax.grid(axis="y", color="0.92", lw=0.8)
+    ax.set_title(title)
+    ax.tick_params(length=0)
+    ax.grid(axis="y")
 
 
 def legend(fig, ax, columns=4):
@@ -561,11 +560,6 @@ def legend(fig, ax, columns=4):
         labels,
         ncol=min(len(labels), columns),
         loc="outside lower center",
-        frameon=True,
-        facecolor="white",
-        framealpha=0.8,
-        edgecolor="lightgrey",
-        labelcolor="dimgrey",
         fontsize=8.5,
     )
 
@@ -575,9 +569,7 @@ def factor_axis(ax, factors):
     ax.set_xticks(factors)
     ax.set_xticklabels([f"{f:g}×" for f in factors], fontsize=8)
     ax.axvline(1, color="0.6", lw=0.8, ls=":")
-    ax.set_xlabel(
-        "strength relative to the default", fontsize=9, color="dimgrey"
-    )
+    ax.set_xlabel("strength relative to the default")
 
 
 def plot_against_factor(ax, rows, sweep, key, factors, statistic):
@@ -625,7 +617,7 @@ def figure_factor_sweep(rows, sweep, factors, panels, title, filename):
         style_axis(ax, label)
     legend(fig, axes[0])
     fig.suptitle(title, x=0.01, ha="left", color=INK)
-    fig.savefig(HERE / filename, dpi=150)
+    fig.savefig(HERE / filename)
     plt.close(fig)
 
 
@@ -660,7 +652,7 @@ def figure_clogging(rows):
                     if i == 0
                     else None,
                 )
-    ax_curve.set_xlabel("time (s)", fontsize=9, color="dimgrey")
+    ax_curve.set_xlabel("time (s)")
     ax_curve.set_xlim(0, 150)
     style_axis(ax_curve, "Agents through the door, 10 runs each")
     legend(fig, ax_curve, columns=2)
@@ -672,7 +664,7 @@ def figure_clogging(rows):
         ha="left",
         color=INK,
     )
-    fig.savefig(HERE / "clogging.png", dpi=150)
+    fig.savefig(HERE / "clogging.png")
     plt.close(fig)
 
 
@@ -711,10 +703,7 @@ def draw_stuck_agents(ax):
         side.set_visible(False)
     ax.set_title(
         f"0.8 m door after 150 s: {sim.agent_count()} agents left,\n"
-        f"fastest at {max(speeds) * 100:.0f} cm/s",
-        loc="left",
-        fontsize=10,
-        color=INK,
+        f"fastest at {max(speeds) * 100:.0f} cm/s"
     )
     ax.text(
         10.15,
@@ -945,7 +934,7 @@ def write_clip(filename, title, duration, speed, view, panels):
         lines = LineCollection([], color=INK, lw=1.2, zorder=3)
         ax.add_collection(lines)
         collections.append((collection, lines))
-        stamps.append(ax.set_title(label, loc="left", fontsize=9, color=INK))
+        stamps.append(ax.set_title(label, fontsize=9))
     note = (
         "red: overlapping another agent or a wall; black line: next step of "
         f"an agent faster than {FAST:g} m/s; {speed:g}× real time"
@@ -999,7 +988,6 @@ def write_clip(filename, title, duration, speed, view, panels):
 
 
 def main():
-    plt.rcParams["font.family"] = "DejaVu Sans"
     if "--sweep" in sys.argv or not SWEEPS_CSV.exists():
         print("Running the sweeps")
         sweep()
