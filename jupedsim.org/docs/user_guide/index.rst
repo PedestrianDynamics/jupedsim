@@ -10,9 +10,9 @@ For short solutions to single tasks, see the :doc:`/cookbook/index`.
     :widths: 25 75
 
     * - :doc:`Geometry </concepts/geometry>`
-      - The walkable area: regions, obstacles and the requirements on polygons.
+      - The walkable area: regions, obstacles, and floors joined by stairs.
     * - :doc:`Routing </concepts/routing>`
-      - Targets, routes and transitions, and how agents find their way: floor fields and direct steering.
+      - Targets, routes and transitions; rerouting and direct steering; way finding with floor fields.
     * - :doc:`Pedestrian models </pedestrian_models/index>`
       - The models that move the agents, and their parameters.
     * - :doc:`Output </concepts/custom_serialization>`
