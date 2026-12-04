@@ -765,7 +765,9 @@ def corridor_angles():
         d = grid.directions[np.ix_(rows, cols)]
         angles = np.abs(np.degrees(np.arctan2(d[..., 1], d[..., 0])))
         rows_deg = " ".join(f"{a:.0f}" for a in angles.mean(axis=1))
-        print(f"  wall_influence_radius {radius}, rows bottom to top: {rows_deg}")
+        print(
+            f"  wall_influence_radius {radius}, rows bottom to top: {rows_deg}"
+        )
 
 
 def main():
