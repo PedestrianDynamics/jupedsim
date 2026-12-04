@@ -6,6 +6,7 @@
 #include "Point.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <iterator>
 #include <unordered_map>
 #include <vector>
