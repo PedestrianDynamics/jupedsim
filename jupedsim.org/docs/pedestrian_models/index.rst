@@ -10,7 +10,8 @@ Pedestrian Models
 JuPedSim allows creating pedestrian simulations with different microscopic
 models. Below is a list of all the models that are currently available. Please
 refer to the links in the respective section for a detailed discussion of the
-respective model.
+respective model. To write a model of your own in Python, see
+:doc:`/cookbook/models`.
 
 
 **************************
@@ -85,6 +86,19 @@ A `detailed description
 available on `PedestrianDynamics`_.
 
 The original publication can be found at https://arxiv.org/abs/1512.05597
+
+.. rubric:: Example
+
+The following script lets 20 agents leave a room through a door with this
+model. The model-wide parameters go to :class:`~jupedsim.CollisionFreeSpeedModel`, the
+parameters of each agent to :class:`~jupedsim.CollisionFreeSpeedModelState`, so agents can differ:
+
+.. literalinclude:: collision_free_speed.py
+    :language: python
+    :start-after: # [recipe-start]
+    :end-before: # [recipe-end]
+
+Full script: :download:`collision_free_speed.py <collision_free_speed.py>`
 
 ***************************
 Anticipation Velocity Model
@@ -161,6 +175,19 @@ available on the `PedestrianDynamics`_ website.
 The original research is published in 
 `Transportation Research Part C <https://doi.org/10.1016/j.trc.2021.103464>`_.
 
+.. rubric:: Example
+
+The following script lets 20 agents leave a room through a door with this
+model. The model-wide parameters go to :class:`~jupedsim.AnticipationVelocityModel`, the
+parameters of each agent to :class:`~jupedsim.AnticipationVelocityModelState`, so agents can differ:
+
+.. literalinclude:: anticipation_velocity.py
+    :language: python
+    :start-after: # [recipe-start]
+    :end-before: # [recipe-end]
+
+Full script: :download:`anticipation_velocity.py <anticipation_velocity.py>`
+
 ***********************************
 Generalized Centrifugal Force Model
 ***********************************
@@ -187,6 +214,19 @@ is available on `PedestrianDynamics`_.
 
 The original publication can be found at https://arxiv.org/abs/1008.4297
 
+.. rubric:: Example
+
+The following script lets 20 agents leave a room through a door with this
+model. The model-wide parameters go to :class:`~jupedsim.GeneralizedCentrifugalForceModel`, the
+parameters of each agent to :class:`~jupedsim.GeneralizedCentrifugalForceModelState`, so agents can differ:
+
+.. literalinclude:: generalized_centrifugal_force.py
+    :language: python
+    :start-after: # [recipe-start]
+    :end-before: # [recipe-end]
+
+Full script: :download:`generalized_centrifugal_force.py <generalized_centrifugal_force.py>`
+
 ******************
 Social Force Model
 ******************
@@ -208,6 +248,19 @@ person force to avoid collisions with obstacles in the environment.
 A `detailed description
 <https://pedestriandynamics.org/models/social_force_model/>`__ is available on
 `PedestrianDynamics`_.
+
+.. rubric:: Example
+
+The following script lets 20 agents leave a room through a door with this
+model. The model-wide parameters go to :class:`~jupedsim.SocialForceModel`, the
+parameters of each agent to :class:`~jupedsim.SocialForceModelState`, so agents can differ:
+
+.. literalinclude:: social_force.py
+    :language: python
+    :start-after: # [recipe-start]
+    :end-before: # [recipe-end]
+
+Full script: :download:`social_force.py <social_force.py>`
 
 ****************
 WarpDriver Model
@@ -247,6 +300,19 @@ The original publication: Wolinski, D., Lin, M. C., and Pettré, J. (2016).
 *WarpDriver: Context-Aware Probabilistic Motion Prediction for Crowd
 Simulation*. IEEE Transactions on Visualization and Computer Graphics, 22(12),
 2466–2480.
+
+.. rubric:: Example
+
+The following script lets 20 agents leave a room through a door with this
+model. The model-wide parameters go to :class:`~jupedsim.WarpDriverModel`, the
+parameters of each agent to :class:`~jupedsim.WarpDriverModelState`, so agents can differ:
+
+.. literalinclude:: warp_driver.py
+    :language: python
+    :start-after: # [recipe-start]
+    :end-before: # [recipe-end]
+
+Full script: :download:`warp_driver.py <warp_driver.py>`
 
 .. toctree::
    :hidden:

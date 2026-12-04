@@ -2,18 +2,19 @@
 
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-"""Example: Custom CSV trajectory writer.
+"""Shows: how to write trajectories in your own format, here CSV.
 
-Demonstrates how to implement a custom TrajectoryWriter that outputs
+Implement a custom TrajectoryWriter that outputs
 agent trajectory data to a CSV file instead of the built-in HDF5 format.
 Each row holds z and the region besides (x, y): on floors stacked above
 each other, (x, y) alone does not say where an agent is. The writer reads
 all agents at once with ``Simulation.agent_locations()``.
+
+Run: python custom_writer.py
 """
 
 import csv
 import pathlib
-import sys
 
 import jupedsim as jps
 from jupedsim.serialization import TrajectoryWriter
@@ -21,6 +22,7 @@ from jupedsim.simulation import Simulation
 from shapely import Polygon
 
 
+# [recipe-start]
 class CsvTrajectoryWriter(TrajectoryWriter):
     """Write trajectory data to a CSV file."""
 
@@ -67,13 +69,16 @@ class CsvTrajectoryWriter(TrajectoryWriter):
             self._file = None
 
 
+# [recipe-end]
+
+
 def main():
     p1 = Polygon([(0, 0), (10, 0), (10, 10), (0, 10)])
     p2 = Polygon([(10, 4), (20, 4), (20, 6), (10, 6)])
     geo_builder = jps.GeometryBuilder()
     region = geo_builder.add_region(polygon=p1.union(p2), height=0.0)
 
-    output_file = pathlib.Path("example_csv_out.csv")
+    output_file = pathlib.Path("custom_writer.csv")
 
     simulation = jps.Simulation(
         model=jps.CollisionFreeSpeedModel(),
@@ -98,61 +103,19 @@ def main():
             state=jps.CollisionFreeSpeedModelState(radius=0.3),
         )
 
-    print(f"Running simulation with CsvTrajectoryWriter -> {output_file}")
-
-    while simulation.agent_count() > 0:
-        try:
+    with simulation:
+        while (
+            simulation.agent_count() > 0 and simulation.iteration_count() < 5000
+        ):
             simulation.iterate()
-        except KeyboardInterrupt:
-            print("CTRL-C Received! Shutting down")
-            sys.exit(1)
-
-    simulation._writer.close()
-
-    print(
-        f"Simulation completed after {simulation.iteration_count()} iterations"
-    )
-
-    # Read back CSV and plot trajectories over geometry
-    import matplotlib.pyplot as plt
-    import numpy as np
-
-    data = np.genfromtxt(output_file, delimiter=",", skip_header=1)
-    agent_ids = np.unique(data[:, 1]).astype(int)
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-
-    # Draw geometry
-    geom = p1.union(p2)
-    x_geom, y_geom = geom.exterior.xy
-    ax.plot(x_geom, y_geom, "k-", linewidth=2)
-    ax.fill(x_geom, y_geom, alpha=0.1, color="gray")
-
-    # Draw exit
-    exit_rect = Polygon([(18, 4), (20, 4), (20, 6), (18, 6)])
-    x_exit, y_exit = exit_rect.exterior.xy
-    ax.fill(x_exit, y_exit, alpha=0.3, color="green", label="Exit")
-
-    # Plot each agent's trajectory
-    for agent_id in agent_ids:
-        mask = data[:, 1] == agent_id
-        ax.plot(
-            data[mask, 2],
-            data[mask, 3],
-            ".-",
-            markersize=2,
-            label=f"Agent {agent_id}",
+        print(
+            f"Simulation completed after {simulation.iteration_count()} iterations"
         )
 
-    ax.set_xlabel("x")
-    ax.set_ylabel("y")
-    ax.set_title("Trajectories from CSV output")
-    ax.set_aspect("equal")
-    ax.legend()
-    plt.tight_layout()
-    plt.savefig("example_csv_trajectories.png", dpi=150)
-    print("Plot saved to example_csv_trajectories.png")
-    plt.show()
+    with open(output_file) as csv_file:
+        lines = csv_file.readlines()
+    print(f"Wrote {len(lines) - 1} rows to {output_file}, the first ones:")
+    print("".join(lines[:4]), end="")
 
 
 if __name__ == "__main__":

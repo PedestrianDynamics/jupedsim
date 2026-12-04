@@ -26,6 +26,28 @@ first.
 newest first, and the note appears in the RSS feed at `/notes/feed.xml` and on
 the landing page.
 
+## Cookbook recipes
+
+The cookbook in the documentation (`jupedsim.org/docs/cookbook/`) answers
+questions of the form *How do I ...?*. Each recipe solves one task with a
+complete script. Keep the runnable recipe beside its documentation: the script
+for the page `cookbook/routing.rst` lives in `cookbook/routing/`. Include code
+from that file, offer the complete script for download, and have CI run it.
+When the recipe promises a specific outcome, check that outcome.
+
+- Show the whole script when the task is the whole script, for example a
+  minimal simulation. Otherwise mark the part that matters with
+  `# [recipe-start]` and `# [recipe-end]` and include only that part with
+  `literalinclude` and `:start-after:` / `:end-before:`. Markers keep the
+  excerpt in place when the script changes; line numbers do not.
+- Give the complete script with `:download:` and state the result the reader
+  should see.
+- `python_modules/jupedsim/tests/test_examples.py` runs every script under
+  `cookbook/` and the model examples in `pedestrian_models/`. When the page
+  promises a result, print it in a fixed order and add the end of the printed
+  line to `EXPECTED_OUTPUT` in that test. Leave out times and other values
+  that can differ in the last digit between platforms.
+
 ## Front matter
 
 Every Markdown article and note starts with YAML front matter. All three keys are
