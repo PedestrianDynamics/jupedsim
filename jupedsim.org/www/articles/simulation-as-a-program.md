@@ -57,13 +57,16 @@ We recorded a session in which we asked an agent to investigate a concert-hall f
 What would happen if one exit closed while people were still heading towards it?
 The agent used the JuPedSim API documentation to write and run the scenarios.
 
-Closing exit B after 30 seconds added almost a minute to the average evacuation time.
+Closing exit B after 30 seconds added more than a minute to the evacuation time.
 The exit counts helped explain why.
 Exit C was the nearest door for almost half the visitors, yet it accounted for only a fifth of the total exit width.
 That suggested a follow-up question: how much wider would C have to be to recover the original evacuation time?
 The agent varied the width in the script, repeated the runs with different random seeds and identified a candidate width for further study.
 
-[Add Video here]
+<div class="yt-facade" style="position:relative; aspect-ratio:16/9; margin:1.5rem 0;">
+<button type="button" aria-label="Play the video of the recorded session (loads YouTube)" onclick="this.parentElement.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/2Dw8jNz9D8c?autoplay=1&quot; title=&quot;Recorded session: an exit closes during an evacuation&quot; style=&quot;position:absolute; inset:0; width:100%; height:100%; border:0;&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'" style="position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; cursor:pointer; background:#000 url('../_static/simulation-as-a-program-poster.jpg') center/cover no-repeat;"><span style="display:inline-block; padding:0.6rem 1.2rem; background:rgba(0,0,0,0.75); color:#fff; font:600 1rem/1 sans-serif; border-radius:4px;">▶ Play the recorded session</span></button>
+</div>
+<p style="font-size:0.85rem;">The video is played from YouTube (youtube-nocookie.com) only after you press play. You can also <a href="https://youtu.be/2Dw8jNz9D8c">watch it on YouTube</a>.</p>
 
 ## The expert reads the code
 
@@ -73,7 +76,7 @@ Therefore, the expert has to read the code, in the same way as a reviewer reads 
 The difference from a graphical interface is that every choice can be read, and together with the software version, the results can be reproduced.
 In other words, the flexibility does not come at the cost of traceability; it makes the assumptions visible.
 
-In the recorded session, the agent itself stated that the absolute times are optimistic, since the flow through the doors in the simulation (2.2–2.5 P/(m·s)) is higher than measured values (about 1.9 P/(m·s), see [RiMEA test 12d, Fig. 15](https://rimea.de/wp-content/uploads/2025/09/rimea-4.1.1-d-e-1.pdf#page=41)).
+In the recorded session, the agent itself stated that the absolute times are optimistic, since the flow through the doors in the simulation (2.4–2.5 P/(m·s)) is higher than measured values (1.5–2.25 P/(m·s) in the door experiments of [Daamen and Hoogendoorn](https://doi.org/10.1007/s10694-010-0202-9); see also [RiMEA test 12d, Fig. 15](https://rimea.de/wp-content/uploads/2025/09/rimea-4.1.1-d-e-1.pdf#page=41)).
 It also stated that it would not sign off on the candidate width before the exit choice and the door flow had been checked.
 These are the right objections, and an expert has to be able to judge them.
 
