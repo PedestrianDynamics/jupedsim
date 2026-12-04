@@ -4,6 +4,7 @@ Basics
 
 These recipes cover what every simulation needs: setting it up, running it for a given time, receiving its log messages and handling its errors.
 Each recipe shows the complete script.
+How a simulation runs is explained in :doc:`/concepts/simulation`.
 
 Run a minimal simulation
 ========================
@@ -33,6 +34,7 @@ The loop stops after a fixed simulated time instead of waiting for all agents to
 
 The run stops at 5 s after 500 iterations, with all 4 agents still in the room.
 With ``every_nth_frame=10`` the file holds 10 frames per simulated second.
+What a larger ``dt`` does to the results is explained in :doc:`/understanding/time_step`; how the writer records, in :doc:`/concepts/output`.
 
 Full script: :download:`time_and_output.py <basics/time_and_output.py>`
 

@@ -3,12 +3,14 @@ Agents
 ======
 
 These recipes place agents, give them their own parameters, add and remove them while the simulation runs, and find them by position or name.
+How agents, their state and their handles work is explained in :doc:`/concepts/simulation`.
 
 Place agents in an area
 =======================
 
 The ``distribute_*`` functions compute start positions: lists of ``(x, y)`` points inside a polygon that keep a minimum distance to each other and to the polygon's boundary.
 Pass a ``seed`` to get the same positions on every run.
+Keep the minimum distance above twice the agents' radius: with a force model, agents that start overlapping are pushed apart abruptly, see :ref:`overlapping start <overlapping-start>`.
 This script runs no simulation; it plots the positions of every function:
 
 .. literalinclude:: agents/distribute.py
@@ -23,7 +25,7 @@ Full script: :download:`distribute.py <agents/distribute.py>`
 Give agents different desired speeds
 ====================================
 
-Every agent has its own model state.
+Every agent has its own model state; :doc:`/pedestrian_models/index` lists the parameters of every model.
 ``desired_speed`` (m/s) is the speed an agent walks at when nothing is in its way:
 
 .. literalinclude:: agents/desired_speed.py

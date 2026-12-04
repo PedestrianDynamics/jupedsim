@@ -33,6 +33,12 @@ runs:
       shell: bash
       run: python3 -m pip install .
 
+    # notebook_utils.animate encodes the animations of the notebooks as MP4.
+    - name: Install ffmpeg
+      if: inputs.target == 'all'
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
     - name: Install the docs requirements
       if: inputs.target == 'all'
       shell: bash

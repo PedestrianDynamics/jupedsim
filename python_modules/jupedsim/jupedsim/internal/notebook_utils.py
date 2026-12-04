@@ -7,20 +7,97 @@ reservere us the right to change the code here w.o. warning. Do not use the
 code here. Use it at your own peril.
 """
 
+import base64
 import pathlib
+import tempfile
 
+import IPython.display
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pedpy
-import plotly.graph_objects as go
 import plotly.io as pio
+import shapely
+import shapely.ops
+import shapely.plotting
 from jupedsim.hdf5_serialization import Hdf5TrajectoryLoader
+from jupedsim.target import Exit
+from matplotlib.animation import FFMpegWriter, FuncAnimation
+from matplotlib.collections import EllipseCollection
 
-# Fix for plotly 6.x wrt animations in jupyter notebooks
+# Notebooks that draw plotly figures themselves (journey, routing) rely on
+# this renderer to show them in the docs.
 pio.renderers.default = "sphinx_gallery"
 
-DUMMY_SPEED = -1000
+
+def plot_geometry(geometry, ax=None):
+    """Draw the regions of a geometry from above; named regions are labelled.
+
+    Args:
+        geometry: The :class:`~jupedsim.Geometry` to draw.
+        ax: Matplotlib axes to draw into; a new figure if not given.
+
+    Returns:
+        The axes.
+    """
+    if ax is None:
+        _, ax = plt.subplots()
+    ax.set_aspect("equal")
+    for region in geometry.regions():
+        polygon = shapely.from_wkt(region.polygon().as_wkt())
+        shapely.plotting.plot_polygon(
+            polygon,
+            ax=ax,
+            add_points=False,
+            facecolor="0.95",
+            edgecolor="0.4",
+        )
+        if region.name:
+            point = shapely.ops.polylabel(polygon, tolerance=0.05)
+            ax.annotate(
+                region.name,
+                (point.x, point.y),
+                ha="center",
+                va="center",
+                color="0.4",
+                fontsize=9,
+            )
+    return ax
+
+
+def plot_simulation(simulation, ax=None):
+    """Draw the regions, targets and agents of a simulation as they are now.
+
+    Waypoints are drawn in the first colour of the plot style, exits in the
+    second; targets with a name are labelled. A cross marks the location a
+    steered agent is steered to.
+
+    Args:
+        simulation: The :class:`~jupedsim.Simulation` to draw.
+        ax: Matplotlib axes to draw into; a new figure if not given.
+
+    Returns:
+        The axes.
+    """
+    ax = plot_geometry(simulation.geometry, ax)
+    for target in simulation.targets():
+        color = "C1" if isinstance(target.description, Exit) else "C0"
+        for area, _ in target.description.areas:
+            polygon = shapely.Polygon(area)
+            shapely.plotting.plot_polygon(
+                polygon, ax=ax, add_points=False, color=color, alpha=0.35
+            )
+            if target.name:
+                point = polygon.representative_point()
+                ax.annotate(
+                    target.name, (point.x, point.y), ha="center", va="center"
+                )
+    _, xyz, _ = simulation.agent_locations()
+    ax.scatter(xyz[:, 0], xyz[:, 1], s=12, color="0.15", zorder=3)
+    for agent in simulation.agents():
+        if agent.route is None:
+            ax.plot(*agent.current_target.xy, "x", color="C3", zorder=4)
+    return ax
 
 
 def read_hdf5_file(
@@ -55,341 +132,132 @@ def read_hdf5_file(
     )
 
 
-def _speed_to_color(speed, min_speed, max_speed):
-    """Map a speed value to a color using a colormap."""
-    normalized_speed = (speed - min_speed) / (max_speed - min_speed)
-    r, g, b = plt.cm.jet_r(normalized_speed)[:3]
-    return f"rgba({r * 255:.0f}, {g * 255:.0f}, {b * 255:.0f}, 0.5)"
+# Frames per second of the video; every_nth_frame sets the playback speed.
+_VIDEO_FPS = 25
 
 
-def _get_line_color(disk_color):
-    r, g, b, _ = [int(float(val)) for val in disk_color[5:-2].split(",")]
-    brightness = (r * 299 + g * 587 + b * 114) / 1000
-    return "black" if brightness > 127 else "white"
+class _Video(IPython.display.HTML):
+    """An embedded video; show() displays it, also inside a loop."""
+
+    def show(self):
+        IPython.display.display(self)
 
 
-def _create_orientation_line(row, line_length=0.2, color="black"):
-    # Derive the orientation from the pedpy-computed velocity (v_x, v_y).
-    vx = row["v_x"]
-    vy = row["v_y"]
-    norm = np.hypot(vx, vy)
-    if norm > 0:
-        vx, vy = vx / norm, vy / norm
-    else:
-        vx = vy = 0.0
-    end_x = row["x"] + line_length * vx
-    end_y = row["y"] + line_length * vy
-
-    orientation_line = go.layout.Shape(
-        type="line",
-        x0=row["x"],
-        y0=row["y"],
-        x1=end_x,
-        y1=end_y,
-        line=dict(color=color, width=3),
+def _fitted_size(bounds, width, height, colorbar_px=150, title_px=60):
+    """Pixel size of a figure that fits the area into width x height."""
+    min_x, min_y, max_x, max_y = bounds
+    scale = min(
+        (width - colorbar_px) / (max_x - min_x),
+        (height - title_px) / (max_y - min_y),
     )
-    return orientation_line
-
-
-def _get_geometry_traces(area):
-    geometry_traces = []
-    x, y = area.exterior.xy
-    geometry_traces.append(
-        go.Scatter(
-            x=np.array(x),
-            y=np.array(y),
-            mode="lines",
-            line={"color": "grey"},
-            showlegend=False,
-            name="Exterior",
-            hoverinfo="name",
-        )
-    )
-    for inner in area.interiors:
-        xi, yi = zip(*inner.coords[:])
-        geometry_traces.append(
-            go.Scatter(
-                x=np.array(xi),
-                y=np.array(yi),
-                mode="lines",
-                line={"color": "grey"},
-                showlegend=False,
-                name="Obstacle",
-                hoverinfo="name",
-            )
-        )
-    return geometry_traces
-
-
-def _get_colormap(frame_data, max_speed):
-    """Utilize scatter plots with varying colors for each agent instead of individual shapes.
-
-    This trace is only to incorporate a colorbar in the plot.
-    """
-    scatter_trace = go.Scatter(
-        x=frame_data["x"],
-        y=frame_data["y"],
-        mode="markers",
-        marker=dict(
-            size=frame_data["radius"] * 2,
-            color=frame_data["speed"],
-            colorscale="Jet_r",
-            colorbar=dict(title="Speed [m/s]"),
-            cmin=0,
-            cmax=max_speed,
-        ),
-        text=frame_data["speed"],
-        showlegend=False,
-        hoverinfo="none",
-    )
-
-    return [scatter_trace]
-
-
-def _get_shapes_for_frame(frame_data, min_speed, max_speed):
-    def create_shape(row):
-        hover_trace = go.Scatter(
-            x=[row["x"]],
-            y=[row["y"]],
-            text=[f"ID: {row['id']}, Pos({row['x']:.2f},{row['y']:.2f})"],
-            mode="markers",
-            marker=dict(size=1, opacity=1),
-            hoverinfo="text",
-            showlegend=False,
-        )
-        if row["speed"] == DUMMY_SPEED:
-            dummy_trace = go.Scatter(
-                x=[row["x"]],
-                y=[row["y"]],
-                mode="markers",
-                marker=dict(size=1, opacity=0),
-                hoverinfo="none",
-                showlegend=False,
-            )
-            return (
-                go.layout.Shape(
-                    type="circle",
-                    xref="x",
-                    yref="y",
-                    x0=row["x"] - row["radius"],
-                    y0=row["y"] - row["radius"],
-                    x1=row["x"] + row["radius"],
-                    y1=row["y"] + row["radius"],
-                    line=dict(width=0),
-                    fillcolor="rgba(255,255,255,0)",  # Transparent fill
-                ),
-                dummy_trace,
-                _create_orientation_line(row, color="rgba(255,255,255,0)"),
-            )
-        color = _speed_to_color(row["speed"], min_speed, max_speed)
-        return (
-            go.layout.Shape(
-                type="circle",
-                xref="x",
-                yref="y",
-                x0=row["x"] - row["radius"],
-                y0=row["y"] - row["radius"],
-                x1=row["x"] + row["radius"],
-                y1=row["y"] + row["radius"],
-                line_color=color,
-                fillcolor=color,
-            ),
-            hover_trace,
-            _create_orientation_line(row, color=_get_line_color(color)),
-        )
-
-    results = frame_data.apply(create_shape, axis=1).tolist()
-    shapes = [res[0] for res in results]
-    hover_traces = [res[1] for res in results]
-    arrows = [res[2] for res in results]
-    return shapes, hover_traces, arrows
-
-
-def _create_fig(
-    initial_agent_count,
-    initial_shapes,
-    initial_arrows,
-    initial_hover_trace,
-    initial_scatter_trace,
-    geometry_traces,
-    frames,
-    steps,
-    area_bounds,
-    width=800,
-    height=800,
-    title_note: str = "",
-):
-    """Creates a Plotly figure with animation capabilities.
-
-    Returns:
-        go.Figure: A Plotly figure with animation capabilities.
-    """
-
-    minx, miny, maxx, maxy = area_bounds
-    title = f"<b>{title_note + '  |  ' if title_note else ''}Number of Agents: {initial_agent_count}</b>"
-    fig = go.Figure(
-        data=geometry_traces
-        + initial_scatter_trace
-        # + hover_traces
-        + initial_hover_trace,
-        frames=frames,
-        layout=go.Layout(
-            shapes=initial_shapes + initial_arrows, title=title, title_x=0.5
-        ),
-    )
-    fig.update_layout(
-        updatemenus=[_get_animation_controls()],
-        sliders=[_get_slider_controls(steps)],
-        autosize=False,
-        width=width,
-        height=height,
-        xaxis=dict(range=[minx - 0.5, maxx + 0.5]),
-        yaxis=dict(
-            scaleanchor="x", scaleratio=1, range=[miny - 0.5, maxy + 0.5]
-        ),
-    )
-
-    return fig
-
-
-def _get_animation_controls():
-    """Returns the animation control buttons for the figure."""
-    return {
-        "buttons": [
-            {
-                "args": [
-                    None,
-                    {
-                        "frame": {"duration": 100, "redraw": True},
-                        "fromcurrent": True,
-                    },
-                ],
-                "label": "Play",
-                "method": "animate",
-            },
-        ],
-        "direction": "left",
-        "pad": {"r": 10, "t": 87},
-        "showactive": False,
-        "type": "buttons",
-        "x": 0.1,
-        "xanchor": "right",
-        "y": 0,
-        "yanchor": "top",
-    }
-
-
-def _get_slider_controls(steps):
-    """Returns the slider controls for the figure."""
-    return {
-        "active": 0,
-        "yanchor": "top",
-        "xanchor": "left",
-        "currentvalue": {
-            "font": {"size": 20},
-            "prefix": "Frame:",
-            "visible": True,
-            "xanchor": "right",
-        },
-        "transition": {"duration": 100, "easing": "cubic-in-out"},
-        "pad": {"b": 10, "t": 50},
-        "len": 0.9,
-        "x": 0.1,
-        "y": 0,
-        "steps": steps,
-    }
-
-
-def _get_processed_frame_data(data_df, frame_num, max_agents):
-    """Process frame data and ensure it matches the maximum agent count."""
-    frame_data = data_df[data_df["frame"] == frame_num]
-    agent_count = len(frame_data)
-    dummy_agent_data = {"x": 0, "y": 0, "radius": 0, "speed": DUMMY_SPEED}
-    while len(frame_data) < max_agents:
-        dummy_df = pd.DataFrame([dummy_agent_data])
-        frame_data = pd.concat([frame_data, dummy_df], ignore_index=True)
-    return frame_data, agent_count
+    w = round((max_x - min_x) * scale) + colorbar_px
+    h = round((max_y - min_y) * scale) + title_px
+    return w, h
 
 
 def animate(
     data: pedpy.TrajectoryData,
     area: pedpy.WalkableArea,
     *,
-    every_nth_frame: int = 50,
+    every_nth_frame: int = 5,
     width: int = 800,
     height: int = 800,
     radius: float = 0.2,
     title_note: str = "",
 ):
-    data_df = pedpy.compute_individual_speed(
+    """Replay trajectories as a video, with agents coloured by their speed.
+
+    The video shows every n-th recorded frame at 25 frames per second, so it
+    plays ``25 * every_nth_frame / data.frame_rate`` times faster than the
+    simulation. The simulation time is in the title. Encoding needs ffmpeg.
+
+    Args:
+        data: Trajectories, e.g. from :func:`read_hdf5_file`.
+        area: Walkable area drawn below the agents.
+        every_nth_frame: Use every n-th recorded frame.
+        width: Largest width of the video in pixels.
+        height: Largest height of the video in pixels.
+        radius: Radius of the drawn agents in metres.
+        title_note: Text in front of the time in the title.
+
+    Returns:
+        The video, embedded in HTML; ``show()`` displays it.
+    """
+    speed = pedpy.compute_individual_speed(
         traj_data=data,
         frame_step=5,
-        compute_velocity=True,
         speed_calculation=pedpy.SpeedCalculation.BORDER_SINGLE_SIDED,
     )
-    data_df = data_df.merge(data.data, on=["id", "frame"], how="left")
-    data_df["radius"] = radius
-    min_speed = data_df["speed"].min()
-    max_speed = data_df["speed"].max()
-    max_agents = data_df.groupby("frame").size().max()
-    frames = []
-    steps = []
-    unique_frames = data_df["frame"].unique()
-    selected_frames = unique_frames[::every_nth_frame]
-    geometry_traces = _get_geometry_traces(area.polygon)
-    initial_frame_data = data_df[data_df["frame"] == data_df["frame"].min()]
-    initial_agent_count = len(initial_frame_data)
-    (
-        initial_shapes,
-        initial_hover_trace,
-        initial_arrows,
-    ) = _get_shapes_for_frame(initial_frame_data, min_speed, max_speed)
-    color_map_trace = _get_colormap(initial_frame_data, max_speed)
-    for frame_num in selected_frames:
-        frame_data, agent_count = _get_processed_frame_data(
-            data_df, frame_num, max_agents
-        )
-        shapes, hover_traces, arrows = _get_shapes_for_frame(
-            frame_data, min_speed, max_speed
-        )
-        title = f"<b>{title_note + '  |  ' if title_note else ''}Number of Agents: {agent_count}</b>"
-        frame_name = str(int(frame_num))
-        frame = go.Frame(
-            data=geometry_traces + hover_traces,
-            name=frame_name,
-            layout=go.Layout(
-                shapes=shapes + arrows,
-                title=title,
-                title_x=0.5,
-            ),
-        )
-        frames.append(frame)
+    rows = data.data.merge(speed, on=["id", "frame"], how="left")
+    rows["speed"] = rows["speed"].fillna(0.0)
+    by_frame = dict(tuple(rows.groupby("frame")))
+    frames = sorted(by_frame)[::every_nth_frame]
+    max_speed = max(float(rows["speed"].max()), 0.1)
 
-        step = {
-            "args": [
-                [frame_name],
-                {
-                    "frame": {"duration": 100, "redraw": True},
-                    "mode": "immediate",
-                    "transition": {"duration": 500},
-                },
-            ],
-            "label": frame_name,
-            "method": "animate",
-        }
-        steps.append(step)
+    dpi = 100
+    w, h = _fitted_size(area.bounds, min(width, 800), min(height, 800))
+    fig, ax = plt.subplots(
+        figsize=(w / dpi, h / dpi), dpi=dpi, layout="constrained"
+    )
+    ax.set_aspect("equal")
+    shapely.plotting.plot_polygon(
+        area.polygon,
+        ax=ax,
+        add_points=False,
+        facecolor="0.95",
+        edgecolor="0.4",
+    )
+    agents = EllipseCollection(
+        widths=2 * radius,
+        heights=2 * radius,
+        angles=0,
+        units="xy",
+        offsets=np.empty((0, 2)),
+        offset_transform=ax.transData,
+        cmap="cividis",
+        norm=plt.Normalize(0, max_speed),
+    )
+    ax.add_collection(agents)
+    fig.colorbar(agents, ax=ax, label="speed / m/s", shrink=0.8)
+    title = ax.set_title("")
+    prefix = f"{title_note}  ·  " if title_note else ""
 
-    return _create_fig(
-        initial_agent_count,
-        initial_shapes,
-        initial_arrows,
-        initial_hover_trace,
-        color_map_trace,
-        geometry_traces,
-        frames,
-        steps,
-        area.bounds,
-        width=width,
-        height=height,
-        title_note=title_note,
+    def draw(frame):
+        frame_rows = by_frame[frame]
+        agents.set_offsets(frame_rows[["x", "y"]].to_numpy())
+        agents.set_array(frame_rows["speed"].to_numpy())
+        title.set_text(
+            f"{prefix}t = {frame / data.frame_rate:.1f} s  ·  "
+            f"{len(frame_rows)} agents"
+        )
+        return agents, title
+
+    animation = FuncAnimation(fig, draw, frames=frames, blit=False)
+    writer = FFMpegWriter(
+        fps=_VIDEO_FPS,
+        codec="libx264",
+        # yuv420p needs even sizes; pad by a pixel where rounding left one odd.
+        extra_args=[
+            "-vf",
+            "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",
+            "-pix_fmt",
+            "yuv420p",
+            "-crf",
+            "28",
+            "-preset",
+            "slow",
+        ],
+    )
+    with tempfile.TemporaryDirectory() as directory:
+        path = pathlib.Path(directory) / "animation.mp4"
+        animation.save(path, writer=writer, dpi=dpi)
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    plt.close(fig)
+    speedup = _VIDEO_FPS * every_nth_frame / data.frame_rate
+    return _Video(
+        f'<video controls loop muted playsinline preload="metadata" '
+        f'style="max-width: 100%" src="data:video/mp4;base64,{encoded}">'
+        f"</video>"
+        f'<p style="margin-top: 0.2rem; font-size: 0.85em; color: #6b7179">'
+        f"Played at {speedup:g} times the simulation speed.</p>"
     )
