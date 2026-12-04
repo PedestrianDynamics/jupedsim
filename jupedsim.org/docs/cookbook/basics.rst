@@ -4,6 +4,7 @@ Basics
 
 These recipes cover what every simulation needs: setting it up, running it for a given time, receiving its log messages and handling its errors.
 Each recipe shows the complete script.
+How a simulation runs is explained in :doc:`/concepts/simulation`.
 
 Run a minimal simulation
 ========================

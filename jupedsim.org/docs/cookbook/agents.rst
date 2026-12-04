@@ -3,6 +3,7 @@ Agents
 ======
 
 These recipes place agents, give them their own parameters, add and remove them while the simulation runs, and find them by position or name.
+How agents, their state and their handles work is explained in :doc:`/concepts/simulation`.
 
 Place agents in an area
 =======================

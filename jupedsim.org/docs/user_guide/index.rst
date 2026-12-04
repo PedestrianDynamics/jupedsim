@@ -11,6 +11,8 @@ For short solutions to single tasks, see the :doc:`/cookbook/index`.
 
     * - :doc:`Geometry </concepts/geometry>`
       - The walkable area: regions, obstacles, and floors joined by stairs.
+    * - :doc:`Simulation and agents </concepts/simulation>`
+      - Setting up and running a simulation; adding agents, their state and handles; leaving, records and errors.
     * - :doc:`Routing </concepts/routing>`
       - Targets, routes and transitions; rerouting and direct steering; way finding with floor fields.
     * - :doc:`Pedestrian models </pedestrian_models/index>`
@@ -25,6 +27,7 @@ For short solutions to single tasks, see the :doc:`/cookbook/index`.
     :hidden:
 
     Geometry </concepts/geometry>
+    Simulation and agents </concepts/simulation>
     Routing </concepts/routing>
     Pedestrian models </pedestrian_models/index>
     Output </concepts/output>
