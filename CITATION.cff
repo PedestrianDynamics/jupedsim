@@ -12,6 +12,11 @@ authors:
 - family-names: "Kratz"
   given-names: "Kai"
   affiliation: Forschungszentrum Jülich GmbH, Germany
+- family-names: "Steinbach"
+  given-names: "Pit"
+  orcid: "https://orcid.org/0000-0001-7437-242X"
+- family-names: "Leibold"
+  given-names: "Ralf"
 - family-names: "Schrödter"
   given-names: "Tobias"
   orcid: "https://orcid.org/0000-0002-1071-060X"

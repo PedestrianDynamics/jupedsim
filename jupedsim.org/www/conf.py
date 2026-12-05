@@ -89,6 +89,7 @@ html_theme_options = {
             "section": "docs-v1",
             "external": True,
         },
+        {"title": "Cite", "url": "/#cite-jupedsim"},
     ],
     "kicker": "JuPedSim",
     "kicker_by_prefix": {"articles/": "Article", "notes/": "Note"},
