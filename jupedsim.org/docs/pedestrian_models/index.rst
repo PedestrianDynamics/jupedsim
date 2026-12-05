@@ -59,8 +59,8 @@ are ignored, with the default 0.5 they count half, and 0 restores the
 isotropic repulsion of the paper. This reduces deadlocks in front of narrow
 bottlenecks. Second, its default parameters come
 from a joint calibration on the Hermes bottleneck and the CrowdQueue gate
-experiments, described in `this note
-<https://pedestriandynamics.org/notes/dakota-defaults/>`__. The desired speed
+experiments, described in the article `How the CollisionFreeSpeedModel
+defaults were calibrated </articles/collision-free-speed-model-defaults.html>`__. The desired speed
 keeps its default of 1.2 m/s.
 
 Third, agents cannot stay stuck forever. In the published model the speed is

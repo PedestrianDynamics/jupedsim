@@ -7,7 +7,7 @@
 struct CollisionFreeSpeedModelState {
     Vector orientation{0.0, 0.0};
     // Defaults from a joint calibration on the Hermes bottleneck and CrowdQueue gate
-    // experiments, see https://pedestriandynamics.org/notes/dakota-defaults/
+    // experiments, see https://www.jupedsim.org/articles/collision-free-speed-model-defaults.html
     double strength_neighbor_repulsion{3.34};
     double range_neighbor_repulsion{0.129};
     double strength_geometry_repulsion{5.77};
