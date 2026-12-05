@@ -18,18 +18,10 @@ The release is part of the upcoming JuPedSim 2.0 and available on the
 `master` branch today. It is not in the 1.x releases.
 ```
 
-```{figure} csm-stuck-agents/release.png
-:alt: Three panels of the bottleneck of the getting-started notebook. Left, without the release, two agents stand in front of the entrance and block it. Middle, with the release, one of them steps back. Right, a close-up of the entrance.
-:target: https://youtu.be/e-4o0fH29Bw
-
-The bottleneck of the getting-started notebook at $t = 15.3$ s, with the
-parameters of the first 2.0 calibration and a radius of 0.12 m (click for the
-video). Left: without the release, two agents block the entrance (red), and
-only 6 of 75 agents ever leave the room. Middle: with the release, one of them
-steps back (orange), and all 75 agents leave. Right: close-up of the entrance.
-The current defaults no longer lock in this bottleneck, therefore the figure
-uses the earlier parameters.
-```
+<div class="yt-facade" style="position:relative; aspect-ratio:2250/900; margin:1.5rem 0;">
+<button type="button" aria-label="Play the video of two agents blocking a bottleneck, with and without the release (loads YouTube)" onclick="this.parentElement.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/e-4o0fH29Bw?autoplay=1&quot; title=&quot;How stuck agents get free in the collision-free speed model&quot; style=&quot;position:absolute; inset:0; width:100%; height:100%; border:0;&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'" style="position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; cursor:pointer; background:#fff url('../_static/csm-stuck-agents-poster.jpg') center/contain no-repeat;"><span style="display:inline-block; padding:0.6rem 1.2rem; background:rgba(0,0,0,0.75); color:#fff; font:600 1rem/1 sans-serif; border-radius:4px;">▶ Play the video</span></button>
+</div>
+<p style="font-size:0.85rem;">The bottleneck of the getting-started notebook, with the parameters of the first 2.0 calibration and a radius of 0.12 m. Left: without the release, two agents block the entrance (red), and only 6 of 75 agents ever leave the room. Middle: with the release, one of them steps back (orange), and all 75 agents leave. Right: close-up of the entrance. The current defaults no longer lock in this bottleneck, therefore the video uses the earlier parameters. The video is played from YouTube (youtube-nocookie.com) only after you press play. You can also <a href="https://youtu.be/e-4o0fH29Bw">watch it on YouTube</a>.</p>
 
 ## The model in brief
 
