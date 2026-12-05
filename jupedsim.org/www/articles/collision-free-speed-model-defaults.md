@@ -292,7 +292,7 @@ pedestriandynamics.org:
    first calibration for JuPedSim 2.0.
 
 The scripts, Dakota input files and results of both calibrations are in the
-[jupedsim-dakota-calibration](https://github.com/PedestrianDynamics/jupedsim-dakota-calibration)
+[jupedsim-dakota-calibration](https://github.com/PedestrianDynamics/jupedsim-dakota-calibration/tree/jupedsim-2.0)
 repository, in `joint2/` and `joint3/`. Fig. 2 and its numbers come from
 [make_figures.py](https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/www/articles/collision-free-speed-model-defaults/make_figures.py)
 next to the source of this article.
