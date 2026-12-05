@@ -246,6 +246,7 @@ html_theme_options = {
             "section": "docs-v1",
             "external": True,
         },
+        {"title": "Cite", "url": "/#cite-jupedsim"},
     ],
     "nav_section": "docs",
     "kicker": "Docs",

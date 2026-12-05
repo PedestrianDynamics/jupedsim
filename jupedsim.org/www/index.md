@@ -50,6 +50,32 @@ News about releases and the project.
 
 <p><a class="btn" href="/notes/">All notes →</a> <a class="btn" href="/notes/feed.xml">RSS</a></p>
 
+## Cite JuPedSim
+
+If you use *JuPedSim* in your work, please cite it with the following
+information from Zenodo.
+
+```bibtex
+@software{chraibi_2026_20327414,
+  author       = {Chraibi, Mohcine and
+                  Kratz, Kai and
+                  Steinbach, Pit and
+                  Leibold, Ralf and
+                  Schrödter, Tobias and
+                  The JuPedSim Development Team},
+  title        = {JuPedSim},
+  month        = may,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.4.2},
+  doi          = {10.5281/zenodo.20327414},
+  url          = {https://doi.org/10.5281/zenodo.20327414},
+}
+```
+
+Information on all versions of *JuPedSim* can be found on
+[Zenodo](https://doi.org/10.5281/zenodo.1293771).
+
 ```{toctree}
 :hidden:
 
