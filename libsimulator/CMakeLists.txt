@@ -116,6 +116,7 @@ if (BUILD_TESTS)
         test/test_basic_primitive_tests.cpp
         test/test_boundary_index.cpp
         test/test_clearance_field.cpp
+        test/test_collision_free_speed_model.cpp
         test/test_common.hpp
         test/test_custom_model.cpp
         test/test_floorfield.cpp

@@ -17,6 +17,7 @@ description: "Longer pieces on modelling, validation and working with JuPedSim."
 :hidden:
 
 collision-free-speed-model-defaults
+csm-stuck-agents
 writing-guide
 coding-style
 floor-fields

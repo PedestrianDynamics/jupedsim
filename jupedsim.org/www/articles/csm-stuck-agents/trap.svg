@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" color="#1b1f24" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" viewBox="0 0 640 330" role="img" aria-label="Two agents wedged at the bottleneck mouth: the wall pushes agent i towards j, the neighbor push away from j is weaker, so the heading points into j and j sits in i's corridor.">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+<polygon points="40,110 180,110 220,170 220,320 40,320" fill="#d4d7db"/>
+<polygon points="600,110 460,110 420,170 420,320 600,320" fill="#d4d7db"/>
+<text x="60" y="140" font-size="13" fill="currentColor">wall</text>
+<text x="300" y="40" font-size="13" text-anchor="middle" fill="currentColor">room (agents come from here)</text>
+<line x1="320" y1="50" x2="320" y2="90" stroke="currentColor" stroke-dasharray="3 3"/>
+<!-- corridor of i along e_i -->
+<polygon points="248,79 432,123 409,219 225,175" fill="#3b6db0" opacity=".12"/>
+<text x="436" y="112" font-size="12" fill="#3b6db0">corridor of i, width 2l</text>
+<circle cx="266" cy="134" r="48" fill="none" stroke="#c62a1f" stroke-width="2.5"/>
+<circle cx="362" cy="145" r="48" fill="none" stroke="#c62a1f" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="266" y="102" font-size="15" text-anchor="middle" fill="#c62a1f" font-weight="700">i</text>
+<text x="362" y="113" font-size="15" text-anchor="middle" fill="#c62a1f" font-weight="700">j</text>
+<line x1="266" y1="134" x2="266" y2="184" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/>
+<text x="270" y="204" font-size="12" fill="currentColor">route e⁰ (1)</text>
+<line x1="266" y1="134" x2="226" y2="130" stroke="#3b6db0" stroke-width="2" marker-end="url(#ah)"/>
+<text x="50" y="80" font-size="12" fill="#3b6db0">neighbor push: weak at the side</text>
+<line x1="120" y1="86" x2="230" y2="126" stroke="#3b6db0" stroke-width=".8"/>
+<line x1="266" y1="134" x2="330" y2="106" stroke="#d9662a" stroke-width="2" marker-end="url(#ah)"/>
+<text x="232" y="250" font-size="12" fill="#d9662a">wall push: strong, twice at a corner</text>
+<line x1="300" y1="238" x2="300" y2="124" stroke="#d9662a" stroke-width=".8"/>
+<line x1="266" y1="134" x2="316" y2="146" stroke="#c62a1f" stroke-width="3.5" marker-end="url(#ah)"/>
+<text x="436" y="200" font-size="12" fill="#c62a1f">heading eᵢ points into j:</text>
+<text x="436" y="216" font-size="12" fill="#c62a1f">sᵢ = 0, vᵢ = 0,</text>
+<text x="436" y="232" font-size="12" fill="#c62a1f">and the same for j</text>
+</svg>

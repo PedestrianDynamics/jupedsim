@@ -52,7 +52,7 @@ MODELS = {
     "CollisionFreeSpeedModel": (
         jps.CollisionFreeSpeedModel,
         jps.CollisionFreeSpeedModelState,
-        0.155,
+        jps.CollisionFreeSpeedModelState().radius,
     ),
     "CollisionFreeSpeedModelTordeux2016": (
         jps.CollisionFreeSpeedModelTordeux2016,
