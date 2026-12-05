@@ -59,6 +59,8 @@ information from Zenodo.
 @software{chraibi_2026_20327414,
   author       = {Chraibi, Mohcine and
                   Kratz, Kai and
+                  Steinbach, Pit and
+                  Leibold, Ralf and
                   Schrödter, Tobias and
                   The JuPedSim Development Team},
   title        = {JuPedSim},
