@@ -50,7 +50,7 @@ The collision-free speed model is available in three variants in JuPedSim:
   relaxation) and is also kept unchanged.
 
 :class:`~jupedsim.CollisionFreeSpeedModel` differs from the published model in
-two ways. First, ``neighbor_repulsion_anisotropy`` :math:`\lambda` adds a
+three ways. First, ``neighbor_repulsion_anisotropy`` :math:`\lambda` adds a
 vision factor like that of the Generalized Centrifugal Force Model: the
 repulsion of a neighbor is weighted by
 :math:`1 - \lambda + \lambda \max(0, \cos\theta)`, where :math:`\theta` is
@@ -62,6 +62,20 @@ from a joint calibration on the Hermes bottleneck and the CrowdQueue gate
 experiments, described in `this note
 <https://pedestriandynamics.org/notes/dakota-defaults/>`__. The desired speed
 keeps its default of 1.2 m/s.
+
+Third, agents cannot stay stuck forever. In the published model the speed is
+the free spacing ahead divided by the time gap, so two agents in contact, each
+in the other's way, both get speed 0 and never move again; walls pressing them
+together at a narrow entrance make this likely. An agent slower than 0.03 m/s
+first tries its route direction and walks along it if it is not stuck there
+too and stays its radius away from walls. Otherwise it may yield: it steps back against its route for 0.5 s, at most
+0.1 m/s and never closer than its radius to a wall behind. Of two agents that
+block each other, the one heading more directly into the other yields; a
+neighbor heading away is waited for instead. If the neighbor in front has been
+yielding for 0.3 s and the agent is still stuck, the agent yields too, so a
+yield passes back through a jam until someone has room. These moves keep the
+spacing check along the direction moved and approach no neighbor by more than
+half of their gap, so two agents moving at the same time do not overlap.
 
 The per-agent parameters are set when adding an agent (via
 :class:`~jupedsim.CollisionFreeSpeedModelTordeux2016State`,

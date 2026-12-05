@@ -202,6 +202,21 @@ public:
         return walls;
     }
 
+    /// Whether moving by 'displacement' would bring the agent closer than 'radius' to a wall it
+    /// is not that close to yet, e.g. a wall behind an agent that backs up. Checks every wall
+    /// within reach, so small obstacles beside the path count too; meant for short moves.
+    bool hits_wall(Vector displacement, double radius) const
+    {
+        if(displacement == Vector{}) {
+            return false;
+        }
+        return std::ranges::any_of(
+            walls_in_range(radius + displacement.norm()), [&](const WallView& wall) {
+                const auto dist = wall.segment.dist_to(at_offset(displacement));
+                return dist <= radius && dist < wall.distance;
+            });
+    }
+
     /// The same view, but with neighbors seen through 'states'. 'states' has to outlive the
     /// returned view. AgentStep shadows this function. AgentStep has an
     /// additional member (dt) that needs to be passed to the returned AgentStep.

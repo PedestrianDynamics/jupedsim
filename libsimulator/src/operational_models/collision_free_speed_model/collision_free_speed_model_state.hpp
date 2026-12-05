@@ -19,6 +19,8 @@ struct CollisionFreeSpeedModelState {
     double time_gap{0.956};
     double v0{1.2};
     double radius{0.155};
+    /// Time [s] the agent keeps stepping back to let a neighbor it blocked pass.
+    double yield_time{0.0};
 };
 
 template <>

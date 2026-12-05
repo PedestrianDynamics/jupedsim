@@ -74,6 +74,10 @@ void init_collision_free_speed_model(py::module_& m)
                 [s].
             desired_speed: Maximum (free) walking speed of the agent [m/s].
             radius: Radius of the agent [m].
+
+        Attributes:
+            yield_time: Read-only. Time [s] the agent keeps stepping back to make
+                room for a neighbor it blocks; 0 when it is not yielding.
     )");
     state
         .def(
@@ -123,5 +127,6 @@ void init_collision_free_speed_model(py::module_& m)
             &CollisionFreeSpeedModel::State::neighbor_repulsion_anisotropy)
         .def_readwrite("time_gap", &CollisionFreeSpeedModel::State::time_gap)
         .def_readwrite("desired_speed", &CollisionFreeSpeedModel::State::v0)
-        .def_readwrite("radius", &CollisionFreeSpeedModel::State::radius);
+        .def_readwrite("radius", &CollisionFreeSpeedModel::State::radius)
+        .def_readonly("yield_time", &CollisionFreeSpeedModel::State::yield_time);
 }
