@@ -51,7 +51,8 @@ green.
 | `jupedsim.org/vv/` | report project: `conf.py`, `_ext/vv_report.py`, `index.md`, 4 standard pages, 70 row pages |
 | `jupedsim.org/tools/jps_website_tooling/` | target `vv`, `publish vv`, `tag vv`, `versions --kind`, search index over `vv/<version>` |
 | `.github/workflows/vv.yml` | release workflow: run, merge, build, publish and tag the report |
-| `.github/workflows/build-documentation.yml` | on PRs: run all notebooks and build the report with results into the preview |
+| `.github/workflows/build-documentation.yml` | PR previews and pushes: the report in fast mode (every row "Not run") |
+| `.github/workflows/nightly.yml` | nightly on master: all notebooks, `vv-compare`, the whole website published to testing.jupedsim.org |
 
 ## Design decisions
 
@@ -94,11 +95,12 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
    summary line; in GitHub Actions also one warning annotation listing every mismatch and the same
    report in the step summary. It exits 0 also with mismatches (2 when it cannot read the
    results). `--skip-comparison-with-expected` is gone.
-10. **Comparison.** *On the PR (replaces the skip flag):* the comparison with the expected
-    outcomes is an internal regression check, not part of the report. In the documentation
-    workflow the job `vv-compare` runs after the `vv-run` matrix, in parallel to the build;
-    it merges the four runs, runs `--compare` and never fails, so the build and the preview,
-    which help to find out why a row changed, never depend on it. `vv.yml` does not compare.
+10. **Comparison.** *Since the nightly (follow-up to the PR):* the comparison
+    with the expected outcomes is an internal regression check, not part of the report. In
+    `nightly.yml` the job `vv-compare` runs after the `vv-run` matrix, in parallel to the
+    build; it merges the four runs, runs `--compare` and never fails, so the build and the
+    publish, which help to find out why a row changed, never depend on it. PR previews and
+    `vv.yml` do not compare.
 11. **Porting rule.** Where test and notebook differed (34 rows), the notebook now implements
     the test's check; its other analyses and figures stay as long as they record nothing.
 12. **New notebooks.** 17 rows with a test but no notebook were written from the test; 5 rows
@@ -116,10 +118,11 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
 15. **Website tooling and CI.** `build-website --target vv [--vv-results DIR]`, `publish vv`,
     `tag vv`, `vv/stable`, `vv/versions.json`, `/vv/` redirect, generalised from the docs
     code; CMake `website-vv` and `website-vv-fast`; `vv.yml` on a release. *On the PR:* the
-    www landing page has a V+V section next to Docs; PR previews carry the report; on every PR
-    push the documentation workflow builds a wheel once, runs the four standards in parallel
-    and builds the preview with real results (this reverses the plan's non-goal "running all
-    notebooks on every PR"); pushes and the weekly run build the report without results.
+    www landing page has a V+V section next to Docs; PR previews carry the report. *Since the
+    nightly:* PR previews and pushes build the report without results (fast mode): running
+    all notebooks for every PR took too long. `nightly.yml` runs all notebooks on master every
+    night (skipped Monday–Saturday when master is unchanged) and publishes the whole website
+    to testing.jupedsim.org.
 16. **Smoke test.** `pythontests` runs three cheap notebooks and compares their outcomes.
 17. **Packaging.** Notebooks and JSON files ship in the wheel: 164 files, 2.03 MB uncompressed,
     0.49 MB compressed (≈ 11 % of the wheel).
@@ -190,7 +193,7 @@ compared with a 1.4 run, which remains open. Deferred minor findings are in
 | `57769d190` | `VV-REVIEW-FINDINGS.md`: every unfixed review finding with its current state |
 | `7b88a787e` | merge of `upstream/master` (7 commits, no conflicts; all tests and the slow tests pass) |
 | `3798cd737` | PR previews carry the report; V+V section on the landing page; previews rebase `vv/versions.json` |
-| `d385dff87` | all notebooks run on every PR push and the preview shows the results; notebook downloads on every row page |
+| `d385dff87` | all notebooks ran on each PR push and the preview showed the results (until the nightly moved the run to master, Decision 15); notebook downloads on every row page |
 
 ## Open items
 
@@ -198,12 +201,10 @@ The decisions still open before 2.0, in short (details and the full list in
 `VV-REVIEW-FINDINGS.md`):
 
 1. The 13 outcome mismatches: update the expected outcomes or the notebooks; imo-7 went
-   from Pass to Scripted. `vv-compare` lists them on every PR.
+   from Pass to Scripted. `vv-compare` lists them in every nightly run.
 2. Measured values: decide whether a jupedsim 1.4.2 reference run should compare them row by
    row.
 3. The recorded model name `CollisionFreeSpeedModel` is the 1.4 name of what now runs as
    `CollisionFreeSpeedModelTordeux2016`.
 4. The test/notebook differences list goes to the notebook author.
 5. 70 slow tests are deselected by default and run in no CI job.
-6. Follow-up: skip the V+V run in PR previews (too slow) and run docs + V+V nightly on
-   master instead.

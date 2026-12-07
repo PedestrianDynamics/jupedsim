@@ -1,7 +1,7 @@
 {#- SPDX-License-Identifier: LGPL-3.0-or-later -#}
-{#- Book shell around every page: top bar, left track (drawer nav, docs tree),
-    report, TOC, footer. Block page_main (report + prev/next) is replaced by
-    landing.html. -#}
+{#- Book shell around every page: build-info strip (nightly), top bar, left
+    track (drawer nav, docs tree), report, TOC, footer. Block page_main
+    (report + prev/next) is replaced by landing.html. -#}
 {%- extends "basic/layout.html" %}
 
 {%- block extrahead %}
@@ -28,6 +28,7 @@
 {%- if toc_enabled %}
 <label for="toc-control" class="book-overlay book-overlay-toc" aria-hidden="true"></label>
 {%- endif %}
+{%- include "build-info.html" %}
 {%- include "topbar.html" %}
 <main class="book{% if not docs_tree %} book--no-tree{% endif %}{% if landing %} book--landing{% endif %}">
 <aside class="book-menu" id="book-menu">

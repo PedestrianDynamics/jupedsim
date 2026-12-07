@@ -29,7 +29,8 @@ The V+V report (``vv/``) has the same layout; the writers take
 (``https://www.jupedsim.org/vv/...``, ``/vv/<version>/``). The
 ``versions`` subcommand takes ``--kind {docs,vv}``; without it, a
 directory named ``vv`` gets ``vv`` URLs and any other directory ``docs``
-URLs.
+URLs. The nightly site passes ``site="/"`` for site-relative URLs
+(``/docs/stable/``) instead of ``https://www.jupedsim.org/...``.
 """
 
 from __future__ import annotations
@@ -111,13 +112,17 @@ def collect_versions(root: Path) -> list[str]:
     return versions
 
 
-def entries(docs: Path, kind: Kind = "docs") -> list[VersionEntry]:
+def entries(
+    docs: Path, kind: Kind = "docs", *, site: str = SITE
+) -> list[VersionEntry]:
     """Compute the ``versions.json`` content for a release layout.
 
     Args:
         docs: The ``docs/`` (or ``vv/``) directory holding the version
             directories.
         kind: The project, ``docs`` or ``vv``; it names the URL prefix.
+        site: URL prefix before <kind>/: SITE for a release, "/" for
+            site-relative URLs.
 
     Returns:
         The ``stable`` entry (preferred), then one entry per version,
@@ -132,7 +137,7 @@ def entries(docs: Path, kind: Kind = "docs") -> list[VersionEntry]:
     if not versions:
         raise UsageError(f"no version directories (vX.Y.Z) in {docs}")
     stable = versions[0]
-    prefix = f"{SITE}{kind}/"
+    prefix = f"{site}{kind}/"
     result: list[VersionEntry] = [
         VersionEntry(
             name="stable",
@@ -216,7 +221,9 @@ def _update_stable(docs: Path, target: str) -> bool:
     return True
 
 
-def write_versions(docs: Path, kind: Kind = "docs") -> VersionsResult:
+def write_versions(
+    docs: Path, kind: Kind = "docs", *, site: str = SITE
+) -> VersionsResult:
     """Rewrite ``versions.json`` and re-point ``stable`` for a release tree.
 
     Nothing is written when the content is already current.
@@ -225,6 +232,8 @@ def write_versions(docs: Path, kind: Kind = "docs") -> VersionsResult:
         docs: The ``docs/`` (or ``vv/``) directory holding the version
             directories.
         kind: The project, ``docs`` or ``vv``; it names the URL prefix.
+        site: URL prefix before <kind>/: SITE for a release, "/" for
+            site-relative URLs.
 
     Returns:
         What was changed and which version is ``stable``.
@@ -234,7 +243,7 @@ def write_versions(docs: Path, kind: Kind = "docs") -> VersionsResult:
         ToolError: If ``docs/versions.json`` exists but is not a regular
             file; nothing is written then.
     """
-    content = entries(docs, kind)
+    content = entries(docs, kind, site=site)
     stable = str(content[0]["version"])
     json_changed = _write_json(docs, content)
     link_changed = _update_stable(docs, stable)
