@@ -16,8 +16,8 @@
 
 namespace
 {
-/// How far ahead to look for a wall. The repulsion decays with `range_geometry_repulsion` (0.021 m
-/// by default), so a wall this far off contributes "nothing".
+/// How far ahead to look for a wall. The repulsion decays with `range_geometry_repulsion`, a few
+/// centimetres by default, so a wall this far off contributes "nothing".
 constexpr double wall_search_radius = 4.0;
 /// How far beyond the body the side lines run, in units of `range_geometry_repulsion`. A wall
 /// just outside them pushes with at most exp(-5) of the strength at contact.
