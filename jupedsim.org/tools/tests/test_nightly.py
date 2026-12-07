@@ -225,9 +225,30 @@ def test_publish_nightly_lease(
         return root / "pagefind"
 
     monkeypatch.setattr(pagefind, "build_index", racing_build_index)
-    with pytest.raises(ToolError, match="nothing was overwritten"):
+    with pytest.raises(
+        ToolError, match="the branch moved since it was fetched"
+    ):
         nightly(pages_repo, site_build(tmp_path))
     assert pages_repo.message() == "competitor late.html"
+    assert run_git(["status", "--porcelain"], pages_repo.checkout) == ""
+
+
+def test_publish_nightly_other_rejection(
+    pages_repo: PagesRepo, tmp_path: Path, stub_pagefind: list[Path]
+) -> None:
+    # A rejection that is not the lease (protection, hook, token) must not
+    # be reported as a moved branch.
+    hook = pages_repo.bare / "hooks" / "pre-receive"
+    hook.write_text("#!/bin/sh\necho 'refused by policy' >&2\nexit 1\n")
+    hook.chmod(0o755)
+    tip = pages_repo.tip()
+    with pytest.raises(ToolError) as info:
+        nightly(pages_repo, site_build(tmp_path))
+    message = str(info.value)
+    assert "nothing was overwritten" in message
+    assert "refused by policy" in message
+    assert "moved" not in message
+    assert pages_repo.tip() == tip
     assert run_git(["status", "--porcelain"], pages_repo.checkout) == ""
 
 

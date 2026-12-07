@@ -673,8 +673,9 @@ def publish_nightly(
     Raises:
         UsageError: Bad version, SHA, time or URL; unusable build or
             checkout.
-        ToolError: A failing git or staging step, or a rejected push
-            (the branch moved since the fetch).
+        ToolError: A failing git or staging step, or a rejected push:
+            the branch moved since the fetch (failed lease), or the remote
+            refused it (protection, hook, missing write access).
     """
     if not versions.VERSION_DIR.match(version):
         raise UsageError(f"version {version!r} is not of the form vX.Y.Z")
@@ -763,10 +764,19 @@ def publish_nightly(
     if pushed.returncode != 0:
         git(root, "reset", "--hard", lease)
         git(root, "clean", "-ffdx")
+        stderr = pushed.stderr.strip()
+        # git marks a failed lease "(stale info)"; anything else (branch
+        # protection, a hook, a token without write access) is reported as
+        # it is, not as a competing push.
+        if "(stale info)" in stderr:
+            raise ToolError(
+                f"push to {REMOTE} {branch} rejected: the branch moved since "
+                f"it was fetched ({lease[:9]}); nothing was overwritten. The "
+                f"next run starts from the new tip.\n{stderr}"
+            )
         raise ToolError(
-            f"push to {REMOTE} {branch} rejected: the branch moved since "
-            f"it was fetched ({lease[:9]}); nothing was overwritten. The "
-            f"next run starts from the new tip.\n{pushed.stderr.strip()}"
+            f"push to {REMOTE} {branch} failed; nothing was overwritten:\n"
+            f"{stderr}"
         )
     git(root, "reset", "--hard", commit)
     return PublishResult(commit, True)
