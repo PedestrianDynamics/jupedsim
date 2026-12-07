@@ -323,11 +323,15 @@ def _on_page_context(app, pagename, templatename, context, doctree):
     meta = context.get("meta") or {}
 
     # Front matter ``template: landing`` -> landing.html (hero, no TOC,
-    # no page nav); its buttons come from cta_primary/cta_secondary.
+    # no page nav); its buttons come from cta_primary/cta_secondary, followed
+    # by an icon button to the repository URL in cta_github.
     template = _page_template(meta, pagename)
     context["landing"] = template == "landing.html"
     context["page_ctas"] = (
         _page_ctas(meta, pagename) if context["landing"] else []
+    )
+    context["page_cta_github"] = (
+        str(meta.get("cta_github") or "").strip() if context["landing"] else ""
     )
 
     # Brand <img> width/height from each logo's viewBox (same fallback as

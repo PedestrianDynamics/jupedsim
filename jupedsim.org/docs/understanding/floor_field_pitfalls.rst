@@ -2,7 +2,7 @@
 Floor fields: what to watch for
 ===============================
 
-Agents on a route are led by floor fields (see :ref:`Way finding`).
+Agents on a route are led by floor fields (see :doc:`/user_guide/routing`).
 The article `Floor fields in JuPedSim 2.0 </articles/floor-fields.html>`__ explains what a floor field is, how to look at one and how to change it.
 A floor field is computed on a grid of square cells, not on the exact geometry.
 Most of the time this is invisible.
@@ -36,7 +36,7 @@ The grid follows three rules:
 
 Two other parts of *JuPedSim* use the exact geometry instead of the grid:
 
-- :ref:`Direct steering <Direct Steering>` walks the shortest path through a triangulation of the geometry.
+- :doc:`Direct steering </user_guide/routing>` walks the shortest path through a triangulation of the geometry.
 - Positions, for example of agents, are checked against the polygon.
 
 So a narrow passage can be walkable for the geometry and for direct steering, but closed for the floor field.

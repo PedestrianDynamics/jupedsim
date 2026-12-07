@@ -1,9 +1,7 @@
 # Examples
 
 Recipes for single tasks are in the cookbook of the documentation
-(`jupedsim.org/docs/cookbook/`), and an example for each built-in model is in
-its section of the model overview (`jupedsim.org/docs/pedestrian_models/`).
-Each script lives next to the page that explains it. For longer walkthroughs
+(`jupedsim.org/docs/cookbook/`). Each script lives next to the page that explains it. For longer walkthroughs
 with plots and analysis, see the notebooks in the documentation.
 
 This folder keeps what the documentation does not show yet:
@@ -23,7 +21,7 @@ python examples/models_motivation_collision_free_speed.py
 ## Adding a recipe
 
 Add new recipes to the cookbook, not here. How to write one is explained in
-`jupedsim.org/www/articles/writing-guide.md`, section *Cookbook recipes*.
+`jupedsim.org/www/notes/2026-09-28-writing-guide.md`, section *Cookbook recipes*.
 `python_modules/jupedsim/tests/test_examples.py` runs every recipe and the
 examples in this folder.
 

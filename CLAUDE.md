@@ -120,7 +120,7 @@ project, shared `theme/`, tooling package `tools/` (`jps_website_tooling`, CLI
   constants, namespaces snake_case; private/protected members `_snake_case`, public/static
   snake_case; enumerators PascalCase; macros UPPER_CASE; acronyms lowercase (`get_aabb`).
   `#pragma once`. Files and dirs snake_case. Reference:
-  `jupedsim.org/www/articles/coding-style.md`.
+  `jupedsim.org/www/notes/2026-10-09-coding-style.md`.
 - **Python**: ruff (config in `pyproject.toml`), 80 cols, double quotes, isort, E501 ignored.
   Supports 3.12–3.14; `py312` target flags newer-only APIs.
 - **Docstrings**: Google style, public API only (modules, public classes/functions/methods):

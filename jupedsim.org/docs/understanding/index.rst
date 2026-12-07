@@ -1,6 +1,6 @@
-===================================
-Understanding simulation behaviour
-===================================
+===============
+Common problems
+===============
 
 Why do agents ignore an open passage, overlap in front of a door, or walk close to the centre of an empty corridor?
 These pages start with behaviour you may see in your own runs.
