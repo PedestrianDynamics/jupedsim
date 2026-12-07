@@ -131,7 +131,12 @@ def build(case):
     builder = jps.GeometryBuilder()
     region = builder.add_region(polygon=geometry, height=0.0)
     sim = jps.Simulation(
-        model=model, geometry=builder.build(), dt=case.get("dt", 0.01)
+        model=model,
+        geometry=builder.build(),
+        dt=case.get("dt", 0.01),
+        floorfield_options=jps.FloorfieldOptions(
+            cell_size=case.get("cell_size", 0.2)
+        ),
     )
     # The exit keeps clear of the far wall: the wall repulsion of the social
     # force model stops an agent about 0.5 m in front of a wall.
@@ -460,12 +465,13 @@ def corner_push(width, scale):
     return (2 * force * x / distance).max()
 
 
-def single_agent_passes(width, factor):
+def single_agent_passes(width, factor, model="SocialForceModel", cell_size=0.2):
     case = dict(
-        model="SocialForceModel",
+        model=model,
         parameter="wall",
         factor=factor,
         width=width,
+        cell_size=cell_size,
         starts=[(6.0, 4.0)],
     )
     sim = build(case)[0]
@@ -542,6 +548,21 @@ def door_numbers():
             f"  obstacle_scale {factor}x: corners stop it below {critical:.2f} m "
             f"(estimate); simulated: {runs}"
         )
+    # The default floor field closes doors narrower than two cells, so the
+    # door width the agent itself needs is found on a finer grid.
+    widths = np.round(np.arange(0.25, 0.50, 0.01), 2)
+    narrowest = next(
+        w
+        for w in widths
+        if single_agent_passes(
+            w, 1, model="CollisionFreeSpeedModel", cell_size=0.05
+        )
+    )
+    print(
+        f"Collision-free speed model, one agent, defaults (body "
+        f"{2 * CFSM_STATE.radius:.2f} m): narrowest door it passes "
+        f"{narrowest} m (cell_size 0.05 m)"
+    )
 
 
 # --- Drawing -------------------------------------------------------------------
