@@ -73,7 +73,7 @@ def notebook_dir(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def full_run(notebook_dir, tmp_path_factory):
-    """One run of all four fixture notebooks, without the skip flag."""
+    """One run of all four fixture notebooks."""
     out = tmp_path_factory.mktemp("vv-out") / "all"
     capture = _Capture()
     with capture:
@@ -118,7 +118,7 @@ def test_run_outcomes(full_run):
         "imo-3": "Pending",
         "imo-4": "Error",
     }
-    assert {row["expected"] for row in rows.values()} == {"Pass"}
+    assert all("expected" not in row for row in rows.values())
     assert rows["imo-1"]["records"] == [
         {
             "row": "imo-1",
@@ -204,27 +204,24 @@ def test_executed_copies_are_stripped(full_run, notebook_dir):
     ]
 
 
-def test_run_reports_mismatches(full_run):
+def test_run_reports_errors_and_counts_without_comparing(full_run):
     code, _, stdout = full_run
-    assert code == 1
+    # An Error row is an outcome like any other: the run succeeds.
+    assert code == 0
     lines = stdout.splitlines()
-    assert [line for line in lines if line.startswith("MISMATCH")] == [
-        "MISMATCH imo-2: expected Pass, actual Fail",
-        "MISMATCH imo-3: expected Pass, actual Pending",
-        "MISMATCH imo-4: expected Pass, actual Error",
-    ]
+    assert not [line for line in lines if line.startswith("MISMATCH")]
     assert [line for line in lines if line.startswith("ERROR")] == [
         "ERROR imo-4: cell 2: RuntimeError: boom in ."
     ]
     assert lines[-1] == (
         "rows 4: Pass 1, Fail 1, Scripted 0, Pending 1, Not supported 0, "
-        "Error 1; mismatches 3"
+        "Error 1"
     )
 
 
 @pytest.fixture(scope="module")
 def split_runs(notebook_dir, tmp_path_factory):
-    """Two runs with the skip flag: imo-1/imo-2 and imo-3/imo-4."""
+    """Two runs: imo-1/imo-2 and imo-3/imo-4."""
     base = tmp_path_factory.mktemp("vv-split")
     capture = _Capture()
     with capture:
@@ -234,7 +231,6 @@ def split_runs(notebook_dir, tmp_path_factory):
                 out=base / name,
                 jobs=2,
                 timeout=300,
-                skip_comparison=True,
                 source_sha="abc123",
                 version="2.0.0",
                 notebook_dir=notebook_dir,
@@ -247,13 +243,11 @@ def split_runs(notebook_dir, tmp_path_factory):
     return codes, base, capture.stdout
 
 
-def test_skip_flag_exits_zero_and_reports(split_runs):
+def test_error_row_does_not_fail_a_run(split_runs):
     codes, _, stdout = split_runs
-    # Run a has a mismatch but no Error row; run b has an Error row, which
-    # fails a run also with the skip flag (Decision 19).
-    assert codes == [0, 1]
-    assert "MISMATCH imo-2: expected Pass, actual Fail" in stdout
-    assert "MISMATCH imo-4: expected Pass, actual Error" in stdout
+    # Run b has an Error row: reported, not failed.
+    assert codes == [0, 0]
+    assert "MISMATCH" not in stdout
     assert "ERROR imo-4: cell 2: RuntimeError: boom in ." in stdout
 
 
@@ -271,14 +265,14 @@ def test_merge_equals_combined_run(split_runs, full_run, tmp_path, capsys):
     _, combined, _ = full_run
     out = tmp_path / "merged"
     code = _runner.merge([base / "b", base / "a"], out)
-    assert code == 1
+    assert code == 0
     assert _comparable(out) == _comparable(combined)
     for slug in FIXTURES:
         assert (out / "notebooks" / "imo" / f"{slug}.ipynb").is_file()
     stdout = capsys.readouterr().out
-    assert stdout.splitlines()[-1].endswith("mismatches 3")
-    assert _runner.merge([base / "a", base / "b"], out, True) == 1
-    assert _runner.merge([base / "a"], tmp_path / "only-a", True) == 0
+    assert stdout.splitlines()[-1].endswith("Error 1")
+    assert "MISMATCH" not in stdout
+    assert _runner.merge([base / "a"], tmp_path / "only-a") == 0
 
 
 def test_merge_removes_stale_notebooks(split_runs, tmp_path, capsys):
@@ -287,7 +281,7 @@ def test_merge_removes_stale_notebooks(split_runs, tmp_path, capsys):
     stale = out / "notebooks" / "imo" / "imo-9.ipynb"
     stale.parent.mkdir(parents=True)
     stale.write_text("{}")
-    assert _runner.merge([base / "a"], out, True) == 0
+    assert _runner.merge([base / "a"], out) == 0
     assert sorted(p.name for p in (out / "notebooks" / "imo").iterdir()) == [
         "imo-1.ipynb",
         "imo-2.ipynb",
@@ -312,10 +306,8 @@ def test_merge_sets_source_sha_and_version(split_runs, tmp_path, capsys):
         base / "b", tmp_path / "b", source_sha=None, version=None
     )
     out = tmp_path / "merged"
-    code = _runner.merge(
-        [a, b], out, True, source_sha="def456", version="2.0.0"
-    )
-    assert code == 1  # imo-4 is Error
+    code = _runner.merge([a, b], out, source_sha="def456", version="2.0.0")
+    assert code == 0
     for name in ("results.json", "manifest.json"):
         provenance = _load(out, name)["provenance"]
         assert provenance["source_sha"] == "def456"
@@ -325,7 +317,7 @@ def test_merge_sets_source_sha_and_version(split_runs, tmp_path, capsys):
 def test_merge_rejects_contradicting_source_sha(split_runs, tmp_path, capsys):
     _, base, _ = split_runs
     code = _runner.merge(
-        [base / "a", base / "b"], tmp_path / "m", True, source_sha="zzz"
+        [base / "a", base / "b"], tmp_path / "m", source_sha="zzz"
     )
     assert code == 2
     err = capsys.readouterr().err
@@ -335,7 +327,7 @@ def test_merge_rejects_contradicting_source_sha(split_runs, tmp_path, capsys):
 def test_merge_rejects_differing_provenance(split_runs, tmp_path, capsys):
     _, base, _ = split_runs
     a = _with_provenance(base / "a", tmp_path / "a", source_sha=None)
-    code = _runner.merge([a, base / "b"], tmp_path / "m", True)
+    code = _runner.merge([a, base / "b"], tmp_path / "m")
     assert code == 2
     err = capsys.readouterr().err
     assert "runs differ in source_sha" in err
@@ -394,10 +386,9 @@ def test_timeout_is_error(tmp_path):
         notebooks=["imo-5"],
         out=out,
         timeout=8,
-        skip_comparison=True,
         notebook_dir=notebook_dir,
     )
-    assert code == 1
+    assert code == 0
     row = _load(out, "results.json")["rows"]["imo-5"]
     assert row["outcome"] == "Error"
     assert row["notebook_status"] == "error"
@@ -516,7 +507,6 @@ def test_cli_passes_options(monkeypatch, tmp_path):
             "60",
             "--out",
             str(tmp_path),
-            "--skip-comparison-with-expected",
             "--source-sha",
             "abc",
             "--version",
@@ -530,7 +520,6 @@ def test_cli_passes_options(monkeypatch, tmp_path):
         "out": tmp_path,
         "jobs": 3,
         "timeout": 60,
-        "skip_comparison": True,
         "source_sha": "abc",
         "version": "2.0.0",
     }
@@ -538,11 +527,10 @@ def test_cli_passes_options(monkeypatch, tmp_path):
 
 def test_cli_defaults(monkeypatch, tmp_path):
     calls = {}
-    monkeypatch.setattr(_runner, "run", lambda **kw: calls.update(kw) or 1)
-    assert cli.main(["--out", str(tmp_path)]) == 1
+    monkeypatch.setattr(_runner, "run", lambda **kw: calls.update(kw) or 2)
+    assert cli.main(["--out", str(tmp_path)]) == 2
     assert calls["jobs"] == 2
     assert calls["timeout"] == 3600
-    assert calls["skip_comparison"] is False
     assert calls["standards"] is None
     assert calls["notebooks"] is None
 
@@ -552,9 +540,8 @@ def test_cli_merge(monkeypatch, tmp_path):
     monkeypatch.setattr(
         _runner,
         "merge",
-        lambda dirs, out, skip_comparison=False, **kwargs: (
-            calls.update(dirs=dirs, out=out, skip=skip_comparison, **kwargs)
-            or 0
+        lambda dirs, out, **kwargs: (
+            calls.update(dirs=dirs, out=out, **kwargs) or 0
         ),
     )
     code = cli.main(
@@ -564,7 +551,6 @@ def test_cli_merge(monkeypatch, tmp_path):
             "b",
             "--out",
             str(tmp_path),
-            "--skip-comparison-with-expected",
             "--source-sha",
             "abc",
             "--version",
@@ -575,7 +561,6 @@ def test_cli_merge(monkeypatch, tmp_path):
     assert calls == {
         "dirs": [type(tmp_path)("a"), type(tmp_path)("b")],
         "out": tmp_path,
-        "skip": True,
         "source_sha": "abc",
         "version": "2.0.0",
     }
@@ -633,8 +618,6 @@ EDGE_FIXTURES = {
 
 @pytest.fixture(scope="module")
 def edge_run(tmp_path_factory):
-    from jupedsim import validation_verification as vv
-
     base = tmp_path_factory.mktemp("vv-edge")
     notebook_dir = base / "notebooks"
     for slug, cells in EDGE_FIXTURES.items():
@@ -643,20 +626,13 @@ def edge_run(tmp_path_factory):
     stale = out / "notebooks" / "imo" / "imo-1.ipynb"
     stale.parent.mkdir(parents=True)
     stale.write_text("{}")
-    expected = vv.expected_outcomes()
     capture = _Capture()
-    with pytest.MonkeyPatch.context() as patch, capture:
-        patch.setattr(
-            vv,
-            "expected_outcomes",
-            lambda: {**expected, "imo-8": vv.Outcome.FAIL},
-        )
+    with capture:
         code = _runner.run(
             notebooks=list(EDGE_FIXTURES),
             out=out,
             jobs=4,
             timeout=300,
-            skip_comparison=True,
             notebook_dir=notebook_dir,
         )
     return code, out, capture.stdout
@@ -664,7 +640,7 @@ def edge_run(tmp_path_factory):
 
 def test_path_left_in_output_is_error(edge_run):
     code, out, stdout = edge_run
-    assert code == 1
+    assert code == 0
     row = _load(out, "results.json")["rows"]["imo-5"]
     assert row["outcome"] == "Error"
     assert row["error"] == "absolute path remains in the executed notebook"
@@ -700,12 +676,6 @@ def test_record_line_not_an_object_is_ignored(edge_run):
     assert len(row["records"]) == 1
 
 
-def test_expected_outcomes_are_looked_up_at_run_time(edge_run):
-    _, out, stdout = edge_run
-    assert _load(out, "results.json")["rows"]["imo-8"]["expected"] == "Fail"
-    assert "MISMATCH imo-8: expected Fail, actual Pass" in stdout
-
-
 def test_run_removes_stale_notebooks(edge_run):
     _, out, _ = edge_run
     assert sorted(p.name for p in (out / "notebooks" / "imo").iterdir()) == [
@@ -726,3 +696,126 @@ def test_missing_ipykernel_is_reported(monkeypatch, tmp_path):
     )
     with pytest.raises(ImportError, match="ipykernel.*jupedsim\\[vv\\]"):
         _runner.run(notebooks=["imo-1"], out=tmp_path)
+
+
+# The comparison with the expected outcomes (every fixture row: Pass).
+
+
+def test_compare_reports_every_row(full_run, monkeypatch, capsys):
+    _, out, _ = full_run
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert _runner.compare(out) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:3] == [
+        "MISMATCH imo-2: expected Pass, actual Fail",
+        "MISMATCH imo-3: expected Pass, actual Pending",
+        "MISMATCH imo-4: expected Pass, actual Error",
+    ]
+    table = [line.split() for line in lines[3:8]]
+    assert table == [
+        ["Standard", "Row", "Expected", "Actual", "Comparison"],
+        ["imo", "imo-2", "Pass", "Fail", "MISMATCH"],
+        ["imo", "imo-3", "Pass", "Pending", "MISMATCH"],
+        ["imo", "imo-4", "Pass", "Error", "MISMATCH"],
+        ["imo", "imo-1", "Pass", "Pass", "match"],
+    ]
+    assert lines[8] == "ERROR imo-4: cell 2: RuntimeError: boom in ."
+    assert lines[9].startswith("expected rows not in the results (66): imo-5")
+    assert lines[-1] == "compared 4 rows: 1 match, 3 mismatches"
+    assert not any(line.startswith("::") for line in lines)
+
+
+def test_compare_in_github_actions(full_run, tmp_path, monkeypatch, capsys):
+    _, out, _ = full_run
+    summary = tmp_path / "summary.md"
+    summary.write_text("before\n", encoding="utf-8")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert _runner.compare(out) == 0
+    stdout = capsys.readouterr().out
+    assert [line for line in stdout.splitlines() if line.startswith("::")] == [
+        "::warning title=V+V outcome mismatch::imo-2: expected Pass, "
+        "actual Fail",
+        "::warning title=V+V outcome mismatch::imo-3: expected Pass, "
+        "actual Pending",
+        "::warning title=V+V outcome mismatch::imo-4: expected Pass, "
+        "actual Error",
+    ]
+    text = summary.read_text(encoding="utf-8")
+    assert text.startswith("before\n## V+V outcomes compared")
+    assert "jupedsim " + jupedsim.__version__ + ", source abc123." in text
+    assert "**3 of 4 rows differ from the expected outcome.**" in text
+    assert "| imo | imo-2 | Pass | Fail | **mismatch** |" in text
+    assert "| imo | imo-1 | Pass | Pass | match |" in text
+    assert text.index("imo-4 | Pass | Error") < text.index("imo-1 | Pass")
+    assert "### Error rows" in text
+    assert "<pre>cell 2: RuntimeError: boom in .</pre>" in text
+    assert "### Expected rows not in the results" in text
+
+
+def test_compare_all_match(full_run, tmp_path, monkeypatch, capsys):
+    from jupedsim import validation_verification as vv
+
+    _, out, _ = full_run
+    expected = vv.expected_outcomes()
+    actual = {
+        "imo-2": vv.Outcome.FAIL,
+        "imo-3": vv.Outcome.PENDING,
+        "imo-4": vv.Outcome.ERROR,
+    }
+    # Looked up through the public API at call time.
+    monkeypatch.setattr(vv, "expected_outcomes", lambda: expected | actual)
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert _runner.compare(out) == 0
+    stdout = capsys.readouterr().out
+    assert "MISMATCH" not in stdout and "::warning" not in stdout
+    assert stdout.splitlines()[-1] == "compared 4 rows: 4 match, 0 mismatches"
+    assert "**All 4 rows match the expected outcomes.**" in (
+        summary.read_text(encoding="utf-8")
+    )
+
+
+def test_compare_escapes_annotations_and_markdown(
+    tmp_path, monkeypatch, capsys
+):
+    rows = {
+        "imo-1": {"outcome": "Error", "error": "a|b\n<x> 100%"},
+    }
+    (tmp_path / "results.json").write_text(
+        json.dumps({"provenance": {}, "rows": rows}), encoding="utf-8"
+    )
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert _runner.compare(tmp_path) == 0
+    text = summary.read_text(encoding="utf-8")
+    assert "<pre>a|b\n&lt;x&gt; 100%</pre>" in text
+    assert "source —." in text
+
+
+def test_compare_unreadable_results(tmp_path, capsys):
+    assert _runner.compare(tmp_path) == 2
+    assert "results.json" in capsys.readouterr().err
+    (tmp_path / "results.json").write_text('{"rows": []}', encoding="utf-8")
+    assert _runner.compare(tmp_path) == 2
+
+
+def test_cli_compare(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(
+        _runner, "compare", lambda directory: calls.append(directory) or 0
+    )
+    assert cli.main(["--compare", str(tmp_path)]) == 0
+    assert calls == [tmp_path]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [["--out", "x"], ["--merge", "a"], ["--standard", "imo"]],
+)
+def test_cli_compare_with_other_modes_is_usage_error(extra):
+    with pytest.raises(SystemExit) as info:
+        cli.main(["--compare", "x", *extra])
+    assert info.value.code == 2

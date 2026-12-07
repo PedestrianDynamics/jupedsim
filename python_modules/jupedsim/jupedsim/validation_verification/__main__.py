@@ -2,9 +2,9 @@
 """Command line of the V+V notebook runner.
 
 ``python -m jupedsim.validation_verification --out DIR [options]``; see
-``--help``. Exit codes: 0 ok (or mismatches other than Error with
-``--skip-comparison-with-expected``), 1 an Error row or (without the
-flag) a mismatch, 2 runner failure.
+``--help``. Exit codes: 0 ok (an Error row and, with ``--compare``, a
+mismatch with the expected outcomes are reported, not failed), 2 runner
+failure.
 """
 
 import argparse
@@ -18,9 +18,10 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m jupedsim.validation_verification",
         description=(
-            "Execute the V+V notebooks, collect their results and compare "
-            "the outcomes with the expected outcomes. Without --standard "
-            "and --notebook every notebook runs."
+            "Execute the V+V notebooks and collect their results; or merge "
+            "earlier runs (--merge); or compare the outcomes of a run with "
+            "the expected outcomes (--compare). Without --standard and "
+            "--notebook every notebook runs."
         ),
     )
     parser.add_argument(
@@ -53,15 +54,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--out",
         type=Path,
-        required=True,
         metavar="DIR",
-        help="output directory: results.json, manifest.json, notebooks/",
-    )
-    parser.add_argument(
-        "--skip-comparison-with-expected",
-        action="store_true",
-        help="report mismatches with the expected outcomes without failing "
-        "the run; Error rows still fail it (exit 1)",
+        help="output directory: results.json, manifest.json, notebooks/ "
+        "(required unless --compare)",
     )
     parser.add_argument(
         "--source-sha",
@@ -81,7 +76,14 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         metavar="DIR",
         help="combine the output directories of earlier runs into --out "
-        "instead of running notebooks, then compare",
+        "instead of running notebooks",
+    )
+    parser.add_argument(
+        "--compare",
+        type=Path,
+        metavar="DIR",
+        help="compare the outcomes in DIR/results.json with the expected "
+        "outcomes and report every row; mismatches do not fail (exit 0)",
     )
     return parser
 
@@ -98,6 +100,15 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.compare:
+        if args.merge or args.standard or args.notebook or args.out:
+            parser.error(
+                "--compare cannot be combined with --merge, --standard, "
+                "--notebook or --out"
+            )
+        return _runner.compare(args.compare)
+    if args.out is None:
+        parser.error("--out is required")
     try:
         if args.merge:
             if args.standard or args.notebook:
@@ -107,7 +118,6 @@ def main(argv: list[str] | None = None) -> int:
             return _runner.merge(
                 args.merge,
                 args.out,
-                skip_comparison=args.skip_comparison_with_expected,
                 source_sha=args.source_sha,
                 version=args.version,
             )
@@ -117,7 +127,6 @@ def main(argv: list[str] | None = None) -> int:
             out=args.out,
             jobs=args.jobs,
             timeout=args.timeout,
-            skip_comparison=args.skip_comparison_with_expected,
             source_sha=args.source_sha,
             version=args.version,
         )

@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Execute the V+V notebooks and compare their outcomes (internal).
 
+``run`` executes notebooks, ``merge`` combines runs and ``compare``
+compares the outcomes of a run with the expected outcomes. The results
+carry only what the run produced; the expected outcomes are an internal
+regression check and never part of ``results.json``.
+
 Every notebook is copied to a scratch directory and executed there with
 nbclient in a fresh ``python3`` kernel, errors allowed, with
 ``JUPEDSIM_VV_RESULTS`` naming the file its records go to. The run writes
@@ -18,14 +23,15 @@ Absolute paths elsewhere that lie under none of the stripped roots (e.g.
 ``/opt/...``, ``/mnt/...``) pass unchanged: the check is a safety net, not
 a guarantee.
 
-Exit codes of ``run`` and ``merge``: 1 when a row is Error (also with
-``skip_comparison``) or, without ``skip_comparison``, when an outcome
-differs from the expected one; 2 for a runner failure; 0 otherwise.
+Exit codes of ``run`` and ``merge``: 2 for a runner failure, 0 otherwise;
+an Error row is an outcome like any other. ``compare`` reports mismatches
+and returns 0; 2 only when the results cannot be read.
 """
 
 import asyncio
 import concurrent.futures
 import datetime
+import html
 import importlib.util
 import json
 import multiprocessing
@@ -458,14 +464,11 @@ def _expected_outcomes() -> dict[str, Outcome]:
     return validation_verification.expected_outcomes()
 
 
-def _row_result(
-    row: dict, records: list[dict], status: str, error, expected: dict
-) -> dict:
+def _row_result(row: dict, records: list[dict], status: str, error) -> dict:
     if not records and error is None:
         error = f"no record for row {row['slug']}"
     return {
         "outcome": derive_outcome(records, status).value,
-        "expected": expected[row["slug"]].value,
         "records": records,
         "notebook_status": status,
         "error": error,
@@ -491,41 +494,26 @@ def _prune_notebooks(out: Path, keep: set[Path]) -> None:
             path.unlink()
 
 
-def _report(rows: dict[str, dict], skip_comparison: bool) -> int:
-    """Print mismatches, errors and the summary line; return the exit code.
-
-    Error rows fail the run also with ``skip_comparison`` (Decision 19);
-    other mismatches only without it.
-    """
-    mismatches = 0
-    for slug, row in rows.items():
-        if row["outcome"] != row["expected"]:
-            mismatches += 1
-            print(
-                f"MISMATCH {slug}: expected {row['expected']}, "
-                f"actual {row['outcome']}"
-            )
-    errors = [
-        slug
-        for slug, row in rows.items()
-        if row["outcome"] == Outcome.ERROR.value
-    ]
-    for slug in errors:
-        print(f"ERROR {slug}: {rows[slug]['error']}")
+def _counts_line(rows: dict[str, dict]) -> str:
     counts = {
         outcome: sum(row["outcome"] == outcome.value for row in rows.values())
         for outcome in Outcome
     }
-    print(
+    return (
         f"rows {len(rows)}: Pass {counts[Outcome.PASS]}, "
         f"Fail {counts[Outcome.FAIL]}, Scripted {counts[Outcome.SCRIPTED]}, "
         f"Pending {counts[Outcome.PENDING]}, "
         f"Not supported {counts[Outcome.NOT_SUPPORTED]}, "
-        f"Error {counts[Outcome.ERROR]}; mismatches {mismatches}",
-        flush=True,
+        f"Error {counts[Outcome.ERROR]}"
     )
-    if errors or (mismatches and not skip_comparison):
-        return 1
+
+
+def _report(rows: dict[str, dict]) -> int:
+    """Print the Error rows and the outcome counts; return 0."""
+    for slug, row in rows.items():
+        if row["outcome"] == Outcome.ERROR.value:
+            print(f"ERROR {slug}: {row['error']}")
+    print(_counts_line(rows), flush=True)
     return 0
 
 
@@ -536,12 +524,11 @@ def run(
     out: Path,
     jobs: int = 2,
     timeout: int = 3600,
-    skip_comparison: bool = False,
     source_sha: str | None = None,
     version: str | None = None,
     notebook_dir: Path | None = None,
 ) -> int:
-    """Execute V+V notebooks and compare their outcomes with the expected.
+    """Execute V+V notebooks and write their results.
 
     Without ``standards`` and ``notebooks`` every row is run; otherwise the
     rows of the given standards plus the given row slugs.
@@ -552,17 +539,13 @@ def run(
         out: Output directory (created; files of the run are replaced).
         jobs: Notebooks executed in parallel.
         timeout: Seconds per notebook.
-        skip_comparison: Report mismatches without failing the run; Error
-            rows still fail it.
         source_sha: Commit recorded in the provenance.
         version: Version label recorded in the provenance.
         notebook_dir: Directory holding ``<std>/<slug>.ipynb``; defaults
             to the package's ``notebooks/``.
 
     Returns:
-        0 (no mismatch, or only non-Error mismatches with
-        ``skip_comparison``), 1 (an Error row, or a mismatch without
-        ``skip_comparison``) or 2 (runner failure).
+        0, also with Error rows, or 2 (runner failure).
 
     Raises:
         ImportError: the ``jupedsim[vv]`` dependencies are missing.
@@ -631,12 +614,11 @@ def run(
                 )
         rows = {}
         manifest = {}
-        expected = _expected_outcomes()
         for row in selected:
             entry = entries[row["slug"]]
             records = entry.pop("records")
             rows[row["slug"]] = _row_result(
-                row, records, entry["status"], entry["error"], expected
+                row, records, entry["status"], entry["error"]
             )
             manifest[row["slug"]] = entry
         _prune_notebooks(out, {out / row["notebook"] for row in selected})
@@ -656,7 +638,7 @@ def run(
     except Exception:  # noqa: BLE001 - a broken runner is exit code 2
         traceback.print_exc()
         return 2
-    return _report(rows, skip_comparison)
+    return _report(rows)
 
 
 def _load_run(directory: Path) -> tuple[dict, dict]:
@@ -675,32 +657,27 @@ def _load_run(directory: Path) -> tuple[dict, dict]:
 def merge(
     dirs: list[Path],
     out: Path,
-    skip_comparison: bool = False,
     *,
     source_sha: str | None = None,
     version: str | None = None,
 ) -> int:
-    """Combine earlier runs into one and compare it with the expected.
+    """Combine earlier runs into one.
 
-    Rows are re-derived from their records and notebook status; the
-    expected outcomes are the current ones. Executed notebooks in ``out``
-    that belong to none of the merged rows are removed.
+    Rows are re-derived from their records and notebook status. Executed
+    notebooks in ``out`` that belong to none of the merged rows are
+    removed.
 
     Args:
         dirs: Output directories of earlier runs (disjoint rows, same
             jupedsim version, source sha and version label).
         out: Output directory of the combined run.
-        skip_comparison: Report mismatches without failing; Error rows
-            still fail the merge.
         source_sha: Commit recorded in the merged provenance; the runs
             must carry the same one or none.
         version: Version label recorded in the merged provenance; the
             runs must carry the same one or none.
 
     Returns:
-        0 (no mismatch, or only non-Error mismatches with
-        ``skip_comparison``), 1 (an Error row, or a mismatch without
-        ``skip_comparison``) or 2 (runner failure).
+        0, also with Error rows, or 2 (runner failure).
     """
     try:
         out = Path(out).resolve()
@@ -709,7 +686,6 @@ def merge(
             for index, test in enumerate(_select_rows(None, None))
         }
         by_slug = {row["slug"]: row for row in _select_rows(None, None)}
-        expected = _expected_outcomes()
         rows, manifest, provenances, manifest_provenances = {}, {}, [], []
         runs = [(Path(d).resolve(), *_load_run(Path(d))) for d in dirs]
         for directory, results, run_manifest in runs:
@@ -725,7 +701,6 @@ def merge(
                     row["records"],
                     row["notebook_status"],
                     row["error"],
-                    expected,
                 )
                 manifest[slug] = run_manifest["notebooks"][slug]
         given = {"source_sha": source_sha, "version": version}
@@ -779,4 +754,175 @@ def merge(
     except Exception:  # noqa: BLE001 - a broken runner is exit code 2
         traceback.print_exc()
         return 2
-    return _report(rows, skip_comparison)
+    return _report(rows)
+
+
+_NO_VALUE = "—"
+_COMPARISON_COLUMNS = ("Standard", "Row", "Expected", "Actual", "Comparison")
+
+
+def _annotation(text: str) -> str:
+    """Escape text for a GitHub Actions workflow command."""
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _cell(text) -> str:
+    """Text for a Markdown table cell."""
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def _comparison_entries(rows: dict, expected: dict) -> list[dict]:
+    """One entry per row of the run: mismatches first, then coverage order."""
+    coverage = _select_rows(None, None)
+    order = {row["slug"]: index for index, row in enumerate(coverage)}
+    standard = {row["slug"]: row["standard"] for row in coverage}
+    entries = [
+        {
+            "slug": slug,
+            "standard": standard.get(slug, _NO_VALUE),
+            "expected": expected.get(slug, _NO_VALUE),
+            "actual": str(row.get("outcome")),
+            "error": row.get("error"),
+            "order": order.get(slug, len(order)),
+        }
+        for slug, row in rows.items()
+    ]
+    for entry in entries:
+        entry["mismatch"] = entry["expected"] != entry["actual"]
+    return sorted(entries, key=lambda e: (not e["mismatch"], e["order"]))
+
+
+def _comparison_text(entries: list[dict]) -> list[str]:
+    """The comparison table as fixed-width text lines."""
+    table = [_COMPARISON_COLUMNS] + [
+        (
+            e["standard"],
+            e["slug"],
+            e["expected"],
+            e["actual"],
+            "MISMATCH" if e["mismatch"] else "match",
+        )
+        for e in entries
+    ]
+    widths = [max(len(line[i]) for line in table) for i in range(4)]
+    return [
+        "  ".join(c.ljust(w) for c, w in zip(line, widths)) + "  " + line[4]
+        for line in table
+    ]
+
+
+def _comparison_markdown(
+    provenance: dict, entries: list[dict], missing: list[str]
+) -> str:
+    """The comparison report for the GitHub step summary."""
+    mismatches = sum(e["mismatch"] for e in entries)
+    if mismatches:
+        verdict = (
+            f"**{mismatches} of {len(entries)} rows differ from the expected "
+            "outcome.**"
+        )
+    else:
+        verdict = f"**All {len(entries)} rows match the expected outcomes.**"
+    lines = [
+        "## V+V outcomes compared with the expected outcomes",
+        "",
+        f"jupedsim {_cell(provenance.get('jupedsim_version', _NO_VALUE))}, "
+        f"source {_cell(provenance.get('source_sha') or _NO_VALUE)}. "
+        "The comparison only reports; it never fails the job.",
+        "",
+        verdict,
+        "",
+        "| " + " | ".join(_COMPARISON_COLUMNS) + " |",
+        "|---" * len(_COMPARISON_COLUMNS) + "|",
+    ]
+    for e in entries:
+        lines.append(
+            f"| {_cell(e['standard'])} | {_cell(e['slug'])} "
+            f"| {_cell(e['expected'])} | {_cell(e['actual'])} "
+            f"| {'**mismatch**' if e['mismatch'] else 'match'} |"
+        )
+    errors = [e for e in entries if e["actual"] == Outcome.ERROR.value]
+    if errors:
+        lines += ["", "### Error rows"]
+        for e in sorted(errors, key=lambda e: e["order"]):
+            lines += [
+                "",
+                f"**{_cell(e['slug'])}**",
+                "",
+                f"<pre>{html.escape(str(e['error']))}</pre>",
+            ]
+    if missing:
+        lines += [
+            "",
+            "### Expected rows not in the results",
+            "",
+            ", ".join(missing),
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def compare(results_dir: Path) -> int:
+    """Compare the outcomes of a run with the expected outcomes.
+
+    The comparison is an internal regression check: it reports and never
+    fails. It prints one ``MISMATCH`` line per row whose outcome differs
+    from the expected one, a table of every row of the run (mismatches
+    first, then coverage order), the error of every Error row, the expected
+    rows the run does not hold and a summary line. In GitHub Actions
+    (``GITHUB_ACTIONS=true``) every mismatch is also a warning annotation
+    and the report is appended in Markdown to ``GITHUB_STEP_SUMMARY``.
+
+    Args:
+        results_dir: Output directory of a run or merge (``results.json``).
+
+    Returns:
+        0, also with mismatches, or 2 when ``results.json`` cannot be read.
+    """
+    path = Path(results_dir) / RESULTS_FILE
+    try:
+        results = json.loads(path.read_text(encoding="utf-8"))
+        rows = results["rows"]
+        if not isinstance(rows, dict):
+            raise TypeError("'rows' is not an object")
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        print(f"error: cannot read {path}: {exc}", file=sys.stderr)
+        return 2
+    expected = {slug: o.value for slug, o in _expected_outcomes().items()}
+    entries = _comparison_entries(rows, expected)
+    missing = [slug for slug in expected if slug not in rows]
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    for e in entries:
+        if e["mismatch"]:
+            message = (
+                f"{e['slug']}: expected {e['expected']}, actual {e['actual']}"
+            )
+            print(f"MISMATCH {message}")
+            if in_actions:
+                print(
+                    "::warning title=V+V outcome mismatch::"
+                    + _annotation(message)
+                )
+    for line in _comparison_text(entries):
+        print(line)
+    for e in sorted(entries, key=lambda e: e["order"]):
+        if e["actual"] == Outcome.ERROR.value:
+            print(f"ERROR {e['slug']}: {e['error']}")
+    if missing:
+        print(
+            f"expected rows not in the results ({len(missing)}): "
+            + ", ".join(missing)
+        )
+    mismatches = sum(e["mismatch"] for e in entries)
+    print(
+        f"compared {len(entries)} rows: {len(entries) - mismatches} match, "
+        f"{mismatches} {'mismatch' if mismatches == 1 else 'mismatches'}",
+        flush=True,
+    )
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if in_actions and summary:
+        markdown = _comparison_markdown(
+            results.get("provenance") or {}, entries, missing
+        )
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(markdown)
+    return 0
