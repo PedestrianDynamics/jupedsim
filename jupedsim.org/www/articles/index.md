@@ -1,5 +1,5 @@
 ---
-description: "Longer pieces on modelling, validation and working with JuPedSim."
+description: "Longer pieces on modelling, validation and working with JuPedSim, and release announcements."
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
@@ -17,7 +17,7 @@ description: "Longer pieces on modelling, validation and working with JuPedSim."
 :hidden:
 
 collision-free-speed-model-defaults
-writing-guide
-coding-style
 floor-fields
+new-website
+history
 ```

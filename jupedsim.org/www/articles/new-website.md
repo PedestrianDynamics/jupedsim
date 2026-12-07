@@ -10,7 +10,7 @@ description: "jupedsim.org now has articles and notes; the documentation moves t
 
 jupedsim.org used to be the versioned documentation and nothing else. The site
 now has a home for content that does not change with every release:
-[articles](../articles/index.md) and notes like this one, with an
+[articles](index.md) like this one and notes, with an
 <a href="/notes/feed.xml">RSS feed</a>.
 
 ## What moved where

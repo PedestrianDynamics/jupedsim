@@ -1,7 +1,7 @@
 ---
 date: "2026-09-28"
 author: "JuPedSim team"
-description: "How to write articles and notes for jupedsim.org, and a live reference of the markup the website supports."
+description: "How to write articles and dev notes for jupedsim.org, and a live reference of the markup the website supports."
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
@@ -10,19 +10,20 @@ description: "How to write articles and notes for jupedsim.org, and a live refer
 
 jupedsim.org is a Sphinx project in the `jupedsim.org/www/` folder of the
 [JuPedSim repository](https://github.com/PedestrianDynamics/jupedsim). Articles
-live in `jupedsim.org/www/articles/`, notes in `jupedsim.org/www/notes/`. Both are MyST Markdown (or
-Jupyter notebooks for articles). This page is itself an article and shows every
+live in `jupedsim.org/www/articles/`, dev notes in `jupedsim.org/www/notes/`. Both are MyST Markdown (or
+Jupyter notebooks for articles). This page is itself a dev note and shows every
 piece of markup the website supports, so you can compare source and rendering.
 
-## Articles and notes
+## Articles and dev notes
 
-**Articles** are longer, curated pieces. Add the file to `jupedsim.org/www/articles/` and
+**Articles** are for everyone who uses JuPedSim: longer, curated pieces and
+release announcements. Add the file to `jupedsim.org/www/articles/` and
 list it in the hidden toctree of `jupedsim.org/www/articles/index.md`; the order there is the
 previous/next order. The list on `/articles/` itself is sorted by date, newest
 first.
 
-**Notes** are short, dated news items. Name the file
-`jupedsim.org/www/notes/YYYY-MM-DD-slug.md`; the notes index picks it up automatically,
+**Dev notes** are dated pieces for developers of JuPedSim. Name the file
+`jupedsim.org/www/notes/YYYY-MM-DD-slug.md`; the dev notes index picks it up automatically,
 newest first, and the note appears in the RSS feed at `/notes/feed.xml` and on
 the landing page.
 
@@ -43,14 +44,13 @@ When the recipe promises a specific outcome, check that outcome.
 - Give the complete script with `:download:` and state the result the reader
   should see.
 - `python_modules/jupedsim/tests/test_examples.py` runs every script under
-  `cookbook/` and the model examples in `pedestrian_models/`. When the page
-  promises a result, print it in a fixed order and add the end of the printed
-  line to `EXPECTED_OUTPUT` in that test. Leave out times and other values
+  `cookbook/`. When the page promises a result, print it in a fixed order and
+  add the end of the printed line to `EXPECTED_OUTPUT` in that test. Leave out times and other values
   that can differ in the last digit between platforms.
 
 ## Pages that explain simulation behaviour
 
-The user guide section *Understanding simulation behaviour* in the
+The user guide section *Common problems* in the
 documentation (`jupedsim.org/docs/understanding/`) collects pages that start
 from behaviour users see in their own runs. A user brings their own simulation
 and wants to interpret it. A study, in contrast, follows an investigation we
@@ -130,7 +130,7 @@ Deeper levels work too, but rarely help the reader.
 
 Paragraphs are separated by a blank line. Use *emphasis*, **strong**,
 `inline code` and [links](https://www.jupedsim.org/). Link to other pages of the
-website with relative paths, e.g. [the notes](../notes/index.md), and to the
+website with relative paths, e.g. [the dev notes](index.md), and to the
 documentation (which is a separate project) with an HTML link and an
 absolute path, `<a href="/docs/stable/">/docs/stable/</a>`, which renders as
 <a href="/docs/stable/">/docs/stable/</a>.

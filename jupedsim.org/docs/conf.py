@@ -234,7 +234,7 @@ html_theme_options = {
             "prefix": "articles/",
         },
         {
-            "title": "Notes",
+            "title": "Dev Notes",
             "url": "/notes/",
             "section": "notes",
             "prefix": "notes/",

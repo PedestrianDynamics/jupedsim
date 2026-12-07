@@ -467,6 +467,7 @@ exactly "$land" '<p class="hero-lede">A landing page for the fixture &amp; its c
 exactly "$land" 'class="btn btn-solid"' 1 "landing: one solid button"
 exactly "$land" '<a class="btn btn-solid" href="/docs/stable/">Get started →</a>' 1 "landing: primary CTA -> /docs/stable/"
 exactly "$land" '<a class="btn" href="https://github\.com/PedestrianDynamics/jupedsim">GitHub</a>' 1 "landing: secondary CTA (outlined)"
+exactly "$land" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim" aria-label="GitHub" title="GitHub"><svg ' 1 "landing: GitHub icon button after the CTAs"
 exactly "$land" 'id="toc-control"' 0 "landing: no toc checkbox"
 exactly "$land" 'class="book-toc"' 0 "landing: no toc"
 exactly "$land" 'book-pagenav' 0 "landing: no prev/next"
@@ -858,46 +859,45 @@ if [ "$have_www" -eq 1 ]; then
     exists "$out/www/404.html" "www 404.html"
     count "$out/www/index.html" 'class="book-logo book-logo-dark"' 1 "www logo (light + dark)"
     exists "$out/www/notes/feed.xml" "www notes/feed.xml"
-    for f in "$out/www/index.html" "$out/www/404.html" "$out/www/articles/writing-guide.html"; do
+    for f in "$out/www/index.html" "$out/www/404.html" "$out/www/notes/2026-09-28-writing-guide.html"; do
         exactly "$f" "$footer_text" 1 "footer text (${f#"$out"/})"
         exactly "$f" "$footer_links" 1 "footer links (${f#"$out"/})"
     done
     no_external "$out/www"
     # Build-time MathML: accents keep their scripts to the right, numbered
     # equations show "(n)", amsmath environments render as tables.
-    g="$out/www/articles/writing-guide.html"
+    g="$out/www/notes/2026-09-28-writing-guide.html"
     none "$g" '<munderover>' "www math: accent + subscript is not an under/over script"
     count "$g" '<span class="eqno">\(1\)' 1 "www math: equation number"
     count "$g" '<mtable' 1 "www math: amsmath align rendered"
     count "$g" 'id="notebook-articles"' 1 "writing guide documents notebook articles"
-    # Landing page: hero + [DOCS] rows into /docs/stable/ (each target exists
-    # in the docs build) + articles/notes rows (<= 5 each).
+    # Landing page: hero with buttons (the first into /docs/stable/, its
+    # target exists in the docs build) + articles/dev notes rows (<= 5 each).
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
     exactly "$si" '<h1 class="hero-title">Pedestrian dynamics, simulated</h1>' 1 "www landing: hero title"
-    exactly "$si" '<a class="btn btn-solid" href="/docs/stable/">Get started →</a>' 1 "www landing: Get started -> /docs/stable/"
+    exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: first simulation -> getting started"
+    exactly "$si" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim"' 1 "www landing: GitHub icon button"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
-    exactly "$si" '<div class="rows docutils container">' 1 "www landing: [DOCS] rows"
-    exactly "$si" '<li><p><a href="/docs/(stable|v1x)/[^"]*">' 5 "www landing: five docs rows"
-    count "$si" '<li><p><a href="/docs/v1x/v1\.4\.2/">1\.x documentation \(archive\)</a>' 1 "www landing: 1.x archive row -> v1.4.2"
-    exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + notes rows"
+    none "$si" '<div class="rows docutils container">' "www landing: no docs rows (the bar links the docs)"
+    exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + dev notes rows"
+    exactly "$si" '<h2><a class="reference internal" href="(articles|notes)/index\.html">' 2 "www landing: section labels link to their index"
     exactly "$si" '<div class="hero-text" data-pagefind-body>' 1 "www landing: hero text indexed by Pagefind"
-    none "$si" 'MyST would resolve' "www landing: source comments stay in index.md"
     exactly "$org/www/index.md" ':limit: 5' 2 "www landing: rows limited to 5"
     if res=$(python - "$si" "$out/docs" <<'P'
 import pathlib, re, sys
 html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 docs = pathlib.Path(sys.argv[2])
-rows = re.findall(r'<li><p><a href="/docs/stable/([^"]*)">', html)
-missing = [r for r in rows if not (docs / (r or "index.html")).is_file()]
-print(f"{len(rows)} rows, missing: {missing or '-'}")
-sys.exit(len(rows) != 4 or bool(missing))
+links = re.findall(r'<a class="btn[^"]*" href="/docs/stable/([^"]*)">', html)
+missing = [r for r in links if not (docs / (r or "index.html")).is_file()]
+print(f"{len(links)} buttons, missing: {missing or '-'}")
+sys.exit(not links or bool(missing))
 P
-    ); then ok "www landing: docs rows exist in the docs build ($res)"
-    else bad "www landing: docs rows exist in the docs build ($res)"; fi
+    ); then ok "www landing: docs buttons exist in the docs build ($res)"
+    else bad "www landing: docs buttons exist in the docs build ($res)"; fi
     none "$out/www/index.html" 'Last updated' "www pages carry no build-date footer"
-    none "$out/www/notes/2026-09-28-new-website.html" 'Last updated' "notes carry no build-date footer"
+    none "$out/www/notes/2026-09-28-writing-guide.html" 'Last updated' "notes carry no build-date footer"
     # /notes/ is the archive: it lists every note (only the landing page is limited).
     none "$org/www/notes/index.md" ':limit:' "notes archive has no :limit:"
     n_notes=$(find "$org/www/notes" -name '20*.md' | wc -l | tr -d ' ')
