@@ -17,6 +17,21 @@
 # an Error row never stops the publish (vv-compare reports, the report
 # shows why); a runner failure or a failed build does, and the previous
 # site stays. No notifications: the job summaries are the record.
+# built_at (page strip, build.json, commit message) is the start of the run,
+# not the end of the build.
+#
+# Prerequisites (a manual run creates no token in `check`, so a gap here
+# only fails in `publish`, after hours of V+V and docs builds; check them
+# before the first run):
+# - the GitHub App behind vars.DOCS_DEPLOY_APP_CLIENT_ID and
+#   secrets.DOCS_DEPLOY_APP_PRIVATE_KEY is installed on
+#   PedestrianDynamics/testing.jupedsim.org (organisation settings ->
+#   GitHub Apps -> the app -> repository access);
+# - branch main of testing.jupedsim.org exists with at least one commit:
+#   `gh api repos/PedestrianDynamics/testing.jupedsim.org/branches/main`
+#   answers with the branch, not 404;
+# - docs/v1x (the 1.x archive, copied by hand) is in that branch if it is
+#   to stay on the site: publish keeps it, but never creates it.
 name: Nightly website
 
 on:
@@ -63,10 +78,16 @@ jobs:
           fi
           echo "version=v$v" >> "$GITHUB_OUTPUT"
           echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      # Forced = manual run or Sunday's cron (the string as written in on:).
+      - name: Run mode
+        id: mode
+        env:
+          FORCED: ${{ github.event_name != 'schedule' || github.event.schedule == '0 1 * * 0' }}
+        run: echo "forced=$FORCED" >> "$GITHUB_OUTPUT"
       # Reading the published tip needs a token: the repository is private.
       - name: Create nightly repository token (read)
         id: app-token
-        if: github.event_name == 'schedule' && github.event.schedule != '0 1 * * 0'
+        if: steps.mode.outputs.forced != 'true'
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.DOCS_DEPLOY_APP_CLIENT_ID }}
@@ -78,7 +99,7 @@ jobs:
         id: decide
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          FORCED: ${{ github.event_name != 'schedule' || github.event.schedule == '0 1 * * 0' }}
+          FORCED: ${{ steps.mode.outputs.forced }}
           SOURCE_SHA: ${{ github.sha }}
         run: |
           if [ "$FORCED" = true ]; then
@@ -118,7 +139,9 @@ jobs:
         with:
           name: vv-wheel
           path: ${{ runner.temp }}/dist/*.whl
-          retention-days: 1
+          # As long as the vv-run-* results: "Re-run failed jobs" of build or
+          # publish needs it.
+          retention-days: 7
           if-no-files-found: error
 
   vv-run:
@@ -322,10 +345,14 @@ jobs:
           jps-website-tooling publish nightly --build "$RUNNER_TEMP/website" \
             --version "$VERSION" --checkout nightly --source-sha "$SOURCE_SHA" \
             --built-at "$BUILT_AT" --run-url "$RUN_URL"
+      # Also when the publish failed (e.g. the lease rejected a push): the
+      # summary is the record.
       - name: Summary
+        if: ${{ !cancelled() }}
         env:
           VERSION: ${{ needs.check.outputs.version }}
           SOURCE_SHA: ${{ github.sha }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
           PAGES_SHA: ${{ steps.publish.outputs.pages_sha }}
           CHANGED: ${{ steps.publish.outputs.changed }}
         run: |
@@ -333,8 +360,12 @@ jobs:
             echo "## Nightly website"
             echo
             echo "- source: \`$SOURCE_SHA\` ($VERSION)"
-            echo "- published commit: \`$PAGES_SHA\` (changed: $CHANGED) on $NIGHTLY_OWNER/$NIGHTLY_REPOSITORY_NAME $NIGHTLY_BRANCH"
-            echo "- size of the published tree: $(du -sh --exclude=.git nightly | cut -f1)"
-            echo "- served at https://testing.jupedsim.org within 5 minutes"
+            if [ "$PUBLISH_OUTCOME" = success ]; then
+              echo "- published commit: \`$PAGES_SHA\` (changed: $CHANGED) on $NIGHTLY_OWNER/$NIGHTLY_REPOSITORY_NAME $NIGHTLY_BRANCH"
+              echo "- size of the published tree: $(du -sh --exclude=.git nightly | cut -f1)"
+              echo "- served at https://testing.jupedsim.org within 5 minutes"
+            else
+              echo "- **not published** (publish step: ${PUBLISH_OUTCOME:-not reached}); the previous site stays. The reason is in the log of the failed step."
+            fi
             echo "- V+V comparison: see the job \"Compare the V+V outcomes with the expected outcomes\" of this run"
           } >> "$GITHUB_STEP_SUMMARY"
