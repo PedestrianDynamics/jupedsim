@@ -652,7 +652,10 @@ def publish_nightly(
     the publish fail, never overwritten. Nothing is pushed when the tip is
     already a single commit whose tree differs at most in ``pagefind/``
     (Pagefind writes the same index in a different order on every run).
-    No retry loop: the nightly is the branch's only writer.
+    ``build.json`` carries ``built_at`` and ``run_url``, so a rerun of an
+    unchanged source from a new workflow run still publishes; only the
+    workflow's ``check`` job skips unchanged sources. No retry loop: the
+    nightly is the branch's only writer.
 
     Args:
         build: The ``build-website --target all`` output with the report
