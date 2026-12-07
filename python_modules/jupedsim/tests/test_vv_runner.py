@@ -733,13 +733,13 @@ def test_compare_in_github_actions(full_run, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     assert _runner.compare(out) == 0
     stdout = capsys.readouterr().out
+    # One annotation for all mismatches (GitHub shows at most 10 per step).
     assert [line for line in stdout.splitlines() if line.startswith("::")] == [
-        "::warning title=V+V outcome mismatch::imo-2: expected Pass, "
-        "actual Fail",
-        "::warning title=V+V outcome mismatch::imo-3: expected Pass, "
-        "actual Pending",
-        "::warning title=V+V outcome mismatch::imo-4: expected Pass, "
-        "actual Error",
+        "::warning title=V+V outcome mismatches::3 of 4 rows differ from the "
+        "expected outcome (details in the job summary):"
+        "%0Aimo-2: expected Pass, actual Fail"
+        "%0Aimo-3: expected Pass, actual Pending"
+        "%0Aimo-4: expected Pass, actual Error"
     ]
     text = summary.read_text(encoding="utf-8")
     assert text.startswith("before\n## V+V outcomes compared")

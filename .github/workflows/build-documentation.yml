@@ -99,9 +99,9 @@ jobs:
 
   # The comparison with the expected outcomes is an internal regression
   # check, not part of the report. It lists every row in the job summary
-  # and adds a warning per mismatch, but never fails: the build job (and so
-  # the preview) does not depend on it, and the preview shows why a row
-  # changed.
+  # and adds one warning listing the mismatches, but never fails: the build
+  # job (and so the preview) does not depend on it, and the preview shows
+  # why a row changed.
   vv-compare:
     name: Compare the V+V outcomes with the expected outcomes
     needs: vv-run

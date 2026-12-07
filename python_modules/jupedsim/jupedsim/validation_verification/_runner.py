@@ -869,7 +869,7 @@ def compare(results_dir: Path) -> int:
     from the expected one, a table of every row of the run (mismatches
     first, then coverage order), the error of every Error row, the expected
     rows the run does not hold and a summary line. In GitHub Actions
-    (``GITHUB_ACTIONS=true``) every mismatch is also a warning annotation
+    (``GITHUB_ACTIONS=true``) one warning annotation lists every mismatch
     and the report is appended in Markdown to ``GITHUB_STEP_SUMMARY``.
 
     Args:
@@ -891,17 +891,24 @@ def compare(results_dir: Path) -> int:
     entries = _comparison_entries(rows, expected)
     missing = [slug for slug in expected if slug not in rows]
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
-    for e in entries:
-        if e["mismatch"]:
-            message = (
-                f"{e['slug']}: expected {e['expected']}, actual {e['actual']}"
+    messages = [
+        f"{e['slug']}: expected {e['expected']}, actual {e['actual']}"
+        for e in entries
+        if e["mismatch"]
+    ]
+    for message in messages:
+        print(f"MISMATCH {message}")
+    # One annotation for all mismatches: GitHub shows at most 10 warning
+    # annotations per step.
+    if in_actions and messages:
+        print(
+            "::warning title=V+V outcome mismatches::"
+            + _annotation(
+                f"{len(messages)} of {len(entries)} rows differ from the "
+                "expected outcome (details in the job summary):\n"
+                + "\n".join(messages)
             )
-            print(f"MISMATCH {message}")
-            if in_actions:
-                print(
-                    "::warning title=V+V outcome mismatch::"
-                    + _annotation(message)
-                )
+        )
     for line in _comparison_text(entries):
         print(line)
     for e in sorted(entries, key=lambda e: e["order"]):

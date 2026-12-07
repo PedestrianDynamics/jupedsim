@@ -91,7 +91,7 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
    outcome; exit 0 ok (Error rows included), 2 runner failure. `--compare DIR` compares
    `DIR/results.json` with the expected outcomes: `MISMATCH <slug>: expected <E>, actual <A>`
    per mismatch, a table of every row (mismatches first), the Error rows' errors and a
-   summary line; in GitHub Actions also one warning annotation per mismatch and the same
+   summary line; in GitHub Actions also one warning annotation listing every mismatch and the same
    report in the step summary. It exits 0 also with mismatches (2 when it cannot read the
    results). `--skip-comparison-with-expected` is gone.
 10. **Comparison.** *On the PR (replaces the skip flag):* the comparison with the expected
