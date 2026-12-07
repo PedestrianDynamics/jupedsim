@@ -27,8 +27,10 @@ env:
 jobs:
   # On a PR the V+V notebooks run so the preview shows real outcomes:
   # jupedsim is built once as a wheel, the four standards run in parallel,
-  # and the build job merges their results into the report. Pushes and the
-  # weekly run build the report in fast mode (every row "Not run").
+  # and the build job merges their results into the report. In parallel to
+  # the build, vv-compare compares the outcomes with the expected ones.
+  # Pushes and the weekly run build the report in fast mode (every row
+  # "Not run").
   vv-wheel:
     name: Build the jupedsim wheel for the V+V run
     if: github.event_name == 'pull_request'
@@ -75,9 +77,9 @@ jobs:
         run: |
           wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
           python3 -m pip install "${wheel}[vv]"
-      # A row with outcome Error fails the job (exit 1); the comparison
-      # with the expected outcomes stays off until the 2.0 release, as in
-      # vv.yml.
+      # Only a runner failure fails the job (exit 2); a row with outcome
+      # Error is an outcome like any other, shown in the preview, so the
+      # report helps to find out why it broke.
       - name: Run the notebooks of ${{ matrix.standard }}
         env:
           STANDARD: ${{ matrix.standard }}
@@ -85,8 +87,7 @@ jobs:
         run: |
           python3 -m jupedsim.validation_verification --standard "$STANDARD" \
             --out "$RUNNER_TEMP/vv-run/$STANDARD" --jobs "$(nproc)" \
-            --timeout 3600 --source-sha "$SOURCE_SHA" \
-            --skip-comparison-with-expected
+            --timeout 3600 --source-sha "$SOURCE_SHA"
       - name: Store the results of ${{ matrix.standard }}
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -95,6 +96,47 @@ jobs:
           path: ${{ runner.temp }}/vv-run/${{ matrix.standard }}/
           retention-days: 7
           if-no-files-found: error
+
+  # The comparison with the expected outcomes is an internal regression
+  # check, not part of the report. It lists every row in the job summary
+  # and adds a warning per mismatch, but never fails: the build job (and so
+  # the preview) does not depend on it, and the preview shows why a row
+  # changed.
+  vv-compare:
+    name: Compare the V+V outcomes with the expected outcomes
+    needs: vv-run
+    if: ${{ !cancelled() && needs.vv-run.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      # Merge and compare need jupedsim only, not the vv extra.
+      - name: Install jupedsim
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}"
+      - name: Download the V+V results of every standard
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vv-run-*
+          path: ${{ runner.temp }}/vv-run
+      - name: Merge the V+V results
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m jupedsim.validation_verification \
+            --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
+            --out vv-run/all --source-sha "$SOURCE_SHA"
+      - name: Compare with the expected outcomes
+        run: python3 -m jupedsim.validation_verification --compare "$RUNNER_TEMP/vv-run/all"
 
   build:
     name: Build documentation
@@ -137,8 +179,7 @@ jobs:
           cd "$RUNNER_TEMP"
           python3 -m jupedsim.validation_verification \
             --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
-            --out vv-run/all --source-sha "$SOURCE_SHA" \
-            --skip-comparison-with-expected
+            --out vv-run/all --source-sha "$SOURCE_SHA"
       - name: Build the website
         uses: ./.github/actions/build-website
         with:
