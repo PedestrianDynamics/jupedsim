@@ -144,7 +144,12 @@ def rsync_tree(src: Path, dst: Path, excludes: tuple[str, ...] = ()) -> None:
 
 
 def stage_versioned(
-    root: Path, build: Path, version: str, kind: versions.Kind
+    root: Path,
+    build: Path,
+    version: str,
+    kind: versions.Kind,
+    *,
+    site: str = versions.SITE,
 ) -> list[str]:
     """Stage ``<kind>/<version>`` and its metadata into the checkout.
 
@@ -153,6 +158,9 @@ def stage_versioned(
         build: The ``build-website`` output holding ``<kind>/<version>/``.
         version: The version directory name, e.g. ``v2.0.0``.
         kind: ``docs`` or ``vv``.
+        site: URL prefix of ``versions.json`` before ``<kind>/``
+            (``versions.SITE`` for a release, ``"/"`` for site-relative
+            URLs).
 
     Returns:
         The paths to ``git add``.
@@ -164,7 +172,7 @@ def stage_versioned(
     (root / kind / "index.html").write_text(
         redirect_html(kind), encoding="utf-8"
     )
-    versions.write_versions(root / kind, kind)
+    versions.write_versions(root / kind, kind, site=site)
     pagefind.build_index(root)
     return [
         f"{kind}/{version}",

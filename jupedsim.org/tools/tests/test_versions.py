@@ -242,6 +242,21 @@ def test_vv_entries_and_writers(tmp_path: Path) -> None:
     assert entries(vv)[0]["url"] == f"{PREFIX}stable/"
 
 
+def test_entries_site_relative(tmp_path: Path) -> None:
+    for v in ("v2.0.0", "v2.1.0"):
+        (tmp_path / v).mkdir()
+    urls = [e["url"] for e in entries(tmp_path, "vv", site="/")]
+    assert urls == ["/vv/stable/", "/vv/v2.1.0/", "/vv/v2.0.0/"]
+    write_versions(tmp_path, "docs", site="/")
+    content = json.loads((tmp_path / "versions.json").read_text())
+    assert [e["url"] for e in content] == [
+        "/docs/stable/",
+        "/docs/v2.1.0/",
+        "/docs/v2.0.0/",
+    ]
+    assert (tmp_path / "stable").readlink() == Path("v2.1.0")
+
+
 def test_cli_versions_vv_kind_from_directory_name(tmp_path: Path) -> None:
     vv = tmp_path / "vv"
     for name in ("v2.0.0", "v2.1.0"):
