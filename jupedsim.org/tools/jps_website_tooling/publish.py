@@ -34,10 +34,23 @@ competing publisher is retried on top of it (backoff 5, 10, 15, 20 s); after
 the last rejection the checkout is reset to the remote tip. An
 unchanged tree (the same www build published twice) is not an error: nothing is
 committed and ``changed`` is False.
+
+``publish_nightly`` serves a separate site (testing.jupedsim.org), not the
+release branch, and does not use the push loop: it stages docs, the report
+and the www pages of one ``build-website --target all`` output into the
+checkout, after pruning every other ``docs/vX.Y.Z`` and ``vv/vX.Y.Z``
+(``docs/v1x`` stays); ``versions.json`` gets site-relative URLs
+(``NIGHTLY_SITE``), and ``robots.txt`` (``ROBOTS_NIGHTLY``, nothing indexed)
+and ``build.json`` (the source commit, version, time and run) are added at
+the root. The result becomes the branch's only commit: one parentless commit
+(``git commit-tree``) pushed with ``--force-with-lease`` on the fetched tip,
+so a push by anyone else in between fails the publish instead of being
+overwritten. An unchanged tree pushes nothing.
 """
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -614,3 +627,120 @@ def publish_www(
         f"www: publish {source_sha[:9]}",
         sleep=sleep,
     )
+
+
+def publish_nightly(
+    build: Path,
+    version: str,
+    checkout: Path,
+    source_sha: str,
+    *,
+    built_at: str,
+    run_url: str,
+    source_repo: str = SOURCE_REPO,
+) -> PublishResult:
+    """Publish a whole site as the only commit of the checked-out branch.
+
+    The checkout is reset to the remote tip (the *lease*), the site is
+    staged (``stage_nightly``) and committed as one parentless commit
+    (``git commit-tree``), which replaces the branch with
+    ``--force-with-lease``: a push by anyone else since the fetch makes
+    the publish fail, never overwritten. Nothing is pushed when the tip is
+    already a single commit with the same tree. No retry loop: the
+    nightly is the branch's only writer.
+
+    Args:
+        build: The ``build-website --target all`` output with the report
+            (``index.html``, ``docs/<version>/``, ``vv/<version>/``).
+        version: The version, ``vX.Y.Z``.
+        checkout: A clean clone of the branch to publish to (checked out).
+        source_sha: The full (40 hex) source commit.
+        built_at: The build time, ISO 8601 with a time zone.
+        run_url: The ``https`` URL of the workflow run.
+        source_repo: ``owner/name`` of the source repository.
+
+    Returns:
+        The branch's commit and whether it was pushed.
+
+    Raises:
+        UsageError: Bad version, SHA, time or URL; unusable build or
+            checkout.
+        ToolError: A failing git or staging step, or a rejected push
+            (the branch moved since the fetch).
+    """
+    if not versions.VERSION_DIR.match(version):
+        raise UsageError(f"version {version!r} is not of the form vX.Y.Z")
+    if not FULL_SHA_RE.fullmatch(source_sha):
+        raise UsageError(
+            f"source sha {source_sha!r} is not a full commit SHA (40 hex digits)"
+        )
+    try:
+        when = datetime.datetime.fromisoformat(built_at)
+    except ValueError:
+        when = None
+    if when is None or when.tzinfo is None:
+        raise UsageError(
+            f"built_at {built_at!r} is not an ISO 8601 time with a zone"
+        )
+    if not run_url.startswith("https://"):
+        raise UsageError(f"run_url {run_url!r} is not an https URL")
+    build = build.resolve()
+    for rel in (
+        "index.html",
+        f"docs/{version}/index.html",
+        f"vv/{version}/index.html",
+    ):
+        if not (build / rel).is_file():
+            raise UsageError(
+                f"{build} has no {rel} (not a build-website --target all "
+                "output with the report, or another version)"
+            )
+    root = check_checkout(checkout, build)
+    branch = check_pages_checkout(root)
+    lease = git(root, "rev-parse", f"{REMOTE}/{branch}").stdout.strip()
+    git(root, "reset", "--hard", lease)
+    git(root, "clean", "-ffdx")
+    stage_nightly(
+        root,
+        build,
+        version,
+        source_sha=source_sha,
+        built_at=built_at,
+        run_url=run_url,
+        source_repo=source_repo,
+    )
+    git(root, "add", "-A")
+    tree = git(root, "write-tree").stdout.strip()
+    tip = git(root, "cat-file", "-p", lease).stdout
+    # In a shallow clone the parent lines are still in the commit object.
+    parentless = not any(
+        line.startswith("parent ") for line in tip.splitlines()
+    )
+    if parentless and tip.startswith(f"tree {tree}\n"):
+        git(root, "reset", "--hard", lease)
+        return PublishResult(lease, False)
+    commit = git(
+        root,
+        "commit-tree",
+        tree,
+        "-m",
+        nightly_message(source_sha, version, built_at),
+    ).stdout.strip()
+    pushed = git(
+        root,
+        "push",
+        f"--force-with-lease=refs/heads/{branch}:{lease}",
+        REMOTE,
+        f"{commit}:refs/heads/{branch}",
+        check=False,
+    )
+    if pushed.returncode != 0:
+        git(root, "reset", "--hard", lease)
+        git(root, "clean", "-ffdx")
+        raise ToolError(
+            f"push to {REMOTE} {branch} rejected: the branch moved since "
+            f"it was fetched ({lease[:9]}); nothing was overwritten. The "
+            f"next run starts from the new tip.\n{pushed.stderr.strip()}"
+        )
+    git(root, "reset", "--hard", commit)
+    return PublishResult(commit, True)

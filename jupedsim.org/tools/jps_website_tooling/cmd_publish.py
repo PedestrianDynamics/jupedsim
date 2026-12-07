@@ -7,8 +7,11 @@ Usage:
 ``docs/<version>/``; ``jps-website-tooling publish vv`` (same arguments)
 publishes the V+V report ``vv/<version>/``; ``jps-website-tooling publish www
 --build DIR --checkout DIR --source-sha SHA`` publishes the www
-pages at the root. All write the outputs ``pages_sha`` and ``changed`` (``true`` or
-``false``).
+pages at the root; ``jps-website-tooling publish nightly --build DIR --version
+vX.Y.Z --checkout DIR --source-sha SHA --built-at TIME --run-url URL``
+publishes a whole ``build-website --target all`` output (www, docs and the
+V+V report) as the only commit of the branch (testing.jupedsim.org). All
+write the outputs ``pages_sha`` and ``changed`` (``true`` or ``false``).
 """
 
 from __future__ import annotations
@@ -96,11 +99,33 @@ def _www(args: argparse.Namespace) -> int:
     )
 
 
+def _nightly(args: argparse.Namespace) -> int:
+    """Handle ``publish nightly``.
+
+    Args:
+        args: Parsed arguments with ``build``, ``version``, ``checkout``,
+            ``source_sha``, ``built_at``, ``run_url``.
+
+    Returns:
+        0 on success; errors propagate to ``cli.main``.
+    """
+    return _report(
+        publish.publish_nightly(
+            Path(args.build),
+            args.version,
+            Path(args.checkout),
+            args.source_sha,
+            built_at=args.built_at,
+            run_url=args.run_url,
+        )
+    )
+
+
 def _common(parser: argparse.ArgumentParser) -> None:
     """Add the arguments all publishers share.
 
     Args:
-        parser: The ``docs``, ``vv`` or ``www`` parser.
+        parser: The ``docs``, ``vv``, ``www`` or ``nightly`` parser.
     """
     parser.add_argument("--build", required=True, help="build-website output")
     parser.add_argument(
@@ -114,7 +139,7 @@ def _common(parser: argparse.ArgumentParser) -> None:
 
 
 def add_subcommand(subparsers: Subparsers) -> None:
-    """Register the ``publish`` group with ``docs``, ``vv`` and ``www``.
+    """Register the ``publish`` group: ``docs``, ``vv``, ``www``, ``nightly``.
 
     Args:
         subparsers: The top-level parser's subparsers action.
@@ -154,3 +179,19 @@ def add_subcommand(subparsers: Subparsers) -> None:
     )
     _common(www)
     www.set_defaults(func=_www)
+
+    nightly = inner.add_parser(
+        "nightly",
+        help="publish a whole site (www, docs and the V+V report of one "
+        "version) as the only commit of the branch (testing.jupedsim.org)",
+        epilog=requirements_epilog(REQUIREMENTS),
+    )
+    nightly.add_argument("--version", required=True, help="vX.Y.Z")
+    _common(nightly)
+    nightly.add_argument(
+        "--built-at", required=True, help="build time, ISO 8601 with a zone"
+    )
+    nightly.add_argument(
+        "--run-url", required=True, help="https URL of the workflow run"
+    )
+    nightly.set_defaults(func=_nightly)
