@@ -45,7 +45,8 @@ and ``build.json`` (the source commit, version, time and run) are added at
 the root. The result becomes the branch's only commit: one parentless commit
 (``git commit-tree``) pushed with ``--force-with-lease`` on the fetched tip,
 so a push by anyone else in between fails the publish instead of being
-overwritten. An unchanged tree pushes nothing.
+overwritten. A tree that differs from the tip at most in ``pagefind/``
+(Pagefind's output order varies from run to run) pushes nothing.
 """
 
 from __future__ import annotations
@@ -83,6 +84,9 @@ FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
 
 NIGHTLY_SITE = "/"
 """URL prefix of the nightly site's ``versions.json`` (site-relative)."""
+
+PAGEFIND_DIR = "pagefind"
+"""The search index directory; ignored when the nightly checks for changes."""
 
 ROBOTS_NIGHTLY = "User-agent: *\nDisallow: /\n"
 """``robots.txt`` of the nightly site: nothing is indexed."""
@@ -646,8 +650,9 @@ def publish_nightly(
     (``git commit-tree``), which replaces the branch with
     ``--force-with-lease``: a push by anyone else since the fetch makes
     the publish fail, never overwritten. Nothing is pushed when the tip is
-    already a single commit with the same tree. No retry loop: the
-    nightly is the branch's only writer.
+    already a single commit whose tree differs at most in ``pagefind/``
+    (Pagefind writes the same index in a different order on every run).
+    No retry loop: the nightly is the branch's only writer.
 
     Args:
         build: The ``build-website --target all`` output with the report
@@ -716,8 +721,26 @@ def publish_nightly(
     parentless = not any(
         line.startswith("parent ") for line in tip.splitlines()
     )
-    if parentless and tip.startswith(f"tree {tree}\n"):
+    # The index of unchanged pages is unchanged in content, but Pagefind
+    # writes it in hash-map order: compare everything outside pagefind/.
+    same_pages = (
+        git(
+            root,
+            "diff-tree",
+            "--quiet",
+            "-r",
+            lease,
+            tree,
+            "--",
+            ".",
+            f":(exclude){PAGEFIND_DIR}",
+            check=False,
+        ).returncode
+        == 0
+    )
+    if parentless and same_pages:
         git(root, "reset", "--hard", lease)
+        git(root, "clean", "-ffdx")
         return PublishResult(lease, False)
     commit = git(
         root,

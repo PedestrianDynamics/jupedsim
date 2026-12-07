@@ -179,6 +179,37 @@ def test_publish_nightly_unchanged(
     assert commit_count(pages_repo) == 1
 
 
+def test_publish_nightly_unchanged_despite_index_order(
+    pages_repo: PagesRepo, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Pagefind 1.5 writes its filter index in hash-map order, so the same
+    # pages give differently named index files on every run.
+    runs: list[Path] = []
+
+    def unstable_build_index(root: Path) -> Path:
+        runs.append(root)
+        shutil.rmtree(root / "pagefind", ignore_errors=True)
+        write(root / "pagefind" / f"filter/en_{len(runs)}.pf_filter", "x\n")
+        return root / "pagefind"
+
+    monkeypatch.setattr(pagefind, "build_index", unstable_build_index)
+    build = site_build(tmp_path)
+    first = nightly(pages_repo, build)
+    second = nightly(pages_repo, build)
+    assert first.changed and not second.changed
+    assert second.pages_sha == first.pages_sha == pages_repo.tip()
+    assert commit_count(pages_repo) == 1
+    assert run_git(["status", "--porcelain"], pages_repo.checkout) == ""
+    # A changed page is still published, with its new index.
+    write(build / "articles/index.html", page("articles, edited"))
+    third = nightly(pages_repo, build)
+    assert third.changed and third.pages_sha == pages_repo.tip()
+    assert commit_count(pages_repo) == 1
+    assert (
+        pages_repo.tree() / f"pagefind/filter/en_{len(runs)}.pf_filter"
+    ).is_file()
+
+
 def test_publish_nightly_lease(
     pages_repo: PagesRepo,
     tmp_path: Path,
