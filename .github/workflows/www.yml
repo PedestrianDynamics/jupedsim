@@ -46,8 +46,9 @@ jobs:
     name: Publish the www pages
     needs: build
     # One www publish at a time (a pending one can still be replaced by a
-    # newer pending one; re-run it). The docs publisher uses its own group;
-    # the two race on the Pages branch through the tooling's push-retry loop.
+    # newer pending one; re-run it). The docs and vv publishers use their own
+    # groups; all three race on the Pages branch through the tooling's
+    # push-retry loop.
     concurrency:
       group: pages-www
       cancel-in-progress: false
@@ -76,8 +77,8 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install the website tooling
         run: python3 -m pip install ./jupedsim/jupedsim.org/tools
-      # publish www: replaces everything at the root except docs/, CNAME,
-      # .nojekyll and the index it rebuilds; pushes with retries. The same
+      # publish www: replaces everything at the root except docs/, vv/,
+      # CNAME, .nojekyll and the index it rebuilds; pushes with retries. The same
       # www build twice is not an error (changed=false), the tag is still created.
       - name: Publish the www pages
         id: publish

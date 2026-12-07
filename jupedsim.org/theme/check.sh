@@ -3,7 +3,9 @@
 #
 # check.sh — build the jupedsim_book fixture (site and docs mode) plus the
 # real jupedsim.org/www and jupedsim.org/docs projects, then assert the
-# theme's markup contract.
+# theme's markup contract. The V+V report (jupedsim.org/vv) is not rebuilt
+# here: when <build-dir>/website/vv/v<jupedsim version>/ exists (ninja
+# website-vv or website-vv-fast), that output is checked.
 # Prints one ok/FAIL line per assertion and ends with CHECK PASSED (exit 0)
 # or CHECK FAILED (exit 1).
 #
@@ -853,6 +855,43 @@ none "$out/docs/genindex.html" 'data-pagefind-body' "docs genindex page not inde
 none "$org/docs/conf.py" '"autoapi\.python_import_resolution"' \
     "docs conf does not suppress all autoapi import warnings"
 
+echo "== real vv (V+V report)"
+vv_version="v$(python -c 'import jupedsim; print(jupedsim.__version__)')"
+vvd="$build_dir/website/vv/$vv_version"
+if [ -d "$vvd" ]; then
+    exists "$vvd/index.html" "vv index.html ($vv_version)"
+    for std in imo iso nist rimea; do
+        exists "$vvd/$std/index.html" "vv standard page $std/index.html"
+    done
+    n_rows=$(find "$vvd/imo" "$vvd/iso" "$vvd/nist" "$vvd/rimea" -maxdepth 1 \
+        \( -name 'imo-*.html' -o -name 'iso-*.html' -o -name 'nist-*.html' \
+        -o -name 'rimea-*.html' \) | wc -l | tr -d ' ')
+    if [ "$n_rows" -eq 70 ]; then ok "vv: 70 row pages"; else bad "vv: 70 row pages (found $n_rows)"; fi
+    # Every row offers its notebook for download (executed, or as shipped).
+    n_nb=$(find "$vvd/_vv_downloads" -name '*.ipynb' 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$n_nb" -eq 70 ]; then ok "vv: 70 notebook downloads"; else bad "vv: 70 notebook downloads (found $n_nb)"; fi
+    count "$vvd/rimea/rimea-1.html" 'href="\.\./_vv_downloads/rimea/rimea-1\.ipynb" download=' 1 "vv row page links its notebook download"
+    exactly "$vvd/index.html" 'id="book-version-switcher"' 1 "vv version switcher"
+    count "$vvd/index.html" '/vv/versions\.json' 1 "vv switcher reads /vv/versions.json"
+    exists "$build_dir/website/vv/versions.json" "vv/versions.json"
+    count "$vvd/rimea/rimea-1.html" 'data-pagefind-body' 1 "vv row page indexed"
+    for f in "$vvd/index.html" "$vvd/rimea/rimea-1.html"; do
+        exactly "$f" "$footer_text" 1 "footer text (vv/${f#"$vvd"/})"
+        exactly "$f" "$footer_links" 1 "footer links (vv/${f#"$vvd"/})"
+    done
+    no_external "$vvd"
+    if [ -e "$build_dir/website/vv/jupyter_execute" ]; then
+        bad "vv: jupyter_execute parked outside the served tree"
+    else ok "vv: jupyter_execute parked outside the served tree"; fi
+    # No path of the build machine in the report (executed notebooks are
+    # stripped by the runner, the report adds none).
+    machine=$(printf '%s|%s|/home/|/tmp/' "$(cd "$repo" && pwd -P)" "$(cd "$build_dir" && pwd -P)" |
+        sed 's/[.[\*^$()+?{}]/\\&/g')
+    absent "$vvd" "$machine" "vv: no machine paths"
+else
+    echo "SKIP: real vv ($vvd does not exist; ninja website-vv-fast builds it)"
+fi
+
 echo "== real www"
 if [ "$have_www" -eq 1 ]; then
     exists "$out/www/index.html" "www index.html"
@@ -872,15 +911,19 @@ if [ "$have_www" -eq 1 ]; then
     count "$g" '<mtable' 1 "www math: amsmath align rendered"
     count "$g" 'id="notebook-articles"' 1 "writing guide documents notebook articles"
     # Landing page: hero with buttons (the first into /docs/stable/, its
-    # target exists in the docs build) + articles/dev notes rows (<= 5 each).
+    # target exists in the docs build) + [V+V] rows into /vv/stable/ (each
+    # target is a page of the report project) + articles/dev notes rows
+    # (<= 5 each).
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
     exactly "$si" '<h1 class="hero-title">Pedestrian dynamics, simulated</h1>' 1 "www landing: hero title"
     exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: first simulation -> getting started"
     exactly "$si" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim"' 1 "www landing: GitHub icon button"
+    exactly "$si" '<a class="btn" href="/vv/stable/">Verification results</a>' 1 "www landing: Verification results -> /vv/stable/"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
-    none "$si" '<div class="rows docutils container">' "www landing: no docs rows (the bar links the docs)"
+    exactly "$si" '<div class="rows docutils container">' 1 "www landing: [V+V] rows"
+    none "$si" '<li><p><a href="/docs/' "www landing: no docs rows (the bar links the docs)"
     exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + dev notes rows"
     exactly "$si" '<h2><a class="reference internal" href="(articles|notes)/index\.html">' 2 "www landing: section labels link to their index"
     exactly "$si" '<div class="hero-text" data-pagefind-body>' 1 "www landing: hero text indexed by Pagefind"
@@ -896,6 +939,17 @@ sys.exit(not links or bool(missing))
 P
     ); then ok "www landing: docs buttons exist in the docs build ($res)"
     else bad "www landing: docs buttons exist in the docs build ($res)"; fi
+    if res=$(python - "$si" "$org/vv" <<'P'
+import pathlib, re, sys
+html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+vv = pathlib.Path(sys.argv[2])
+rows = re.findall(r'<li><p><a href="/vv/stable/([^"]*)\.html">', html)
+missing = [r for r in rows if not (vv / f"{r}.md").is_file()]
+print(f"{len(rows)} rows, missing: {missing or '-'}")
+sys.exit(len(rows) != 5 or bool(missing))
+P
+    ); then ok "www landing: V+V rows are pages of the report ($res)"
+    else bad "www landing: V+V rows are pages of the report ($res)"; fi
     none "$out/www/index.html" 'Last updated' "www pages carry no build-date footer"
     none "$out/www/notes/2026-09-28-writing-guide.html" 'Last updated' "notes carry no build-date footer"
     # /notes/ is the archive: it lists every note (only the landing page is limited).
@@ -992,6 +1046,28 @@ if pf_build ghpages-pf2.log; then
     none "$out/ghpages-urls-2x.txt" '^/docs/(v1x|v2)' "2.x: no 1.x or versioned docs pages indexed"
 else
     bad "jps_website_tooling build-search-index after 2.x (log: $out/ghpages-pf2.log)"
+fi
+
+# The V+V report: vv/stable (a symlink, written by the versions subcommand as
+# publish vv does) is indexed like docs/stable; the versioned report
+# directories are not.
+ghp_page vv/v2.0.0/index.html vvreportzero
+ghp_page vv/v2.1.0/index.html vvreportone
+if PYTHONPATH="$org/tools" python -m jps_website_tooling versions "$t/vv" >"$out/ghpages-versions-vv.log" 2>&1 &&
+    [ "$(readlink "$t/vv/stable")" = v2.1.0 ] &&
+    grep -q '"https://www.jupedsim.org/vv/stable/"' "$t/vv/versions.json"; then
+    ok "jps_website_tooling versions: vv/stable -> v2.1.0, vv URLs"
+else
+    bad "jps_website_tooling versions: vv/stable -> v2.1.0, vv URLs (log: $out/ghpages-versions-vv.log)"
+fi
+if pf_build ghpages-pf3.log; then
+    ok "jps_website_tooling build-search-index with the V+V report"
+    pf_urls ghpages-urls-vv.txt
+    exactly "$out/ghpages-urls-vv.txt" '^/' 4 "vv: www pages + docs/stable + vv/stable indexed"
+    count "$out/ghpages-urls-vv.txt" '^/vv/stable/ .*vvreportone' 1 "vv: vv/stable indexed from the newest version"
+    none "$out/ghpages-urls-vv.txt" '^/vv/v2|vvreportzero' "vv: no versioned report pages indexed"
+else
+    bad "jps_website_tooling build-search-index with the V+V report (log: $out/ghpages-pf3.log)"
 fi
 echo "== requirements"
 # The website build (build-website action) gets Pagefind

@@ -2,8 +2,9 @@
 """The ``build-website`` subcommand: a thin wrapper over ``website.build_website``.
 
 Usage: ``jps-website-tooling build-website --out DIR [--version V]
-[--no-notebooks] [--lenient] [--target {www,docs,all}] [--clean]``, run at the
-repository root (the source is ``<cwd>/jupedsim.org``).
+[--no-notebooks] [--lenient] [--target {www,docs,vv,all}] [--vv-results DIR]
+[--clean]``, run at the repository root (the source is
+``<cwd>/jupedsim.org``).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from jps_website_tooling.subcommand import Subparsers, requirements_epilog
 REQUIREMENTS = (
     "-r jupedsim.org/www/requirements.txt",
     "-r jupedsim.org/docs/requirements.txt",
+    "-r jupedsim.org/vv/requirements.txt",
 )
 
 
@@ -38,6 +40,9 @@ def _run(args: argparse.Namespace) -> int:
             strict=not args.lenient,
             target=args.target,
             clean=args.clean,
+            vv_results=(
+                Path(args.vv_results).resolve() if args.vv_results else None
+            ),
         )
     )
     return 0
@@ -64,7 +69,7 @@ def add_subcommand(subparsers: Subparsers) -> None:
     parser.add_argument(
         "--version",
         default="",
-        help="docs version directory name, e.g. v2.0.0 or dev "
+        help="docs (or report) version directory name, e.g. v2.0.0 or dev "
         "(required unless --target www)",
     )
     parser.add_argument(
@@ -79,10 +84,18 @@ def add_subcommand(subparsers: Subparsers) -> None:
     )
     parser.add_argument(
         "--target",
-        choices=["www", "docs", "all"],
+        choices=["www", "docs", "vv", "all"],
         default="all",
-        help="what to build: www, docs, or all (default: "
-        "all; docs also writes versions.json, all also builds the index)",
+        help="what to build: www, docs, the V+V report (vv), or www and docs "
+        "(all, the default); docs and vv also write their versions.json, "
+        "all (and vv into a tree with www) also builds the index",
+    )
+    parser.add_argument(
+        "--vv-results",
+        metavar="DIR",
+        help="with --target vv: the output directory of python -m "
+        "jupedsim.validation_verification the report shows (default: none, "
+        'every row shows "Not run")',
     )
     parser.add_argument(
         "--clean",

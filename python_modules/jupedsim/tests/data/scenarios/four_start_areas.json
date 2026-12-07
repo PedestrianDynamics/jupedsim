@@ -1,0 +1,254 @@
+{
+  "project_version": "2.0",
+  "config": {
+    "simulation_settings": {
+      "simulationParams": {
+        "max_simulation_time": 300,
+        "dt": 0.05,
+        "model_type": "WarpDriverModel",
+        "strength_neighbor_repulsion": 2.6,
+        "range_neighbor_repulsion": 0.1,
+        "gcfm_strength_neighbor_repulsion": 0.3,
+        "gcfm_strength_geometry_repulsion": 0.2,
+        "gcfm_max_neighbor_interaction_distance": 2,
+        "gcfm_max_geometry_interaction_distance": 2,
+        "gcfm_max_neighbor_repulsion_force": 9,
+        "gcfm_max_geometry_repulsion_force": 3,
+        "mass": 80,
+        "tau": 0.5,
+        "a_v": 1,
+        "a_min": 0.2,
+        "b_min": 0.2,
+        "b_max": 0.4,
+        "relaxation_time": 0.5,
+        "agent_strength": 2000,
+        "agent_range": 0.08,
+        "sfm_obstacle_scale": 2000,
+        "sfm_body_force": 120000,
+        "sfm_friction": 240000,
+        "T": 1,
+        "s0": 0.5
+      },
+      "numberOfSimulations": 1,
+      "baseSeed": 420
+    },
+    "ui_state": {
+      "useShortestPaths": false,
+      "boundaries": [
+        {
+          "mode": "manual"
+        }
+      ]
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -11.700000000000001,
+          10.15
+        ],
+        [
+          -8.725,
+          10.15
+        ],
+        [
+          -8.725,
+          8.1
+        ],
+        [
+          -11.700000000000001,
+          8.1
+        ],
+        [
+          -11.700000000000001,
+          10.15
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          15.8,
+          -0.5
+        ],
+        [
+          19.375,
+          -0.5
+        ],
+        [
+          19.375,
+          -6.45
+        ],
+        [
+          15.8,
+          -6.45
+        ],
+        [
+          15.8,
+          -0.5
+        ]
+      ],
+      "parameters": {
+        "number": 10,
+        "radius": 0.2,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.025,
+          9.975000000000001
+        ],
+        [
+          19.5,
+          9.975000000000001
+        ],
+        [
+          19.5,
+          6.825
+        ],
+        [
+          14.025,
+          6.825
+        ],
+        [
+          14.025,
+          9.975000000000001
+        ]
+      ],
+      "parameters": {
+        "number": 10,
+        "radius": 0.2,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_2": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          -3.875,
+          -5.2
+        ],
+        [
+          2.85,
+          -5.2
+        ],
+        [
+          2.85,
+          -6.075
+        ],
+        [
+          -3.875,
+          -6.075
+        ],
+        [
+          -3.875,
+          -5.2
+        ]
+      ],
+      "parameters": {
+        "number": 10,
+        "radius": 0.2,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": []
+    },
+    "jps-distributions_3": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          3.375,
+          3.3000000000000003
+        ],
+        [
+          7.9750000000000005,
+          3.3000000000000003
+        ],
+        [
+          7.9750000000000005,
+          -0.775
+        ],
+        [
+          3.375,
+          -0.775
+        ],
+        [
+          3.375,
+          3.3000000000000003
+        ]
+      ],
+      "parameters": {
+        "number": 10,
+        "radius": 0.2,
+        "v0": 1.3,
+        "distribution_mode": "by_number",
+        "percentage": null,
+        "use_flow_spawning": false,
+        "flow_start_time": 0,
+        "flow_end_time": 10,
+        "use_premovement": false,
+        "premovement_distribution": "gamma",
+        "premovement_param_a": null,
+        "premovement_param_b": null,
+        "premovement_seed": null,
+        "radius_distribution": "constant",
+        "v0_distribution": "constant"
+      },
+      "journey_weights": []
+    }
+  },
+  "checkpoints": {},
+  "zones": {},
+  "journeys": [],
+  "transitions": [],
+  "obstacles": {},
+  "journeys_v2": [],
+  "walkable_area_wkt": "POLYGON((-13 12, 22.014282800023196 12, 22.014282800023196 -9.000004857103642, -13.014276837589888 -9.000004857103646, -13 12))"
+}

@@ -1,0 +1,49 @@
+{
+  "config": {
+    "simulation_settings": {
+      "baseSeed": 42,
+      "simulationParams": {
+        "model_type": "CollisionFreeSpeedModel",
+        "max_simulation_time": 180
+      }
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5,
+          5
+        ],
+        [
+          95,
+          5
+        ],
+        [
+          95,
+          95
+        ],
+        [
+          5,
+          95
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "parameters": {
+        "number": 100,
+        "radius": 0.15,
+        "v0": 1.2,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "gaussian",
+        "use_flow_spawning": false,
+        "v0_std": 0.2
+      }
+    }
+  },
+  "walkable_area_wkt": "POLYGON ((0 0, 100 0, 100 100, 0 100, 0 0))"
+}

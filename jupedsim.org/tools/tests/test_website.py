@@ -443,3 +443,284 @@ def test_www_never_executes_notebooks(
     website.build_website(options(tmp_path, notebooks=True))
     by_what = {c["what"]: c["notebooks"] for c in stubs.calls}
     assert by_what == {"www build (www/)": False, "docs build (docs/)": True}
+
+
+# -- the V+V report (target vv) ---------------------------------------------
+
+
+def make_vv_source(tmp_path: Path) -> Path:
+    """Create the source folder with the www, docs and vv projects.
+
+    Args:
+        tmp_path: Parent directory.
+
+    Returns:
+        The source folder.
+    """
+    source = make_source(tmp_path)
+    (source / "vv").mkdir()
+    (source / "vv" / "conf.py").write_text("project = 'vv'\n")
+    return source
+
+
+class EnvFakeSphinx(FakeSphinx):
+    """``FakeSphinx`` that also takes the ``env`` the vv build passes."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.envs: dict[str, dict[str, str] | None] = {}
+
+    def __call__(  # type: ignore[override]
+        self,
+        source: Path,
+        out: Path,
+        doctrees: Path,
+        *,
+        env: dict[str, str] | None = None,
+        **kw: bool | str,
+    ) -> None:
+        """Record the environment; emulate myst-nb's jupyter_execute for vv."""
+        self.envs[source.name] = env
+        super().__call__(source, out, doctrees, **kw)  # type: ignore[arg-type]
+        if source.name == "vv":
+            executed = out.parent / "jupyter_execute"
+            executed.mkdir(exist_ok=True)
+            (executed / "nb.ipynb").write_text("{}\n")
+
+
+VV_INDEXED: list[tuple[Path, Path | None, Path | None]] = []
+
+
+def fake_build_index_vv(
+    root: Path, *, docs: Path | None = None, vv: Path | None = None
+) -> Path:
+    """Stand in for ``pagefind.build_index``; records docs and vv."""
+    VV_INDEXED.append((root, docs, vv))
+    (root / "pagefind").mkdir(exist_ok=True)
+    (root / "pagefind" / "stub.txt").write_text("stub\n")
+    return root / "pagefind"
+
+
+@pytest.fixture
+def vv_stubs(monkeypatch: pytest.MonkeyPatch) -> EnvFakeSphinx:
+    """Stub Sphinx and Pagefind for vv builds; return the Sphinx recorder."""
+    sphinx = EnvFakeSphinx()
+    monkeypatch.setattr(website, "run_sphinx", sphinx)
+    monkeypatch.setattr(pagefind, "build_index", fake_build_index_vv)
+    monkeypatch.setattr(website, "pagefind_available", lambda: True)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv(website.VV_RESULTS_ENV, raising=False)
+    VV_INDEXED.clear()
+    return sphinx
+
+
+def runner_output(tmp_path: Path) -> Path:
+    """Create a minimal runner output directory (``results.json``).
+
+    Args:
+        tmp_path: Parent directory.
+
+    Returns:
+        The directory.
+    """
+    results = tmp_path / "vv-run"
+    results.mkdir()
+    (results / "results.json").write_text("{}\n")
+    return results
+
+
+def test_vv_target_builds_the_report(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = make_vv_source(tmp_path)
+    # Without --vv-results the report is a fast build ("Not run"), also
+    # when the caller's environment names a results directory.
+    monkeypatch.setenv(website.VV_RESULTS_ENV, str(tmp_path / "elsewhere"))
+    opts = options(tmp_path, target="vv")
+    assert website.build_website(opts) == opts.out
+    assert len(vv_stubs.calls) == 1
+    call = vv_stubs.calls[0]
+    assert call["source"] == source / "vv"
+    assert call["out"] == opts.out / "vv" / "v2.0.0"
+    assert call["doctrees"] == tmp_path / "out-cache" / "doctrees-vv"
+    assert call["what"] == "V+V report build (vv/)"
+    assert call["parallel"] is True
+    # The runner executed the notebooks; the report never does.
+    assert call["notebooks"] is False
+    env = vv_stubs.envs["vv"]
+    assert env is not None and website.VV_RESULTS_ENV not in env
+    assert (opts.out / "vv" / "v2.0.0" / "index.html").is_file()
+    assert str((opts.out / "vv" / "stable").readlink()) == "v2.0.0"
+    entries = json.loads((opts.out / "vv/versions.json").read_text())
+    assert [e["name"] for e in entries] == ["stable", "v2.0.0"]
+    assert [e["url"] for e in entries] == [
+        "https://www.jupedsim.org/vv/stable/",
+        "https://www.jupedsim.org/vv/v2.0.0/",
+    ]
+    # Neither www nor docs is built or touched; no index without www.
+    assert not (opts.out / "docs").exists()
+    assert not (opts.out / "index.html").exists()
+    assert VV_INDEXED == []
+    # myst-nb's jupyter_execute is parked in the cache, as for the docs.
+    assert not (opts.out / "vv" / "jupyter_execute").exists()
+    assert (
+        tmp_path / "out-cache" / "jupyter_execute-vv" / "nb.ipynb"
+    ).is_file()
+
+
+def test_vv_target_with_results(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    make_vv_source(tmp_path)
+    results = runner_output(tmp_path)
+    opts = options(tmp_path, target="vv", vv_results=results)
+    website.build_website(opts)
+    env = vv_stubs.envs["vv"]
+    assert env is not None
+    assert env[website.VV_RESULTS_ENV] == str(results.resolve())
+    # The rest of the environment is passed through (PYTHONPATH, PATH).
+    assert env.get("PATH") == __import__("os").environ.get("PATH")
+
+
+def test_vv_results_must_be_a_runner_output(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    make_vv_source(tmp_path)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    for bad in (tmp_path / "missing", empty):
+        with pytest.raises(UsageError, match="results.json"):
+            website.build_website(
+                options(tmp_path, target="vv", vv_results=bad)
+            )
+    results = runner_output(tmp_path)
+    for target in ("www", "docs", "all"):
+        with pytest.raises(UsageError, match="--target vv"):
+            website.build_website(
+                options(tmp_path, target=target, vv_results=results)
+            )
+    assert vv_stubs.calls == []
+
+
+def test_vv_needs_the_vv_project_and_a_version(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    make_source(tmp_path)  # www and docs only
+    with pytest.raises(UsageError, match="vv/conf.py"):
+        website.build_website(options(tmp_path, target="vv"))
+    (tmp_path / "jupedsim.org" / "vv").mkdir()
+    (tmp_path / "jupedsim.org" / "vv" / "conf.py").write_text("")
+    with pytest.raises(UsageError, match="version"):
+        website.build_website(options(tmp_path, target="vv", version=""))
+    assert vv_stubs.calls == []
+
+
+def test_all_does_not_build_vv(tmp_path: Path, vv_stubs: EnvFakeSphinx) -> None:
+    make_vv_source(tmp_path)
+    opts = options(tmp_path)
+    website.build_website(opts)
+    assert [c["what"] for c in vv_stubs.calls] == [
+        "www build (www/)",
+        "docs build (docs/)",
+    ]
+    assert not (opts.out / "vv").exists()
+    # Without a vv build the index call is the one of a plain website.
+    assert VV_INDEXED == [(opts.out, opts.out / "docs" / "v2.0.0", None)]
+
+
+def test_vv_dev_version_lists_itself(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    make_vv_source(tmp_path)
+    opts = options(tmp_path, target="vv", version="dev")
+    website.build_website(opts)
+    assert json.loads((opts.out / "vv/versions.json").read_text()) == (
+        dev_entries("dev", kind="vv")
+    )
+    assert dev_entries("dev", kind="vv")[0]["url"] == "/vv/dev/"
+    assert not (opts.out / "vv" / "stable").exists()
+
+
+def test_index_covers_the_built_vv(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    # www + docs first, then the report: the report's build refreshes the
+    # index of the website it lands in, with docs and vv of that version.
+    make_vv_source(tmp_path)
+    opts = options(tmp_path)
+    website.build_website(opts)
+    VV_INDEXED.clear()
+    website.build_website(options(tmp_path, target="vv"))
+    out = opts.out
+    assert VV_INDEXED == [(out, out / "docs" / "v2.0.0", out / "vv" / "v2.0.0")]
+    # A later full build keeps the report in the index.
+    VV_INDEXED.clear()
+    website.build_website(opts)
+    assert VV_INDEXED == [(out, out / "docs" / "v2.0.0", out / "vv" / "v2.0.0")]
+    # A www-only tree without docs of that version: vv only.
+    www_only = tmp_path / "www-only"
+    website.build_website(options(tmp_path, target="www", out=www_only))
+    VV_INDEXED.clear()
+    website.build_website(options(tmp_path, target="vv", out=www_only))
+    assert VV_INDEXED == [(www_only, None, www_only / "vv" / "v2.0.0")]
+
+
+def test_cli_build_website_vv(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_vv_source(tmp_path)
+    results = runner_output(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "out"
+    base = ["build-website", "--out", str(out), "--target", "vv"]
+    assert main([*base, "--version", "v1.0.0"]) == 0
+    assert vv_stubs.envs["vv"] is not None
+    assert website.VV_RESULTS_ENV not in vv_stubs.envs["vv"]  # type: ignore[operator]
+    assert (out / "vv" / "v1.0.0" / "index.html").is_file()
+    rc = main([*base, "--version", "v1.0.0", "--vv-results", str(results)])
+    assert rc == 0
+    env = vv_stubs.envs["vv"]
+    assert env is not None and env[website.VV_RESULTS_ENV] == str(
+        results.resolve()
+    )
+    assert main(base) == 2  # no version
+    missing = str(tmp_path / "missing")
+    assert main([*base, "--version", "v1.0.0", "--vv-results", missing]) == 2
+
+
+def test_vv_build_drops_stale_notebook_pages(
+    tmp_path: Path, vv_stubs: EnvFakeSphinx
+) -> None:
+    # Sphinx never deletes the pages of documents that left the project: the
+    # executed-notebook pages of an earlier build with results must not
+    # survive a fast build into the served (and indexed) tree.
+    make_vv_source(tmp_path)
+    opts = options(tmp_path, target="vv")
+    stale = opts.out / "vv" / "v2.0.0" / "_notebooks" / "rimea" / "rimea-1.html"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("stale\n")
+    website.build_website(opts)
+    assert not stale.parent.parent.exists()
+    assert (opts.out / "vv" / "v2.0.0" / "index.html").is_file()
+
+
+def test_vv_fast_build_says_it_ignores_the_environment(
+    tmp_path: Path,
+    vv_stubs: EnvFakeSphinx,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    make_vv_source(tmp_path)
+    monkeypatch.setenv(website.VV_RESULTS_ENV, str(tmp_path / "somewhere"))
+    website.build_website(options(tmp_path, target="vv"))
+    captured = capsys.readouterr()
+    assert website.VV_RESULTS_ENV in captured.out + captured.err
+    assert "--vv-results" in captured.out + captured.err
+    env = vv_stubs.envs["vv"]
+    assert env is not None and website.VV_RESULTS_ENV not in env
+    # With --vv-results nothing is said about the variable.
+    website.build_website(
+        options(tmp_path, target="vv", vv_results=runner_output(tmp_path))
+    )
+    captured = capsys.readouterr()
+    assert website.VV_RESULTS_ENV not in captured.out + captured.err

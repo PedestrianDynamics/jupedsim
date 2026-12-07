@@ -14,26 +14,185 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR supersedes the run in flight (its notebook jobs are
+# long); deploy-previews skips runs that did not succeed.
+concurrency:
+  group: build-documentation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   # Python of every job in this workflow.
   PYTHON_VERSION: "3.14"
 
 jobs:
-  build:
-    name: Build documentation
+  # On a PR the V+V notebooks run so the preview shows real outcomes:
+  # jupedsim is built once as a wheel, the four standards run in parallel,
+  # and the build job merges their results into the report. In parallel to
+  # the build, vv-compare compares the outcomes with the expected ones.
+  # Pushes and the weekly run build the report in fast mode (every row
+  # "Not run").
+  vv-wheel:
+    name: Build the jupedsim wheel for the V+V run
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           submodules: true
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Build the wheel
+        run: python3 -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/dist"
+      - name: Store the wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist/*.whl
+          retention-days: 1
+          if-no-files-found: error
+
+  vv-run:
+    name: Run the V+V notebooks (${{ matrix.standard }})
+    needs: vv-wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [imo, rimea, nist, iso]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      - name: Install jupedsim with the vv extra
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}[vv]"
+      # Only a runner failure fails the job (exit 2); a row with outcome
+      # Error is an outcome like any other, shown in the preview, so the
+      # report helps to find out why it broke.
+      - name: Run the notebooks of ${{ matrix.standard }}
+        env:
+          STANDARD: ${{ matrix.standard }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -m jupedsim.validation_verification --standard "$STANDARD" \
+            --out "$RUNNER_TEMP/vv-run/$STANDARD" --jobs "$(nproc)" \
+            --timeout 3600 --source-sha "$SOURCE_SHA"
+      - name: Store the results of ${{ matrix.standard }}
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vv-run-${{ matrix.standard }}
+          path: ${{ runner.temp }}/vv-run/${{ matrix.standard }}/
+          retention-days: 7
+          if-no-files-found: error
+
+  # The comparison with the expected outcomes is an internal regression
+  # check, not part of the report. It lists every row in the job summary
+  # and adds one warning listing the mismatches, but never fails: the build
+  # job (and so the preview) does not depend on it, and the preview shows
+  # why a row changed.
+  vv-compare:
+    name: Compare the V+V outcomes with the expected outcomes
+    needs: vv-run
+    if: ${{ !cancelled() && needs.vv-run.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      # Merge and compare need jupedsim only, not the vv extra.
+      - name: Install jupedsim
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}"
+      - name: Download the V+V results of every standard
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vv-run-*
+          path: ${{ runner.temp }}/vv-run
+      - name: Merge the V+V results
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m jupedsim.validation_verification \
+            --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
+            --out vv-run/all --source-sha "$SOURCE_SHA"
+      - name: Compare with the expected outcomes
+        run: python3 -m jupedsim.validation_verification --compare "$RUNNER_TEMP/vv-run/all"
+
+  build:
+    name: Build documentation
+    needs: vv-run
+    # Also on pushes and the weekly run, where the V+V jobs are skipped.
+    if: ${{ !cancelled() && (needs.vv-run.result == 'success' || needs.vv-run.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Set up Python
+        if: github.event_name == 'pull_request'
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      - name: Install jupedsim with the vv extra
+        if: github.event_name == 'pull_request'
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}[vv]"
+      - name: Download the V+V results of every standard
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vv-run-*
+          path: ${{ runner.temp }}/vv-run
+      - name: Merge the V+V results
+        if: github.event_name == 'pull_request'
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m jupedsim.validation_verification \
+            --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
+            --out vv-run/all --source-sha "$SOURCE_SHA"
       - name: Build the website
         uses: ./.github/actions/build-website
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           # The artifact holds the whole website with the docs under
-          # docs/stable/, where the PR preview serves them (and Pagefind
-          # indexes them); releases are built and published by docs.yml.
+          # docs/stable/ and the V+V report under vv/stable/, where the PR
+          # preview serves them (and Pagefind indexes them); releases are
+          # built and published by docs.yml and vv.yml.
           version: stable
           target: all
+          # With the merged results on a PR; elsewhere fast mode (no
+          # notebook runs, every row "Not run").
+          include-vv: true
+          vv-results: ${{ github.event_name == 'pull_request' && format('{0}/vv-run/all', runner.temp) || '' }}
+          jupedsim-installed: ${{ github.event_name == 'pull_request' }}
           retention-days: 1
