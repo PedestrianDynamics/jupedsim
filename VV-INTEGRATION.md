@@ -21,7 +21,8 @@ that are still open are listed in [`VV-REVIEW-FINDINGS.md`](VV-REVIEW-FINDINGS.m
    like the docs (`/vv/<version>/`). Every publish reruns all notebooks.
 
 For the 2.0 release every V+V result of the 1.4 era must still hold. The expected outcomes
-encode that; until then the comparison is switched off by a flag.
+encode that. *On the PR:* the comparison is an internal regression check that reports and
+never fails (Decision 10); the report shows only the current results.
 
 ## Result
 
@@ -80,16 +81,24 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
    premovement_seed, model, scenario_file, rule, scripted, note)`, `pending(row, reason)`,
    `not_supported(row, reason)`, `outcome(row)`, `expected_outcomes()`. Records go to the file
    named by `JUPEDSIM_VV_RESULTS` when the runner sets it. Each notebook ends by printing its
-   outcome and its expected outcome.
+   outcome. *On the PR:* the notebooks no longer print the expected outcome.
 8. **Expected outcomes.** `_expected.py`: slug → `Outcome`, generated once from the published
    2026-11-19 report. Outcome only; changed by maintainers only.
 9. **Runner and CLI.** `--standard`, `--notebook`, `--jobs`, `--timeout`, `--out`,
-   `--skip-comparison-with-expected`, `--source-sha`, `--version`, `--merge`. Each notebook
-   runs in a fresh kernel; output `results.json`, executed notebooks (machine paths
-   stripped) and `manifest.json`. Exit 0 ok, 1 Error or mismatch, 2 runner failure;
-   mismatches print as `MISMATCH <slug>: expected <E>, actual <A>`.
-10. **Skip flag.** `--skip-comparison-with-expected` is set wherever all notebooks run, until
-    the 2.0 release.
+   `--source-sha`, `--version`, `--merge`, `--compare`. Each notebook runs in a fresh kernel;
+   output `results.json`, executed notebooks (machine paths stripped) and `manifest.json`.
+   *On the PR:* `run` and `--merge` no longer compare and `results.json` carries no expected
+   outcome; exit 0 ok (Error rows included), 2 runner failure. `--compare DIR` compares
+   `DIR/results.json` with the expected outcomes: `MISMATCH <slug>: expected <E>, actual <A>`
+   per mismatch, a table of every row (mismatches first), the Error rows' errors and a
+   summary line; in GitHub Actions also one warning annotation per mismatch and the same
+   report in the step summary. It exits 0 also with mismatches (2 when it cannot read the
+   results). `--skip-comparison-with-expected` is gone.
+10. **Comparison.** *On the PR (replaces the skip flag):* the comparison with the expected
+    outcomes is an internal regression check, not part of the report. In the documentation
+    workflow the job `vv-compare` runs after the `vv-run` matrix, in parallel to the build;
+    it merges the four runs, runs `--compare` and never fails, so the build and the preview,
+    which help to find out why a row changed, never depend on it. `vv.yml` does not compare.
 11. **Porting rule.** Where test and notebook differed (34 rows), the notebook now implements
     the test's check; its other analyses and figures stay as long as they record nothing.
 12. **New notebooks.** 17 rows with a test but no notebook were written from the test; 5 rows
@@ -99,8 +108,9 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
 13. **Dependencies.** Extra `jupedsim[vv]`: pandas, pedpy, matplotlib, scipy, joblib, nbclient,
     nbformat, ipykernel. The recording API needs none of them.
 14. **Report project.** Pages converted once from `definitions.json`; the extension reads
-    `results.json` and renders each row's outcome, expected outcome, mismatch marker, records
-    and figures, the per-standard tables and the summary. Executed notebooks are rendered
+    `results.json` and renders each row's outcome, records and figures, the per-standard
+    tables and the summary. *On the PR:* the report shows only the current results: no
+    expected outcome, mismatch marker or mismatch count. Executed notebooks are rendered
     without execution. *On the PR:* every row page offers its notebook for download, the
     executed one where the build has results, else the shipped one (not executed).
 15. **Website tooling and CI.** `build-website --target vv [--vv-results DIR]`, `publish vv`,
@@ -110,13 +120,13 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
     push the documentation workflow builds a wheel once, runs the four standards in parallel
     and builds the preview with real results (this reverses the plan's non-goal "running all
     notebooks on every PR"); pushes and the weekly run build the report without results.
-16. **Smoke test.** `pythontests` runs three cheap notebooks without the skip flag.
+16. **Smoke test.** `pythontests` runs three cheap notebooks and compares their outcomes.
 17. **Packaging.** Notebooks and JSON files ship in the wheel: 164 files, 2.03 MB uncompressed,
     0.49 MB compressed (≈ 11 % of the wheel).
 18. **License and style.** All ported code relicensed to LGPL-3.0-or-later with the
     contributors' consent; ruff and Google docstrings as in the rest of jupedsim.
-19. **Fail is published.** Only Error, runner failures and (without the skip flag) mismatches
-    fail a run.
+19. **Fail is published.** *On the PR:* only runner failures fail a run; Fail and Error rows
+    are published like any other outcome (`vv.yml` included).
 20. **Port check.** A full run after porting compared every row's outcome with the expected
     one and traced each mismatch to its cause.
 
@@ -137,7 +147,7 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
    notebooks that build models directly.
 3. **Direct steering semantics**: waiting, checkpoint and zone speed logic unit-tested against
    the 1.4 behaviour.
-4. **Outcome logic**: precedence, Error on missing records and the comparison unit-tested;
+4. **Outcome logic**: precedence, Error on missing records and `--compare` unit-tested;
    runner and `outcome()` share one implementation.
 5. **Expected outcomes untouched**: `_expected.py` equals the published outcomes at every
    commit.
@@ -188,12 +198,12 @@ The decisions still open before 2.0, in short (details and the full list in
 `VV-REVIEW-FINDINGS.md`):
 
 1. The 13 outcome mismatches: update the expected outcomes or the notebooks; imo-7 went
-   from Pass to Scripted.
+   from Pass to Scripted. `vv-compare` lists them on every PR.
 2. Measured values: decide whether a jupedsim 1.4.2 reference run should compare them row by
    row.
 3. The recorded model name `CollisionFreeSpeedModel` is the 1.4 name of what now runs as
    `CollisionFreeSpeedModelTordeux2016`.
-4. Remove `--skip-comparison-with-expected` for 2.0 (`CMakeLists.txt`, `vv.yml`,
-   `build-documentation.yml`).
-5. The test/notebook differences list goes to the notebook author.
-6. 70 slow tests are deselected by default and run in no CI job.
+4. The test/notebook differences list goes to the notebook author.
+5. 70 slow tests are deselected by default and run in no CI job.
+6. Follow-up: skip the V+V run in PR previews (too slow) and run docs + V+V nightly on
+   master instead.

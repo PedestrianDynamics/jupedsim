@@ -223,7 +223,8 @@ Counts: 23 open, 0 partly resolved, 7 resolved, 0 silently dropped.
   2.0; equal outcomes do not show equal results.
 - **Suggested fix (review):** an open item in the HANDOVER (done) and a user decision whether a
   jupedsim 1.4.2 reference run of the ported checks, with a value-level comparison against the
-  published report, is wanted before the skip flag is removed (open item 3).
+  published report, is wanted before 2.0 (open item 2 of `VV-INTEGRATION.md`; the skip
+  flag is gone, the comparison of outcomes is the `vv-compare` job).
 - **State: open.** Documented only; no comparison was made.
 
 ---
