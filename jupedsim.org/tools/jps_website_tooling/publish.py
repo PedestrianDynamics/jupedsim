@@ -38,7 +38,9 @@ committed and ``changed`` is False.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
 import subprocess
 import time
 from collections.abc import Callable
@@ -62,6 +64,18 @@ WWW_EXCLUDES: tuple[str, ...] = (
 )
 SHA_RE = re.compile(r"[0-9a-f]{7,40}")
 """A full or abbreviated commit SHA (matched with ``fullmatch``)."""
+
+FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
+"""A full commit SHA (matched with ``fullmatch``); the nightly marker needs one."""
+
+NIGHTLY_SITE = "/"
+"""URL prefix of the nightly site's ``versions.json`` (site-relative)."""
+
+ROBOTS_NIGHTLY = "User-agent: *\nDisallow: /\n"
+"""``robots.txt`` of the nightly site: nothing is indexed."""
+
+SOURCE_REPO = "PedestrianDynamics/jupedsim"
+"""The source repository ``build.json`` links the commit in."""
 
 _REDIRECT_TEMPLATE = """\
 <!doctype html>
@@ -230,6 +244,130 @@ def stage_www(root: Path, build: Path) -> None:
     """
     rsync_tree(build, root, WWW_EXCLUDES)
     pagefind.build_index(root)
+
+
+def prune_versions(root: Path, keep: str) -> list[str]:
+    """Remove every ``docs/vX.Y.Z`` and ``vv/vX.Y.Z`` except ``keep``.
+
+    ``docs/v1x`` and anything not named ``vX.Y.Z`` stay. A missing
+    ``docs/`` or ``vv/`` is skipped.
+
+    Args:
+        root: The Pages checkout (or any tree with ``docs/`` and ``vv/``).
+        keep: The version directory that stays, e.g. ``v2.0.0``.
+
+    Returns:
+        The removed directories relative to ``root``, sorted.
+    """
+    removed = []
+    for kind in ("docs", "vv"):
+        base = root / kind
+        if not base.is_dir():
+            continue
+        for item in base.iterdir():
+            if (
+                versions.VERSION_DIR.match(item.name)
+                and item.name != keep
+                and item.is_dir()
+                and not item.is_symlink()
+            ):
+                shutil.rmtree(item)
+                removed.append(f"{kind}/{item.name}")
+    return sorted(removed)
+
+
+def nightly_message(source_sha: str, version: str, built_at: str) -> str:
+    """The nightly commit's message; ``nightly.yml`` reads the SHA from it.
+
+    Args:
+        source_sha: The full source commit.
+        version: The version, ``vX.Y.Z``.
+        built_at: The build time (ISO 8601).
+
+    Returns:
+        ``nightly: master <sha> (<version>, <built_at>)``.
+    """
+    return f"nightly: master {source_sha} ({version}, {built_at})"
+
+
+def build_json(
+    source_sha: str,
+    version: str,
+    *,
+    built_at: str,
+    run_url: str,
+    source_repo: str = SOURCE_REPO,
+) -> str:
+    """The nightly site's ``/build.json``: what is deployed.
+
+    Args:
+        source_sha: The full source commit.
+        version: The version, ``vX.Y.Z``.
+        built_at: The build time (ISO 8601).
+        run_url: The workflow run that built it.
+        source_repo: ``owner/name`` of the source repository.
+
+    Returns:
+        The JSON text (sorted keys, indent 2, trailing newline).
+    """
+    data = {
+        "built_at": built_at,
+        "run_url": run_url,
+        "source_sha": source_sha,
+        "source_url": f"https://github.com/{source_repo}/commit/{source_sha}",
+        "version": version,
+    }
+    return json.dumps(data, indent=2, sort_keys=True) + "\n"
+
+
+def stage_nightly(
+    root: Path,
+    build: Path,
+    version: str,
+    *,
+    source_sha: str,
+    built_at: str,
+    run_url: str,
+    source_repo: str = SOURCE_REPO,
+) -> list[str]:
+    """Stage the whole nightly site into the checkout, without committing.
+
+    Old versions are pruned first, so neither ``versions.json`` nor the
+    search index lists them; docs and the report get site-relative
+    ``versions.json``; the www pages replace the root; ``robots.txt`` and
+    ``build.json`` are written last (the www rsync would delete them).
+
+    Args:
+        root: The Pages checkout, reset to the remote tip.
+        build: The ``build-website --target all`` output with the report.
+        version: The version, ``vX.Y.Z``.
+        source_sha: The full source commit.
+        built_at: The build time (ISO 8601).
+        run_url: The workflow run that built it.
+        source_repo: ``owner/name`` of the source repository.
+
+    Returns:
+        The pruned directories (``prune_versions``).
+
+    Raises:
+        ToolError: Propagated from rsync, versions or Pagefind.
+    """
+    removed = prune_versions(root, version)
+    for kind in ("docs", "vv"):
+        stage_versioned(root, build, version, kind, site=NIGHTLY_SITE)
+    stage_www(root, build)
+    (root / "robots.txt").write_text(ROBOTS_NIGHTLY, encoding="utf-8")
+    (root / "build.json").write_text(
+        build_json(
+            source_sha,
+            version,
+            built_at=built_at,
+            run_url=run_url,
+            source_repo=source_repo,
+        ),
+        encoding="utf-8",
+    )
+    return removed
 
 
 def publish(
