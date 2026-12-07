@@ -46,8 +46,6 @@
 .vv-badge-pending { background: var(--vv-pending-bg); color: var(--vv-pending-fg); }
 .vv-badge-not-run { background: var(--vv-notrun-bg); color: var(--vv-notrun-fg); }
 .vv-badge-not-supported { background: var(--vv-unsup-bg); color: var(--vv-unsup-fg); }
-.vv-mismatch { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700;
-  color: var(--vv-fail-fg); border: 1px dashed currentColor; white-space: nowrap; }
 .vv-blocking { font-size: 0.8rem; color: var(--vv-muted); white-space: nowrap; }
 
 /* Summary cards */

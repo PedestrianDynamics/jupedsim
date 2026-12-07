@@ -25,10 +25,9 @@ as shipped in ``jupedsim.validation_verification`` (not executed).
 Directives (each leaves a placeholder that is filled in on
 ``doctree-resolved``):
 
-- ``vv-row <slug>``: outcome, expected outcome, a mismatch marker when
-  they differ, one entry per record, the result figures, the link to
-  the executed notebook (it also puts the notebook into a hidden toctree)
-  and the notebook download.
+- ``vv-row <slug>``: outcome, one entry per record, the result figures,
+  the link to the executed notebook (it also puts the notebook into a
+  hidden toctree) and the notebook download.
 - ``vv-figures <slug>`` (option ``:tag:``, default ``vv-scenario``): the
   figures of the notebook cells with that tag (or a note that the
   executed notebook has none, or that the build has no notebook).
@@ -40,8 +39,10 @@ Directives (each leaves a placeholder that is filled in on
 - ``vv-provenance``: where the results come from.
 
 Row data (slug, standard, id, name) come from the ``coverage.json`` of the
-``jupedsim.validation_verification`` package, the expected outcomes from
-its ``expected_outcomes()``.
+``jupedsim.validation_verification`` package. The report shows only the
+outcomes of the run; the comparison with the expected outcomes is an
+internal regression check of the runner (``--compare``), not part of the
+report.
 """
 
 from __future__ import annotations
@@ -148,17 +149,6 @@ def load_coverage() -> dict:
     return json.loads((files / "coverage.json").read_text(encoding="utf-8"))
 
 
-def load_expected() -> dict[str, str]:
-    """Return the expected outcome of every row as display strings.
-
-    Returns:
-        Slug to expected outcome value (e.g. ``"Pass"``), coverage order.
-    """
-    from jupedsim import validation_verification as vv
-
-    return {slug: o.value for slug, o in vv.expected_outcomes().items()}
-
-
 def row_info(coverage: Mapping, slug: str) -> dict:
     """Return a row's coverage entry with its standard id added.
 
@@ -206,34 +196,6 @@ def row_outcome(results: Mapping | None, slug: str) -> str:
     return row["outcome"] if row else NOT_RUN
 
 
-def row_expected(
-    results: Mapping | None, slug: str, expected: Mapping[str, str]
-) -> str:
-    """Return the row's expected outcome (from the results when present).
-
-    Args:
-        results: Parsed ``results.json`` or ``None``.
-        slug: The row slug.
-        expected: Slug to expected outcome, used without a result row.
-
-    Returns:
-        The expected outcome.
-    """
-    row = _result_row(results, slug)
-    if row and row.get("expected"):
-        return row["expected"]
-    return expected[slug]
-
-
-def _mismatch(results, slug, expected):
-    """``(expected, actual)`` when the row ran and they differ, else None."""
-    if _result_row(results, slug) is None:
-        return None
-    actual = row_outcome(results, slug)
-    want = row_expected(results, slug, expected)
-    return (want, actual) if want != actual else None
-
-
 def _blocking(results, slug):
     row = _result_row(results, slug) or {}
     return any(
@@ -243,34 +205,30 @@ def _blocking(results, slug):
 
 
 def summary_counts(
-    coverage: Mapping, results: Mapping | None, expected: Mapping[str, str]
+    coverage: Mapping, results: Mapping | None
 ) -> dict[str, dict]:
     """Count the display states of each standard's rows.
 
     Args:
         coverage: Parsed ``coverage.json``.
         results: Parsed ``results.json`` or ``None``.
-        expected: Slug to expected outcome.
 
     Returns:
         Per standard id: ``counts`` (state to count, in ``DISPLAY_STATES``
-        order), ``total``, ``mismatches`` (``None`` without results) and
-        ``blocking`` (rows whose records document blocking).
+        order), ``total`` and ``blocking`` (rows whose records document
+        blocking).
     """
     out = {}
     for std in coverage["standards"]:
         counts = dict.fromkeys(DISPLAY_STATES, 0)
-        mismatches = 0
         blocking = 0
         for row in std["tests"]:
             slug = row["slug"]
             counts[row_outcome(results, slug)] += 1
-            mismatches += _mismatch(results, slug, expected) is not None
             blocking += _blocking(results, slug)
         out[std["id"]] = {
             "counts": counts,
             "total": len(std["tests"]),
-            "mismatches": None if results is None else mismatches,
             "blocking": blocking,
         }
     return out
@@ -642,7 +600,6 @@ def render_figures_block(
 def render_row(
     slug: str,
     results: Mapping | None,
-    expected: Mapping[str, str],
     *,
     notebook_href: str | None = None,
     figures: Iterable[str] = (),
@@ -654,7 +611,6 @@ def render_row(
     Args:
         slug: The row slug.
         results: Parsed ``results.json`` or ``None`` (fast build).
-        expected: Slug to expected outcome.
         notebook_href: Link to the executed notebook page, if built.
         figures: URIs of the result figures.
         download_href: Link to the notebook file (``.ipynb``), if any.
@@ -662,23 +618,14 @@ def render_row(
             (else the notebook as shipped, not executed).
 
     Returns:
-        A ``div.vv-row`` with outcome, expected outcome, mismatch marker,
-        records, figures, the notebook link and the notebook download.
+        A ``div.vv-row`` with outcome, records, figures, the notebook link
+        and the notebook download.
     """
     outcome = row_outcome(results, slug)
-    want = row_expected(results, slug, expected)
-    head = (
+    parts = [
         '<p class="vv-status">'
-        f'<span class="vv-label">Outcome</span> {badge(outcome)} '
-        f'<span class="vv-label">Expected</span> {badge(want)}'
-    )
-    mismatch = _mismatch(results, slug, expected)
-    if mismatch:
-        head += (
-            ' <span class="vv-mismatch">Mismatch: expected '
-            f"{_esc(mismatch[0])}, actual {_esc(mismatch[1])}</span>"
-        )
-    parts = [head + "</p>"]
+        f'<span class="vv-label">Outcome</span> {badge(outcome)}</p>'
+    ]
     row = _result_row(results, slug)
     if row is None:
         parts.append(
@@ -730,7 +677,6 @@ def render_standard_table(
     coverage: Mapping,
     std_id: str,
     results: Mapping | None,
-    expected: Mapping[str, str],
     *,
     href: Callable[[str], str],
     titles: Mapping[str, str] | None = None,
@@ -742,7 +688,6 @@ def render_standard_table(
         coverage: Parsed ``coverage.json``.
         std_id: The standard id (e.g. ``"nist"``).
         results: Parsed ``results.json`` or ``None``.
-        expected: Slug to expected outcome.
         href: Slug to the URI of the row page.
         titles: Slug to title (default: the coverage row name).
         slugs: Only these rows (default: all rows of the standard).
@@ -765,15 +710,12 @@ def render_standard_table(
     titles = titles or {}
     lines = [
         '<table class="vv-table"><thead><tr><th>Test</th><th>Title</th>'
-        "<th>Outcome</th><th>Expected</th></tr></thead><tbody>"
+        "<th>Outcome</th></tr></thead><tbody>"
     ]
     for row in rows:
         slug = row["slug"]
         title = titles.get(slug) or row.get("name") or slug
         outcome = badge(row_outcome(results, slug))
-        mismatch = _mismatch(results, slug, expected)
-        if mismatch:
-            outcome += ' <span class="vv-mismatch">mismatch</span>'
         if _blocking(results, slug):
             outcome += ' <span class="vv-blocking">blocking documented</span>'
         lines.append(
@@ -782,8 +724,6 @@ def render_standard_table(
             f'<td data-label="Title"><a href="{_esc(href(slug))}">'
             f"{_esc(title)}</a></td>"
             f'<td data-label="Outcome">{outcome}</td>'
-            f'<td data-label="Expected">'
-            f"{badge(row_expected(results, slug, expected))}</td>"
             "</tr>"
         )
     lines.append("</tbody></table>")
@@ -793,7 +733,6 @@ def render_standard_table(
 def render_summary(
     coverage: Mapping,
     results: Mapping | None,
-    expected: Mapping[str, str],
     *,
     href: Callable[[str], str],
 ) -> str:
@@ -802,13 +741,12 @@ def render_summary(
     Args:
         coverage: Parsed ``coverage.json``.
         results: Parsed ``results.json`` or ``None``.
-        expected: Slug to expected outcome.
         href: Standard id to the URI of the standard page.
 
     Returns:
         A ``div.vv-cards``.
     """
-    counts = summary_counts(coverage, results, expected)
+    counts = summary_counts(coverage, results)
     cards = []
     for std in coverage["standards"]:
         c = counts[std["id"]]
@@ -819,9 +757,6 @@ def render_summary(
             if state != NOT_RUN or results is None or n
         )
         foot = []
-        ran = c["total"] - c["counts"][NOT_RUN]
-        if c["mismatches"] is not None and ran:
-            foot.append(f"Mismatches with expected: {c['mismatches']}")
         if c["blocking"]:
             foot.append(f"Blocking documented: {c['blocking']}")
         foot_html = "".join(f'<p class="vv-foot">{f}</p>' for f in foot)
@@ -958,7 +893,6 @@ def _notebook_doc(slug: str, std_id: str) -> str:
 def _coverage(app):
     if not hasattr(app, "vv_coverage"):
         app.vv_coverage = load_coverage()
-        app.vv_expected = load_expected()
     return app.vv_coverage
 
 
@@ -1027,7 +961,6 @@ class VVStandardTableDirective(Directive):
                 _coverage(env.app),
                 std_id,
                 None,
-                env.app.vv_expected,
                 href=str,
                 slugs=slugs,
             )
@@ -1077,7 +1010,6 @@ def process_nodes(app, doctree, fromdocname):
     env = app.env
     coverage = _coverage(app)
     results = app.vv_results
-    expected = app.vv_expected
     builder = app.builder
 
     def doc_href(docname):
@@ -1099,7 +1031,6 @@ def process_nodes(app, doctree, fromdocname):
                 render_row(
                     slug,
                     results,
-                    expected,
                     notebook_href=href,
                     figures=figures,
                     download_href=download,
@@ -1135,7 +1066,6 @@ def process_nodes(app, doctree, fromdocname):
                     coverage,
                     std_id,
                     results,
-                    expected,
                     href=lambda slug, s=std_id: doc_href(f"{s}/{slug}"),
                     titles=titles,
                     slugs=node["slugs"],
@@ -1148,7 +1078,6 @@ def process_nodes(app, doctree, fromdocname):
                 render_summary(
                     coverage,
                     results,
-                    expected,
                     href=lambda s: doc_href(f"{s}/index"),
                 )
             )

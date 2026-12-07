@@ -44,14 +44,6 @@ COVERAGE = {
     ]
 }
 
-EXPECTED = {
-    "imo-1": "Pass",
-    "imo-2": "Pass",
-    "imo-3": "Pending",
-    "nist-2-8": "Pass",
-    "nist-2-5": "Scripted",
-}
-
 
 def _check(row, **fields):
     record = {
@@ -80,14 +72,12 @@ RESULTS = {
     "rows": {
         "imo-1": {
             "outcome": "Pass",
-            "expected": "Pass",
             "records": [_check("imo-1", lower=25.333333, upper=38.0)],
             "notebook_status": "ok",
             "error": None,
         },
         "imo-2": {
             "outcome": "Fail",
-            "expected": "Pass",
             "records": [
                 _check(
                     "imo-2",
@@ -107,7 +97,6 @@ RESULTS = {
         },
         "imo-3": {
             "outcome": "Scripted",
-            "expected": "Pending",
             "records": [
                 _check(
                     "imo-3",
@@ -120,7 +109,6 @@ RESULTS = {
         },
         "nist-2-8": {
             "outcome": "Pass",
-            "expected": "Pass",
             "records": [
                 _check(
                     "nist-2-8",
@@ -135,7 +123,6 @@ RESULTS = {
         },
         "nist-2-5": {
             "outcome": "Not supported",
-            "expected": "Scripted",
             "records": [
                 {
                     "row": "nist-2-5",
@@ -162,33 +149,35 @@ def _href(slug):
 # ------------------------------------------------------------------ row
 
 
-def test_row_shows_outcome_and_expected_without_mismatch():
-    out = vv_report.render_row("imo-1", RESULTS, EXPECTED)
-    text = _text(out)
-    assert "Outcome Pass" in text
-    assert "Expected Pass" in text
+def test_row_shows_only_the_outcome():
+    out = vv_report.render_row("imo-1", RESULTS)
+    assert "Outcome Pass" in _text(out)
     assert "vv-badge-pass" in out
-    assert "vv-mismatch" not in out
-    assert "Mismatch" not in text
+    fail = vv_report.render_row("imo-2", RESULTS)
+    assert "Outcome Fail" in _text(fail)
+    for markup in (out, fail):
+        assert "Expected" not in _text(markup)
+        assert "ismatch" not in markup
 
 
-def test_row_marks_mismatch():
-    out = vv_report.render_row("imo-2", RESULTS, EXPECTED)
-    text = _text(out)
+def test_row_ignores_an_expected_outcome_in_the_results():
+    # results.json of runs before the comparison moved out of the report.
+    results = {
+        "rows": {
+            "imo-1": {
+                "outcome": "Fail",
+                "expected": "Pass",
+                "records": [_check("imo-1", passed=False)],
+            }
+        }
+    }
+    text = _text(vv_report.render_row("imo-1", results))
     assert "Outcome Fail" in text
-    assert "Expected Pass" in text
-    assert "vv-mismatch" in out
-    assert "Mismatch: expected Pass, actual Fail" in text
-
-
-def test_row_expected_comes_from_results_when_present():
-    expected = dict(EXPECTED, **{"imo-2": "Fail"})
-    out = vv_report.render_row("imo-2", RESULTS, expected)
-    assert "Mismatch: expected Pass, actual Fail" in _text(out)
+    assert "Expected" not in text and "ismatch" not in text
 
 
 def test_row_renders_record_fields():
-    text = _text(vv_report.render_row("imo-2", RESULTS, EXPECTED))
+    text = _text(vv_report.render_row("imo-2", RESULTS))
     assert "stair_time" in text
     assert "10.75 s" in text
     assert "accepted 9.5 – 10.5 s" in text
@@ -204,38 +193,36 @@ def test_row_renders_record_fields():
 
 
 def test_row_renders_scripted_and_seed_lists():
-    text = _text(vv_report.render_row("imo-3", RESULTS, EXPECTED))
+    text = _text(vv_report.render_row("imo-3", RESULTS))
     assert "Scripted: the adapter's speed factor" in text
     assert "seeds 1, 2, 3" in text
 
 
 def test_row_renders_dict_measured_with_not_reached():
-    text = _text(vv_report.render_row("nist-2-8", RESULTS, EXPECTED))
+    text = _text(vv_report.render_row("nist-2-8", RESULTS))
     assert "counterflow_0: 50.6" in text
     assert "counterflow_50: — (not reached)" in text
     assert "scenarios/nist/a.json" in text and "b.json" in text
 
 
 def test_row_renders_declared_reason():
-    text = _text(vv_report.render_row("nist-2-5", RESULTS, EXPECTED))
+    text = _text(vv_report.render_row("nist-2-5", RESULTS))
     assert "Outcome Not supported" in text
-    assert "Expected Scripted" in text
     assert "Not supported JuPedSim has no smoke model" in text
 
 
 def test_row_without_results_is_not_run():
-    out = vv_report.render_row("imo-2", None, EXPECTED)
+    out = vv_report.render_row("imo-2", None)
     text = _text(out)
     assert "Outcome Not run" in text
     assert "vv-badge-not-run" in out
-    assert "Expected Pass" in text
-    assert "vv-mismatch" not in out
+    assert "Expected" not in text
     assert "stair_time" not in text
 
 
 def test_row_missing_from_results_is_not_run():
     results = {"provenance": {}, "rows": {}}
-    text = _text(vv_report.render_row("imo-1", results, EXPECTED))
+    text = _text(vv_report.render_row("imo-1", results))
     assert "Outcome Not run" in text
     assert "Mismatch" not in text
 
@@ -246,14 +233,13 @@ def test_row_shows_notebook_error():
         "rows": {
             "imo-1": {
                 "outcome": "Error",
-                "expected": "Pass",
                 "records": [],
                 "notebook_status": "error",
                 "error": "ZeroDivisionError: division by zero",
             }
         },
     }
-    text = _text(vv_report.render_row("imo-1", results, EXPECTED))
+    text = _text(vv_report.render_row("imo-1", results))
     assert "Outcome Error" in text
     assert "ZeroDivisionError: division by zero" in text
     assert "No records" in text
@@ -263,13 +249,12 @@ def test_row_links_notebook_and_figures():
     out = vv_report.render_row(
         "imo-1",
         RESULTS,
-        EXPECTED,
         notebook_href="../_notebooks/imo/imo-1.html",
         figures=["../_vv_figures/imo/imo-1/vv-result-0.png"],
     )
     assert 'href="../_notebooks/imo/imo-1.html"' in out
     assert 'src="../_vv_figures/imo/imo-1/vv-result-0.png"' in out
-    no_nb = _text(vv_report.render_row("imo-1", None, EXPECTED))
+    no_nb = _text(vv_report.render_row("imo-1", None))
     assert "Executed notebook: not available in this build" in no_nb
 
 
@@ -277,7 +262,6 @@ def test_row_offers_notebook_download():
     executed = vv_report.render_row(
         "imo-1",
         RESULTS,
-        EXPECTED,
         download_href="../_vv_downloads/imo/imo-1.ipynb",
         download_executed=True,
     )
@@ -288,14 +272,11 @@ def test_row_offers_notebook_download():
         vv_report.render_row(
             "imo-1",
             None,
-            EXPECTED,
             download_href="../_vv_downloads/imo/imo-1.ipynb",
         )
     )
     assert "Download imo-1.ipynb (not executed)" in shipped
-    assert "Download" not in _text(
-        vv_report.render_row("imo-1", None, EXPECTED)
-    )
+    assert "Download" not in _text(vv_report.render_row("imo-1", None))
 
 
 def test_row_escapes_html():
@@ -304,14 +285,13 @@ def test_row_escapes_html():
         "rows": {
             "imo-1": {
                 "outcome": "Pass",
-                "expected": "Pass",
                 "records": [_check("imo-1", rule="a <b> & c")],
                 "notebook_status": "ok",
                 "error": None,
             }
         },
     }
-    out = vv_report.render_row("imo-1", results, EXPECTED)
+    out = vv_report.render_row("imo-1", results)
     assert "a &lt;b&gt; &amp; c" in out
     assert "<b>" not in out
 
@@ -322,7 +302,6 @@ def test_nested_measured_becomes_value_table():
         "rows": {
             "imo-1": {
                 "outcome": "Pass",
-                "expected": "Pass",
                 "records": [
                     _check(
                         "imo-1",
@@ -342,7 +321,7 @@ def test_nested_measured_becomes_value_table():
             }
         },
     }
-    out = vv_report.render_row("imo-1", results, EXPECTED)
+    out = vv_report.render_row("imo-1", results)
     assert "<table" in out and "vv-values" in out
     text = _text(out)
     assert "density [P/m^2]" in text
@@ -366,16 +345,15 @@ def test_format_number_keeps_bound_comparison():
 
 
 def test_summary_counts_outcomes_per_standard():
-    counts = vv_report.summary_counts(COVERAGE, RESULTS, EXPECTED)
+    counts = vv_report.summary_counts(COVERAGE, RESULTS)
     assert counts["imo"]["total"] == 3
     assert counts["imo"]["counts"]["Pass"] == 1
     assert counts["imo"]["counts"]["Fail"] == 1
     assert counts["imo"]["counts"]["Scripted"] == 1
     assert counts["imo"]["counts"]["Not run"] == 0
-    assert counts["imo"]["mismatches"] == 2
     assert counts["nist"]["counts"]["Pass"] == 1
     assert counts["nist"]["counts"]["Not supported"] == 1
-    assert counts["nist"]["mismatches"] == 1
+    assert "mismatches" not in counts["imo"]
     assert counts["nist"]["blocking"] == 1
     assert list(counts["imo"]["counts"]) == [
         "Pass",
@@ -389,25 +367,24 @@ def test_summary_counts_outcomes_per_standard():
 
 
 def test_summary_counts_without_results_are_not_run():
-    counts = vv_report.summary_counts(COVERAGE, None, EXPECTED)
+    counts = vv_report.summary_counts(COVERAGE, None)
     assert counts["imo"]["counts"]["Not run"] == 3
     assert counts["imo"]["counts"]["Pass"] == 0
-    assert counts["imo"]["mismatches"] is None
 
 
 def test_render_summary_has_one_card_per_standard():
     out = vv_report.render_summary(
-        COVERAGE, RESULTS, EXPECTED, href=lambda std: f"{std}/index.html"
+        COVERAGE, RESULTS, href=lambda std: f"{std}/index.html"
     )
     assert out.count('class="vv-card"') == 2
     assert 'href="imo/index.html"' in out
     text = _text(out)
     assert "IMO MSC.1/Circ.1533 3 rows" in text
     assert "Pass 1" in text
-    assert "Mismatches with expected: 2" in text
+    assert "Mismatch" not in text
     fast = _text(
         vv_report.render_summary(
-            COVERAGE, None, EXPECTED, href=lambda std: f"{std}/index.html"
+            COVERAGE, None, href=lambda std: f"{std}/index.html"
         )
     )
     assert "Not run 3" in fast
@@ -418,9 +395,7 @@ def test_render_summary_has_one_card_per_standard():
 
 
 def test_standard_table_lists_rows_in_coverage_order():
-    out = vv_report.render_standard_table(
-        COVERAGE, "imo", RESULTS, EXPECTED, href=_href
-    )
+    out = vv_report.render_standard_table(COVERAGE, "imo", RESULTS, href=_href)
     text = _text(out)
     assert text.index("IMO 1") < text.index("IMO 2") < text.index("IMO 3")
     assert 'href="../imo/imo-2.html"' in out
@@ -432,7 +407,6 @@ def test_standard_table_subset_keeps_coverage_order():
         COVERAGE,
         "imo",
         RESULTS,
-        EXPECTED,
         href=_href,
         slugs=["imo-3", "imo-1"],
         titles={"imo-1": "Walking in a corridor"},
@@ -444,24 +418,21 @@ def test_standard_table_subset_keeps_coverage_order():
     assert "Stairs down" in text  # coverage name when no title is given
 
 
-def test_standard_table_shows_outcome_expected_and_mismatch():
-    out = vv_report.render_standard_table(
-        COVERAGE, "imo", RESULTS, EXPECTED, href=_href
-    )
+def test_standard_table_shows_only_the_outcome():
+    out = vv_report.render_standard_table(COVERAGE, "imo", RESULTS, href=_href)
     rows = re.findall(r"<tr>.*?</tr>", out, re.S)
-    assert "Pass" in _text(rows[1]) and "vv-mismatch" not in rows[1]
-    assert "Fail" in _text(rows[2]) and "vv-mismatch" in rows[2]
-    fast = vv_report.render_standard_table(
-        COVERAGE, "imo", None, EXPECTED, href=_href
-    )
+    assert _text(rows[0]) == "Test Title Outcome"
+    assert "Pass" in _text(rows[1])
+    assert "Fail" in _text(rows[2])
+    assert "ismatch" not in out
+    fast = vv_report.render_standard_table(COVERAGE, "imo", None, href=_href)
     assert fast.count("Not run") == 3
-    assert "vv-mismatch" not in fast
 
 
 def test_standard_table_unknown_slug_raises():
     with pytest.raises(KeyError):
         vv_report.render_standard_table(
-            COVERAGE, "imo", None, EXPECTED, href=_href, slugs=["nist-2-8"]
+            COVERAGE, "imo", None, href=_href, slugs=["nist-2-8"]
         )
 
 
@@ -529,13 +500,10 @@ def test_load_results(tmp_path):
     assert vv_report.load_results(tmp_path) == {"provenance": {}, "rows": {}}
 
 
-def test_package_coverage_and_expected():
+def test_package_coverage():
     coverage = vv_report.load_coverage()
     slugs = [t["slug"] for s in coverage["standards"] for t in s["tests"]]
     assert len(slugs) == 70
-    expected = vv_report.load_expected()
-    assert list(expected) == slugs
-    assert set(expected.values()) <= set(vv_report.OUTCOMES)
 
 
 # ----------------------------------------------------- incremental builds
@@ -582,7 +550,6 @@ def _write_results(results_dir, outcome, *, notebook):
     rows = {
         "imo-1": {
             "outcome": outcome,
-            "expected": "Pass",
             "records": [_check("imo-1", passed=outcome == "Pass")],
             "notebook_status": "ok",
             "error": None,
@@ -639,17 +606,18 @@ def test_incremental_build_follows_changed_results(tmp_path):
     _write_results(results_dir, "Pass", notebook=True)
     src = _project(tmp_path, results_dir)
     out = _build(src, tmp_path)
-    assert "mismatch" not in _page_text(out, "imo/index.html")
+    assert "Outcome Pass" in _page_text(out, "imo/imo-1.html")
 
     _write_results(results_dir, "Fail", notebook=True)
     out = _build(src, tmp_path)
     row = _page_text(out, "imo/imo-1.html")
-    assert "Mismatch: expected Pass, actual Fail" in row
+    assert "Outcome Fail" in row
     table = _page_text(out, "imo/index.html")
-    assert "Fail mismatch" in table
+    assert "Fail" in table
     summary = _page_text(out, "index.html")
     assert "Fail 1" in summary
-    assert "Mismatches with expected: 1" in summary
+    for page in (row, table, summary):
+        assert "Expected Pass" not in page and "ismatch" not in page
 
 
 def test_incremental_build_picks_up_new_notebooks(tmp_path):
@@ -718,13 +686,12 @@ def test_summary_with_partial_results_shows_not_run():
         "rows": {k: v for k, v in RESULTS["rows"].items() if k[:3] == "imo"},
     }
     out = vv_report.render_summary(
-        COVERAGE, partial, EXPECTED, href=lambda std: f"{std}/index.html"
+        COVERAGE, partial, href=lambda std: f"{std}/index.html"
     )
     imo, nist = out.split('<article class="vv-card">')[1:]
     assert "Not run" not in _text(imo)
-    assert "Mismatches with expected: 2" in _text(imo)
     assert "Not run 2" in _text(nist)
-    assert "Mismatches" not in _text(nist)
+    assert "Mismatch" not in _text(out)
 
 
 def test_figures_fallback_distinguishes_missing_run_and_missing_figure():
@@ -752,7 +719,6 @@ def test_printed_bounds_keep_the_comparison():
     out = vv_report.render_row(
         "imo-1",
         {"rows": {"imo-1": {"outcome": "Fail", "records": [record]}}},
-        EXPECTED,
     )
     measured = re.search(r'class="vv-measured">(.*?)<br>', out).group(1)
     accepted = re.search(r'class="vv-range">(.*?)</span>', out).group(1)
@@ -782,7 +748,7 @@ def test_unknown_outcome_is_reported_with_its_row():
 
 
 def test_declared_record_shows_its_label_once():
-    out = vv_report.render_row("nist-2-5", RESULTS, EXPECTED)
+    out = vv_report.render_row("nist-2-5", RESULTS)
     (record,) = re.findall(r'<li class="vv-record">.*?</li>', out)
     assert _text(record) == "Not supported JuPedSim has no smoke model"
 
@@ -791,14 +757,14 @@ def test_long_seed_lists_are_shortened():
     consecutive = _check("imo-1", seed=list(range(1, 41)))
     scattered = _check("imo-1", seed=[3, 9, 11, 20, 31, 40, 52, 61, 77, 80])
     rows = {"rows": {"imo-1": {"outcome": "Pass", "records": [consecutive]}}}
-    text = _text(vv_report.render_row("imo-1", rows, EXPECTED))
+    text = _text(vv_report.render_row("imo-1", rows))
     assert "seeds 1–40" in text
     rows["rows"]["imo-1"]["records"] = [scattered]
-    text = _text(vv_report.render_row("imo-1", rows, EXPECTED))
+    text = _text(vv_report.render_row("imo-1", rows))
     assert "seeds 3, 9, 11, …, 80 (10 seeds)" in text
     short = _check("imo-1", seed=[1, 2, 3])
     rows["rows"]["imo-1"]["records"] = [short]
-    text = _text(vv_report.render_row("imo-1", rows, EXPECTED))
+    text = _text(vv_report.render_row("imo-1", rows))
     assert "seeds 1, 2, 3" in text
 
 
