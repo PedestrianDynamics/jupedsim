@@ -15,12 +15,82 @@ import pandas as pd
 import pedpy
 import plotly.graph_objects as go
 import plotly.io as pio
+import shapely
+import shapely.ops
+import shapely.plotting
 from jupedsim.hdf5_serialization import Hdf5TrajectoryLoader
+from jupedsim.target import Exit
 
 # Fix for plotly 6.x wrt animations in jupyter notebooks
 pio.renderers.default = "sphinx_gallery"
 
 DUMMY_SPEED = -1000
+
+
+def plot_geometry(geometry, ax=None):
+    """Draw the regions of a geometry from above; named regions are labelled.
+
+    Args:
+        geometry: The :class:`~jupedsim.Geometry` to draw.
+        ax: Matplotlib axes to draw into; a new figure if not given.
+
+    Returns:
+        The axes.
+    """
+    if ax is None:
+        _, ax = plt.subplots()
+    ax.set_aspect("equal")
+    for region in geometry.regions():
+        polygon = shapely.from_wkt(region.polygon().as_wkt())
+        shapely.plotting.plot_polygon(
+            polygon,
+            ax=ax,
+            add_points=False,
+            facecolor="0.95",
+            edgecolor="0.4",
+        )
+        if region.name:
+            point = shapely.ops.polylabel(polygon, tolerance=0.05)
+            ax.annotate(
+                region.name,
+                (point.x, point.y),
+                ha="center",
+                va="center",
+                color="0.4",
+                fontsize=9,
+            )
+    return ax
+
+
+def plot_simulation(simulation, ax=None):
+    """Draw the regions, targets and agents of a simulation as they are now.
+
+    Waypoints are drawn in the first colour of the plot style, exits in the
+    second; targets with a name are labelled.
+
+    Args:
+        simulation: The :class:`~jupedsim.Simulation` to draw.
+        ax: Matplotlib axes to draw into; a new figure if not given.
+
+    Returns:
+        The axes.
+    """
+    ax = plot_geometry(simulation.geometry, ax)
+    for target in simulation.targets():
+        color = "C1" if isinstance(target.description, Exit) else "C0"
+        for area, _ in target.description.areas:
+            polygon = shapely.Polygon(area)
+            shapely.plotting.plot_polygon(
+                polygon, ax=ax, add_points=False, color=color, alpha=0.35
+            )
+            if target.name:
+                point = polygon.representative_point()
+                ax.annotate(
+                    target.name, (point.x, point.y), ha="center", va="center"
+                )
+    _, xyz, _ = simulation.agent_locations()
+    ax.scatter(xyz[:, 0], xyz[:, 1], s=12, color="0.15", zorder=3)
+    return ax
 
 
 def read_hdf5_file(
