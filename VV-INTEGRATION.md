@@ -118,11 +118,11 @@ Numbered as in the plan; changes made on the PR after the plan are marked.
 15. **Website tooling and CI.** `build-website --target vv [--vv-results DIR]`, `publish vv`,
     `tag vv`, `vv/stable`, `vv/versions.json`, `/vv/` redirect, generalised from the docs
     code; CMake `website-vv` and `website-vv-fast`; `vv.yml` on a release. *On the PR:* the
-    www landing page has a V+V section next to Docs; PR previews carry the report; PR previews
-    and pushes build the report without results (fast mode): running all notebooks on every
-    PR took too long. `nightly.yml` runs all notebooks on master every night (skipped
-    Monday–Saturday when master is unchanged) and publishes the whole website to
-    testing.jupedsim.org.
+    www landing page has a V+V section next to Docs; PR previews carry the report. *Since the
+    nightly:* PR previews and pushes build the report without results (fast mode): running
+    all notebooks for every PR took too long. `nightly.yml` runs all notebooks on master every
+    night (skipped Monday–Saturday when master is unchanged) and publishes the whole website
+    to testing.jupedsim.org.
 16. **Smoke test.** `pythontests` runs three cheap notebooks and compares their outcomes.
 17. **Packaging.** Notebooks and JSON files ship in the wheel: 164 files, 2.03 MB uncompressed,
     0.49 MB compressed (≈ 11 % of the wheel).

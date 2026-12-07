@@ -18,14 +18,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Python of every job in this workflow.
+  # Python of the build.
   PYTHON_VERSION: "3.14"
 
 jobs:
   # The V+V report is built in fast mode (every row "Not run"): running its
-  # notebooks takes hours. The full run, with the comparison against the
-  # expected outcomes, happens nightly on master (nightly.yml, published to
-  # testing.jupedsim.org) and on a release (vv.yml).
+  # notebooks takes hours. The full run happens nightly on master
+  # (nightly.yml, with the comparison against the expected outcomes,
+  # published to testing.jupedsim.org) and on a release (vv.yml, without
+  # comparison).
   build:
     name: Build documentation
     runs-on: ubuntu-latest
