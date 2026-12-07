@@ -919,6 +919,7 @@ if [ "$have_www" -eq 1 ]; then
     exactly "$si" '<h1 class="hero-title">Pedestrian dynamics, simulated</h1>' 1 "www landing: hero title"
     exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: first simulation -> getting started"
     exactly "$si" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim"' 1 "www landing: GitHub icon button"
+    exactly "$si" '<a class="btn" href="/vv/stable/">Verification results</a>' 1 "www landing: Verification results -> /vv/stable/"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
     exactly "$si" '<div class="rows docutils container">' 1 "www landing: [V+V] rows"

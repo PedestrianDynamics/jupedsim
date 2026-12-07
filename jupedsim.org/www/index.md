@@ -4,7 +4,7 @@ toc: false
 kicker: JuPedSim
 description: "Open-source framework for simulating pedestrian dynamics: a C++ core with several operational models, driven from a Python API with shapely geometry, routes and targets, and HDF5 trajectory output."
 cta_primary: "Run your first simulation|/docs/stable/notebooks/getting_started.html"
-cta_secondary: "Verification results|https://pedestriandynamics.org/jupedsim-web-community/"
+cta_secondary: "Verification results|/vv/stable/"
 cta_github: "https://github.com/PedestrianDynamics/jupedsim"
 hero_kicker: "Jülich Pedestrian Simulator"
 hero_caption: "Fig. 1 — Trajectories through a bottleneck"
