@@ -124,6 +124,11 @@ FIXTURE_MODE=bad-template build fixture-badtpl -T --keep-going -E -b html \
 build fixture-strnav -T --keep-going -E -b html \
     -D 'html_theme_options.nav_items=[{"title":"X","url":"/x/"}]' \
     -D html_css_files=project.css "$fixture"
+# Build info (nightly site): JUPEDSIM_BUILD_INFO adds a strip above the bar.
+# The label carries markup to check escaping.
+bi_sha=0123456789abcdef0123456789abcdef01234567
+bi_json="{\"label\": \"Nightly <build> of master\", \"sha\": \"$bi_sha\", \"url\": \"https://github.com/PedestrianDynamics/jupedsim/commit/$bi_sha\", \"built_at\": \"2026-12-08T01:12:00Z\", \"run_url\": \"https://github.com/PedestrianDynamics/jupedsim/actions/runs/1\"}"
+JUPEDSIM_BUILD_INFO="$bi_json" build fixture-buildinfo -T -W --keep-going -E -b html "$fixture"
 if [ -f "$org/www/conf.py" ]; then
     build www -T -W --keep-going -E -b html "$org/www"
     have_www=1
@@ -1069,6 +1074,58 @@ if pf_build ghpages-pf3.log; then
 else
     bad "jps_website_tooling build-search-index with the V+V report (log: $out/ghpages-pf3.log)"
 fi
+echo "== build info strip"
+bi="$out/fixture-buildinfo"
+none "$fs/index.html" 'build-info' "no build info: no strip (site)"
+none "$fd/index.html" 'build-info' "no build info: no strip (docs)"
+exactly "$bi/index.html" '<div class="build-info" data-pagefind-ignore>' 1 "build info: strip, not indexed"
+exactly "$bi/index.html" '<code>012345678</code>' 1 "build info: short sha"
+exactly "$bi/index.html" "href=\"https://github\\.com/PedestrianDynamics/jupedsim/commit/$bi_sha\"" 1 "build info: commit link"
+exactly "$bi/index.html" 'href="https://github\.com/PedestrianDynamics/jupedsim/actions/runs/1">workflow run</a>' 1 "build info: run link"
+exactly "$bi/index.html" 'Nightly &lt;build&gt; of master' 1 "build info: label escaped"
+before "$bi/index.html" '<body' 'class="build-info"' 'class="site-bar"' "build info: strip before the top bar"
+if res=$(python - "$bi" 2>&1 <<'P'
+import pathlib, sys
+pages = sorted(pathlib.Path(sys.argv[1]).rglob("*.html"))
+wrong = [str(p) for p in pages if p.read_text(encoding="utf-8").count('class="build-info"') != 1]
+print(f"{len(pages)} pages, wrong: {wrong or '-'}")
+sys.exit(not pages or bool(wrong))
+P
+); then ok "build info: one strip on every page ($res)"
+else bad "build info: one strip on every page ($res)"; fi
+if res=$(cd "$theme_dir" && python - 2>&1 <<'P'
+import json, sys
+import jupedsim_book as jb
+good = {"label": "L", "sha": "abcdef1", "url": "https://x.org/c", "built_at": "t", "run_url": "https://x.org/r"}
+bad_values = [
+    "not json", "[]", json.dumps({**good, "extra": "x"}),
+    json.dumps({k: v for k, v in good.items() if k != "sha"}),
+    json.dumps({**good, "sha": "ABCDEF1"}), json.dumps({**good, "sha": "abc"}),
+    json.dumps({**good, "url": "http://x.org/c"}), json.dumps({**good, "run_url": "/r"}),
+    json.dumps({**good, "label": ""}), json.dumps({**good, "built_at": 5}),
+]
+wrong = []
+if jb.build_info(None) is not None or jb.build_info("  ") is not None:
+    wrong.append("empty")
+if jb.build_info(json.dumps(good)) != good:
+    wrong.append("good")
+for raw in bad_values:
+    try:
+        jb.build_info(raw)
+        wrong.append(raw)
+    except ValueError:
+        pass
+print(wrong or f"all {len(bad_values) + 3} cases")
+sys.exit(bool(wrong))
+P
+); then ok "build info parsing ($(echo "$res" | tail -1))"
+else bad "build info parsing ($res)"; fi
+if JUPEDSIM_BUILD_INFO='{"label": "x"}' python -m sphinx -q -T -E -b html "$fixture" "$out/fixture-badinfo" >"$out/fixture-badinfo.log" 2>&1; then
+    bad "build info: an invalid value fails the build"
+elif grep -q 'JUPEDSIM_BUILD_INFO' "$out/fixture-badinfo.log"; then
+    ok "build info: an invalid value fails the build"
+else bad "build info: an invalid value fails the build (no message: $out/fixture-badinfo.log)"; fi
+exactly "$theme_dir/jupedsim_book/static/layout.css" '^\.build-info \{' 1 "build info: styles in layout.css"
 echo "== requirements"
 # The website build (build-website action) gets Pagefind
 # only from jupedsim.org/www/requirements.txt.

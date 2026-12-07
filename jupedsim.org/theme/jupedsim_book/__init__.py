@@ -3,6 +3,7 @@
 
 import datetime
 import functools
+import json
 import math
 import os
 import re
@@ -10,6 +11,7 @@ import xml.etree.ElementTree as ET
 
 from docutils import nodes
 from pygments.formatters import HtmlFormatter
+from sphinx.errors import ExtensionError
 from sphinx.util import logging
 
 logger = logging.getLogger(__name__)
@@ -319,6 +321,68 @@ def _page_ctas(meta, pagename):
     return ctas
 
 
+BUILD_INFO_ENV = "JUPEDSIM_BUILD_INFO"
+"""Environment variable with the build info shown above the top bar."""
+
+_BUILD_INFO_KEYS = ("label", "sha", "url", "built_at", "run_url")
+_BUILD_INFO_SHA = re.compile(r"[0-9a-f]{7,40}")
+
+
+def build_info(raw: str | None) -> dict[str, str] | None:
+    """Parse the value of ``JUPEDSIM_BUILD_INFO``.
+
+    The nightly site sets it so that every page names the commit it was
+    built from (``build-info.html``); releases and PR previews leave it
+    unset.
+
+    Args:
+        raw: The variable's value, or None when it is unset.
+
+    Returns:
+        The keys ``label``, ``sha``, ``url``, ``built_at``, ``run_url``, or
+        None when the value is unset or blank.
+
+    Raises:
+        ValueError: If the value is not a JSON object with exactly these
+            keys, a value is not a non-empty string, ``sha`` is not 7 to 40
+            lowercase hex digits, or ``url``/``run_url`` is not ``https``.
+    """
+    if raw is None or not raw.strip():
+        return None
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{BUILD_INFO_ENV} is not JSON: {exc}") from None
+    if not isinstance(data, dict) or set(data) != set(_BUILD_INFO_KEYS):
+        raise ValueError(
+            f"{BUILD_INFO_ENV} must be a JSON object with exactly the keys "
+            + ", ".join(_BUILD_INFO_KEYS)
+        )
+    for key in _BUILD_INFO_KEYS:
+        if not isinstance(data[key], str) or not data[key].strip():
+            raise ValueError(
+                f"{BUILD_INFO_ENV}: {key} must be a non-empty string"
+            )
+    if not _BUILD_INFO_SHA.fullmatch(data["sha"]):
+        raise ValueError(
+            f"{BUILD_INFO_ENV}: sha {data['sha']!r} is not 7 to 40 lowercase hex digits"
+        )
+    for key in ("url", "run_url"):
+        if not data[key].startswith("https://"):
+            raise ValueError(
+                f"{BUILD_INFO_ENV}: {key} {data[key]!r} is not https"
+            )
+    return {key: data[key] for key in _BUILD_INFO_KEYS}
+
+
+def _check_build_info(app):
+    """Fail the build early on an invalid ``JUPEDSIM_BUILD_INFO``."""
+    try:
+        build_info(os.environ.get(BUILD_INFO_ENV))
+    except ValueError as exc:
+        raise ExtensionError(f"jupedsim_book: {exc}") from None
+
+
 def _on_page_context(app, pagename, templatename, context, doctree):
     meta = context.get("meta") or {}
 
@@ -333,6 +397,9 @@ def _on_page_context(app, pagename, templatename, context, doctree):
     context["page_cta_github"] = (
         str(meta.get("cta_github") or "").strip() if context["landing"] else ""
     )
+
+    # Build info strip (nightly site only; see build_info).
+    context["build_info"] = build_info(os.environ.get(BUILD_INFO_ENV))
 
     # Brand <img> width/height from each logo's viewBox (same fallback as
     # topbar.html: an empty logo_dark reuses logo_light).
@@ -508,4 +575,5 @@ def setup(app):
     app.add_js_file("switcher.js", loading_method="defer")
     app.connect("html-page-context", _on_page_context)
     app.connect("builder-inited", _write_dark_pygments)
+    app.connect("builder-inited", _check_build_info)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

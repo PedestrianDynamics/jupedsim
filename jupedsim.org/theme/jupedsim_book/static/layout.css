@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
-/* layout.css — the page shell: sticky top bar (topbar.html), page grid,
-   left track (drawer nav, version select, docs tree; sidebar.html), TOC
-   column, drawers, prev/next, anchors, footer (footer.html), logo, print
-   hides.
+/* layout.css — the page shell: build-info strip (build-info.html), sticky
+   top bar (topbar.html), page grid, left track (drawer nav, version select,
+   docs tree; sidebar.html), TOC column, drawers, prev/next, anchors, footer
+   (footer.html), logo, print hides.
 
    Bar, left to right: menu button (< 56rem), brand, nav, search button
    (< 56rem), search form (>= 56rem), theme toggle, TOC button (< 72rem).
@@ -98,6 +98,20 @@ a.bracket-label {
 .site-nav-drawer ul { margin: 0; padding: 0; list-style: none; }
 .site-nav-drawer a { padding: 0.5rem 0.5rem; }
 .site-nav-drawer:not(:last-child) { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+
+/* Build-info strip (build-info.html) --------------------------------------- */
+/* Only on the nightly site (JUPEDSIM_BUILD_INFO): one line above the bar
+   that scrolls away; the bar stays sticky at top 0. */
+.build-info {
+  padding: 0.3rem 1.25rem;
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--ink-soft);
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.build-info a { color: var(--accent-ink); }
+.build-info code { font: inherit; }
 
 /* Page grid ------------------------------------------------------------ */
 /* A column: bar, main, footer. main takes the leftover height, so the footer
