@@ -96,6 +96,13 @@ html_theme_options = {
     "stats_prefixes": ["articles/"],
     "feed_url": "/notes/feed.xml",
     "footer_text": "© JuPedSim contributors · LGPL-3.0",
+    "bar_links": [
+        {
+            "title": "GitHub",
+            "url": "https://github.com/PedestrianDynamics/jupedsim",
+            "icon": "github",
+        },
+    ],
     "footer_links": [
         {
             "title": "GitHub",

@@ -20,7 +20,7 @@ _SKIP_TOC_PAGES = {"search", "genindex", "py-modindex"}
 _HIDDEN_NODES = (nodes.raw, nodes.comment, nodes.system_message)
 
 
-_NAV_KEYS = ("title", "url", "section", "prefix", "external")
+_NAV_KEYS = ("title", "url", "section", "prefix", "external", "icon")
 
 
 @functools.cache
@@ -49,13 +49,13 @@ def _as_bool(value):
 
 
 def _nav_items(value, option="nav_items"):
-    """Normalise ``nav_items`` or ``footer_links`` to a list of dicts.
+    """Normalise ``nav_items``, ``footer_links`` or ``bar_links`` to dicts.
 
     Accepts a list of dicts or a single dict, as set in ``conf.py``; empty
     (``None``, ``""``: the ``theme.conf`` default) is ``[]``. Anything else,
     e.g. a string from ``-D``, is ignored with a warning. Keeps ``title``,
-    ``url``, ``section``, ``prefix`` (strings) and ``external`` (bool); other
-    keys are dropped. Entries without ``title``/``url`` are skipped with a
+    ``url``, ``section``, ``prefix``, ``icon`` (strings) and ``external``
+    (bool); other keys are dropped. Entries without ``title``/``url`` are skipped with a
     warning.
     """
     if value is None or value == "":
@@ -70,7 +70,7 @@ def _nav_items(value, option="nav_items"):
         item = {}
         if isinstance(entry, dict):
             item = {k: entry[k] for k in _NAV_KEYS if entry.get(k) is not None}
-        for key in ("title", "url", "section", "prefix"):
+        for key in ("title", "url", "section", "prefix", "icon"):
             if key in item:
                 item[key] = str(item[key]).strip()
         if not item.get("title") or not item.get("url"):
@@ -419,6 +419,9 @@ def _on_page_context(app, pagename, templatename, context, doctree):
     context["docs_tree"] = bool(nav_section)
     context["footer_links"] = _nav_items(
         context.get("theme_footer_links"), "footer_links"
+    )
+    context["bar_links"] = _nav_items(
+        context.get("theme_bar_links"), "bar_links"
     )
 
     # A section's own index (listing) page is not an article: no prefix

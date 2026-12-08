@@ -6,7 +6,6 @@ description: "JuPedSim is open-source research software for simulating how peopl
 In Python, you define the scenario, describe the people in it and specify how they choose their routes. JuPedSim calculates each person's trajectory and records it for analysis."
 cta_primary: "Run your first simulation|/docs/stable/notebooks/getting_started.html"
 cta_secondary: "Verification results|/vv/stable/"
-cta_github: "https://github.com/PedestrianDynamics/jupedsim"
 hero_kicker: "Jülich Pedestrian Simulator"
 hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 ---
