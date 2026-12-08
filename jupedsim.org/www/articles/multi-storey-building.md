@@ -22,9 +22,9 @@ Multi-storey geometries need JuPedSim 2.0 or later.
 <div class="yt-facade" style="position:relative; aspect-ratio:16/9; margin:1.5rem 0;">
 <button type="button" aria-label="Play the video of 300 occupants leaving a seven-level building (loads YouTube)" onclick="this.parentElement.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/NjOlJdATyOU?autoplay=1&quot; title=&quot;Evacuating a seven-storey building in JuPedSim 2.0&quot; style=&quot;position:absolute; inset:0; width:100%; height:100%; border:0;&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'" style="position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; cursor:pointer; background:#000 url('../_static/multi-storey-building-poster.jpg') center/cover no-repeat;"><span style="display:inline-block; padding:0.6rem 1.2rem; background:rgba(0,0,0,0.75); color:#fff; font:600 1rem/1 sans-serif; border-radius:4px;">▶ Play the video</span></button>
 </div>
-<p style="font-size:0.85rem;">300 occupants, 50 on each of the ground floor and floors 1 to 5, leave the building through its double stair core, at 4× speed. The counters show how many are outside, how many are on the stairs and how many are still inside on each floor. The video was rendered from a run on an earlier development build (commit 0653e4311) with the set-up described below; on the current <code>master</code> the last occupant leaves after 129.7 s instead of 129.6 s. The video is played from YouTube (youtube-nocookie.com) only after you press play. You can also <a href="https://youtu.be/NjOlJdATyOU">watch it on YouTube</a>.</p>
+<p style="font-size:0.85rem;">300 occupants, 50 on each of the ground floor and floors 1 to 5, leave the building through its double stair core, at 4× speed. <a href="https://youtu.be/NjOlJdATyOU">Watch on YouTube</a>.</p>
 
-## Special Thanks Thunderhead Engineering for providing the geometry / scenario
+## The building, courtesy of Thunderhead Engineering
 
 The building is inspired by and simplified from the
 [Pathfinder fundamentals example](https://www.thunderheadeng.com/docs/2026-2/pathfinder/examples/fundamentals/).
@@ -74,7 +74,7 @@ The outlines in `building.py` were generated from an IFC model of the
 building. The slab tops became regions. Walls, curtain walls, columns and
 railings were cut 0.5 m above a slab, like a floor plan, and became holes.
 Each stair flight became a connector. The converter needs `ifcopenshell` and
-is not part of JuPedSim; only its result is.
+is not part of JuPedSim.
 
 ## Walking down
 
@@ -95,8 +95,9 @@ The desired speed in JuPedSim is horizontal. On the floors, we draw it from a
 normal distribution with mean 1.34 m/s and standard deviation 0.26 m/s,
 clipped to [0.8, 1.9] m/s. On the flights, we use 0.70 m/s for walking down,
 a value from the range 0.6–0.9 m/s that Burghardt et al. (2013) measured for
-the horizontal component. Each agent keeps its own ratio to the mean, so a
-fast walker stays fast on the stairs. The desired speed is switched whenever
+the horizontal component. On the flights, each agent keeps the ratio of its
+desired speed to the mean, i.e. an agent faster than average on the floors is
+also faster than 0.70 m/s on the stairs. The desired speed is switched whenever
 an agent moves onto or off a flight:
 
 ```{literalinclude} multi-storey-building/make_figures.py
@@ -116,7 +117,7 @@ of each floor walk to the nearer of the two flights. On every floor below the
 fifth, they join the stream coming down from the floors above.
 
 ```{figure} multi-storey-building/trajectories.png
-:alt: Three-dimensional view of the building with the trajectories of all occupants, coloured by their floor. They lead from the offices to the stair core, down the flights and out to the south.
+:alt: Three-dimensional view of the building with the trajectories of all occupants, coloured by their floor.
 
 Trajectories of all 300 occupants, coloured by the floor they start on. The
 stair flights are dark grey.
@@ -134,19 +135,6 @@ on the flights.
 Height of every agent over time, coloured by the floor it starts on. The
 short steps between two floors are the mid landings.
 ```
-
-## Limits
-
-The run shows the geometry, not an assessment of the building. First, all
-occupants start at $t = 0$ without pre-movement time, which is the largest
-simplification for an office building. Second, a flight is an inclined plane
-without steps; the stairs only slow the agents through their desired speed.
-Third, the IFC model contains no doors. The exits of the ground floor are
-the gaps in the curtain wall, and the assembly strip was placed by hand. Fourth, the floor fields are static and
-do not react to queues. With a symmetric core this matters little; with an
-asymmetric one, agents would not switch to a less used flight. Finally, we
-used one operational model with its default parameters and one downstairs
-speed for everyone.
 
 ## Further reading
 
