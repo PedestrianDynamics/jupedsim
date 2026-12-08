@@ -33,6 +33,22 @@ Everyone can change one assumption and run it again if necessary.
 Even a coding agent can write such a script from your description, and you read what it wrote.
 [Why we think so →](articles/simulation-as-a-program.md)
 
+## [Articles](articles/index.md)
+
+```{notes-list}
+:dirs: articles
+:limit: 3
+:style: rows
+```
+
+## [Dev notes](notes/index.md)
+
+```{notes-list}
+:dirs: notes
+:limit: 3
+:style: rows
+```
+
 ```{toctree}
 :hidden:
 

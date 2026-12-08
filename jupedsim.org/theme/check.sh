@@ -916,7 +916,8 @@ if [ "$have_www" -eq 1 ]; then
     count "$g" '<mtable' 1 "www math: amsmath align rendered"
     count "$g" 'id="notebook-articles"' 1 "writing guide documents notebook articles"
     # Landing page: hero (title, lede, CTA into the getting-started notebook
-    # of the docs build, figure) and the project story; no menu rows repeated.
+    # of the docs build, figure), the project story, then the 3 newest
+    # articles and dev notes as rows.
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
     exactly "$si" '<h1 class="hero-title">Pedestrian dynamics for research</h1>' 1 "www landing: hero title"
@@ -925,7 +926,10 @@ if [ "$have_www" -eq 1 ]; then
     exactly "$si" '<a class="btn" href="/vv/stable/">Verification results</a>' 1 "www landing: Verification results -> /vv/stable/"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
-    exactly "$si" 'class="rows docutils container"|class="post-rows"' 0 "www landing: no rows below the hero"
+    exactly "$si" 'class="rows docutils container"' 0 "www landing: no V+V rows (the hero button links the report)"
+    exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + dev notes rows"
+    exactly "$si" '<h2><a class="reference internal" href="(articles|notes)/index\.html">' 2 "www landing: section labels link to their index"
+    exactly "$org/www/index.md" ':limit: 3' 2 "www landing: rows limited to 3"
     exactly "$si" '<div class="hero-text" data-pagefind-body>' 1 "www landing: hero text indexed by Pagefind"
     if [ -f "$out/docs/notebooks/getting_started.html" ]; then ok "www landing: CTA target exists in the docs build"
     else bad "www landing: CTA target exists in the docs build"; fi

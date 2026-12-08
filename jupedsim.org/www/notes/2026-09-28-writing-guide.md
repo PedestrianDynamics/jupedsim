@@ -24,7 +24,8 @@ first.
 
 **Dev notes** are dated pieces for developers of JuPedSim. Name the file
 `jupedsim.org/www/notes/YYYY-MM-DD-slug.md`; the dev notes index picks it up automatically,
-newest first, and the note appears in the RSS feed at `/notes/feed.xml`.
+newest first, and the note appears in the RSS feed at `/notes/feed.xml` and on
+the landing page.
 
 ## Cookbook recipes
 
