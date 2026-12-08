@@ -16,8 +16,7 @@ its geometry is put together, how agents walk down to the ground floor, and
 what one evacuation of 300 occupants looks like.
 
 ```{note}
-The multi-storey geometry is part of the upcoming JuPedSim 2.0 and available
-on the `master` branch today. It is not in the 1.x releases.
+Multi-storey geometries need JuPedSim 2.0 or later.
 ```
 
 <div class="yt-facade" style="position:relative; aspect-ratio:16/9; margin:1.5rem 0;">
