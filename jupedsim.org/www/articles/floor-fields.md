@@ -14,7 +14,7 @@ In this article, we will cover how to look at the fields, and how to change them
 around congestion. It ends with what we chose not to do (yet) and what comes next.
 
 ```{note}
-Multi-storey geometries need JuPedSim 2.0 or later.
+Floor fields need JuPedSim 2.0 or later.
 ```
 
 ## What a floor field is
