@@ -18,8 +18,6 @@ description: "Longer pieces on modelling, validation and working with JuPedSim, 
 
 collision-free-speed-model-defaults
 multi-storey-building
-writing-guide
-coding-style
 floor-fields
 new-website
 history
