@@ -259,12 +259,18 @@ html_theme_options = {
             "url": "https://github.com/PedestrianDynamics/jupedsim",
             "icon": "github",
         },
+        {
+            "title": "Zenodo (all versions, DOI)",
+            "url": "https://doi.org/10.5281/zenodo.1293771",
+            "icon": "zenodo",
+        },
     ],
     "footer_links": [
         {
             "title": "GitHub",
             "url": "https://github.com/PedestrianDynamics/jupedsim",
         },
+        {"title": "Cite", "url": "/#cite-jupedsim"},
         {"title": "RSS", "url": "/notes/feed.xml"},
         {"title": "1.x docs", "url": "/docs/v1x/v1.4.2/"},
     ],

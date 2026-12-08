@@ -48,6 +48,33 @@ Even a coding agent can write such a script from your description, and you read 
 :style: rows
 ```
 
+## Cite JuPedSim
+
+If you use *JuPedSim* in your work, please cite it with the following
+information from Zenodo.
+
+```bibtex
+@software{jupedsim,
+  author       = {Chraibi, Mohcine and
+                  Degenhardt, Jette and
+                  Kratz, Kai and
+                  Leibold, Ralf and
+                  Schrödter, Tobias and
+                  Steinbach, Pit and
+                  The JuPedSim Development Team},
+  title        = {JuPedSim},
+  month        = may,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.4.2},
+  doi          = {10.5281/zenodo.20327414},
+  url          = {https://doi.org/10.5281/zenodo.20327414},
+}
+```
+
+Information on all versions of *JuPedSim* can be found on
+[Zenodo](https://doi.org/10.5281/zenodo.1293771).
+
 ```{toctree}
 :hidden:
 
