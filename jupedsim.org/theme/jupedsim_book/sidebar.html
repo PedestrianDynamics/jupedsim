@@ -11,7 +11,7 @@
 {%- if theme_switcher_json_url %}
 <select id="book-version-switcher" class="book-version-switcher" aria-label="Documentation version" data-json="{{ theme_switcher_json_url }}" data-match="{{ theme_switcher_version_match }}" data-page="{{ pagename }}.html" hidden></select>
 {%- endif %}
-{%- set tree = toctree(maxdepth=2, collapse=False, includehidden=True, titles_only=True) if sidebar_tree else "" %}
+{%- set tree = toctree(maxdepth=3, collapse=False, includehidden=True, titles_only=True) if sidebar_tree else "" %}
 {%- if tree %}
 <nav class="book-tree" aria-label="Documentation">
 {{ tree }}
