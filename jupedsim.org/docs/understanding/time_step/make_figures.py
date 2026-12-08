@@ -31,11 +31,14 @@ import shapely
 from shapely import box, unary_union
 
 HERE = Path(__file__).parent
+plt.style.use(
+    Path(__file__).resolve().parents[3] / "theme" / "jupedsim.mplstyle"
+)
 SWEEP_CSV = HERE / "dt_sweep.csv"
 INK = "#2b2b2b"
-GREY = "#8c96a3"
-ALERT = "#d7301f"
-PATH = "#3f6fb5"
+GREY = "C5"
+ALERT = "C1"
+PATH = "C0"
 
 DTS = [0.0025, 0.005, 0.01, 0.02, 0.05, 0.075, 0.1]
 SEEDS = [1, 2, 3, 4, 5]
@@ -49,7 +52,7 @@ MODELS = {
     "CollisionFreeSpeedModel": (
         jps.CollisionFreeSpeedModel,
         jps.CollisionFreeSpeedModelState,
-        0.155,
+        jps.CollisionFreeSpeedModelState().radius,
     ),
     "CollisionFreeSpeedModelTordeux2016": (
         jps.CollisionFreeSpeedModelTordeux2016,
@@ -344,13 +347,9 @@ def parameter_bounds():
 
 
 def style_axis(ax, title):
-    ax.set_title(title, loc="left", fontsize=10, color=INK)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("0.75")
-    ax.tick_params(length=0, labelcolor="dimgrey")
-    ax.grid(axis="y", color="0.92", lw=0.8)
+    ax.set_title(title)
+    ax.tick_params(length=0)
+    ax.grid(axis="y")
 
 
 def caption(fig, text):
@@ -378,12 +377,12 @@ def clip_low_points(ax, low):
 
 def figure_sweep(grouped):
     colours = {
-        "CollisionFreeSpeedModel": "#3f6fb5",
-        "CollisionFreeSpeedModelTordeux2016": "#7aa6d6",
-        "AnticipationVelocityModel": "#2a9d8f",
-        "WarpDriverModel": "#8c96a3",
-        "SocialForceModel": "#d7301f",
-        "GeneralizedCentrifugalForceModel": "#f08c4a",
+        "CollisionFreeSpeedModel": "C0",
+        "CollisionFreeSpeedModelTordeux2016": "C4",
+        "AnticipationVelocityModel": "C2",
+        "WarpDriverModel": "C5",
+        "SocialForceModel": "C1",
+        "GeneralizedCentrifugalForceModel": "C3",
     }
     markers = {
         "CollisionFreeSpeedModel": "o",
@@ -436,7 +435,7 @@ def figure_sweep(grouped):
             ax.set_yscale("log")
         if key == "min_gap":
             clip_low_points(ax, -8)
-        ax.set_xlabel("dt (s)", fontsize=9, color="dimgrey")
+        ax.set_xlabel("dt (s)")
         style_axis(ax, title)
     axes[0, 0].text(
         0.0105,
@@ -454,11 +453,6 @@ def figure_sweep(grouped):
         loc="outside lower center",
         handlelength=1.5,
         columnspacing=1.0,
-        frameon=True,
-        facecolor="white",
-        framealpha=0.8,
-        edgecolor="lightgrey",
-        labelcolor="dimgrey",
         fontsize=8,
     )
     fig.suptitle(
@@ -468,7 +462,7 @@ def figure_sweep(grouped):
         ha="left",
         color=INK,
     )
-    fig.savefig(HERE / "dt_sweep.png", dpi=150)
+    fig.savefig(HERE / "dt_sweep.png")
     plt.close(fig)
 
 
@@ -494,7 +488,7 @@ def figure_orbit():
             fontsize=8.5,
             color="dimgrey",
         )
-        ax.grid(color="0.94", lw=0.8)
+        ax.grid()
     fig.suptitle(
         "Social force model, agent steered to a point (x) at 1.34 m/s: "
         "with a large dt it jumps across the point",
@@ -503,7 +497,7 @@ def figure_orbit():
         color=INK,
     )
     caption(fig, "blue: path over 30 s     dot: start, moving upwards")
-    fig.savefig(HERE / "orbit.png", dpi=150)
+    fig.savefig(HERE / "orbit.png")
     plt.close(fig)
 
 
@@ -530,15 +524,10 @@ def figure_skipped_waypoint():
         )
     ax.set_ylim(8.8, 11.6)
     ax.set_xlim(5, 12)
-    ax.set_xlabel("time (s)", fontsize=9, color="dimgrey")
-    ax.set_ylabel("position x (m)", fontsize=9, color="dimgrey")
+    ax.set_xlabel("time (s)")
+    ax.set_ylabel("position x (m)")
     style_axis(ax, "")
     ax.legend(
-        frameon=True,
-        facecolor="white",
-        framealpha=0.8,
-        edgecolor="lightgrey",
-        labelcolor="dimgrey",
         fontsize=8.5,
         loc="lower right",
     )
@@ -549,12 +538,11 @@ def figure_skipped_waypoint():
         ha="left",
         color=INK,
     )
-    fig.savefig(HERE / "skipped_waypoint.png", dpi=150)
+    fig.savefig(HERE / "skipped_waypoint.png")
     plt.close(fig)
 
 
 def main():
-    plt.rcParams["font.family"] = "DejaVu Sans"
     if "--sweep" in sys.argv or not SWEEP_CSV.exists():
         print("Running the dt sweep")
         sweep()

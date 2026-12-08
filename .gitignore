@@ -31,6 +31,9 @@ __pycache__/
 /jupedsim.org/docs/_build/
 /jupedsim.org/docs/citation/*.bib
 /jupedsim.org/docs/jupyter_execute/
+/jupedsim.org/vv/_notebooks/
+/jupedsim.org/vv/_build/
+/jupedsim.org/vv/jupyter_execute/
 
 # clangd cache
 /.cache/

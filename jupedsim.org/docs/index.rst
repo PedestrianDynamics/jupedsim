@@ -7,16 +7,10 @@ JuPedSim
    :hidden:
 
    Getting started <notebooks/getting_started>
-   Cookbook <cookbook/index>
-   Understanding simulation behaviour <understanding/index>
-   Concepts <concepts/index>
-   Pedestrian Models <pedestrian_models/index>
-   Notebooks <notebooks/index>
-   Debugging <debugging/index>
-   History <history>
-   Disclaimer <disclaimer>
+   User guide <user_guide/index>
    API reference <api/jupedsim/index>
    Cite JuPedSim <citation/citation>
+   Disclaimer <disclaimer>
 
 
 **Useful links**:
@@ -38,7 +32,7 @@ looking at how this application was used and abused we decided to rewrite
    refer to the old CLI application.
 
 If you are interested to learn about the history of this project, see
-:ref:`here <history>`.
+`here </articles/history.html>`__.
 
 Where to get it
 ===============

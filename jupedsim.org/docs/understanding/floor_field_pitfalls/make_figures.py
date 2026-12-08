@@ -28,14 +28,21 @@ from matplotlib.patches import Circle, Rectangle
 from shapely import affinity, box, unary_union
 
 HERE = Path(__file__).parent
+plt.style.use(
+    Path(__file__).resolve().parents[3] / "theme" / "jupedsim.mplstyle"
+)
 EXIT = [(24.6, 0), (25, 0), (25, 10), (24.6, 10)]
 NARROW = 0.35
+# Agents of the collision-free speed model that have to fit into the narrow
+# corridor. With the default wall repulsion, a single agent stops in front of a
+# passage narrower than its body plus about 0.13 m, so they keep a shorter range.
+CFSM_STATE = dict(radius=0.15, range_geometry_repulsion=0.021)
 INK = "#2b2b2b"
-ARROW = "#8c96a3"
+ARROW = "C5"
 CLOSED = "#f4c7c3"
 AGENT = "#c9ced6"
-ALERT = "#d7301f"
-PATH = "#3f6fb5"
+ALERT = "C1"
+PATH = "C0"
 
 
 # --- Scenarios ---------------------------------------------------------------
@@ -136,10 +143,12 @@ def steered_into_closed_corridor():
     agent = sim.add_agent(
         region.at(8, y),
         steer_to=region.at(20, y),
-        state=jps.CollisionFreeSpeedModelState(radius=0.15),
+        state=jps.CollisionFreeSpeedModelState(**CFSM_STATE),
     )
     path = [(agent.location.x, agent.location.y)]
     while agent.location.x <= 12.5:
+        if sim.elapsed_time() > 30:
+            raise RuntimeError("the agent did not walk into the corridor")
         sim.iterate()
         path.append((agent.location.x, agent.location.y))
     agent.reroute(route=route)
@@ -272,7 +281,7 @@ def placement():
             sim.add_agent(
                 region.at(10 + depth, y),
                 route=route,
-                state=jps.CollisionFreeSpeedModelState(radius=0.15),
+                state=jps.CollisionFreeSpeedModelState(**CFSM_STATE),
             )
             print(f"  {depth} m in: accepted")
         except jps.SimulationError as error:
@@ -370,7 +379,7 @@ def frame(ax, xlim, ylim, title):
     ax.set_ylim(*ylim)
     ax.set_aspect("equal")
     ax.set_axis_off()
-    ax.set_title(title, loc="left", fontsize=10, color=INK)
+    ax.set_title(title)
 
 
 def caption(fig, text):
@@ -378,7 +387,7 @@ def caption(fig, text):
 
 
 def save(fig, name):
-    fig.savefig(HERE / name, dpi=150)
+    fig.savefig(HERE / name)
     plt.close(fig)
 
 
@@ -521,9 +530,9 @@ def figure_centre_line():
     fig, axes = plt.subplots(
         len(radii),
         2,
-        figsize=(8.0, 7.0),
+        figsize=(7.5, 8.5),
         layout="constrained",
-        gridspec_kw={"width_ratios": [5, 1]},
+        gridspec_kw={"width_ratios": [4, 1]},
         sharey=True,
     )
     flows, lanes = {}, {}
@@ -554,7 +563,7 @@ def figure_centre_line():
         side.set_ylim(*ylim)
         side.set_axis_off()
     axes[0, 1].set_title(
-        "where agents\nwalk across", loc="left", fontsize=9, color="dimgrey"
+        "where agents\nwalk across", fontsize=9, color="dimgrey"
     )
     fig.suptitle(
         "1 m corridor: the field points away from the walls only in the "
@@ -580,7 +589,7 @@ def figure_agents_in_closed_corridor():
     path, errors = steered_into_closed_corridor()
     t, error, crowd = crowd_at_closed_corridor(
         jps.CollisionFreeSpeedModel(),
-        lambda: jps.CollisionFreeSpeedModelState(radius=0.15),
+        lambda: jps.CollisionFreeSpeedModelState(**CFSM_STATE),
         BEFORE_MOUTH,
     )
     fig, axes = plt.subplots(
@@ -664,7 +673,7 @@ def crowd_numbers():
         ),
         "collision-free speed, waypoint at the mouth": (
             jps.CollisionFreeSpeedModel,
-            lambda: jps.CollisionFreeSpeedModelState(radius=0.15),
+            lambda: jps.CollisionFreeSpeedModelState(**CFSM_STATE),
             MOUTH,
         ),
     }
@@ -771,7 +780,6 @@ def corridor_angles():
 
 
 def main():
-    plt.rcParams["font.family"] = "DejaVu Sans"
     figure_narrow_corridor()
     cases = figure_slanted_corridor()
     print(f"Slanted corridor figure, offsets (dy, state): {cases}")

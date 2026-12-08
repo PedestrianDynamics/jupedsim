@@ -11,7 +11,7 @@ EXAMPLES_DIR = REPO_ROOT / "examples"
 TOPICS = ("basics", "geometry", "agents", "routing", "models", "output")
 # Recipes live beside their pages in the documentation.
 DOCS_DIR = REPO_ROOT / "jupedsim.org" / "docs"
-DOCS_SCRIPTS = ("cookbook/*/*.py", "pedestrian_models/*.py")
+DOCS_SCRIPTS = ("cookbook/*/*.py",)
 EXAMPLES = sorted(
     [path for topic in TOPICS for path in EXAMPLES_DIR.glob(f"{topic}_*.py")]
     + [path for pattern in DOCS_SCRIPTS for path in DOCS_DIR.glob(pattern)]
@@ -39,11 +39,6 @@ EXPECTED_OUTPUT = {
     "cookbook/routing/travel_times": ["Same as the live grid: True"],
     "cookbook/routing/shortest_path": ["Is (9, 2) walkable? False"],
     "cookbook/models/custom_python": [ALL_AGENTS_LEFT],
-    "pedestrian_models/collision_free_speed": [ALL_AGENTS_LEFT],
-    "pedestrian_models/anticipation_velocity": [ALL_AGENTS_LEFT],
-    "pedestrian_models/generalized_centrifugal_force": [ALL_AGENTS_LEFT],
-    "pedestrian_models/social_force": [ALL_AGENTS_LEFT],
-    "pedestrian_models/warp_driver": [ALL_AGENTS_LEFT],
 }
 
 

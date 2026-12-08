@@ -50,8 +50,8 @@ args = parser.parse_args()
 BASE = args.base_url.rstrip("/")
 API = args.api
 NOTEBOOK = "/docs/stable/notebooks/getting_started.html"
-ARTICLE = "/articles/writing-guide.html"
-CONCEPT = "/docs/stable/concepts/routing.html"
+ARTICLE = "/notes/2026-09-28-writing-guide.html"
+CONCEPT = "/docs/stable/understanding/floor_field_pitfalls.html"
 # Pagefind loads its WASM and index chunks on a page's first search: slow on
 # a loaded machine.
 PAGEFIND_MS = 30000
@@ -113,11 +113,12 @@ def bar_nav(browser):
     )
     want = [
         ["[Articles]", "/articles/"],
-        ["[Notes]", "/notes/"],
+        ["[Dev Notes]", "/notes/"],
         ["[Docs]", "/docs/stable/"],
+        ["[V+V]", "/vv/stable/"],
         ["[Docs v1\u00a0↗]", "/docs/v1x/v1.4.2/"],
     ]
-    check("/ bar nav: four bracketed items", links == want, str(links))
+    check("/ bar nav: five bracketed items", links == want, str(links))
     shown = page.eval_on_selector(
         ".site-nav a", "a => getComputedStyle(a).textTransform"
     )
@@ -127,8 +128,8 @@ def bar_nav(browser):
         page.locator(".site-nav a[aria-current]").count() == 0,
     )
     for path, href in (
-        (ARTICLE, "/articles/"),
-        ("/notes/2026-09-28-new-website.html", "/notes/"),
+        ("/articles/new-website.html", "/articles/"),
+        (ARTICLE, "/notes/"),
         ("/docs/stable/", "/docs/stable/"),
         (CONCEPT, "/docs/stable/"),
     ):
@@ -326,7 +327,7 @@ def visited_contrast(browser):
 
 
 def anchor_below_bar(browser):
-    targets = [CONCEPT + "#targets"]
+    targets = [CONCEPT + "#the-silent-case"]
     probe = browser.new_page()
     probe.goto(BASE + API)
     sig = probe.evaluate(
@@ -607,7 +608,7 @@ def keyboard_order(browser):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     page.goto(BASE + ARTICLE)
     seq = []
-    for _ in range(8):
+    for _ in range(9):
         page.keyboard.press("Tab")
         seq.append(
             page.evaluate("""() => { const e = document.activeElement;
@@ -618,7 +619,13 @@ def keyboard_order(browser):
               if (e.closest('.book-page')) return 'content';
               return e.tagName + '#' + e.id + '.' + e.className; }""")
         )
-    want = ["mark", "nav", "nav", "nav", "nav", "search", "toggle", "content"]
+    want = [
+        "mark",
+        *["nav"] * 5,
+        "search",
+        "toggle",
+        "content",
+    ]
     check(
         "keyboard order: mark, nav, search, toggle, content",
         seq == want,
@@ -1329,7 +1336,7 @@ with sync_playwright() as p:
         "/",
         ARTICLE,
         "/notes/",
-        "/notes/2026-09-28-new-website.html",
+        "/articles/new-website.html",
         "/articles/",
         "/docs/stable/",
         NOTEBOOK,

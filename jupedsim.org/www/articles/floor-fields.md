@@ -201,8 +201,8 @@ while simulation.agent_count() > 0:
 ```
 
 Without the update, 93 of the 96 agents queue at the north-east area, the one
-closest to them, and the room is empty after 23.8 s. With it, 34 agents switch to
-the south-east area once the queue builds up, and the room is empty after 16.8 s.
+closest to them, and the room is empty after 22.5 s. With it, 33 agents switch to
+the south-east area once the queue builds up, and the room is empty after 17.8 s.
 
 ```{figure} floor-fields/congestion.gif
 :alt: Animation of both runs, one above the other: without the update nearly all agents queue at the north-east area; with it, part of the crowd turns to the south-east area

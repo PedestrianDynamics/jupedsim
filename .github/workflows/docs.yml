@@ -71,8 +71,8 @@ jobs:
     needs: [resolve, build]
     # One docs publish at a time (a pending one can still be replaced by a
     # newer pending one; re-run it within the artifact's 30-day retention).
-    # The www publisher uses its own group; the two race on the Pages
-    # branch through the tooling's push-retry loop.
+    # The www and vv publishers use their own groups; all three race on the
+    # Pages branch through the tooling's push-retry loop.
     concurrency:
       group: pages-docs
       cancel-in-progress: false

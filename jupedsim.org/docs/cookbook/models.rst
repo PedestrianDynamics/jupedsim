@@ -2,7 +2,7 @@
 Movement models
 ===============
 
-The built-in models and their parameters are described in :doc:`/pedestrian_models/index`.
+The built-in models and their parameters are described in :doc:`/user_guide/agents`.
 This recipe adds a model of your own.
 
 Write your own movement model in Python

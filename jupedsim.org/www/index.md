@@ -5,7 +5,8 @@ kicker: JuPedSim
 description: "JuPedSim is open-source research software for simulating how people move through buildings and public spaces. 
 In Python, you define the scenario, describe the people in it and specify how they choose their routes. JuPedSim calculates each person's trajectory and records it for analysis."
 cta_primary: "Run your first simulation|/docs/stable/notebooks/getting_started.html"
-cta_secondary: "Verification results|https://pedestriandynamics.org/jupedsim-web-community/"
+cta_secondary: "Verification results|/vv/stable/"
+cta_github: "https://github.com/PedestrianDynamics/jupedsim"
 hero_kicker: "Jülich Pedestrian Simulator"
 hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 ---
@@ -34,7 +35,7 @@ Even a coding agent can write such a script from your description, and you read 
 
 We also think results must be open to checking. Verification tests from IMO,
 RiMEA, NIST and ISO run on continuous integration so that the developement of the software is measured and tested with each commit. 
-The <a href="https://pedestriandynamics.org/jupedsim-web-community/">results page</a>
+The <a href="/vv/stable/">results page</a>
 shows, test by test, what the standard asks, what JuPedSim produced and which
 version was tested.
 

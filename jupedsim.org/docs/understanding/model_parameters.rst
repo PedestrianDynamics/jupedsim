@@ -59,7 +59,7 @@ The figures use these measures:
 Neighbour repulsion: overlaps and oscillations
 ==============================================
 
-We vary ``agent_scale`` of the :class:`~jupedsim.SocialForceModel` (default 2000 N), ``strength_neighbor_repulsion`` of the :class:`~jupedsim.GeneralizedCentrifugalForceModel` (default 0.3) and ``strength_neighbor_repulsion`` of the :class:`~jupedsim.CollisionFreeSpeedModel` (default 2.83).
+We vary ``agent_scale`` of the :class:`~jupedsim.SocialForceModel` (default 2000 N), ``strength_neighbor_repulsion`` of the :class:`~jupedsim.GeneralizedCentrifugalForceModel` (default 0.3) and ``strength_neighbor_repulsion`` of the :class:`~jupedsim.CollisionFreeSpeedModel` (default 3.34).
 
 .. figure:: model_parameters/neighbour_repulsion.png
     :alt: Four panels against the strength of the neighbour repulsion, from 0.1 to 30 times the default, for three models: share of overlapping agents, share of backward steps, flow through the door and share of failed runs.
@@ -120,14 +120,15 @@ The remedy is a start without overlaps: with a radius of 0.26 m at the same posi
 The speed models have no contact force and do not show this failure.
 
 The collision-free speed model shows no overlaps at any strength, since an agent stops before it touches the agent in front of it.
-However, backward steps increase from 1.8 % at the default to 20.5 % at 30 times the default, and the flow drops from 1.85 /s to 1.17 /s.
+However, backward steps increase from 1.1 % at the default to 15.4 % at 30 times the default, and the flow drops from 2.16 /s to 1.56 /s.
+At 0.1 times the default, agents stop in front of the door for good in 4 of 5 runs, and only 19 of 30 pass within 90 s on average.
 
 .. _wall-repulsion:
 
 Wall repulsion: agents leave the area or get stuck
 ==================================================
 
-We vary ``obstacle_scale`` of the social force model (default 2000 N), ``strength_wall_repulsion`` of the generalized centrifugal force model (default 0.2) and ``strength_geometry_repulsion`` of the collision-free speed model (default 5.95).
+We vary ``obstacle_scale`` of the social force model (default 2000 N), ``strength_wall_repulsion`` of the generalized centrifugal force model (default 0.2) and ``strength_geometry_repulsion`` of the collision-free speed model (default 5.77).
 
 .. figure:: model_parameters/wall_repulsion.png
     :alt: Three panels against the strength of the wall repulsion, from 0 to 10 times the default, for three models: share of agents overlapping a wall, flow through the door and share of failed runs.
@@ -135,9 +136,9 @@ We vary ``obstacle_scale`` of the social force model (default 2000 N), ``strengt
     Wall overlaps, flow and failed runs against the strength of the wall repulsion (mean over 5 seeds).
 
 Without wall repulsion, nothing keeps an agent of the collision-free speed model away from a wall.
-All 5 runs stop after 3.9 s on average with ``path hit a wall``.
+All 5 runs stop after 4.7 s on average with ``path hit a wall``.
 At 0.1 times the default, the runs complete.
-However, 0.51 % of the agents overlap a wall, and the flow rises from 1.85 /s to 2.12 /s, since the door is effectively wider.
+However, 0.27 % of the agents overlap a wall, and the flow rises from 2.16 /s to 2.37 /s, since the door is effectively wider.
 The social force model does not stop without wall repulsion.
 Instead, 20.0 % of its agents overlap a wall, and 5.5 % at 0.1 times the default.
 The wall repulsion of the generalized centrifugal force model has little effect up to 3 times its default.
@@ -174,6 +175,10 @@ With 3 times ``obstacle_scale``, the limit rises to 1.09 m (simulation: stuck at
 A smaller ``obstacle_scale`` lowers this limit.
 However, it lets agents overlap walls, as shown above.
 
+The collision-free speed model has the same limit at a smaller scale: the repulsion of the two corners turns the agent away from the door.
+With its defaults, a single agent with a body 0.24 m wide passes a door of 0.37 m and stops in front of narrower ones.
+With the default ``cell_size`` of 0.2 m, the floor field already closes doors narrower than 0.4 m (see :doc:`floor_field_pitfalls`), so this limit only shows with a finer grid or with direct steering.
+
 .. _clogging:
 
 Clogging at narrow doors
@@ -182,7 +187,7 @@ Clogging at narrow doors
 Xu et al. [#xu2021]_ studied prolonged clogs in bottleneck simulations with a velocity-based model.
 Clogs became more frequent with a smaller time gap, a narrower door and a smaller ratio of door width to agent radius.
 The time step and the update scheme had no effect.
-For the time gap, the door width and the agent radius, *JuPedSim* shows the same; we did not vary the time step here.
+For the time gap, the door width and the agent radius, the anticipation velocity model of *JuPedSim* shows the same; we did not vary the time step here.
 In this section, 80 agents start at least 0.5 m apart, and we run 10 seeds for 150 s.
 We call a run stalled when no agent has passed the door for 30 s while agents are left.
 
@@ -203,8 +208,10 @@ However, with a time gap of 0.3 s, 3 of 20 runs stall at the 1.2 m door.
 
     <video controls muted playsinline preload="metadata" width="100%" src="../_static/model_parameters/clogging.mp4"></video>
 
-The collision-free speed model with its defaults (radius 0.155 m) does not stall in any of the 10 runs at either door.
-However, with the radius and time gap of Xu et al. (0.2 m and 0.3 s), it stalls in 6 of 10 runs at the 0.8 m door, and only 39 of 80 agents pass on average.
+The collision-free speed model with its defaults (radius 0.119 m) does not stall in any of the 10 runs at either door.
+With the radius and time gap of Xu et al. (0.2 m and 0.3 s), it does not stall either, and all 80 agents pass at the 0.8 m door in every run.
+Its forces keep agents from locking each other here.
+Once two agents lock each other, however, they stay where they are, as in the anticipation velocity model: neither model has a mechanism that frees them.
 
 A clog does not raise an error.
 The simulation runs on with agents at rest until it reaches the end time.
@@ -218,7 +225,7 @@ Parameters that change the result without a symptom
 
 Most parameters change the result without any visible problem.
 For example, the time gap of the collision-free speed model sets the flow.
-At the 1.2 m door with 80 agents, the flow is 1.96 ± 0.08 /s with the default of 0.956 s, 3.00 ± 0.07 /s with 0.5 s and 4.17 ± 0.10 /s with 0.3 s (mean ± standard deviation over 10 seeds).
+At the 1.2 m door with 80 agents, the flow is 2.29 ± 0.07 /s with the default of 1.01 s, 4.02 ± 0.17 /s with 0.5 s and 5.57 ± 0.13 /s with 0.3 s (mean ± standard deviation over 10 seeds).
 That is a factor of 2, and every run looks plausible.
 Therefore, choose such parameters on the basis of data for your scenario, for example flows through bottlenecks or the relation between speed and density.
 A match with the same data used for the choice does not validate the model.
@@ -275,7 +282,7 @@ Recommendations
 The figures, clips and numbers on this page come from
 `make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/model_parameters/make_figures.py>`__,
 next to the source of this page.
-They were computed with *JuPedSim* at commit `880378e <https://github.com/PedestrianDynamics/jupedsim/commit/880378eca>`__.
+They were computed with *JuPedSim* at commit `4519e27 <https://github.com/PedestrianDynamics/jupedsim/commit/4519e27e5>`__.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash

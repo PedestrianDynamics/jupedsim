@@ -1,0 +1,9 @@
+{#- SPDX-License-Identifier: LGPL-3.0-or-later -#}
+{#- Build-info strip above the top bar, only when JUPEDSIM_BUILD_INFO is set
+    (the nightly site; see build_info in __init__.py): which commit the page
+    was built from. Not indexed by Pagefind; not sticky. -#}
+{%- if build_info %}
+<div class="build-info" data-pagefind-ignore>
+<span class="build-info-label">{{ build_info.label|e }}</span> at <a href="{{ build_info.url|e }}"><code>{{ build_info.sha[:9]|e }}</code></a>, <time datetime="{{ build_info.built_at|e }}">{{ build_info.built_at|e }}</time> · <a href="{{ build_info.run_url|e }}">workflow run</a>
+</div>
+{%- endif %}
