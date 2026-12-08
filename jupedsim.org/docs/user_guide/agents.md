@@ -350,7 +350,7 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-See {doc}`geometry` and the recipe {ref}`Join two floors with a stair`
+See {doc}`geometry/connecting_regions` and the recipe {ref}`Join two floors with a stair`
 for multi-level geometry. The recipe {ref}`Place agents in an area` shows
 the other placement functions.
 
