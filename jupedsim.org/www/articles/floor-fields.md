@@ -14,8 +14,7 @@ In this article, we will cover how to look at the fields, and how to change them
 around congestion. It ends with what we chose not to do (yet) and what comes next.
 
 ```{note}
-Everything here is part of the upcoming JuPedSim 2.0 and available on the
-`master` branch today. It is not in the 1.x releases.
+Floor fields need JuPedSim 2.0 or later.
 ```
 
 ## What a floor field is
