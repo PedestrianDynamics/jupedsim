@@ -33,12 +33,6 @@ Everyone can change one assumption and run it again if necessary.
 Even a coding agent can write such a script from your description, and you read what it wrote.
 [Why we think so →](articles/simulation-as-a-program.md)
 
-We also think results must be open to checking. Verification tests from IMO,
-RiMEA, NIST and ISO run on continuous integration so that the developement of the software is measured and tested with each commit. 
-The <a href="/vv/stable/">results page</a>
-shows, test by test, what the standard asks, what JuPedSim produced and which
-version was tested.
-
 ```{toctree}
 :hidden:
 
