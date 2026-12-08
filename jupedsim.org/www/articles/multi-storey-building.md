@@ -25,7 +25,7 @@ on the `master` branch today. It is not in the 1.x releases.
 </div>
 <p style="font-size:0.85rem;">300 occupants, 50 on each of the ground floor and floors 1 to 5, leave the building through its double stair core, at 4× speed. The counters show how many are outside, how many are on the stairs and how many are still inside on each floor. The video was rendered from a run on an earlier development build (commit 0653e4311) with the set-up described below; on the current <code>master</code> the last occupant leaves after 129.7 s instead of 129.6 s. The video is played from YouTube (youtube-nocookie.com) only after you press play. You can also <a href="https://youtu.be/NjOlJdATyOU">watch it on YouTube</a>.</p>
 
-## The building
+## Special Thanks Thunderhead Engineering for providing the geometry / scenario
 
 The building is inspired by and simplified from the
 [Pathfinder fundamentals example](https://www.thunderheadeng.com/docs/2026-2/pathfinder/examples/fundamentals/).
