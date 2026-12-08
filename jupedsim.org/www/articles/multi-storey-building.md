@@ -10,10 +10,10 @@ description: "How a seven-level office building with a double stair core is buil
 
 In JuPedSim 1.x, the walkable area was one polygon in the plane. JuPedSim 2.0
 builds it from flat regions at given heights, joined by inclined connectors
-such as stairs and ramps. In this article, we show this with one building: an
-office building with seven levels and one double stair core. We describe how
-its geometry is put together, how agents walk down to the ground floor, and
-what one evacuation of 300 occupants looks like.
+such as stairs and ramps. Floors and stairs form one connected surface, so
+agents reach an exit on the ground floor without intermediate waypoints. In
+this article, we build a seven-level office building with one double stair
+core and simulate 300 occupants leaving it.
 
 ```{note}
 Multi-storey geometries need JuPedSim 2.0 or later.
@@ -44,22 +44,22 @@ flights is 1.07 m wide and rises 1.52 m over 2.27 m, i.e. about 34°.
 In this section, we show how the geometry is built with
 `jps.GeometryBuilder`. Each level and each mid landing is a flat region: a
 polygon with holes at a given height. This gives 13 regions. Each flight is a
-connector between two regions, i.e. between an edge of a floor and an edge of
-a landing:
+connector that joins an edge of a floor to an edge of a landing:
 
 ```{literalinclude} multi-storey-building/building.py
 :language: python
 :pyobject: build
 ```
 
-`connect_regions` spans a planar quadrilateral between the two edges. Since
-the connector is planar, the two edges of regions at different heights have
-to be parallel. Furthermore, it may not be steeper than 50° and may not pass
-through another region. Regions may overlap in the plan only if they are at
-least 1.5 m apart in height. Therefore, the part of a floor that lies less
-than 2 m above a flight was cut out of the floor. The builder checks these
-rules when a region or connector is added, or at the latest in `build()`.
-The result is one connected surface of 2630 triangles.
+`connect_regions` spans a planar quadrilateral between the two edges. The
+result is one connected surface.
+
+The builder checks a few rules when a region or connector is added, or at the
+latest in `build()`. First, since a connector is planar, the two edges it
+joins must be parallel. Second, a connector must not be steeper than 50° and
+must not pass through another region. Third, regions may overlap in the plan
+only if they are at least 1.5 m apart in height. In this building, we cut out
+the part of a floor that lies less than 2 m above a flight.
 
 ```{figure} multi-storey-building/plan.png
 :alt: Plan of the first floor around the stair core. The floor surrounds the core on three sides. In the core, a mid landing lies between two pairs of stair flights; black lines mark the floor and landing edges that the flights join.
@@ -93,12 +93,12 @@ walks to the stair core and down the flights to the exit.
 
 The desired speed in JuPedSim is horizontal. On the floors, we draw it from a
 normal distribution with mean 1.34 m/s and standard deviation 0.26 m/s,
-clipped to [0.8, 1.9] m/s. On the flights, we use 0.70 m/s for walking down,
-a value from the range 0.6–0.9 m/s that Burghardt et al. (2013) measured for
-the horizontal component. On the flights, each agent keeps the ratio of its
-desired speed to the mean, i.e. an agent faster than average on the floors is
-also faster than 0.70 m/s on the stairs. The desired speed is switched whenever
-an agent moves onto or off a flight:
+clipped to [0.8, 1.9] m/s. For walking down the flights, we use a mean of
+0.70 m/s, a value from the range 0.6–0.9 m/s that Burghardt et al. (2013)
+measured for the horizontal component. On a flight, we multiply the desired
+speed of each agent by 0.70/1.34. This lowers the mean to 0.70 m/s and keeps
+the differences between agents. The desired speed is switched whenever an
+agent moves onto or off a flight:
 
 ```{literalinclude} multi-storey-building/make_figures.py
 :language: python
@@ -123,11 +123,11 @@ Trajectories of all 300 occupants, coloured by the floor they start on. The
 stair flights are dark grey.
 ```
 
-All agents reach the exit. The last one leaves after 129.7 s, and the run
-takes about 8 s of computing time on a laptop. The height of every agent over
-time shows where they wait. A horizontal line is an agent standing or walking
-on one level; the upper floors wait until the stream from above leaves room
-on the flights.
+All agents reach the exit. The last one leaves after 129.7 s. Since all
+occupants start moving at $t = 0$, this time covers only the movement to the
+exit. The run takes about 8 s of computing time on a laptop. The figure below
+shows the height of every agent over time, i.e. when it descends each flight.
+A flat section is time spent on a floor or a landing, walking or waiting.
 
 ```{figure} multi-storey-building/heights.png
 :alt: Height of every agent over time. The lines start at the height of their floor, stay flat while the agent waits and step down flight by flight to zero.
