@@ -9,8 +9,8 @@ The user guide explains how *JuPedSim* works and how to use it.
 
     * - :doc:`Simulation <simulation>`
       - How a simulation is set up and how it runs.
-    * - :doc:`Geometry <geometry>`
-      - The area agents walk on.
+    * - :doc:`Geometry <geometry/index>`
+      - The area agents walk on: floors, obstacles, stairs and ramps.
     * - :doc:`Agents <agents>`
       - Adding, changing and removing agents, and the pedestrian models that move them.
     * - :doc:`Routing <routing>`
@@ -33,7 +33,7 @@ The user guide explains how *JuPedSim* works and how to use it.
     :hidden:
 
     Simulation <simulation>
-    Geometry <geometry>
+    Geometry <geometry/index>
     Agents <agents>
     Routing <routing>
     Observe and react during a simulation <observe_and_react>
