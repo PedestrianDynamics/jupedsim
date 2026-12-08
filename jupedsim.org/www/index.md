@@ -2,54 +2,78 @@
 template: landing
 toc: false
 kicker: JuPedSim
-description: "Open-source framework for simulating pedestrian dynamics: a C++ core with several operational models, driven from a Python API with shapely geometry, routes and targets, and HDF5 trajectory output."
+description: "JuPedSim is open-source research software for simulating how people move through buildings and public spaces. 
+In Python, you define the scenario, describe the people in it and specify how they choose their routes. JuPedSim calculates each person's trajectory and records it for analysis."
 cta_primary: "Run your first simulation|/docs/stable/notebooks/getting_started.html"
 cta_secondary: "Verification results|/vv/stable/"
-cta_github: "https://github.com/PedestrianDynamics/jupedsim"
 hero_kicker: "Jülich Pedestrian Simulator"
 hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Pedestrian dynamics, simulated
+# Pedestrian dynamics for research
 
-## V+V
+## Research software from Jülich
 
-Verification of the current release against the test cases of IMO, RiMEA,
-NIST and ISO: one page per test case with its outcome, recorded values and
-executed notebook.
+JuPedSim began in 2010 at the Institute for Civil Safety (IAS-7) of
+Forschungszentrum Jülich, where we run experiments on pedestrian dynamics and
+develop the models that describe them. It grew with every project, every
+Master's and PhD thesis, and with the contributions of a lively community of researchers and practitioners. 
+It is free under the LGPL-3.0, and we have nothing to sell.
 
-:::{container} rows
-- <a href="/vv/stable/index.html">Summary</a>
-- <a href="/vv/stable/imo/index.html">IMO MSC.1/Circ.1533</a>
-- <a href="/vv/stable/rimea/index.html">RiMEA 4.1.1</a>
-- <a href="/vv/stable/nist/index.html">NIST TN 1822</a>
-- <a href="/vv/stable/iso/index.html">ISO 20414:2020</a>
-:::
+We think a simulation should be written down, not clicked together. In
+JuPedSim a scenario is a Python script: the geometry, the people, the model and
+its parameters, the routes, and every rule you add, for example closing an exit
+during the run and sending the people heading for it elsewhere. Nobody decided
+in advance which questions you are allowed to ask. The models and the routing
+run in C++ and Rust for computational reasons; Python keeps the study readable, and verifiable. 
+Everyone can change one assumption and run it again if necessary. 
+Even a coding agent can write such a script from your description, and you read what it wrote.
+[Why we think so →](articles/simulation-as-a-program.md)
 
 ## [Articles](articles/index.md)
 
-Longer pieces on modelling, validation and the use of JuPedSim, and release
-announcements.
-
 ```{notes-list}
 :dirs: articles
-:limit: 5
+:limit: 3
 :style: rows
 ```
 
-## [Dev Notes](notes/index.md)
-
-Pieces for developers of JuPedSim.
+## [Dev notes](notes/index.md)
 
 ```{notes-list}
 :dirs: notes
-:limit: 5
+:limit: 3
 :style: rows
 ```
 
-<p><a class="btn" href="/notes/">All dev notes →</a> <a class="btn" href="/notes/feed.xml">RSS</a></p>
+## Cite JuPedSim
+
+If you use *JuPedSim* in your work, please cite it with the following
+information from Zenodo.
+
+```bibtex
+@software{jupedsim,
+  author       = {Chraibi, Mohcine and
+                  Degenhardt, Jette and
+                  Kratz, Kai and
+                  Leibold, Ralf and
+                  Schrödter, Tobias and
+                  Steinbach, Pit and
+                  The JuPedSim Development Team},
+  title        = {JuPedSim},
+  month        = may,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.4.2},
+  doi          = {10.5281/zenodo.20327414},
+  url          = {https://doi.org/10.5281/zenodo.20327414},
+}
+```
+
+Information on all versions of *JuPedSim* can be found on
+[Zenodo](https://doi.org/10.5281/zenodo.1293771).
 
 ```{toctree}
 :hidden:

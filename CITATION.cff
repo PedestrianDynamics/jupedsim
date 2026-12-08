@@ -9,13 +9,21 @@ authors:
   given-names: "Mohcine"
   orcid: "https://orcid.org/0000-0002-0999-6807"
   affiliation: Forschungszentrum Jülich GmbH, Germany
+- family-names: "Degenhardt"
+  given-names: "Jette"
+  orcid: "https://orcid.org/0000-0003-3668-999X"
 - family-names: "Kratz"
   given-names: "Kai"
   affiliation: Forschungszentrum Jülich GmbH, Germany
+- family-names: "Leibold"
+  given-names: "Ralf"
 - family-names: "Schrödter"
   given-names: "Tobias"
   orcid: "https://orcid.org/0000-0002-1071-060X"
   affiliation: Forschungszentrum Jülich GmbH, Germany
+- family-names: "Steinbach"
+  given-names: "Pit"
+  orcid: "https://orcid.org/0000-0001-7437-242X"
 - name: "The JuPedSim Development Team"
 repository-code: "https://github.com/PedestrianDynamics/jupedsim"
 url: "https://jupedsim.org"

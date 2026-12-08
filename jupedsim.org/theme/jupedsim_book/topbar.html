@@ -1,6 +1,7 @@
 {#- SPDX-License-Identifier: LGPL-3.0-or-later -#}
 {#- Sticky top bar on every page: menu button (narrow), brand, section nav,
-    search button (narrow) + form, theme toggle, TOC button (below 72rem).
+    search button (narrow) + form, theme toggle, icon links (bar_links),
+    TOC button (below 72rem).
     The labels toggle the checkboxes that precede the bar in layout.html.
     Brand: light-ink logo for the light theme, light-on-dark copy for the
     dark theme; layout.css shows one (dark only on screen). The link's
@@ -10,7 +11,7 @@
     hide it. width/height come from each file's viewBox (logo_*_size,
     __init__.py) so the layout box exists before load; omitted when the size
     is unknown. -#}
-{%- from "macros.html" import nav_list -%}
+{%- from "macros.html" import nav_list, bar_list -%}
 {%- set logo_light = theme_logo_light|trim %}
 {%- set logo_dark = theme_logo_dark|trim or logo_light %}
 <header class="site-bar">
@@ -32,6 +33,9 @@
 <ul class="book-search-results" id="book-search-results" hidden></ul>
 </form>
 <button type="button" id="book-theme-toggle" class="book-theme-toggle bracket-label" aria-live="polite">Theme: auto</button>
+{%- if bar_links %}
+{{ bar_list(bar_links) }}
+{%- endif %}
 {%- if toc_enabled %}
 <label for="toc-control" class="site-bar-btn site-bar-toc" aria-label="On this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></label>
 {%- endif %}

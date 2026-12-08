@@ -915,49 +915,31 @@ if [ "$have_www" -eq 1 ]; then
     count "$g" '<span class="eqno">\(1\)' 1 "www math: equation number"
     count "$g" '<mtable' 1 "www math: amsmath align rendered"
     count "$g" 'id="notebook-articles"' 1 "writing guide documents notebook articles"
-    # Landing page: hero with buttons (the first into /docs/stable/, its
-    # target exists in the docs build) + [V+V] rows into /vv/stable/ (each
-    # target is a page of the report project) + articles/dev notes rows
-    # (<= 5 each).
+    # Landing page: hero (title, lede, CTA into the getting-started notebook
+    # of the docs build, figure), the project story, then the 3 newest
+    # articles and dev notes as rows.
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
-    exactly "$si" '<h1 class="hero-title">Pedestrian dynamics, simulated</h1>' 1 "www landing: hero title"
-    exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: first simulation -> getting started"
-    exactly "$si" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim"' 1 "www landing: GitHub icon button"
+    exactly "$si" '<h1 class="hero-title">Pedestrian dynamics for research</h1>' 1 "www landing: hero title"
+    exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: CTA -> getting started"
+    exactly "$si" 'class="btn btn-icon"' 0 "www landing: no GitHub button in the hero (the bar links it)"
+    for f in "$si" "$out/www/notes/2026-09-28-writing-guide.html" "$out/docs/index.html"; do
+        exactly "$f" '<ul class="site-bar-links">' 1 "bar: icon links (${f#"$out"/})"
+        exactly "$f" '<li><a href="https://github\.com/PedestrianDynamics/jupedsim" aria-label="GitHub" title="GitHub"><svg ' 1 "bar: GitHub mark (${f#"$out"/})"
+    done
     exactly "$si" '<a class="btn" href="/vv/stable/">Verification results</a>' 1 "www landing: Verification results -> /vv/stable/"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
-    exactly "$si" '<div class="rows docutils container">' 1 "www landing: [V+V] rows"
-    none "$si" '<li><p><a href="/docs/' "www landing: no docs rows (the bar links the docs)"
+    exactly "$si" 'class="rows docutils container"' 0 "www landing: no V+V rows (the hero button links the report)"
     exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + dev notes rows"
     exactly "$si" '<h2><a class="reference internal" href="(articles|notes)/index\.html">' 2 "www landing: section labels link to their index"
+    exactly "$org/www/index.md" ':limit: 3' 2 "www landing: rows limited to 3"
     exactly "$si" '<div class="hero-text" data-pagefind-body>' 1 "www landing: hero text indexed by Pagefind"
-    exactly "$org/www/index.md" ':limit: 5' 2 "www landing: rows limited to 5"
-    if res=$(python - "$si" "$out/docs" <<'P'
-import pathlib, re, sys
-html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-docs = pathlib.Path(sys.argv[2])
-links = re.findall(r'<a class="btn[^"]*" href="/docs/stable/([^"]*)">', html)
-missing = [r for r in links if not (docs / (r or "index.html")).is_file()]
-print(f"{len(links)} buttons, missing: {missing or '-'}")
-sys.exit(not links or bool(missing))
-P
-    ); then ok "www landing: docs buttons exist in the docs build ($res)"
-    else bad "www landing: docs buttons exist in the docs build ($res)"; fi
-    if res=$(python - "$si" "$org/vv" <<'P'
-import pathlib, re, sys
-html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-vv = pathlib.Path(sys.argv[2])
-rows = re.findall(r'<li><p><a href="/vv/stable/([^"]*)\.html">', html)
-missing = [r for r in rows if not (vv / f"{r}.md").is_file()]
-print(f"{len(rows)} rows, missing: {missing or '-'}")
-sys.exit(len(rows) != 5 or bool(missing))
-P
-    ); then ok "www landing: V+V rows are pages of the report ($res)"
-    else bad "www landing: V+V rows are pages of the report ($res)"; fi
+    if [ -f "$out/docs/notebooks/getting_started.html" ]; then ok "www landing: CTA target exists in the docs build"
+    else bad "www landing: CTA target exists in the docs build"; fi
     none "$out/www/index.html" 'Last updated' "www pages carry no build-date footer"
     none "$out/www/notes/2026-09-28-writing-guide.html" 'Last updated' "notes carry no build-date footer"
-    # /notes/ is the archive: it lists every note (only the landing page is limited).
+    # /notes/ is the archive: it lists every note.
     none "$org/www/notes/index.md" ':limit:' "notes archive has no :limit:"
     n_notes=$(find "$org/www/notes" -name '20*.md' | wc -l | tr -d ' ')
     exactly "$out/www/notes/index.html" 'class="post-row"' "$n_notes" "notes archive lists all $n_notes notes as rows"
