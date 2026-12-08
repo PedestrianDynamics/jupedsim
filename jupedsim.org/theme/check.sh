@@ -442,7 +442,7 @@ count "$out/fixture-plain/index.html" 'toctree-l1' 1 "fixture-plain renders the 
 none "$out/fixture-plain/404.html" 'toctree-l1' "404 without notfound has no tree"
 none "$out/fixture-plain/404.html" 'class="book-tree"' "404 without notfound has no empty li.book-tree"
 count "$out/fixture-plain/404.html" 'href="/docs/stable/"' 1 "404 without notfound keeps nav links"
-count "$fs/_static/layout.css" 'li\.toctree-l1\.current > ul' 1 "sidebar expansion css"
+count "$fs/_static/layout.css" 'li\.current > ul' 1 "sidebar expansion css"
 count "$fs/_static/content.css" 'math\[display="block"\] \{ display: block math' 1 "block MathML layout css"
 count "$fs/_static/tokens.css" '@media screen and \(min-width: 72rem\) \{ :root \{ --measure: 53rem; \} \}' 1 "wide-screen measure only inside min-width 72rem"
 exactly "$fs/_static/tokens.css" '--measure:' 2 "tokens.css sets --measure twice (base + wide screens)"

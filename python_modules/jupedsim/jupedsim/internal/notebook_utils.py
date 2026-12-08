@@ -7,6 +7,7 @@ reservere us the right to change the code here w.o. warning. Do not use the
 code here. Use it at your own peril.
 """
 
+import collections
 import pathlib
 
 import matplotlib.pyplot as plt
@@ -20,6 +21,7 @@ import shapely.ops
 import shapely.plotting
 from jupedsim.hdf5_serialization import Hdf5TrajectoryLoader
 from jupedsim.target import Exit
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 # Fix for plotly 6.x wrt animations in jupyter notebooks
 pio.renderers.default = "sphinx_gallery"
@@ -90,6 +92,67 @@ def plot_simulation(simulation, ax=None):
                 )
     _, xyz, _ = simulation.agent_locations()
     ax.scatter(xyz[:, 0], xyz[:, 1], s=12, color="0.15", zorder=3)
+    return ax
+
+
+def plot_surface(geometry, paths=(), show_triangles=False, ax=None):
+    """Draw the walkable surface of a geometry in 3D, from its triangles.
+
+    Inclined regions (stairs, ramps) are filled; every region is outlined, so
+    the seams between regions show as lines.
+
+    Args:
+        geometry: The :class:`~jupedsim.Geometry` to draw.
+        paths: Sequences of ``(x, y, z)`` points, drawn as lines.
+        show_triangles: Draw the edges of all triangles, not only the outlines.
+        ax: 3D matplotlib axes to draw into; a new figure if not given.
+
+    Returns:
+        The axes.
+    """
+    vertices = np.array(geometry.vertices())
+    triangles = np.array(geometry.triangles())
+    region_ids = np.array(geometry.region_id_per_face())
+    if ax is None:
+        fig = plt.figure(figsize=(8, 5))
+        ax = fig.add_subplot(projection="3d")
+    for region in geometry.regions():
+        faces = triangles[region_ids == region.id]
+        is_inclined = np.ptp(vertices[faces][:, :, 2]) > 0
+        ax.add_collection3d(
+            Poly3DCollection(
+                vertices[faces],
+                facecolors="C3" if is_inclined else "C0",
+                edgecolors="none",
+                alpha=0.35 if is_inclined else 0.08,
+            )
+        )
+        # An edge of only one triangle of the region lies on its outline.
+        edges = collections.Counter(
+            tuple(sorted(edge))
+            for face in faces
+            for edge in (
+                (face[0], face[1]),
+                (face[1], face[2]),
+                (face[2], face[0]),
+            )
+        )
+        for edge, count in edges.items():
+            if count == 1:
+                ax.plot(*vertices[list(edge)].T, color="0.35", lw=0.8)
+            elif show_triangles:
+                ax.plot(*vertices[list(edge)].T, color="0.6", lw=0.4)
+    for path in paths:
+        ax.plot(*np.array(path).T, color="C1", lw=1.8)
+    extent = np.ptp(vertices, axis=0)
+    ax.set_box_aspect((extent[0], extent[1], max(extent[2], 1.0)))
+    ax.view_init(elev=28, azim=-62)
+    ax.grid(False)
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.pane.set_visible(False)
+    ax.set_xlabel("x / m")
+    ax.set_ylabel("y / m")
+    ax.set_zlabel("z / m")
     return ax
 
 
