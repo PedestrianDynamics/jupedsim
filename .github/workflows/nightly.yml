@@ -1,0 +1,371 @@
+# Nightly website: master built as a release would publish it, served at
+# https://testing.jupedsim.org for the JuPedSim team.
+#
+# Builds www, the docs and the V+V report with every notebook executed and
+# publishes the site to NIGHTLY_OWNER/NIGHTLY_REPOSITORY_NAME (private; a
+# self-hosted server polls NIGHTLY_BRANCH every 5 minutes and serves its
+# root). `jps-website-tooling publish nightly` replaces the branch with one
+# parentless commit (force push with a lease: a hand push in between makes
+# the publish fail, it is never overwritten), keeps only the current
+# version under docs/ and vv/ (plus the hand-copied docs/v1x), writes
+# site-relative versions.json, robots.txt (Disallow: /) and build.json.
+# Every page shows the source commit in a build-info strip.
+#
+# 01:00 UTC. Monday to Saturday the run is skipped when master has not
+# changed since the last publish (the published commit's message names the
+# source SHA); Sunday's run and manual runs always build. A V+V mismatch or
+# an Error row never stops the publish (vv-compare reports, the report
+# shows why); a runner failure or a failed build does, and the previous
+# site stays. No notifications: the job summaries are the record.
+# built_at (page strip, build.json, commit message) is the start of the run,
+# not the end of the build.
+#
+# Prerequisites (a manual run creates no token in `check`, so a gap here
+# only fails in `publish`, after hours of V+V and docs builds; check them
+# before the first run):
+# - the GitHub App behind vars.DOCS_DEPLOY_APP_CLIENT_ID and
+#   secrets.DOCS_DEPLOY_APP_PRIVATE_KEY is installed on
+#   PedestrianDynamics/testing.jupedsim.org (organisation settings ->
+#   GitHub Apps -> the app -> repository access);
+# - branch main of testing.jupedsim.org exists with at least one commit:
+#   `gh api repos/PedestrianDynamics/testing.jupedsim.org/branches/main`
+#   answers with the branch, not 404;
+# - docs/v1x (the 1.x archive, copied by hand) is in that branch if it is
+#   to stay on the site: publish keeps it, but never creates it.
+name: Nightly website
+
+on:
+  schedule:
+    - cron: '0 1 * * 1-6'  # skipped when master is unchanged
+    - cron: '0 1 * * 0'    # Sunday: always builds
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-website
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.14"
+  # The one place naming the published repository and branch.
+  NIGHTLY_OWNER: PedestrianDynamics
+  NIGHTLY_REPOSITORY_NAME: testing.jupedsim.org
+  NIGHTLY_BRANCH: main
+
+jobs:
+  check:
+    name: Decide whether to build
+    # Only the main repository's master: a dispatch from another branch or
+    # a fork does nothing.
+    if: github.repository == 'PedestrianDynamics/jupedsim' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      version: ${{ steps.version.outputs.version }}
+      built_at: ${{ steps.version.outputs.built_at }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+      - name: Read the version
+        id: version
+        run: |
+          v=$(sed -nE 's/^project\(JuPedSim VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)
+          if [ -z "$v" ]; then
+            echo "::error::No 'project(JuPedSim VERSION x.y.z' line in CMakeLists.txt"
+            exit 1
+          fi
+          echo "version=v$v" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      # Forced = manual run or Sunday's cron (the string as written in on:).
+      - name: Run mode
+        id: mode
+        env:
+          FORCED: ${{ github.event_name != 'schedule' || github.event.schedule == '0 1 * * 0' }}
+        run: echo "forced=$FORCED" >> "$GITHUB_OUTPUT"
+      # Reading the published tip needs a token: the repository is private.
+      - name: Create nightly repository token (read)
+        id: app-token
+        if: steps.mode.outputs.forced != 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DOCS_DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_DEPLOY_APP_PRIVATE_KEY }}
+          owner: ${{ env.NIGHTLY_OWNER }}
+          repositories: ${{ env.NIGHTLY_REPOSITORY_NAME }}
+          permission-contents: read
+      - name: Decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          FORCED: ${{ steps.mode.outputs.forced }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          if [ "$FORCED" = true ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Forced run (Sunday or manual): building $SOURCE_SHA." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # An unreadable tip (empty repository, API error) builds.
+          message=$(gh api "repos/$NIGHTLY_OWNER/$NIGHTLY_REPOSITORY_NAME/commits/$NIGHTLY_BRANCH" --jq .commit.message || true)
+          published=$(printf '%s\n' "$message" | sed -nE 's/^nightly: master ([0-9a-f]{40}) .*/\1/p')
+          if [ "$published" = "$SOURCE_SHA" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "master ($SOURCE_SHA) is already published: skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Building $SOURCE_SHA (published: ${published:-none})." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  vv-wheel:
+    name: Build the jupedsim wheel for the V+V run
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Build the wheel
+        run: python3 -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/dist"
+      - name: Store the wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist/*.whl
+          # As long as the vv-run-* results: "Re-run failed jobs" of build or
+          # publish needs it.
+          retention-days: 7
+          if-no-files-found: error
+
+  vv-run:
+    name: Run the V+V notebooks (${{ matrix.standard }})
+    needs: [check, vv-wheel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      # Every standard runs to the end; one failing standard does not hide
+      # the others' results.
+      fail-fast: false
+      matrix:
+        standard: [imo, rimea, nist, iso]
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      - name: Install jupedsim with the vv extra
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}[vv]"
+      # Exits non-zero only on a runner failure; a row with outcome Error is
+      # published like any other outcome. --timeout: seconds per notebook;
+      # the slowest (rimea-4, iso-15) take about half an hour on a noisy
+      # runner, 7200 keeps headroom inside the job's 300 minutes (as vv.yml).
+      - name: Run the notebooks of ${{ matrix.standard }}
+        env:
+          STANDARD: ${{ matrix.standard }}
+          VERSION: ${{ needs.check.outputs.version }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 -m jupedsim.validation_verification --standard "$STANDARD" \
+            --out "$RUNNER_TEMP/vv-run/$STANDARD" --jobs "$(nproc)" \
+            --timeout 7200 \
+            --source-sha "$SOURCE_SHA" --version "$VERSION"
+      - name: Store the results of ${{ matrix.standard }}
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vv-run-${{ matrix.standard }}
+          path: ${{ runner.temp }}/vv-run/${{ matrix.standard }}/
+          retention-days: 7
+          if-no-files-found: error
+
+  # Internal regression check: outcomes vs the expected outcomes. Lists
+  # every row in the job summary, one warning for the mismatches, never
+  # fails; build and publish do not depend on it.
+  vv-compare:
+    name: Compare the V+V outcomes with the expected outcomes
+    needs: [check, vv-run]
+    if: ${{ !cancelled() && needs.vv-run.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      # Merge and compare need jupedsim only, not the vv extra.
+      - name: Install jupedsim
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}"
+      - name: Download the V+V results of every standard
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vv-run-*
+          path: ${{ runner.temp }}/vv-run
+      - name: Merge the V+V results
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m jupedsim.validation_verification \
+            --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
+            --out vv-run/all --source-sha "$SOURCE_SHA" --version "$VERSION"
+      - name: Compare with the expected outcomes
+        run: python3 -m jupedsim.validation_verification --compare "$RUNNER_TEMP/vv-run/all"
+
+  build:
+    name: Build the website
+    needs: [check, vv-run]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download the wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: vv-wheel
+          path: ${{ runner.temp }}/dist
+      - name: Install jupedsim with the vv extra
+        run: |
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          python3 -m pip install "${wheel}[vv]"
+      - name: Download the V+V results of every standard
+        uses: actions/download-artifact@v8
+        with:
+          pattern: vv-run-*
+          path: ${{ runner.temp }}/vv-run
+      - name: Merge the V+V results
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m jupedsim.validation_verification \
+            --merge vv-run/vv-run-imo vv-run/vv-run-rimea vv-run/vv-run-nist vv-run/vv-run-iso \
+            --out vv-run/all --source-sha "$SOURCE_SHA" --version "$VERSION"
+      # The strip above the top bar of every page (theme: JUPEDSIM_BUILD_INFO).
+      - name: Build info
+        id: info
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          BUILT_AT: ${{ needs.check.outputs.built_at }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          info=$(jq -cn --arg sha "$SOURCE_SHA" --arg url "$COMMIT_URL" \
+            --arg built_at "$BUILT_AT" --arg run_url "$RUN_URL" \
+            '{label: "Nightly build of master", sha: $sha, url: $url, built_at: $built_at, run_url: $run_url}')
+          echo "json=$info" >> "$GITHUB_OUTPUT"
+      - name: Build the website
+        uses: ./.github/actions/build-website
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          # www at the root, docs/<version>/ and vv/<version>/: the layout
+          # publish nightly expects.
+          target: all
+          version: ${{ needs.check.outputs.version }}
+          include-vv: true
+          vv-results: ${{ runner.temp }}/vv-run/all
+          jupedsim-installed: true
+          build-info: ${{ steps.info.outputs.json }}
+          retention-days: 3
+
+  publish:
+    name: Publish to testing.jupedsim.org
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source (website tooling)
+        uses: actions/checkout@v7
+        with:
+          path: jupedsim
+      - name: Create nightly repository token (write)
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DOCS_DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_DEPLOY_APP_PRIVATE_KEY }}
+          owner: ${{ env.NIGHTLY_OWNER }}
+          repositories: ${{ env.NIGHTLY_REPOSITORY_NAME }}
+          permission-contents: write
+      - name: Checkout the nightly repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.NIGHTLY_OWNER }}/${{ env.NIGHTLY_REPOSITORY_NAME }}
+          token: ${{ steps.app-token.outputs.token }}
+          ref: ${{ env.NIGHTLY_BRANCH }}
+          path: nightly
+      - name: Download the website artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: ${{ runner.temp }}/website
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the website tooling
+        run: python3 -m pip install ./jupedsim/jupedsim.org/tools
+      # One parentless commit replaces the branch (lease on the checked-out
+      # tip); old versions pruned, site-relative versions.json, robots.txt,
+      # build.json.
+      - name: Publish
+        id: publish
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          SOURCE_SHA: ${{ github.sha }}
+          BUILT_AT: ${{ needs.check.outputs.built_at }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jps-website-tooling publish nightly --build "$RUNNER_TEMP/website" \
+            --version "$VERSION" --checkout nightly --source-sha "$SOURCE_SHA" \
+            --built-at "$BUILT_AT" --run-url "$RUN_URL"
+      # Also when the publish failed (e.g. the lease rejected a push): the
+      # summary is the record.
+      - name: Summary
+        if: ${{ !cancelled() }}
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          SOURCE_SHA: ${{ github.sha }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+          PAGES_SHA: ${{ steps.publish.outputs.pages_sha }}
+          CHANGED: ${{ steps.publish.outputs.changed }}
+        run: |
+          {
+            echo "## Nightly website"
+            echo
+            echo "- source: \`$SOURCE_SHA\` ($VERSION)"
+            if [ "$PUBLISH_OUTCOME" = success ]; then
+              echo "- published commit: \`$PAGES_SHA\` (changed: $CHANGED) on $NIGHTLY_OWNER/$NIGHTLY_REPOSITORY_NAME $NIGHTLY_BRANCH"
+              echo "- size of the published tree: $(du -sh --exclude=.git nightly | cut -f1)"
+              echo "- served at https://testing.jupedsim.org within 5 minutes"
+            else
+              echo "- **not published** (publish step: ${PUBLISH_OUTCOME:-not reached}); the previous site stays. The reason is in the log of the failed step."
+            fi
+            echo "- V+V comparison: see the job \"Compare the V+V outcomes with the expected outcomes\" of this run"
+          } >> "$GITHUB_STEP_SUMMARY"

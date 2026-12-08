@@ -1,9 +1,6 @@
 name: Build Documentation
 
 on:
-  schedule:
-    # Runs at 02:00 a.m. each Sunday
-    - cron: '00 2 * * 0'
   pull_request:
     types: [opened, synchronize, reopened]
   push:
@@ -14,11 +11,22 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR supersedes the run in flight; deploy-previews skips
+# runs that did not succeed.
+concurrency:
+  group: build-documentation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
-  # Python of every job in this workflow.
+  # Python of the build.
   PYTHON_VERSION: "3.14"
 
 jobs:
+  # The V+V report is built in fast mode (every row "Not run"): running its
+  # notebooks takes hours. The full run happens nightly on master
+  # (nightly.yml, with the comparison against the expected outcomes,
+  # published to testing.jupedsim.org) and on a release (vv.yml, without
+  # comparison).
   build:
     name: Build documentation
     runs-on: ubuntu-latest
@@ -32,8 +40,10 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           # The artifact holds the whole website with the docs under
-          # docs/stable/, where the PR preview serves them (and Pagefind
-          # indexes them); releases are built and published by docs.yml.
+          # docs/stable/ and the V+V report under vv/stable/, where the PR
+          # preview serves them (and Pagefind indexes them); releases are
+          # built and published by docs.yml and vv.yml.
           version: stable
           target: all
+          include-vv: true
           retention-days: 1

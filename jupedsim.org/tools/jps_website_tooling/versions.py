@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""``docs/versions.json`` and the ``docs/stable`` symlink.
+"""``docs/versions.json`` and the ``docs/stable`` symlink (and the same for ``vv/``).
 
 Takes the ``docs/`` directory of a Pages checkout or of a local website build.
 Every directory directly inside it named ``vX.Y.Z`` is a published
@@ -23,6 +23,14 @@ stable``, the PR previews) lists just itself and gets no ``stable`` link;
 
 Nothing outside ``<docs>`` is touched, and running again without changes
 rewrites nothing.
+
+The V+V report (``vv/``) has the same layout; the writers take
+``kind="vv"`` for it, which only changes the URLs in ``versions.json``
+(``https://www.jupedsim.org/vv/...``, ``/vv/<version>/``). The
+``versions`` subcommand takes ``--kind {docs,vv}``; without it, a
+directory named ``vv`` gets ``vv`` URLs and any other directory ``docs``
+URLs. The nightly site passes ``site="/"`` for site-relative URLs
+(``/docs/stable/``) instead of ``https://www.jupedsim.org/...``.
 """
 
 from __future__ import annotations
@@ -32,13 +40,17 @@ import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from packaging.version import Version
 
 from jps_website_tooling.errors import ToolError, UsageError
 
-PREFIX = "https://www.jupedsim.org/docs/"
+Kind = Literal["docs", "vv"]
+"""A versioned project of the website: the docs or the V+V report."""
+
+SITE = "https://www.jupedsim.org/"
+PREFIX = f"{SITE}docs/"
 VERSION_DIR = re.compile(r"^v\d+\.\d+\.\d+$")
 
 
@@ -100,11 +112,17 @@ def collect_versions(root: Path) -> list[str]:
     return versions
 
 
-def entries(docs: Path) -> list[VersionEntry]:
+def entries(
+    docs: Path, kind: Kind = "docs", *, site: str = SITE
+) -> list[VersionEntry]:
     """Compute the ``versions.json`` content for a release layout.
 
     Args:
-        docs: The ``docs/`` directory holding the version directories.
+        docs: The ``docs/`` (or ``vv/``) directory holding the version
+            directories.
+        kind: The project, ``docs`` or ``vv``; it names the URL prefix.
+        site: URL prefix before <kind>/: SITE for a release, "/" for
+            site-relative URLs.
 
     Returns:
         The ``stable`` entry (preferred), then one entry per version,
@@ -119,34 +137,36 @@ def entries(docs: Path) -> list[VersionEntry]:
     if not versions:
         raise UsageError(f"no version directories (vX.Y.Z) in {docs}")
     stable = versions[0]
+    prefix = f"{site}{kind}/"
     result: list[VersionEntry] = [
         VersionEntry(
             name="stable",
             version=stable,
-            url=f"{PREFIX}stable/",
+            url=f"{prefix}stable/",
             preferred=True,
         )
     ]
     result.extend(
-        VersionEntry(name=v, version=v, url=f"{PREFIX}{v}/") for v in versions
+        VersionEntry(name=v, version=v, url=f"{prefix}{v}/") for v in versions
     )
     return result
 
 
-def dev_entries(version: str) -> list[VersionEntry]:
+def dev_entries(version: str, kind: Kind = "docs") -> list[VersionEntry]:
     """Compute the ``versions.json`` content of a development build.
 
     Args:
         version: The directory name of the build, e.g. ``dev``.
+        kind: The project, ``docs`` or ``vv``; it names the URL prefix.
 
     Returns:
-        A single preferred entry pointing at ``/docs/<version>/``.
+        A single preferred entry pointing at ``/<kind>/<version>/``.
     """
     return [
         VersionEntry(
             name=version,
             version=version,
-            url=f"/docs/{version}/",
+            url=f"/{kind}/{version}/",
             preferred=True,
         )
     ]
@@ -201,13 +221,19 @@ def _update_stable(docs: Path, target: str) -> bool:
     return True
 
 
-def write_versions(docs: Path) -> VersionsResult:
+def write_versions(
+    docs: Path, kind: Kind = "docs", *, site: str = SITE
+) -> VersionsResult:
     """Rewrite ``versions.json`` and re-point ``stable`` for a release tree.
 
     Nothing is written when the content is already current.
 
     Args:
-        docs: The ``docs/`` directory holding the version directories.
+        docs: The ``docs/`` (or ``vv/``) directory holding the version
+            directories.
+        kind: The project, ``docs`` or ``vv``; it names the URL prefix.
+        site: URL prefix before <kind>/: SITE for a release, "/" for
+            site-relative URLs.
 
     Returns:
         What was changed and which version is ``stable``.
@@ -217,21 +243,24 @@ def write_versions(docs: Path) -> VersionsResult:
         ToolError: If ``docs/versions.json`` exists but is not a regular
             file; nothing is written then.
     """
-    content = entries(docs)
+    content = entries(docs, kind, site=site)
     stable = str(content[0]["version"])
     json_changed = _write_json(docs, content)
     link_changed = _update_stable(docs, stable)
     return VersionsResult(stable, json_changed, link_changed)
 
 
-def write_dev_versions(docs: Path, version: str) -> VersionsResult:
+def write_dev_versions(
+    docs: Path, version: str, kind: Kind = "docs"
+) -> VersionsResult:
     """Write the ``versions.json`` of a development build.
 
     No ``stable`` link is created or touched.
 
     Args:
-        docs: The ``docs/`` directory of the build.
+        docs: The ``docs/`` (or ``vv/``) directory of the build.
         version: The directory name of the build, e.g. ``dev``.
+        kind: The project, ``docs`` or ``vv``; it names the URL prefix.
 
     Returns:
         What was changed; ``stable`` is None.
@@ -243,4 +272,6 @@ def write_dev_versions(docs: Path, version: str) -> VersionsResult:
     """
     if not docs.is_dir():
         raise UsageError(f"{docs} is not a directory")
-    return VersionsResult(None, _write_json(docs, dev_entries(version)), False)
+    return VersionsResult(
+        None, _write_json(docs, dev_entries(version, kind)), False
+    )

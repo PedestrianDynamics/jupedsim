@@ -38,3 +38,34 @@ def u_stair_geometry() -> jps.Geometry:
         to_edge=((8, 9), (8, 12)),
     )
     return builder.build()
+
+
+@pytest.fixture
+def corridor_scenario():
+    """A ``Scenario`` from the ``data/scenarios/corridor_simple.json`` fixture.
+
+    Shared by the ``test_scenarios_*`` tests (ported from
+    jupedsim-scenarios).
+    """
+    import json
+    import pathlib
+
+    from jupedsim.internal.scenarios import Scenario
+
+    path = pathlib.Path(__file__).parent / "data" / "scenarios"
+    path = path / "corridor_simple.json"
+    data = json.loads(path.read_text())
+    sim_params = (
+        data.get("config", {})
+        .get("simulation_settings", {})
+        .get("simulationParams", {})
+    )
+    sim_params.setdefault("max_simulation_time", 60)
+    return Scenario(
+        raw=data,
+        walkable_area_wkt=data["walkable_area_wkt"],
+        model_type=sim_params.get("model_type", "CollisionFreeSpeedModel"),
+        seed=data.get("seed", 42),
+        sim_params=dict(sim_params),
+        source_path=str(path),
+    )

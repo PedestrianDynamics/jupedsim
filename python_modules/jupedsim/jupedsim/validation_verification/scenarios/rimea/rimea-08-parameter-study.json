@@ -1,0 +1,1254 @@
+{
+  "config": {
+    "simulation_settings": {
+      "baseSeed": 42,
+      "simulationParams": {
+        "model_type": "CollisionFreeSpeedModel",
+        "max_simulation_time": 600.0
+      }
+    }
+  },
+  "distributions": {
+    "jps-distributions_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.65,
+          0.35
+        ],
+        [
+          2.65,
+          2.65
+        ],
+        [
+          0.35,
+          2.65
+        ],
+        [
+          0.35,
+          0.35
+        ],
+        [
+          2.65,
+          0.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_1": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.65,
+          5.35
+        ],
+        [
+          2.65,
+          7.65
+        ],
+        [
+          0.35,
+          7.65
+        ],
+        [
+          0.35,
+          5.35
+        ],
+        [
+          2.65,
+          5.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_2": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.65,
+          0.35
+        ],
+        [
+          5.65,
+          2.65
+        ],
+        [
+          3.35,
+          2.65
+        ],
+        [
+          3.35,
+          0.35
+        ],
+        [
+          5.65,
+          0.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_3": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.65,
+          5.35
+        ],
+        [
+          5.65,
+          7.65
+        ],
+        [
+          3.35,
+          7.65
+        ],
+        [
+          3.35,
+          5.35
+        ],
+        [
+          5.65,
+          5.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_4": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.65,
+          0.35
+        ],
+        [
+          8.65,
+          2.65
+        ],
+        [
+          6.35,
+          2.65
+        ],
+        [
+          6.35,
+          0.35
+        ],
+        [
+          8.65,
+          0.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_5": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.65,
+          5.35
+        ],
+        [
+          8.65,
+          7.65
+        ],
+        [
+          6.35,
+          7.65
+        ],
+        [
+          6.35,
+          5.35
+        ],
+        [
+          8.65,
+          5.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_6": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.65,
+          0.35
+        ],
+        [
+          11.65,
+          2.65
+        ],
+        [
+          9.35,
+          2.65
+        ],
+        [
+          9.35,
+          0.35
+        ],
+        [
+          11.65,
+          0.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_7": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.65,
+          5.35
+        ],
+        [
+          11.65,
+          7.65
+        ],
+        [
+          9.35,
+          7.65
+        ],
+        [
+          9.35,
+          5.35
+        ],
+        [
+          11.65,
+          5.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_8": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          0.35
+        ],
+        [
+          14.65,
+          2.65
+        ],
+        [
+          12.35,
+          2.65
+        ],
+        [
+          12.35,
+          0.35
+        ],
+        [
+          14.65,
+          0.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_9": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          5.35
+        ],
+        [
+          14.65,
+          7.65
+        ],
+        [
+          12.35,
+          7.65
+        ],
+        [
+          12.35,
+          5.35
+        ],
+        [
+          14.65,
+          5.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_10": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.65,
+          11.35
+        ],
+        [
+          2.65,
+          13.65
+        ],
+        [
+          0.35,
+          13.65
+        ],
+        [
+          0.35,
+          11.35
+        ],
+        [
+          2.65,
+          11.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_11": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.65,
+          16.35
+        ],
+        [
+          2.65,
+          18.65
+        ],
+        [
+          0.35,
+          18.65
+        ],
+        [
+          0.35,
+          16.35
+        ],
+        [
+          2.65,
+          16.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_12": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.65,
+          11.35
+        ],
+        [
+          5.65,
+          13.65
+        ],
+        [
+          3.35,
+          13.65
+        ],
+        [
+          3.35,
+          11.35
+        ],
+        [
+          5.65,
+          11.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_13": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.65,
+          16.35
+        ],
+        [
+          5.65,
+          18.65
+        ],
+        [
+          3.35,
+          18.65
+        ],
+        [
+          3.35,
+          16.35
+        ],
+        [
+          5.65,
+          16.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_14": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.65,
+          11.35
+        ],
+        [
+          8.65,
+          13.65
+        ],
+        [
+          6.35,
+          13.65
+        ],
+        [
+          6.35,
+          11.35
+        ],
+        [
+          8.65,
+          11.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_15": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.65,
+          16.35
+        ],
+        [
+          8.65,
+          18.65
+        ],
+        [
+          6.35,
+          18.65
+        ],
+        [
+          6.35,
+          16.35
+        ],
+        [
+          8.65,
+          16.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_16": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.65,
+          11.35
+        ],
+        [
+          11.65,
+          13.65
+        ],
+        [
+          9.35,
+          13.65
+        ],
+        [
+          9.35,
+          11.35
+        ],
+        [
+          11.65,
+          11.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_17": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.65,
+          16.35
+        ],
+        [
+          11.65,
+          18.65
+        ],
+        [
+          9.35,
+          18.65
+        ],
+        [
+          9.35,
+          16.35
+        ],
+        [
+          11.65,
+          16.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_18": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          11.35
+        ],
+        [
+          14.65,
+          13.65
+        ],
+        [
+          12.35,
+          13.65
+        ],
+        [
+          12.35,
+          11.35
+        ],
+        [
+          14.65,
+          11.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_19": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          16.35
+        ],
+        [
+          14.65,
+          18.65
+        ],
+        [
+          12.35,
+          18.65
+        ],
+        [
+          12.35,
+          16.35
+        ],
+        [
+          14.65,
+          16.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_20": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.65,
+          22.35
+        ],
+        [
+          2.65,
+          24.65
+        ],
+        [
+          0.35,
+          24.65
+        ],
+        [
+          0.35,
+          22.35
+        ],
+        [
+          2.65,
+          22.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_21": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          2.65,
+          27.35
+        ],
+        [
+          2.65,
+          29.65
+        ],
+        [
+          0.35,
+          29.65
+        ],
+        [
+          0.35,
+          27.35
+        ],
+        [
+          2.65,
+          27.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_22": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.65,
+          22.35
+        ],
+        [
+          5.65,
+          24.65
+        ],
+        [
+          3.35,
+          24.65
+        ],
+        [
+          3.35,
+          22.35
+        ],
+        [
+          5.65,
+          22.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_23": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          5.65,
+          27.35
+        ],
+        [
+          5.65,
+          29.65
+        ],
+        [
+          3.35,
+          29.65
+        ],
+        [
+          3.35,
+          27.35
+        ],
+        [
+          5.65,
+          27.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_24": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.65,
+          22.35
+        ],
+        [
+          8.65,
+          24.65
+        ],
+        [
+          6.35,
+          24.65
+        ],
+        [
+          6.35,
+          22.35
+        ],
+        [
+          8.65,
+          22.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_25": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          8.65,
+          27.35
+        ],
+        [
+          8.65,
+          29.65
+        ],
+        [
+          6.35,
+          29.65
+        ],
+        [
+          6.35,
+          27.35
+        ],
+        [
+          8.65,
+          27.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_26": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.65,
+          22.35
+        ],
+        [
+          11.65,
+          24.65
+        ],
+        [
+          9.35,
+          24.65
+        ],
+        [
+          9.35,
+          22.35
+        ],
+        [
+          11.65,
+          22.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_27": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          11.65,
+          27.35
+        ],
+        [
+          11.65,
+          29.65
+        ],
+        [
+          9.35,
+          29.65
+        ],
+        [
+          9.35,
+          27.35
+        ],
+        [
+          11.65,
+          27.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_28": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          22.35
+        ],
+        [
+          14.65,
+          24.65
+        ],
+        [
+          12.35,
+          24.65
+        ],
+        [
+          12.35,
+          22.35
+        ],
+        [
+          14.65,
+          22.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    },
+    "jps-distributions_29": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          27.35
+        ],
+        [
+          14.65,
+          29.65
+        ],
+        [
+          12.35,
+          29.65
+        ],
+        [
+          12.35,
+          27.35
+        ],
+        [
+          14.65,
+          27.35
+        ]
+      ],
+      "parameters": {
+        "number": 4,
+        "radius": 0.15,
+        "v0": 1.25,
+        "distribution_mode": "by_number",
+        "radius_distribution": "constant",
+        "v0_distribution": "constant",
+        "use_flow_spawning": false
+      },
+      "journey_weights": [
+        {
+          "journey_id": "jps-journeys_0",
+          "weight": 100
+        }
+      ]
+    }
+  },
+  "exits": {
+    "jps-exits_0": {
+      "type": "polygon",
+      "coordinates": [
+        [
+          14.65,
+          3.1
+        ],
+        [
+          14.95,
+          3.1
+        ],
+        [
+          14.95,
+          4.9
+        ],
+        [
+          14.65,
+          4.9
+        ],
+        [
+          14.65,
+          3.1
+        ]
+      ],
+      "enable_throughput_throttling": false,
+      "max_throughput": 0
+    }
+  },
+  "zones": {},
+  "journeys_v2": [
+    {
+      "id": "jps-journeys_0",
+      "name": "jps-journeys_0",
+      "color": "#3b82f6",
+      "sequence": [
+        "jps-exits_0"
+      ]
+    }
+  ],
+  "walkable_area_wkt": "POLYGON ((12.06 2.88, 13 2.88, 13 3, 12.06 3, 12 3, 11.94 3, 11 3, 11 2.88, 11.94 2.88, 11.94 0, 9.06 0, 9.06 2.88, 10 2.88, 10 3, 9.06 3, 9 3, 8.94 3, 8 3, 8 2.88, 8.94 2.88, 8.94 0, 6.06 0, 6.06 2.88, 7 2.88, 7 3, 6.06 3, 6 3, 5.94 3, 5 3, 5 2.88, 5.94 2.88, 5.94 0, 3.06 0, 3.06 2.88, 4 2.88, 4 3, 3.06 3, 3 3, 2.94 3, 2 3, 2 2.88, 2.94 2.88, 2.94 0, 0 0, 0 2.88, 1 2.88, 1 3, 0 3, 0 5, 1 5, 1 5.12, 0 5.12, 0 8, 2.94 8, 2.94 5.12, 2 5.12, 2 5, 2.94 5, 3 5, 3.06 5, 4 5, 4 5.12, 3.06 5.12, 3.06 8, 5.94 8, 5.94 5.12, 5 5.12, 5 5, 5.94 5, 6 5, 6.06 5, 7 5, 7 5.12, 6.06 5.12, 6.06 8, 8.94 8, 8.94 5.12, 8 5.12, 8 5, 8.94 5, 9 5, 9.06 5, 10 5, 10 5.12, 9.06 5.12, 9.06 8, 11.94 8, 11.94 5.12, 11 5.12, 11 5, 11.94 5, 12 5, 12.06 5, 13 5, 13 5.12, 12.06 5.12, 12.06 8, 13 8, 13 11, 12.06 11, 12.06 13.88, 13 13.88, 13 14, 12.06 14, 12 14, 11.94 14, 11 14, 11 13.88, 11.94 13.88, 11.94 11, 9.06 11, 9.06 13.88, 10 13.88, 10 14, 9.06 14, 9 14, 8.94 14, 8 14, 8 13.88, 8.94 13.88, 8.94 11, 6.06 11, 6.06 13.88, 7 13.88, 7 14, 6.06 14, 6 14, 5.94 14, 5 14, 5 13.88, 5.94 13.88, 5.94 11, 3.06 11, 3.06 13.88, 4 13.88, 4 14, 3.06 14, 3 14, 2.94 14, 2 14, 2 13.88, 2.94 13.88, 2.94 11, 0 11, 0 13.88, 1 13.88, 1 14, 0 14, 0 16, 1 16, 1 16.12, 0 16.12, 0 19, 2.94 19, 2.94 16.12, 2 16.12, 2 16, 2.94 16, 3 16, 3.06 16, 4 16, 4 16.12, 3.06 16.12, 3.06 19, 5.94 19, 5.94 16.12, 5 16.12, 5 16, 5.94 16, 6 16, 6.06 16, 7 16, 7 16.12, 6.06 16.12, 6.06 19, 8.94 19, 8.94 16.12, 8 16.12, 8 16, 8.94 16, 9 16, 9.06 16, 10 16, 10 16.12, 9.06 16.12, 9.06 19, 11.94 19, 11.94 16.12, 11 16.12, 11 16, 11.94 16, 12 16, 12.06 16, 13 16, 13 16.12, 12.06 16.12, 12.06 19, 13 19, 13 22, 12.06 22, 12.06 24.88, 13 24.88, 13 25, 12.06 25, 12 25, 11.94 25, 11 25, 11 24.88, 11.94 24.88, 11.94 22, 9.06 22, 9.06 24.88, 10 24.88, 10 25, 9.06 25, 9 25, 8.94 25, 8 25, 8 24.88, 8.94 24.88, 8.94 22, 6.06 22, 6.06 24.88, 7 24.88, 7 25, 6.06 25, 6 25, 5.94 25, 5 25, 5 24.88, 5.94 24.88, 5.94 22, 3.06 22, 3.06 24.88, 4 24.88, 4 25, 3.06 25, 3 25, 2.94 25, 2 25, 2 24.88, 2.94 24.88, 2.94 22, 0 22, 0 24.88, 1 24.88, 1 25, 0 25, 0 27, 1 27, 1 27.12, 0 27.12, 0 30, 2.94 30, 2.94 27.12, 2 27.12, 2 27, 2.94 27, 3 27, 3.06 27, 4 27, 4 27.12, 3.06 27.12, 3.06 30, 5.94 30, 5.94 27.12, 5 27.12, 5 27, 5.94 27, 6 27, 6.06 27, 7 27, 7 27.12, 6.06 27.12, 6.06 30, 8.94 30, 8.94 27.12, 8 27.12, 8 27, 8.94 27, 9 27, 9.06 27, 10 27, 10 27.12, 9.06 27.12, 9.06 30, 11.94 30, 11.94 27.12, 11 27.12, 11 27, 11.94 27, 12 27, 12.06 27, 13 27, 13 27.12, 12.06 27.12, 12.06 30, 15 30, 15 27.12, 14 27.12, 14 27, 15 27, 15 25, 14 25, 14 24.88, 15 24.88, 15 22, 15 19, 15 16.12, 14 16.12, 14 16, 15 16, 15 14, 14 14, 14 13.88, 15 13.88, 15 11, 15 8, 15 5.12, 14 5.12, 14 5, 15 5, 15 3, 14 3, 14 2.88, 15 2.88, 15 0, 12.06 0, 12.06 2.88))"
+}

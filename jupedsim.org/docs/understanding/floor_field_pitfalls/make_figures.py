@@ -33,6 +33,10 @@ plt.style.use(
 )
 EXIT = [(24.6, 0), (25, 0), (25, 10), (24.6, 10)]
 NARROW = 0.35
+# Agents of the collision-free speed model that have to fit into the narrow
+# corridor. With the default wall repulsion, a single agent stops in front of a
+# passage narrower than its body plus about 0.13 m, so they keep a shorter range.
+CFSM_STATE = dict(radius=0.15, range_geometry_repulsion=0.021)
 INK = "#2b2b2b"
 ARROW = "C5"
 CLOSED = "#f4c7c3"
@@ -139,10 +143,12 @@ def steered_into_closed_corridor():
     agent = sim.add_agent(
         region.at(8, y),
         steer_to=region.at(20, y),
-        state=jps.CollisionFreeSpeedModelState(radius=0.15),
+        state=jps.CollisionFreeSpeedModelState(**CFSM_STATE),
     )
     path = [(agent.location.x, agent.location.y)]
     while agent.location.x <= 12.5:
+        if sim.elapsed_time() > 30:
+            raise RuntimeError("the agent did not walk into the corridor")
         sim.iterate()
         path.append((agent.location.x, agent.location.y))
     agent.reroute(route=route)
@@ -275,7 +281,7 @@ def placement():
             sim.add_agent(
                 region.at(10 + depth, y),
                 route=route,
-                state=jps.CollisionFreeSpeedModelState(radius=0.15),
+                state=jps.CollisionFreeSpeedModelState(**CFSM_STATE),
             )
             print(f"  {depth} m in: accepted")
         except jps.SimulationError as error:
@@ -583,7 +589,7 @@ def figure_agents_in_closed_corridor():
     path, errors = steered_into_closed_corridor()
     t, error, crowd = crowd_at_closed_corridor(
         jps.CollisionFreeSpeedModel(),
-        lambda: jps.CollisionFreeSpeedModelState(radius=0.15),
+        lambda: jps.CollisionFreeSpeedModelState(**CFSM_STATE),
         BEFORE_MOUTH,
     )
     fig, axes = plt.subplots(
@@ -667,7 +673,7 @@ def crowd_numbers():
         ),
         "collision-free speed, waypoint at the mouth": (
             jps.CollisionFreeSpeedModel,
-            lambda: jps.CollisionFreeSpeedModelState(radius=0.15),
+            lambda: jps.CollisionFreeSpeedModelState(**CFSM_STATE),
             MOUTH,
         ),
     }

@@ -7,18 +7,18 @@
 struct CollisionFreeSpeedModelState {
     Vector orientation{0.0, 0.0};
     // Defaults from a joint calibration on the Hermes bottleneck and CrowdQueue gate
-    // experiments, see https://pedestriandynamics.org/notes/dakota-defaults/
-    double strength_neighbor_repulsion{2.83};
-    double range_neighbor_repulsion{0.15};
-    double strength_geometry_repulsion{5.95};
-    double range_geometry_repulsion{0.021};
+    // experiments, see https://www.jupedsim.org/articles/collision-free-speed-model-defaults.html
+    double strength_neighbor_repulsion{3.34};
+    double range_neighbor_repulsion{0.129};
+    double strength_geometry_repulsion{5.77};
+    double range_geometry_repulsion{0.052};
     /// Weight in [0, 1] of the vision factor on neighbor repulsion; 0 is isotropic,
     /// 1 ignores neighbors behind the agent.
     double neighbor_repulsion_anisotropy{0.5};
 
-    double time_gap{0.956};
+    double time_gap{1.01};
     double v0{1.2};
-    double radius{0.155};
+    double radius{0.119};
 };
 
 template <>

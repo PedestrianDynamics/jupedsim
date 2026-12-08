@@ -1,5 +1,5 @@
 ---
-description: "Longer pieces on modelling, validation and working with JuPedSim."
+description: "Longer pieces on modelling, validation and working with JuPedSim, and release announcements."
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
@@ -21,4 +21,6 @@ multi-storey-building
 writing-guide
 coding-style
 floor-fields
+new-website
+history
 ```

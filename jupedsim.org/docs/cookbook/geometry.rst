@@ -3,7 +3,7 @@ Geometry
 ========
 
 These recipes build the walkable area: from shapely polygons, from a WKT file, and with several floors joined by stairs.
-How *JuPedSim* represents the geometry is explained in :doc:`/concepts/geometry`.
+How *JuPedSim* represents the geometry is explained in :doc:`/user_guide/geometry`.
 
 Build a walkable area with obstacles
 ====================================

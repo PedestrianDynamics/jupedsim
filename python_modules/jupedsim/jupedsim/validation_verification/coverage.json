@@ -1,0 +1,632 @@
+{
+  "_comment": "V+V standards coverage of jupedsim.validation_verification: one entry per standard, one test row per V+V row. slug: the row's key, used by the recording API (check, pending, not_supported, outcome), by expected_outcomes() and by the runner. notebook: the row's notebook, relative to this package (notebooks/<std>/<slug>.ipynb). status is the declared intent from jupedsim-web-community: covered | xfail | skip | pending | notebook | test-local | not-supported. not-supported marks a row whose required functionality JuPedSim does not provide; its note says what is missing. test-local marks a row whose check asserts logic implemented in the notebook (an adapter, a choice model or an input check), not simulator output; its note says what is verified. The outcome of a row comes from its notebook's records, not from status.",
+  "standards": [
+    {
+      "id": "imo",
+      "name": "IMO MSC.1/Circ.1533",
+      "full_name": "Revised Guidelines for Evacuation Analysis for New and Existing Passenger Ships",
+      "verification": "pytest",
+      "tests": [
+        {
+          "slug": "imo-1",
+          "id": "IMO 1",
+          "name": "Walking speed in a corridor",
+          "criterion": "Evacuation time ~ d/v +/- 20%",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-1.ipynb"
+        },
+        {
+          "slug": "imo-2",
+          "id": "IMO 2",
+          "name": "Walking speed up stairs",
+          "criterion": "1 m/s on a 10 m stair (along the incline) gives 10 s (+/- 0.5 s)",
+          "status": "covered",
+          "note": "The stair is a flat speed-factor zone; the desired speed is set so that v0 * factor = 1 m/s. Up and down use the same mechanism, so direction is not modelled.",
+          "notebook": "notebooks/imo/imo-2.ipynb"
+        },
+        {
+          "slug": "imo-3",
+          "id": "IMO 3",
+          "name": "Walking speed down stairs",
+          "criterion": "1 m/s on a 10 m stair (along the incline) gives 10 s (+/- 0.5 s)",
+          "status": "covered",
+          "note": "The stair is a flat speed-factor zone; the desired speed is set so that v0 * factor = 1 m/s. Up and down use the same mechanism, so direction is not modelled.",
+          "notebook": "notebooks/imo/imo-3.ipynb"
+        },
+        {
+          "slug": "imo-4",
+          "id": "IMO 4",
+          "name": "Exit flow rate",
+          "criterion": "Flow (N-1)/(t_last-t_first) through a 1 m exit <= 1.33 p/s with the exit throughput limiter enabled",
+          "status": "covered",
+          "note": "Limiter enabled at 1.33 p/s (maintainer decision D12); measured 1.31 p/s on seed 42, tolerance 1%. The emergent flow with the limiter off (~5.8 p/s) is printed by the test, not asserted. The exit is a 1 x 1 m absorbing square inside the room, not a wall opening (known, unchanged).",
+          "notebook": "notebooks/imo/imo-4.ipynb"
+        },
+        {
+          "slug": "imo-5",
+          "id": "IMO 5",
+          "name": "Response time",
+          "criterion": "Agents respect an assigned pre-movement distribution",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-5.ipynb"
+        },
+        {
+          "slug": "imo-6",
+          "id": "IMO 6",
+          "name": "Rounding corners",
+          "criterion": "Navigate a 90-degree corner; agent bodies stay inside the geometry (centre at least radius - 1 mm from walls)",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-6.ipynb"
+        },
+        {
+          "slug": "imo-7",
+          "id": "IMO 7",
+          "name": "Assignment of population demographics",
+          "criterion": "Assign 50 agents walking speeds consistent with IMO Table 3.4 for males aged 30–50 years (uniform distribution, 0.97–1.62 m/s)",
+          "status": "test-local",
+          "note": "Uses jps.Simulation directly to assign uniformly distributed walking speeds (0.97–1.62 m/s), since the scenario runner does not support uniform speed distributions.",
+          "notebook": "notebooks/imo/imo-7.ipynb"
+        },
+        {
+          "slug": "imo-8",
+          "id": "IMO 8",
+          "name": "Counterflow",
+          "criterion": "Counterflow increases evacuation time",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-8.ipynb"
+        },
+        {
+          "slug": "imo-9",
+          "id": "IMO 9",
+          "name": "Exit-count sensitivity",
+          "criterion": "Halving the exits increases evacuation time",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-9.ipynb"
+        },
+        {
+          "slug": "imo-10",
+          "id": "IMO 10",
+          "name": "Exit route allocation",
+          "criterion": "Agents use assigned escape routes",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-10.ipynb"
+        },
+        {
+          "slug": "imo-11",
+          "id": "IMO 11",
+          "name": "Congestion / flow on stairs",
+          "criterion": "Congestion develops at the room exit and staircase base, with approximately steady flow through the corridor",
+          "status": "covered",
+          "note": "Staircase behavior is approximated by reducing agents' desired speeds by 50% within the staircase region (y = 18–22 m). This is a project-defined adjustment rather than a built-in staircase model.",
+          "notebook": "notebooks/imo/imo-11.ipynb"
+        },
+        {
+          "slug": "imo-12",
+          "id": "IMO 12",
+          "name": "Flow-density relation",
+          "criterion": "Pedestrian flow at very high density is lower than at moderate density in an unobstructed corridor",
+          "status": "covered",
+          "notebook": "notebooks/imo/imo-12.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "rimea",
+      "name": "RiMEA 4.1.1",
+      "full_name": "Guideline for Microscopic Evacuation Analysis (RiMEA), section 4.1.1 verification tests",
+      "verification": "pytest",
+      "tests": [
+        {
+          "slug": "rimea-1",
+          "id": "Test 1",
+          "name": "Speed in a corridor",
+          "criterion": "Travel time at 1.33 m/s in [26, 34] s",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-1.ipynb"
+        },
+        {
+          "slug": "rimea-2",
+          "id": "Test 2",
+          "name": "Speed up stairs",
+          "criterion": "Walking speed maintained upstairs",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-2.ipynb"
+        },
+        {
+          "slug": "rimea-3",
+          "id": "Test 3",
+          "name": "Speed down stairs",
+          "criterion": "Walking speed maintained downstairs",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-3.ipynb"
+        },
+        {
+          "slug": "rimea-4",
+          "id": "Test 4",
+          "name": "Fundamental diagram",
+          "criterion": "Local density increases with population and walking speed does not increase with density",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-4.ipynb"
+        },
+        {
+          "slug": "rimea-5",
+          "id": "Test 5",
+          "name": "Pre-movement time",
+          "criterion": "Agents respect assigned pre-movement delay",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-5.ipynb"
+        },
+        {
+          "slug": "rimea-6",
+          "id": "Test 6",
+          "name": "Corner movement",
+          "criterion": "Navigate a corner; agent bodies do not overlap a wall (centre at least radius - 1 mm from walls)",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-6.ipynb"
+        },
+        {
+          "slug": "rimea-7",
+          "id": "Test 7",
+          "name": "Demographic parameters",
+          "criterion": "Speed distribution matches the age-based table",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-7.ipynb"
+        },
+        {
+          "slug": "rimea-8",
+          "id": "Test 8",
+          "name": "Parameter study",
+          "criterion": "Evacuation time varies with parameters",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-8.ipynb"
+        },
+        {
+          "slug": "rimea-9",
+          "id": "Test 9",
+          "name": "Large public space",
+          "criterion": "Closing 2/4 exits increases evacuation time",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-9.ipynb"
+        },
+        {
+          "slug": "rimea-10",
+          "id": "Test 10",
+          "name": "Route allocation",
+          "criterion": "Agents use assigned escape routes",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-10.ipynb"
+        },
+        {
+          "slug": "rimea-11",
+          "id": "Test 11",
+          "name": "Escape route choice",
+          "criterion": "Agents prefer the closer exit while some use the alternative exit",
+          "status": "test-local",
+          "note": "Exit choice is drawn once by a stochastic distance-based model implemented in the test file; the test verifies that model split, not simulator route choice.",
+          "notebook": "notebooks/rimea/rimea-11.ipynb"
+        },
+        {
+          "slug": "rimea-12a",
+          "id": "Test 12a",
+          "name": "Goal position",
+          "criterion": "Room-1 clearance time (last occupant leaves room 1) increases with goal distance a and levels off",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-12a.ipynb"
+        },
+        {
+          "slug": "rimea-12b",
+          "id": "Test 12b",
+          "name": "Bottleneck length",
+          "criterion": "Room-1 clearance time (last occupant leaves room 1) is larger for a 5 m bottleneck than for a 0.2 m door",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-12b.ipynb"
+        },
+        {
+          "slug": "rimea-12c",
+          "id": "Test 12c",
+          "name": "Congestion influence",
+          "criterion": "Conservation of agents (RiMEA sets no criterion); N(t) per room and bottleneck flows reported",
+          "status": "covered",
+          "note": "RiMEA 4.1.1 sets no pass criterion for this test; it asks for N(t) per room and the flow per bottleneck to be documented. Documentation test: only conservation of agents is asserted; N(t) and flows are reported.",
+          "notebook": "notebooks/rimea/rimea-12c.ipynb"
+        },
+        {
+          "slug": "rimea-12d",
+          "id": "Test 12d",
+          "name": "Bottleneck width",
+          "criterion": "Wider bottleneck yields faster evacuation",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-12d.ipynb"
+        },
+        {
+          "slug": "rimea-13",
+          "id": "Test 13",
+          "name": "Fundamental diagram on stairs",
+          "criterion": "Down-stair speed > up-stair speed",
+          "status": "covered",
+          "note": "Deviates from RiMEA 4.1.1, which wants stair speeds within the Abb. 16 spread: the test only requires at least 25% of the points inside the coded band and publishes the measured inside-band fraction per direction in the results table. The band (the suite's own, source pending; compare RiMEA Abb. 16) and the RiMEA standard population (section 3.2.4) are not yet checked.",
+          "notebook": "notebooks/rimea/rimea-13.ipynb"
+        },
+        {
+          "slug": "rimea-14",
+          "id": "Test 14",
+          "name": "Route choice",
+          "criterion": "Document short vs long route preference",
+          "status": "covered",
+          "note": "RiMEA 4.1.1 asks for the route-choice behaviour to be documented. The test shows that agents follow configured waypoints (RiMEA answer: configurable). The scenario is single-level, with no stairs or floors.",
+          "notebook": "notebooks/rimea/rimea-14.ipynb"
+        },
+        {
+          "slug": "rimea-15",
+          "id": "Test 15",
+          "name": "Large crowd around a corner",
+          "criterion": "Corner slows evacuation vs a straight path",
+          "status": "covered",
+          "notebook": "notebooks/rimea/rimea-15.ipynb"
+        },
+        {
+          "slug": "rimea-16",
+          "id": "Test 16",
+          "name": "1D fundamental diagram",
+          "criterion": "Speed-density sweep from free flow to congestion compared with the 10/90 percentile band",
+          "status": "covered",
+          "note": "RiMEA 4.1.1 asks to show the parameter influence and sets no pass limit. The test sweeps 5 to 45 agents on the ring (about 0.2 to 1.7 1/m) and requires non-increasing mean speed, no overtaking and at least 75% of binned speeds inside the band; the 0.8 m wide lane is not single-file by geometry, so order changes are checked.",
+          "notebook": "notebooks/rimea/rimea-16.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "nist",
+      "name": "NIST TN 1822",
+      "full_name": "The Process of Verification and Validation of Building Fire Evacuation Models (Ronchi et al., 2013)",
+      "verification": "pytest",
+      "tests": [
+        {
+          "slug": "nist-1-1",
+          "id": "Verif.1.1",
+          "name": "Pre-evacuation time distributions",
+          "criterion": "KS p > 0.05 for uniform/gamma/lognormal/weibull",
+          "status": "covered",
+          "notebook": "notebooks/nist/nist-1-1.ipynb"
+        },
+        {
+          "slug": "nist-2-1",
+          "id": "Verif.2.1",
+          "name": "Speed in a corridor",
+          "criterion": "Walking speed 1.0 +/- 0.05 m/s over the 40 m segment",
+          "status": "covered",
+          "notebook": "notebooks/nist/nist-2-1.ipynb"
+        },
+        {
+          "slug": "nist-2-2-stairs-up",
+          "id": "Verif.2.2",
+          "name": "Speed on stairs (up)",
+          "criterion": "Stair speed 1.0 +/- 0.05 m/s upward over 100 m",
+          "status": "covered",
+          "note": "The scenario is a flat corridor with no stair element, so this checks corridor walking speed over 100 m, as Verif.2.1 does, not movement on stairs.",
+          "notebook": "notebooks/nist/nist-2-2-stairs-up.ipynb"
+        },
+        {
+          "slug": "nist-2-2-stairs-down",
+          "id": "Verif.2.2",
+          "name": "Speed on stairs (down)",
+          "criterion": "Stair speed 1.0 +/- 0.05 m/s downward over 100 m",
+          "status": "covered",
+          "note": "The scenario is a flat corridor with no stair element, so this checks corridor walking speed over 100 m, as Verif.2.1 does, not movement on stairs.",
+          "notebook": "notebooks/nist/nist-2-2-stairs-down.ipynb"
+        },
+        {
+          "slug": "nist-2-3",
+          "id": "Verif.2.3",
+          "name": "Movement around a corner",
+          "criterion": "All 20 agents evacuate; agent bodies do not overlap the boundary (centre at least radius - 1 mm inside)",
+          "status": "covered",
+          "notebook": "notebooks/nist/nist-2-3.ipynb"
+        },
+        {
+          "slug": "nist-2-4",
+          "id": "Verif.2.4",
+          "name": "Assigned demographics",
+          "criterion": "Desired speeds of the 100 sampled agents are consistent with Gaussian(1.2, 0.2) (KS test, alpha = 0.05)",
+          "status": "covered",
+          "note": "The scenario has no exit, so the test adds a zero-throughput exit to let ScenarioRunner place the agents; it reads the assigned speeds and does not advance the simulation.",
+          "notebook": "notebooks/nist/nist-2-4.ipynb"
+        },
+        {
+          "slug": "nist-2-5",
+          "id": "Verif.2.5",
+          "name": "Reduced visibility vs walking speed",
+          "criterion": "At K_s = 1/m, simulated 100 m travel time matches the declared Equation 2 smoke-speed correlation",
+          "status": "not-supported",
+          "note": "Reduced visibility is provided by pyFDS-Evac (https://pedestriandynamics.org/pyFDS-Evac), not JuPedSim. The test applies a declared smoke speed factor through a test-local adapter.",
+          "notebook": "notebooks/nist/nist-2-5.ipynb"
+        },
+        {
+          "slug": "nist-2-6",
+          "id": "Verif.2.6",
+          "name": "Agent incapacitation (FED)",
+          "criterion": "Timestep-integrated FDS+Evac FED reaches 1 within one timestep of the independent constant-hazard calculation",
+          "status": "not-supported",
+          "note": "FED-based incapacitation is provided by pyFDS-Evac (https://pedestriandynamics.org/pyFDS-Evac), not JuPedSim. The test checks a test-local FED adapter against a hand calculation.",
+          "notebook": "notebooks/nist/nist-2-6.ipynb"
+        },
+        {
+          "slug": "nist-2-7",
+          "id": "Verif.2.7",
+          "name": "Elevator usage",
+          "criterion": "Agents evacuate via elevator",
+          "status": "not-supported",
+          "note": "Needs an elevator component.",
+          "notebook": "notebooks/nist/nist-2-7.ipynb"
+        },
+        {
+          "slug": "nist-2-8",
+          "id": "Verif.2.8",
+          "name": "Horizontal counter-flows",
+          "criterion": "Last room-1 occupant's room-2 entry time increases strictly with counterflow; blocked levels are documented and count as later than any finite level",
+          "status": "covered",
+          "note": "Seed 42: 0 -> 46.6 s, 10 -> 70.0 s; counterflow 50 and 100 block (not all room-1 occupants enter room 2), blocking documented per the protocol.",
+          "notebook": "notebooks/nist/nist-2-8.ipynb"
+        },
+        {
+          "slug": "nist-2-9",
+          "id": "Verif.2.9",
+          "name": "Group behaviours",
+          "criterion": "Group 1 arrival spread <= 10 s",
+          "status": "xfail",
+          "note": "CollisionFreeSpeedModel has no group-cohesion model (spread ~24 s).",
+          "notebook": "notebooks/nist/nist-2-9.ipynb"
+        },
+        {
+          "slug": "nist-2-10",
+          "id": "Verif.2.10",
+          "name": "Agents with movement disabilities",
+          "criterion": "Zone-1 occupants exit later (last and mean exit time) when a slower, larger occupant is present",
+          "status": "covered",
+          "note": "2 m ramp (TN 1822 Fig. 7). Scenario built by standards/utils/movement_disability.py. The disabled occupant's ramp speed (0.4 m/s) is set every step in that builder, because jupedsim-scenarios 0.7.3 applies speed zones to every agent; the zone-1 delay is simulator output.",
+          "notebook": "notebooks/nist/nist-2-10.ipynb"
+        },
+        {
+          "slug": "nist-3-1",
+          "id": "Verif.3.1",
+          "name": "Exit route allocation",
+          "criterion": "Each of 23 agents reaches its allocated exit",
+          "status": "covered",
+          "notebook": "notebooks/nist/nist-3-1.ipynb"
+        },
+        {
+          "slug": "nist-3-2",
+          "id": "Verif.3.2",
+          "name": "Social influence",
+          "criterion": "Exit choice shifts under social influence",
+          "status": "xfail",
+          "note": "CollisionFreeSpeedModel has no social-influence model; exit-2 usage is unchanged.",
+          "notebook": "notebooks/nist/nist-3-2.ipynb"
+        },
+        {
+          "slug": "nist-3-3",
+          "id": "Verif.3.3",
+          "name": "Affiliation",
+          "criterion": "Agents prefer familiar exits",
+          "status": "test-local",
+          "note": "Affiliation is represented by journey weights set in the input; the test checks that exit choice responds to those weights, not an affiliation model.",
+          "notebook": "notebooks/nist/nist-3-3.ipynb"
+        },
+        {
+          "slug": "nist-4-1",
+          "id": "Verif.4.1",
+          "name": "Dynamic availability of exits",
+          "criterion": "Agents reroute when an exit closes at runtime",
+          "status": "not-supported",
+          "note": "Not run (pytest marker run=False). The public API cannot make an exit unavailable at runtime (jupedsim-scenarios 0.7.3, the locked version, removes exits only before a run and has no runtime exit closure); the test forces the reroute through private runner state and is not run.",
+          "notebook": "notebooks/nist/nist-4-1.ipynb"
+        },
+        {
+          "slug": "nist-5-1",
+          "id": "Verif.5.1",
+          "name": "Congestion",
+          "criterion": "Peak density at the room exit > downstream corridor window",
+          "status": "covered",
+          "notebook": "notebooks/nist/nist-5-1.ipynb"
+        },
+        {
+          "slug": "nist-5-2",
+          "id": "Verif.5.2",
+          "name": "Maximum flow rates",
+          "criterion": "Specific flow <= 1.33 p/m/s with the exit throughput limiter enabled (IMO)",
+          "status": "covered",
+          "note": "Verified with the jupedsim-scenarios exit throughput limiter enabled at 1.33 p/s (maintainer decision D12, restricted-flow reading); measured 1.31 p/m/s on seed 42. Flow is (N-1)/(t_last-t_first) over agent removal times, tolerance 1% for trajectory sampling. The emergent flow with the limiter off (~5.2 p/m/s) is reported in the notebook, not asserted.",
+          "notebook": "notebooks/nist/nist-5-2.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "iso",
+      "name": "ISO 20414:2020",
+      "full_name": "Fire safety engineering - Verification and validation protocol for building fire evacuation models",
+      "verification": "pytest",
+      "tests": [
+        {
+          "slug": "iso-1",
+          "id": "Test 1",
+          "name": "Pre-evacuation time assignment",
+          "criterion": "Start times fit the assigned distribution (two-sample KS, alpha=0.05)",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-1.ipynb"
+        },
+        {
+          "slug": "iso-2",
+          "id": "Test 2",
+          "name": "Walking speed in a corridor",
+          "criterion": "Walking speed 1.0 +/- 0.05 m/s over the 40 m segment",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-2.ipynb"
+        },
+        {
+          "slug": "iso-3",
+          "id": "Test 3",
+          "name": "Walking speed on stairs",
+          "criterion": "1 m/s on the 10 m stair gives 10 s: stair speed 1.0 +/- 0.05 m/s",
+          "status": "covered",
+          "note": "The stair is a flat speed-factor zone (0.5); the desired speed is 2.0 m/s so that the speed on the stair is 1 m/s. Up and down use the same mechanism.",
+          "notebook": "notebooks/iso/iso-3.ipynb"
+        },
+        {
+          "slug": "iso-4",
+          "id": "Test 4",
+          "name": "Movement around a corner",
+          "criterion": "All agents evacuate; agent bodies do not overlap the boundary (centre at least radius - 1 mm inside)",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-4.ipynb"
+        },
+        {
+          "slug": "iso-5",
+          "id": "Test 5",
+          "name": "Assigned occupant demographics",
+          "criterion": "Realized speeds match Gaussian(1.2, 0.2) (pooled mean/std + KS)",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-5.ipynb"
+        },
+        {
+          "slug": "iso-6",
+          "id": "Test 6",
+          "name": "Horizontal counter-flows",
+          "criterion": "Last room-1 occupant's room-2 entry time increases strictly with counterflow; blocked levels are documented and count as later than any finite level",
+          "status": "covered",
+          "note": "Seed 42: 0 -> 46.6 s, 10 -> 70.0 s; counterflow 50 and 100 block (no lane formation in CollisionFreeSpeedModel), blocking documented per ISO 20414.",
+          "notebook": "notebooks/iso/iso-6.ipynb"
+        },
+        {
+          "slug": "iso-7",
+          "id": "Test 7",
+          "name": "Overtaking people with movement disabilities",
+          "criterion": "Zone-1 occupants exit later (last and mean exit time) when a slower, larger occupant is present",
+          "status": "covered",
+          "note": "12 m ramp (ISO 20414 Fig. 4). Scenario built by standards/utils/movement_disability.py. The disabled occupant's ramp speed (0.4 m/s) is set every step in that builder, because jupedsim-scenarios 0.7.3 applies speed zones to every agent; the zone-1 delay is simulator output.",
+          "notebook": "notebooks/iso/iso-7.ipynb"
+        },
+        {
+          "slug": "iso-8",
+          "id": "Test 8",
+          "name": "Exit route allocation",
+          "criterion": "Every agent reaches its allocated exit",
+          "status": "covered",
+          "note": "ISO 20414 is inconsistent: Table 9 says 23 agents, Figure 5 shows 13 (1 person per room, 2 in room 3). The suite follows the text (23 agents: 2 per room, 1 in room 3), as RiMEA, NIST and IMO specify.",
+          "notebook": "notebooks/iso/iso-8.ipynb"
+        },
+        {
+          "slug": "iso-9",
+          "id": "Test 9",
+          "name": "Dynamic availability of exits",
+          "criterion": "An occupant reroutes when its initially selected exit becomes unavailable",
+          "status": "not-supported",
+          "note": "Not run (pytest marker run=False). The public API cannot make an exit unavailable at runtime (jupedsim-scenarios 0.7.3, the locked version, removes exits only before a run and has no runtime exit closure); the test forces the reroute through private runner state and is not run.",
+          "notebook": "notebooks/iso/iso-9.ipynb"
+        },
+        {
+          "slug": "iso-10",
+          "id": "Test 10",
+          "name": "Congestion in front of a stair",
+          "criterion": "Peak density at the room->neck entrance and stair base exceeds the mid-corridor",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-10.ipynb"
+        },
+        {
+          "slug": "iso-11",
+          "id": "Test 11",
+          "name": "Maximum flow rates at an exit",
+          "criterion": "Specific flow <= 1.33 p/m/s with the exit throughput limiter enabled (IMO)",
+          "status": "covered",
+          "note": "Verified with the jupedsim-scenarios exit throughput limiter enabled at 1.33 p/s (maintainer decision D12, restricted-flow reading); measured 1.31 p/m/s on seed 42. Flow is (N-1)/(t_last-t_first) over agent removal times, tolerance 1% for trajectory sampling. The emergent flow with the limiter off (~5.2 p/m/s) is reported in the notebook, not asserted.",
+          "notebook": "notebooks/iso/iso-11.ipynb"
+        },
+        {
+          "slug": "iso-12",
+          "id": "Test 12",
+          "name": "Stair flow rates",
+          "criterion": "Flow rate increases with stair width (positive slope)",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-12.ipynb"
+        },
+        {
+          "slug": "iso-13",
+          "id": "Test 13",
+          "name": "Flow, density and speed in a corridor",
+          "criterion": "Zone-2 speed stays within the assigned free speed",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-13.ipynb"
+        },
+        {
+          "slug": "iso-14",
+          "id": "Test 14",
+          "name": "Group behaviour",
+          "criterion": "The homogeneous fast group reaches the exit together (spread <= 10 s)",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-14.ipynb"
+        },
+        {
+          "slug": "iso-15",
+          "id": "Test 15",
+          "name": "Social influence on exit choice",
+          "criterion": "A deterministic exit-2 occupant raises free occupants' exit-2 usage",
+          "status": "xfail",
+          "note": "CollisionFreeSpeedModel has no social-influence model; exit-2 usage is unchanged.",
+          "notebook": "notebooks/iso/iso-15.ipynb"
+        },
+        {
+          "slug": "iso-16",
+          "id": "Test 16",
+          "name": "Affiliation to familiar exits",
+          "criterion": "Journey-weighted affiliation biases exit choice (80/20 -> exit 2 preferred)",
+          "status": "test-local",
+          "note": "The outcome is fixed by the input journey weights and the harness's proportional split of agents over journeys, not by an affiliation model; same mechanism as NIST Verif.3.3.",
+          "notebook": "notebooks/iso/iso-16.ipynb"
+        },
+        {
+          "slug": "iso-17",
+          "id": "Test 17",
+          "name": "Route choice from geometric layout",
+          "criterion": "Agents prefer the geometrically shorter route",
+          "status": "covered",
+          "notebook": "notebooks/iso/iso-17.ipynb"
+        },
+        {
+          "slug": "iso-18",
+          "id": "Test 18",
+          "name": "Reduced visibility vs walking speed",
+          "criterion": "Reduced visibility affects walking speed",
+          "status": "not-supported",
+          "note": "Reduced visibility is provided by pyFDS-Evac (https://pedestriandynamics.org/pyFDS-Evac), not JuPedSim.",
+          "notebook": "notebooks/iso/iso-18.ipynb"
+        },
+        {
+          "slug": "iso-19",
+          "id": "Test 19",
+          "name": "Occupant incapacitation by fire/smoke",
+          "criterion": "Fire/smoke exposure causes occupant incapacitation",
+          "status": "not-supported",
+          "note": "FED-based incapacitation is provided by pyFDS-Evac (https://pedestriandynamics.org/pyFDS-Evac), not JuPedSim.",
+          "notebook": "notebooks/iso/iso-19.ipynb"
+        },
+        {
+          "slug": "iso-20",
+          "id": "Test 20",
+          "name": "Lift usage",
+          "criterion": "Occupants evacuate using a lift",
+          "status": "not-supported",
+          "note": "JuPedSim does not currently provide a lift component.",
+          "notebook": "notebooks/iso/iso-20.ipynb"
+        },
+        {
+          "slug": "iso-21",
+          "id": "Test 21",
+          "name": "Escalator usage",
+          "criterion": "Occupants evacuate using an escalator",
+          "status": "not-supported",
+          "note": "JuPedSim does not currently provide an escalator component.",
+          "notebook": "notebooks/iso/iso-21.ipynb"
+        }
+      ]
+    }
+  ]
+}

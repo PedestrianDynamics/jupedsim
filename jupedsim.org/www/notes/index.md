@@ -1,10 +1,10 @@
 ---
-description: "News about releases and the project."
+description: "Pieces for developers of JuPedSim."
 ---
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Notes
+# Dev Notes
 
 ```{notes-list}
 :dirs: notes

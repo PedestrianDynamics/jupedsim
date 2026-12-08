@@ -2,7 +2,7 @@
 Floor fields: what to watch for
 ===============================
 
-Agents on a route are led by floor fields (see :ref:`Way finding`).
+Agents on a route are led by floor fields (see :doc:`/user_guide/routing`).
 The article `Floor fields in JuPedSim 2.0 </articles/floor-fields.html>`__ explains what a floor field is, how to look at one and how to change it.
 A floor field is computed on a grid of square cells, not on the exact geometry.
 Most of the time this is invisible.
@@ -36,7 +36,7 @@ The grid follows three rules:
 
 Two other parts of *JuPedSim* use the exact geometry instead of the grid:
 
-- :ref:`Direct steering <Direct Steering>` walks the shortest path through a triangulation of the geometry.
+- :doc:`Direct steering </user_guide/routing>` walks the shortest path through a triangulation of the geometry.
 - Positions, for example of agents, are checked against the polygon.
 
 So a narrow passage can be walkable for the geometry and for direct steering, but closed for the floor field.
@@ -138,7 +138,8 @@ An agent on a route needs a walkable cell near it: the floor field takes the dir
 Further into a closed passage, ``add_agent`` fails with ``location (x, y, z, region=0) cannot be routed: the floor field has no walkable cell within two cells of it.``
 In a 0.35 m corridor with ``cell_size=0.2``, agents placed 0.1 m and 0.3 m into the closed corridor were accepted, at 0.5 m they were rejected.
 
-An agent can still get there during the simulation:
+An agent can still get there during the simulation.
+The agents of the collision-free speed model below have a radius of 0.15 m and a wall repulsion range (``range_geometry_repulsion``) of 0.021 m; with the default range, a single agent stops in front of a corridor this narrow (see :ref:`single-agent-door`).
 
 - **By direct steering.**
   Direct steering uses the exact geometry, so an agent steered to a point behind the narrow corridor walks through it.
@@ -146,7 +147,7 @@ An agent can still get there during the simulation:
 - **By overshooting a waypoint.**
   With the social force model, an agent heading for a waypoint at the mouth of the closed corridor ran about 0.4 m into it, with no other agent nearby, and ``iterate()`` failed after 2 s.
 - **Squeezed in by other agents.**
-  With the collision-free speed model, 150 agents led to a waypoint 1.5 m before the closed corridor squeezed one of them about 0.4 m into it, and ``iterate()`` failed after 15 s.
+  With the collision-free speed model, 150 agents led to a waypoint 1.5 m before the closed corridor squeezed one of them about 0.4 m into it, and ``iterate()`` failed after 17 s.
   With the social force model, the same setup ran for 60 s without an error.
 
 .. figure:: floor_field_pitfalls/agents_in_closed_corridor.png
@@ -170,8 +171,8 @@ Within ``wall_influence_radius`` (default 0.3 m) of a wall, the field is slowed 
 In the 1 m corridor of the figure, only the cells next to the walls point away from them: 48° off the corridor axis with the default radius and 60° with 0.5 m.
 The cells in between point along the corridor, and with 0.1 m all cells do.
 Agents walk in two lanes along the walls and rarely in the middle.
-The radius moves these lanes: the median distance of an agent's centre from the nearer wall was 0.28 m with 0.5 m, 0.26 m with the default and 0.22 m with 0.1 m, where agents with a radius of 0.15 m walk 7 cm from the wall.
-In the run of the figure, the flow of 50 agents through the corridor was 1.49 /s with a radius of 0.5 m, 1.47 /s with the default and 1.56 /s with 0.1 m; with one run each, these differences are within the scatter between seeds.
+A small radius moves these lanes towards the walls: the median distance of an agent's centre from the nearer wall was 0.32 m with 0.5 m, 0.34 m with the default and 0.28 m with 0.1 m, where agents with the default radius of 0.119 m keep 16 cm between body and wall.
+In the run of the figure, the flow of 50 agents through the corridor was 1.56 /s with a radius of 0.5 m, 1.65 /s with the default and 1.63 /s with 0.1 m; with one run each, these differences are within the scatter between seeds.
 Discussion `#1756 <https://github.com/PedestrianDynamics/jupedsim/discussions/1756>`__ reports the flow of 100 agents through such a corridor.
 
 .. figure:: floor_field_pitfalls/centre_line.png
@@ -282,7 +283,7 @@ Here ``exit_`` is the target returned by :meth:`~jupedsim.Simulation.add_target`
 The figure and the numbers on this page come from
 `make_figures.py <https://github.com/PedestrianDynamics/jupedsim/blob/master/jupedsim.org/docs/understanding/floor_field_pitfalls/make_figures.py>`__,
 next to the source of this page.
-They were computed with *JuPedSim* at commit `880378e <https://github.com/PedestrianDynamics/jupedsim/commit/880378eca>`__.
+They were computed with *JuPedSim* at commit `4519e27 <https://github.com/PedestrianDynamics/jupedsim/commit/4519e27e5>`__.
 To reproduce them, run it from the root of the repository with a build of *JuPedSim* on the path:
 
 .. code:: bash

@@ -3,7 +3,9 @@
 #
 # check.sh — build the jupedsim_book fixture (site and docs mode) plus the
 # real jupedsim.org/www and jupedsim.org/docs projects, then assert the
-# theme's markup contract.
+# theme's markup contract. The V+V report (jupedsim.org/vv) is not rebuilt
+# here: when <build-dir>/website/vv/v<jupedsim version>/ exists (ninja
+# website-vv or website-vv-fast), that output is checked.
 # Prints one ok/FAIL line per assertion and ends with CHECK PASSED (exit 0)
 # or CHECK FAILED (exit 1).
 #
@@ -122,6 +124,11 @@ FIXTURE_MODE=bad-template build fixture-badtpl -T --keep-going -E -b html \
 build fixture-strnav -T --keep-going -E -b html \
     -D 'html_theme_options.nav_items=[{"title":"X","url":"/x/"}]' \
     -D html_css_files=project.css "$fixture"
+# Build info (nightly site): JUPEDSIM_BUILD_INFO adds a strip above the bar.
+# The label carries markup to check escaping.
+bi_sha=0123456789abcdef0123456789abcdef01234567
+bi_json="{\"label\": \"Nightly <build> of master\", \"sha\": \"$bi_sha\", \"url\": \"https://github.com/PedestrianDynamics/jupedsim/commit/$bi_sha\", \"built_at\": \"2026-12-08T01:12:00Z\", \"run_url\": \"https://github.com/PedestrianDynamics/jupedsim/actions/runs/1\"}"
+JUPEDSIM_BUILD_INFO="$bi_json" build fixture-buildinfo -T -W --keep-going -E -b html "$fixture"
 if [ -f "$org/www/conf.py" ]; then
     build www -T -W --keep-going -E -b html "$org/www"
     have_www=1
@@ -467,6 +474,7 @@ exactly "$land" '<p class="hero-lede">A landing page for the fixture &amp; its c
 exactly "$land" 'class="btn btn-solid"' 1 "landing: one solid button"
 exactly "$land" '<a class="btn btn-solid" href="/docs/stable/">Get started →</a>' 1 "landing: primary CTA -> /docs/stable/"
 exactly "$land" '<a class="btn" href="https://github\.com/PedestrianDynamics/jupedsim">GitHub</a>' 1 "landing: secondary CTA (outlined)"
+exactly "$land" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim" aria-label="GitHub" title="GitHub"><svg ' 1 "landing: GitHub icon button after the CTAs"
 exactly "$land" 'id="toc-control"' 0 "landing: no toc checkbox"
 exactly "$land" 'class="book-toc"' 0 "landing: no toc"
 exactly "$land" 'book-pagenav' 0 "landing: no prev/next"
@@ -852,52 +860,103 @@ none "$out/docs/genindex.html" 'data-pagefind-body' "docs genindex page not inde
 none "$org/docs/conf.py" '"autoapi\.python_import_resolution"' \
     "docs conf does not suppress all autoapi import warnings"
 
+echo "== real vv (V+V report)"
+vv_version="v$(python -c 'import jupedsim; print(jupedsim.__version__)')"
+vvd="$build_dir/website/vv/$vv_version"
+if [ -d "$vvd" ]; then
+    exists "$vvd/index.html" "vv index.html ($vv_version)"
+    for std in imo iso nist rimea; do
+        exists "$vvd/$std/index.html" "vv standard page $std/index.html"
+    done
+    n_rows=$(find "$vvd/imo" "$vvd/iso" "$vvd/nist" "$vvd/rimea" -maxdepth 1 \
+        \( -name 'imo-*.html' -o -name 'iso-*.html' -o -name 'nist-*.html' \
+        -o -name 'rimea-*.html' \) | wc -l | tr -d ' ')
+    if [ "$n_rows" -eq 70 ]; then ok "vv: 70 row pages"; else bad "vv: 70 row pages (found $n_rows)"; fi
+    # Every row offers its notebook for download (executed, or as shipped).
+    n_nb=$(find "$vvd/_vv_downloads" -name '*.ipynb' 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$n_nb" -eq 70 ]; then ok "vv: 70 notebook downloads"; else bad "vv: 70 notebook downloads (found $n_nb)"; fi
+    count "$vvd/rimea/rimea-1.html" 'href="\.\./_vv_downloads/rimea/rimea-1\.ipynb" download=' 1 "vv row page links its notebook download"
+    exactly "$vvd/index.html" 'id="book-version-switcher"' 1 "vv version switcher"
+    count "$vvd/index.html" '/vv/versions\.json' 1 "vv switcher reads /vv/versions.json"
+    exists "$build_dir/website/vv/versions.json" "vv/versions.json"
+    count "$vvd/rimea/rimea-1.html" 'data-pagefind-body' 1 "vv row page indexed"
+    for f in "$vvd/index.html" "$vvd/rimea/rimea-1.html"; do
+        exactly "$f" "$footer_text" 1 "footer text (vv/${f#"$vvd"/})"
+        exactly "$f" "$footer_links" 1 "footer links (vv/${f#"$vvd"/})"
+    done
+    no_external "$vvd"
+    if [ -e "$build_dir/website/vv/jupyter_execute" ]; then
+        bad "vv: jupyter_execute parked outside the served tree"
+    else ok "vv: jupyter_execute parked outside the served tree"; fi
+    # No path of the build machine in the report (executed notebooks are
+    # stripped by the runner, the report adds none).
+    machine=$(printf '%s|%s|/home/|/tmp/' "$(cd "$repo" && pwd -P)" "$(cd "$build_dir" && pwd -P)" |
+        sed 's/[.[\*^$()+?{}]/\\&/g')
+    absent "$vvd" "$machine" "vv: no machine paths"
+else
+    echo "SKIP: real vv ($vvd does not exist; ninja website-vv-fast builds it)"
+fi
+
 echo "== real www"
 if [ "$have_www" -eq 1 ]; then
     exists "$out/www/index.html" "www index.html"
     exists "$out/www/404.html" "www 404.html"
     count "$out/www/index.html" 'class="book-logo book-logo-dark"' 1 "www logo (light + dark)"
     exists "$out/www/notes/feed.xml" "www notes/feed.xml"
-    for f in "$out/www/index.html" "$out/www/404.html" "$out/www/articles/writing-guide.html"; do
+    for f in "$out/www/index.html" "$out/www/404.html" "$out/www/notes/2026-09-28-writing-guide.html"; do
         exactly "$f" "$footer_text" 1 "footer text (${f#"$out"/})"
         exactly "$f" "$footer_links" 1 "footer links (${f#"$out"/})"
     done
     no_external "$out/www"
     # Build-time MathML: accents keep their scripts to the right, numbered
     # equations show "(n)", amsmath environments render as tables.
-    g="$out/www/articles/writing-guide.html"
+    g="$out/www/notes/2026-09-28-writing-guide.html"
     none "$g" '<munderover>' "www math: accent + subscript is not an under/over script"
     count "$g" '<span class="eqno">\(1\)' 1 "www math: equation number"
     count "$g" '<mtable' 1 "www math: amsmath align rendered"
     count "$g" 'id="notebook-articles"' 1 "writing guide documents notebook articles"
-    # Landing page: hero + [DOCS] rows into /docs/stable/ (each target exists
-    # in the docs build) + articles/notes rows (<= 5 each).
+    # Landing page: hero with buttons (the first into /docs/stable/, its
+    # target exists in the docs build) + [V+V] rows into /vv/stable/ (each
+    # target is a page of the report project) + articles/dev notes rows
+    # (<= 5 each).
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
     exactly "$si" '<h1 class="hero-title">Pedestrian dynamics, simulated</h1>' 1 "www landing: hero title"
-    exactly "$si" '<a class="btn btn-solid" href="/docs/stable/">Get started →</a>' 1 "www landing: Get started -> /docs/stable/"
+    exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: first simulation -> getting started"
+    exactly "$si" '<a class="btn btn-icon" href="https://github\.com/PedestrianDynamics/jupedsim"' 1 "www landing: GitHub icon button"
+    exactly "$si" '<a class="btn" href="/vv/stable/">Verification results</a>' 1 "www landing: Verification results -> /vv/stable/"
     exactly "$si" 'class="hf-alert"' 1 "www landing: hero figure"
     exactly "$si" 'id="toc-control"|class="book-toc"|book-pagenav|class="report-header"' 0 "www landing: no TOC, prev/next or report header"
-    exactly "$si" '<div class="rows docutils container">' 1 "www landing: [DOCS] rows"
-    exactly "$si" '<li><p><a href="/docs/(stable|v1x)/[^"]*">' 5 "www landing: five docs rows"
-    count "$si" '<li><p><a href="/docs/v1x/v1\.4\.2/">1\.x documentation \(archive\)</a>' 1 "www landing: 1.x archive row -> v1.4.2"
-    exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + notes rows"
+    exactly "$si" '<div class="rows docutils container">' 1 "www landing: [V+V] rows"
+    none "$si" '<li><p><a href="/docs/' "www landing: no docs rows (the bar links the docs)"
+    exactly "$si" '<ul class="post-rows">' 2 "www landing: articles + dev notes rows"
+    exactly "$si" '<h2><a class="reference internal" href="(articles|notes)/index\.html">' 2 "www landing: section labels link to their index"
     exactly "$si" '<div class="hero-text" data-pagefind-body>' 1 "www landing: hero text indexed by Pagefind"
-    none "$si" 'MyST would resolve' "www landing: source comments stay in index.md"
     exactly "$org/www/index.md" ':limit: 5' 2 "www landing: rows limited to 5"
     if res=$(python - "$si" "$out/docs" <<'P'
 import pathlib, re, sys
 html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 docs = pathlib.Path(sys.argv[2])
-rows = re.findall(r'<li><p><a href="/docs/stable/([^"]*)">', html)
-missing = [r for r in rows if not (docs / (r or "index.html")).is_file()]
-print(f"{len(rows)} rows, missing: {missing or '-'}")
-sys.exit(len(rows) != 4 or bool(missing))
+links = re.findall(r'<a class="btn[^"]*" href="/docs/stable/([^"]*)">', html)
+missing = [r for r in links if not (docs / (r or "index.html")).is_file()]
+print(f"{len(links)} buttons, missing: {missing or '-'}")
+sys.exit(not links or bool(missing))
 P
-    ); then ok "www landing: docs rows exist in the docs build ($res)"
-    else bad "www landing: docs rows exist in the docs build ($res)"; fi
+    ); then ok "www landing: docs buttons exist in the docs build ($res)"
+    else bad "www landing: docs buttons exist in the docs build ($res)"; fi
+    if res=$(python - "$si" "$org/vv" <<'P'
+import pathlib, re, sys
+html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+vv = pathlib.Path(sys.argv[2])
+rows = re.findall(r'<li><p><a href="/vv/stable/([^"]*)\.html">', html)
+missing = [r for r in rows if not (vv / f"{r}.md").is_file()]
+print(f"{len(rows)} rows, missing: {missing or '-'}")
+sys.exit(len(rows) != 5 or bool(missing))
+P
+    ); then ok "www landing: V+V rows are pages of the report ($res)"
+    else bad "www landing: V+V rows are pages of the report ($res)"; fi
     none "$out/www/index.html" 'Last updated' "www pages carry no build-date footer"
-    none "$out/www/notes/2026-09-28-new-website.html" 'Last updated' "notes carry no build-date footer"
+    none "$out/www/notes/2026-09-28-writing-guide.html" 'Last updated' "notes carry no build-date footer"
     # /notes/ is the archive: it lists every note (only the landing page is limited).
     none "$org/www/notes/index.md" ':limit:' "notes archive has no :limit:"
     n_notes=$(find "$org/www/notes" -name '20*.md' | wc -l | tr -d ' ')
@@ -993,6 +1052,80 @@ if pf_build ghpages-pf2.log; then
 else
     bad "jps_website_tooling build-search-index after 2.x (log: $out/ghpages-pf2.log)"
 fi
+
+# The V+V report: vv/stable (a symlink, written by the versions subcommand as
+# publish vv does) is indexed like docs/stable; the versioned report
+# directories are not.
+ghp_page vv/v2.0.0/index.html vvreportzero
+ghp_page vv/v2.1.0/index.html vvreportone
+if PYTHONPATH="$org/tools" python -m jps_website_tooling versions "$t/vv" >"$out/ghpages-versions-vv.log" 2>&1 &&
+    [ "$(readlink "$t/vv/stable")" = v2.1.0 ] &&
+    grep -q '"https://www.jupedsim.org/vv/stable/"' "$t/vv/versions.json"; then
+    ok "jps_website_tooling versions: vv/stable -> v2.1.0, vv URLs"
+else
+    bad "jps_website_tooling versions: vv/stable -> v2.1.0, vv URLs (log: $out/ghpages-versions-vv.log)"
+fi
+if pf_build ghpages-pf3.log; then
+    ok "jps_website_tooling build-search-index with the V+V report"
+    pf_urls ghpages-urls-vv.txt
+    exactly "$out/ghpages-urls-vv.txt" '^/' 4 "vv: www pages + docs/stable + vv/stable indexed"
+    count "$out/ghpages-urls-vv.txt" '^/vv/stable/ .*vvreportone' 1 "vv: vv/stable indexed from the newest version"
+    none "$out/ghpages-urls-vv.txt" '^/vv/v2|vvreportzero' "vv: no versioned report pages indexed"
+else
+    bad "jps_website_tooling build-search-index with the V+V report (log: $out/ghpages-pf3.log)"
+fi
+echo "== build info strip"
+bi="$out/fixture-buildinfo"
+none "$fs/index.html" 'build-info' "no build info: no strip (site)"
+none "$fd/index.html" 'build-info' "no build info: no strip (docs)"
+exactly "$bi/index.html" '<div class="build-info" data-pagefind-ignore>' 1 "build info: strip, not indexed"
+exactly "$bi/index.html" '<code>012345678</code>' 1 "build info: short sha"
+exactly "$bi/index.html" "href=\"https://github\\.com/PedestrianDynamics/jupedsim/commit/$bi_sha\"" 1 "build info: commit link"
+exactly "$bi/index.html" 'href="https://github\.com/PedestrianDynamics/jupedsim/actions/runs/1">workflow run</a>' 1 "build info: run link"
+exactly "$bi/index.html" 'Nightly &lt;build&gt; of master' 1 "build info: label escaped"
+before "$bi/index.html" '<body' 'class="build-info"' 'class="site-bar"' "build info: strip before the top bar"
+if res=$(python - "$bi" 2>&1 <<'P'
+import pathlib, sys
+pages = sorted(pathlib.Path(sys.argv[1]).rglob("*.html"))
+wrong = [str(p) for p in pages if p.read_text(encoding="utf-8").count('class="build-info"') != 1]
+print(f"{len(pages)} pages, wrong: {wrong or '-'}")
+sys.exit(not pages or bool(wrong))
+P
+); then ok "build info: one strip on every page ($res)"
+else bad "build info: one strip on every page ($res)"; fi
+if res=$(cd "$theme_dir" && python - 2>&1 <<'P'
+import json, sys
+import jupedsim_book as jb
+good = {"label": "L", "sha": "abcdef1", "url": "https://x.org/c", "built_at": "t", "run_url": "https://x.org/r"}
+bad_values = [
+    "not json", "[]", json.dumps({**good, "extra": "x"}),
+    json.dumps({k: v for k, v in good.items() if k != "sha"}),
+    json.dumps({**good, "sha": "ABCDEF1"}), json.dumps({**good, "sha": "abc"}),
+    json.dumps({**good, "url": "http://x.org/c"}), json.dumps({**good, "run_url": "/r"}),
+    json.dumps({**good, "label": ""}), json.dumps({**good, "built_at": 5}),
+]
+wrong = []
+if jb.build_info(None) is not None or jb.build_info("  ") is not None:
+    wrong.append("empty")
+if jb.build_info(json.dumps(good)) != good:
+    wrong.append("good")
+for raw in bad_values:
+    try:
+        jb.build_info(raw)
+        wrong.append(raw)
+    except ValueError:
+        pass
+print(wrong or f"all {len(bad_values) + 3} cases")
+sys.exit(bool(wrong))
+P
+); then ok "build info parsing ($(echo "$res" | tail -1))"
+else bad "build info parsing ($res)"; fi
+if JUPEDSIM_BUILD_INFO='{"label": "x"}' python -m sphinx -q -T -E -b html "$fixture" "$out/fixture-badinfo" >"$out/fixture-badinfo.log" 2>&1; then
+    bad "build info: an invalid value fails the build"
+elif grep -q 'JUPEDSIM_BUILD_INFO' "$out/fixture-badinfo.log"; then
+    ok "build info: an invalid value fails the build"
+else bad "build info: an invalid value fails the build (no message: $out/fixture-badinfo.log)"; fi
+exactly "$theme_dir/jupedsim_book/static/layout.css" '^\.build-info \{' 1 "build info: styles in layout.css"
 echo "== requirements"
 # The website build (build-website action) gets Pagefind
 # only from jupedsim.org/www/requirements.txt.

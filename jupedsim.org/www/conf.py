@@ -51,7 +51,7 @@ nb_execution_mode = "off"
 # -- Notes -----------------------------------------------------------------
 notes_dirs = ["notes"]
 notes_feed_path = "notes/feed.xml"
-notes_feed_title = "JuPedSim notes"
+notes_feed_title = "JuPedSim dev notes"
 
 # -- HTML ------------------------------------------------------------------
 html_theme = "jupedsim_book"
@@ -77,12 +77,13 @@ html_theme_options = {
             "prefix": "articles/",
         },
         {
-            "title": "Notes",
+            "title": "Dev Notes",
             "url": "/notes/",
             "section": "notes",
             "prefix": "notes/",
         },
         {"title": "Docs", "url": "/docs/stable/", "section": "docs"},
+        {"title": "V+V", "url": "/vv/stable/", "section": "vv"},
         {
             "title": "Docs v1",
             "url": "/docs/v1x/v1.4.2/",
@@ -91,7 +92,7 @@ html_theme_options = {
         },
     ],
     "kicker": "JuPedSim",
-    "kicker_by_prefix": {"articles/": "Article", "notes/": "Note"},
+    "kicker_by_prefix": {"articles/": "Article", "notes/": "Dev note"},
     "stats_prefixes": ["articles/"],
     "feed_url": "/notes/feed.xml",
     "footer_text": "© JuPedSim contributors · LGPL-3.0",

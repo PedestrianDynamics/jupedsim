@@ -15,7 +15,7 @@ to the repository root.
 | `python_modules/jupedsim/jupedsim/models/` | community Python models (see its `README.md`) |
 | `python_modules/jupedsim_examples/` | developer example Python models (`pysocial_force`), not distributed |
 | `python_modules/trame_viewer/`, `jupedsim_vis/` | separate viewer packages |
-| `jupedsim.org/` | website: `www/`, `docs/`, shared `theme/`, tooling `tools/` |
+| `jupedsim.org/` | website: `www/`, `docs/`, V+V report `vv/`, shared `theme/`, tooling `tools/` |
 | `tools/` | C++ CLI tools (`remesh`), `BUILD_TOOLS=ON` |
 | `scripts/` | standalone Python scripts; CI helpers in `scripts/ci/` |
 | `third-party/` | submodules benchmark, cgal, corrosion, fmt, googletest, pybind11; vendored boost, perfetto |
@@ -71,7 +71,7 @@ ninja -C <build-dir>
 | `WERROR` | OFF | warnings as errors (not Windows) |
 | `WITH_FORMAT` | OFF | `check-format`, `reformat` (clang-format 23) |
 | `WITH_TIDY` | OFF | `check-tidy`, `tidy-fix`, `check-includes`, `includes-fix` (clang-tidy 23); forces `BUILD_TESTS`, `BUILD_TOOLS`, `BUILD_BENCHMARKS` on |
-| `BUILD_WEBSITE` | OFF | `website`, `website-fast` (UNIX; formerly `BUILD_SITE`) |
+| `BUILD_WEBSITE` | OFF | `website`, `website-fast`, `website-vv`, `website-vv-fast` (UNIX; formerly `BUILD_SITE`) |
 
 ## Tests
 
@@ -101,13 +101,18 @@ Where new tests go:
 ## Website
 
 `jupedsim.org/`: **www** Sphinx project (landing page, articles, notes), **docs** Sphinx
-project, shared `theme/`, tooling package `tools/` (`jps_website_tooling`, CLI
-`jps-website-tooling`, Python >= 3.14; subcommands `build-website`, `versions`,
-`build-search-index`, `preview`, `publish`, `tag`, `resolve`). "The website" = all of it;
-"www" = the root project.
+project, **vv** Sphinx project (V+V report), shared `theme/`, tooling package `tools/`
+(`jps_website_tooling`, CLI `jps-website-tooling`, Python >= 3.14; subcommands
+`build-website`, `versions`, `build-search-index`, `preview`, `publish`, `tag`, `resolve`).
+"The website" = all of it; "www" = the root project.
 
 - `ninja website` / `website-fast` (no notebook execution) → `<build-dir>/website`. Strict by
   default; `<build-dir>/build-website --lenient` keeps warnings.
+- V+V report (not part of `website`): `ninja website-vv` runs every V+V notebook (hours) into
+  `<build-dir>/vv-run/website`, then builds the report; `website-vv-fast` builds it without
+  results (rows "Not run"). Both → `<build-dir>/website/vv/<version>`. CLI:
+  `build-website --target vv [--vv-results DIR]` (DIR absolute with the
+  `<build-dir>/build-website` wrapper), `publish vv`, `tag vv`, `versions <pages>/vv`.
 - CMake runs the tooling uninstalled via `PYTHONPATH`; workflows `pip install ./jupedsim.org/tools`.
 - Theme / assembled-site checks: `bash jupedsim.org/theme/check.sh --build-dir <build-dir>`.
 
@@ -120,7 +125,7 @@ project, shared `theme/`, tooling package `tools/` (`jps_website_tooling`, CLI
   constants, namespaces snake_case; private/protected members `_snake_case`, public/static
   snake_case; enumerators PascalCase; macros UPPER_CASE; acronyms lowercase (`get_aabb`).
   `#pragma once`. Files and dirs snake_case. Reference:
-  `jupedsim.org/www/articles/coding-style.md`.
+  `jupedsim.org/www/notes/2026-10-09-coding-style.md`.
 - **Python**: ruff (config in `pyproject.toml`), 80 cols, double quotes, isort, E501 ignored.
   Supports 3.12–3.14; `py312` target flags newer-only APIs.
 - **Docstrings**: Google style, public API only (modules, public classes/functions/methods):
