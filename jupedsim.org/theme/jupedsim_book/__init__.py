@@ -14,6 +14,8 @@ from pygments.formatters import HtmlFormatter
 from sphinx.errors import ExtensionError
 from sphinx.util import logging
 
+from . import mathml
+
 logger = logging.getLogger(__name__)
 
 _SKIP_TOC_PAGES = {"search", "genindex", "py-modindex"}
@@ -576,6 +578,7 @@ def setup(app):
     app.add_js_file("theme.js", loading_method="defer")
     app.add_js_file("search.js", loading_method="defer")
     app.add_js_file("switcher.js", loading_method="defer")
+    mathml.add_renderer(app)
     app.connect("html-page-context", _on_page_context)
     app.connect("builder-inited", _write_dark_pygments)
     app.connect("builder-inited", _check_build_info)
