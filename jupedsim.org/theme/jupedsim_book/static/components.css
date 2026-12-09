@@ -122,6 +122,10 @@
   text-decoration: none;
 }
 .report-body .rows li a::after { content: "\2192"; content: "\2192" / ""; font-weight: 400; }
+/* A small, muted line of links, e.g. under the rows of the docs start page. */
+.report-body .useful-links { font-size: 0.875rem; color: var(--ink-soft); }
+/* A second paragraph in a row is its description, as in rows-desc. */
+.report-body .rows li > p + p { margin-top: -0.5rem; padding-bottom: 0.85rem; font-size: 0.92rem; color: var(--ink-soft); }
 .post-row-arrow,
 .report-body .rows li a::after { color: var(--ink-soft); transition: transform 0.15s ease; }
 .post-rows a.post-row-link:hover .post-row-title,

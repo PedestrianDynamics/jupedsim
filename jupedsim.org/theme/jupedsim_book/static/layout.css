@@ -123,6 +123,9 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
 .book-tree li > ul { display: none; }
 .book-tree li.current > ul { display: block; }
 .book-tree li.toctree-l1 { margin: 0.1rem 0; }
+/* A second toctree of the root page (Cite, Disclaimer) sits apart, muted. */
+.book-tree > ul + ul { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); }
+.book-tree > ul + ul a { color: var(--ink-faint); }
 /* Sphinx marks the current page with a.current (no aria-current). */
 .book-tree a.current { color: var(--accent-ink); font-weight: 600; background: var(--panel); }
 /* Version select above the tree: same box as #book-search-input;
