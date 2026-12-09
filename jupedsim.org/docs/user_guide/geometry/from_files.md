@@ -29,7 +29,7 @@ import shapely
 
 WKT (well-known text) is a plain text format for geometries and shapely
 reads it directly. A floor plan in WKT is often a `GEOMETRYCOLLECTION` of
-several polygons. You can use `union_all` joins its parts into the one
+several polygons. You can use `union_all` to join its parts into one
 polygon:
 
 ```{code-cell} python
@@ -40,11 +40,11 @@ walkable_area = shapely.union_all(shapely.get_parts(shapely.from_wkt(wkt)))
 walkable_area
 ```
 
-See also: {ref}`Load a walkable area from a WKT file`.
+Recipe: {ref}`Load a walkable area from a WKT file`.
 
 ## DXF
 
-DXF files are produced by CAD programs. *JuPedSim* cannot use them directly. not read them, but
+DXF files are produced by CAD programs. *JuPedSim* cannot read them directly, but
 a library such as [ezdxf](https://ezdxf.mozman.at) does: its closed
 polylines can be turned into shapely polygons.
 
@@ -62,14 +62,14 @@ GeoJSON files, shapefiles and other GIS formats can be read with
 [GeoPandas](https://geopandas.org); its `geometry` column holds shapely
 geometries. Please note:
 
-- The coordinates must be in metres. Data in longitude and latitude has to
+- The coordinates must be in meters. Data in longitude and latitude has to
   be projected first, for example with `GeoDataFrame.to_crs` into a UTM zone.
 - Projected coordinates are large, see the next section.
 
 ## Units and coordinates
 
-All coordinates are in metres. Drawings are often in millimetres or
-centimetres. You can e.g. use `shapely.affinity.scale` to convert them:
+All coordinates are in meters. Drawings are often in millimeters or
+centimeters. You can e.g. use `shapely.affinity.scale` to convert them:
 
 ```python
 # mm to m: divide every coordinate by 1000; origin=(0, 0) keeps the

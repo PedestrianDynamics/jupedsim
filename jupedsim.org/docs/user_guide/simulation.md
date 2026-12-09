@@ -64,7 +64,7 @@ jps.set_warning_callback(print)
 jps.set_error_callback(print)
 ```
 
-Recipes: {ref}`Receive log messages`.
+Recipe: {ref}`Receive log messages`.
 
 
 ## Necessary ingredients to run a simulation
@@ -80,9 +80,11 @@ an agent heading towards it. More information can be found in the recipe
 from jupedsim.internal.notebook_utils import plot_simulation
 
 exit_area = shapely.box(11.6, 2.5, 12, 3.5)
-exit_ = simulation.add_target(jps.Exit([(exit_area, hall)]), name="exit")
-route = simulation.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
-simulation.add_agent(hall.at(2, 3), route=route)
+exit_target = simulation.add_target(jps.Exit([(exit_area, hall)]), name="exit")
+route_to_exit = simulation.add_route(
+    [jps.FixedTransition(jps.AGENT_LOCATION, exit_target)]
+)
+simulation.add_agent(hall.at(2, 3), route=route_to_exit)
 
 plot_simulation(simulation);
 ```
@@ -95,7 +97,7 @@ your loop decides how long it runs. There are two common stop conditions:
 
 1. Stop after
    - a certain number of iterations, see
-    {meth}`~jupedsim.Simulation.iteration_count`
+     {meth}`~jupedsim.Simulation.iteration_count`
    - a simulated time in seconds, see
      {meth}`~jupedsim.Simulation.elapsed_time`.
 2. Stop after all agents have left the simulation, see
@@ -132,12 +134,12 @@ A {class}`~jupedsim.JupedsimInternalError` signals a bug in *JuPedSim*.
 Please [report it](https://github.com/PedestrianDynamics/jupedsim/discussions).
 ```
 
-Recipes: {ref}`Catch errors`.
+Recipe: {ref}`Catch errors`.
 
 
 ## Closing the simulation
 It is best practice to {meth}`~jupedsim.Simulation.close` a simulation at the
-end which automatically closes any trajectory writer attached to it. A convenient
+end, which automatically closes any trajectory writer attached to it. A convenient
 way is to use a `with` statement:
 
 ```{code-cell} python

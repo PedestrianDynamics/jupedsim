@@ -13,22 +13,22 @@ kernelspec:
 A simulation keeps no history: it only knows where the agents are right now.
 When {ref}`creating a simulation <creating-a-simulation>`, you can pass a
 **trajectory writer** which records the agents while the simulation runs.
-*JuPedSim* ships a writer for HDF5 files. 
+*JuPedSim* ships a writer for HDF5 files.
 {class}`~jupedsim.Hdf5TrajectoryLoader` can read those back, for example for an
 analysis with [PedPy](https://pedpy.readthedocs.io). For other formats, you
 can write your own writer.
 
-You can find short scripts for single tasks in the corresponding
-{doc}`Cookbook section </cookbook/output>`.
-
-In this chapter you will learn:
+This page covers:
 - how to write trajectories to an HDF5 file
 - how to read them back, region by region
 - how to store and read the travel times of the floor fields
 - how to write trajectories in your own format
 
+You can find short scripts for single tasks in the corresponding
+{doc}`Cookbook section </cookbook/output>`.
+
 The examples use the building of {doc}`geometry/connecting_regions`: a
-ground floor, an upper floor 3 m above it, and a stair between them.
+ground floor, an upper floor 3 m above it, and stairs between them.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -50,12 +50,12 @@ ground = geo_builder.add_region(
 upper = geo_builder.add_region(
     polygon=rooms.difference(stairwell), height=3.0, name="upper floor"
 )
-stair = geo_builder.connect_regions(
+stairs = geo_builder.connect_regions(
     from_region=ground,
     from_edge=((9, 6.5), (9, 8)),
     to_region=upper,
     to_edge=((14, 6.5), (14, 8)),
-    name="stair",
+    name="stairs",
 )
 geometry = geo_builder.build()
 ```
@@ -63,7 +63,7 @@ geometry = geo_builder.build()
 ## Writing trajectories
 
 The writer is passed to the simulation, which calls it in every iteration.
-Here ten agents take walk along the example of
+Here ten agents take the walk from the example of
 {ref}`Connecting regions <walking-between-floors>`: they start on the upper
 floor and leave the building through a door in the east wall of the ground
 floor.
@@ -82,8 +82,12 @@ simulation = jps.Simulation(
     ),
 )
 exit_area = shapely.box(15.5, 3, 16, 5)
-exit_ = simulation.add_target(jps.Exit([(exit_area, ground)]), name="exit")
-route = simulation.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
+exit_target = simulation.add_target(
+    jps.Exit([(exit_area, ground)]), name="exit"
+)
+route_to_exit = simulation.add_route(
+    [jps.FixedTransition(jps.AGENT_LOCATION, exit_target)]
+)
 positions = jps.distribute_by_number(
     polygon=shapely.box(0.5, 0.5, 7, 6),
     number_of_agents=10,
@@ -92,7 +96,7 @@ positions = jps.distribute_by_number(
     seed=1,
 )
 for position in positions:
-    simulation.add_agent(upper.at(*position), route=route)
+    simulation.add_agent(upper.at(*position), route=route_to_exit)
 
 with simulation:
     while simulation.agent_count() > 0:
@@ -109,7 +113,7 @@ This also closes the writer, which writes the rest of the trajectories and
 completes the file. You can also explicitly
 {meth}`close the trajectory writer <jupedsim.TrajectoryWriter.close>`.
 
-See also: {ref}`Write trajectories to HDF5 and read them back`.
+Recipe: {ref}`Write trajectories to HDF5 and read them back`.
 
 ## Reading trajectories
 
@@ -117,8 +121,8 @@ See also: {ref}`Write trajectories to HDF5 and read them back`.
 Each row of a trajectory describes one agent in one frame: the agent's `id`,
 the `frame` and the agent's position `x`, `y`. The trajectory of a region
 holds the rows recorded while the agent was in that region. Therefore an agent
-walking down the stair appears in the trajectories of the upper floor, the
-stair and the ground floor.
+walking down the stairs appears in the trajectories of the upper floor, the
+stairs and the ground floor.
 
 ```{code-cell} python
 with jps.Hdf5TrajectoryLoader(pathlib.Path("two_floors.h5")) as loader:
@@ -128,7 +132,7 @@ with jps.Hdf5TrajectoryLoader(pathlib.Path("two_floors.h5")) as loader:
 ```
 
 The result of {meth}`~jupedsim.Hdf5TrajectoryLoader.load_region_trajectory`
-can be fed directly into PedPy directly:
+can be fed directly into PedPy:
 
 ```{code-cell} python
 import pandas
@@ -152,7 +156,7 @@ pedpy.plot_trajectories(
 ).set_aspect("equal")
 ```
 
-Please note that The trajectory holds only `x` and `y`, not the height as
+Please note that the trajectory holds only `x` and `y`, not the height, as
 this information is stored within the region.
 
 ## Travel times
@@ -170,7 +174,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 with jps.Hdf5TrajectoryLoader(pathlib.Path("two_floors.h5")) as loader:
-    grid = loader.load_travel_times(exit_.id)[ground.id]
+    grid = loader.load_travel_times(exit_target.id)[ground.id]
 
 fig, ax = plt.subplots()
 image = ax.imshow(
