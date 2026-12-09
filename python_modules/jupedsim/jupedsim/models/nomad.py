@@ -40,10 +40,12 @@ class NomadState:
         r_infl: Lateral half axis of the influence area in m. Default 3.
         ie_f: Extent of the influence area in front in m. Default 3.
         ie_b: Extent of the influence area behind in m. Default 1.
-        c_plus: Weight (squared) of the longitudinal distance to a
-            pedestrian in front, dimensionless. Default 0.25.
-        c_minus: Weight (squared) of the longitudinal distance to a
-            pedestrian behind, dimensionless. Default 0.85.
+        c_plus: Weight of the longitudinal distance to a pedestrian in
+            front, the square of ``c0+`` in Eq. 5 of Campanella et al.
+            (2014), dimensionless. Default 0.25.
+        c_minus: Weight of the longitudinal distance to a pedestrian
+            behind, the square of ``c0-`` in Eq. 5, dimensionless.
+            Default 0.85.
         t_a: Anticipation time in s. Default 0.25.
         noise: Noise factor in m/s^2. Default 0.001.
     """
@@ -72,6 +74,9 @@ class NomadState:
 class NomadModel(CustomOperationalModel):
     """NOMAD: anisotropic, anticipating force model.
 
+    M. Campanella, S. P. Hoogendoorn, W. Daamen: "The Nomad model: theory,
+    developments and applications", Transportation Research Procedia 2,
+    462-467, 2014, DOI 10.1016/j.trpro.2014.09.061 (the equations below);
     S. P. Hoogendoorn, P. H. L. Bovy: "Simulation of pedestrian flows by
     optimal control and differential games", Optimal Control Applications
     and Methods 24(3), 153-172, 2003, DOI 10.1002/oca.727;
@@ -128,6 +133,10 @@ class NomadModel(CustomOperationalModel):
 
     **Noise.** Standard deviation ``noise (0.0056 r^2 - 0.1147 r + 1.1091)``
     with ``r = 0.1 s / dt``, the step-size correction of the reference code.
+
+    The middle branch of the wall term is printed as ``1 - (d - d_shy) /
+    d_shy`` in Eq. 4 of Campanella et al. (2014), which jumps at both ends;
+    the continuous ``2 (1 - d / d_shy)`` of the reference code is used.
 
     Deviations from the reference implementation:
 
