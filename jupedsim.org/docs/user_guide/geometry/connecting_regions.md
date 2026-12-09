@@ -125,7 +125,7 @@ new builder object.
 ## Example of walking between floors
 
 While {doc}`agents </user_guide/agents>`,
-{doc}`targets and routes </user_guide/routing>` are explained later, here is
+{doc}`targets and routes </user_guide/routing/index>` are explained later, here is
 an example of an agent walking from the upper floor to an exit on the ground
 floor using the stairs:
 
