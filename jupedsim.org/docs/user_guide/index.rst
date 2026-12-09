@@ -19,10 +19,6 @@ The user guide explains how *JuPedSim* works and how to use it.
       - Read the state of a running simulation and change it.
     * - :doc:`Output <output>`
       - Write trajectories and read them back.
-    * - :doc:`Cookbook </cookbook/index>`
-      - Short, tested scripts that each solve one task.
-    * - :doc:`Examples </notebooks/index>`
-      - Complete scenarios with their analysis.
     * - :doc:`Debugging </debugging/index>`
       - Measure and profile a simulation.
     * - :doc:`Common problems </understanding/index>`
@@ -38,7 +34,5 @@ The user guide explains how *JuPedSim* works and how to use it.
     Routing <routing>
     Observe and react during a simulation <observe_and_react>
     Output <output>
-    Cookbook </cookbook/index>
-    Examples </notebooks/index>
     Debugging </debugging/index>
     Common problems </understanding/index>
