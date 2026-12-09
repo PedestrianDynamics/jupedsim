@@ -16,9 +16,10 @@ from jupedsim.custom_model import CustomOperationalModel
 class NomadState:
     """Per-agent state of :class:`NomadModel`.
 
-    Defaults are those of the NOMAD reference implementation
-    (``nomad_pedestrian_parameters.py``). Forces are per unit mass
-    (accelerations).
+    Defaults are those of the NOMAD reference implementation,
+    https://gitlab.tudelft.nl/active-mode/nomad/-/blob/50557939a1f9bddc55b3e53c1e72c4dd15a044aa/NOMAD/nomad_pedestrian_parameters.py,
+    since Campanella et al. (2014) give the equations but no parameter
+    values. Forces are per unit mass (accelerations).
 
     Attributes:
         velocity: Current velocity in m/s. Default (0, 0).
