@@ -14,7 +14,7 @@ A region is a flat polygon at a certain height. Complex geometries are
 built by connecting regions. Therefore regions form the basis of each
 geometry.
 
-In this chapter you will learn:
+This page covers:
 - how to build a geometry with the `GeometryBuilder`
 - how to define a region
 - what rules a region must fulfill
@@ -56,7 +56,7 @@ or left out.
 ```
 
 A region can get a `name`, which must be unique within the geometry. If provided,
-it will be shown in error messages and you can look up the region up using it, see
+it will be shown in error messages and you can look up the region using it, see
 {ref}`Region handles`:
 
 ```python
@@ -120,7 +120,7 @@ plot_geometry(ground_floor(floor));
   `difference` has two parts and is no longer one polygon.
 ```
 
-See also: {ref}`Build a walkable area with obstacles`.
+Recipe: {ref}`Build a walkable area with obstacles`.
 
 ## Walls
 
@@ -137,7 +137,7 @@ agents can get stuck or cannot even enter those areas; see
 
 ## Regions at different heights
 
-Regions at the same height must not touch. Typically you define a building
+Regions at the same height must not touch. Typically, a building
 with several levels has one region per floor, each at its own `height`.
 Regions above each other may overlap, but they need a headroom of at least
 1.5 m where they do. To allow agents to walk from one floor to another, you
@@ -189,7 +189,7 @@ print(ground)
 ```
 
 Handles are equal if they refer to the same region, and you use them
-to refer to a region throughout the API. You can loolk up a region by
+to refer to a region throughout the API. You can look up a region by
 its id or name, and list all of them:
 
 ```{code-cell} python
