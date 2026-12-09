@@ -588,7 +588,7 @@ def _distribute_positions_until_filled(
                     seed=seed + index,
                 )
             )
-        except jps.distributions.IncorrectParameterError:
+        except jps.InvalidValueError:
             # Why: erosion can leave a strip so thin that jupedsim's random
             # sampling never hits it; such a piece holds no agent.
             continue
@@ -721,7 +721,7 @@ def dry_run_static_placement(
     run that :func:`initialize_simulation_from_json` performs for ``seed``,
     so a scenario that passes here places the same agents in the real run.
     Raises whatever the run would raise (the capacity ``ValueError`` or
-    jupedsim's ``AgentNumberError``).
+    jupedsim's ``InvalidValueError``).
     """
     from shapely.ops import unary_union
 

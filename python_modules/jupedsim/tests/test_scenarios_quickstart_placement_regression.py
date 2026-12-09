@@ -2,7 +2,7 @@
 """Regression tests for the bundled quickstart scenario.
 
 The first test guards the placement-spacing fix from PR #51
-(commit 582ffb9): no ``AgentNumberError`` at the authored seed.
+(commit 582ffb9): no ``InvalidValueError`` at the authored seed.
 The second guards editor parity end-to-end: all 104 agents evacuate
 within the authored ``max_simulation_time``, matching the Web-Based
 JuPedSim editor's recorded run.

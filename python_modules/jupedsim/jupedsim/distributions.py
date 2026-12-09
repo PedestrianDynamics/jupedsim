@@ -3,26 +3,7 @@ import numpy as np
 import shapely
 
 from jupedsim.internal.grid import Grid
-
-
-class AgentNumberError(ValueError):
-    def __init__(self, message):
-        self.message = message
-
-
-class IncorrectParameterError(ValueError):
-    def __init__(self, message):
-        self.message = message
-
-
-class OverlappingCirclesError(ValueError):
-    def __init__(self, message):
-        self.message = message
-
-
-class NegativeValueError(ValueError):
-    def __init__(self, message):
-        self.message = message
+from jupedsim.pyjupedsim import InvalidTypeError, InvalidValueError
 
 
 def __intersecting_area_polygon_circle(mid_point, radius, polygon):
@@ -99,15 +80,14 @@ def distribute_by_number(
         2D coordinates
 
     Raises:
-        :class:`AgentNumberError`: if not all agents could be placed.
-        :class:`IncorrectParameterError`: if polygon is not of type
+        :class:`~jupedsim.InvalidValueError`: if not all agents could be
+            placed.
+        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
 
     """
     if not isinstance(polygon, shapely.Polygon):
-        raise IncorrectParameterError(
-            "Polygon is expected to be a shapely Polygon"
-        )
+        raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
     box = __get_bounding_box(polygon)
 
     np.random.seed(seed)
@@ -121,7 +101,7 @@ def distribute_by_number(
                 f"Only {created_points} of {number_of_agents}  could be placed."
                 f" density: {round(created_points / polygon.area, 2)} p/m²"
             )
-            raise AgentNumberError(msg)
+            raise InvalidValueError(msg)
         temp_point = (
             np.random.uniform(box[0][0], box[1][0]),
             np.random.uniform(box[0][1], box[1][1]),
@@ -174,16 +154,15 @@ def distribute_by_density(
         2D coordinates
 
     Raises:
-        :class:`AgentNumberError`: if not all agents could be placed.
-        :class:`IncorrectParameterError`: if polygon is not of type
+        :class:`~jupedsim.InvalidValueError`: if not all agents could be
+            placed.
+        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
 
     """
 
     if not isinstance(polygon, shapely.Polygon):
-        raise IncorrectParameterError(
-            "Polygon is expected to be a shapely Polygon"
-        )
+        raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
     area = polygon.area
     number = round(density * area)
     return distribute_by_number(
@@ -202,32 +181,30 @@ def __catch_wrong_inputs(
     """checks if an input parameter is incorrect and raises an Exception"""
 
     if not isinstance(polygon, shapely.Polygon):
-        raise IncorrectParameterError(
-            "Polygon is expected to be a shapely Polygon"
-        )
+        raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
     try:
         if len(center_point) != 2:
-            raise IncorrectParameterError(
+            raise InvalidValueError(
                 f"Center_point expected a tuple of 2 numbers, {len(center_point)} were given"
             )
     except TypeError:
         # center point is no tuple or list
-        raise IncorrectParameterError(
+        raise InvalidTypeError(
             f"Center_point expected a tuple of 2 numbers, given Type: {type(center_point)}"
         )
     if len(circle_segment_radii) != len(fill_parameters):
-        raise IncorrectParameterError(
+        raise InvalidValueError(
             f"the number of circle segments does not match the number of fill parameters.\n"
             f"radii given for {len(circle_segment_radii)} circle segments,"
             f"fill parameter given for {len(fill_parameters)} circle segments"
         )
     for i, c_s_radius in enumerate(circle_segment_radii):
         if c_s_radius[0] < 0 or c_s_radius[1] < 0:
-            raise NegativeValueError(
+            raise InvalidValueError(
                 f"Circle segment {c_s_radius[0]} : {c_s_radius[1]} is expected to be positiv"
             )
         if c_s_radius[0] >= c_s_radius[1]:
-            raise OverlappingCirclesError(
+            raise InvalidValueError(
                 f"inner radius bigger than/equal to outer radius\n"
                 f"a Circle segment from {c_s_radius[0]} to {c_s_radius[1]} is not possible"
             )
@@ -240,7 +217,7 @@ def __catch_wrong_inputs(
                 j = j + 1
                 continue
             else:
-                raise OverlappingCirclesError(
+                raise InvalidValueError(
                     f"the Circle from {c_s_radius[0]} to {c_s_radius[1]} overlaps with others"
                 )
 
@@ -282,11 +259,10 @@ def distribute_in_circles_by_number(
         2D coordinates
 
     Raises:
-        :class:`AgentNumberError`: if not all agents could be placed.
-        :class:`IncorrectParameterError`: if polygon is not of type
+        :class:`~jupedsim.InvalidValueError`: if not all agents could be
+            placed, or if rings in circle_segment_radii overlapp
+        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
-        :class:`OverlappingCirclesError`: if rings in circle_segment_radii
-            overlapp
     """
 
     # catch wrong inputs
@@ -354,7 +330,7 @@ def distribute_in_circles_by_number(
                         f"\nOnly {placed_count} of {number}  could be placed."
                         f"\nactual density: {round(placed_count / placeable_area, 2)} p/m²"
                     )
-                    raise AgentNumberError(message)
+                    raise InvalidValueError(message)
         else:
             # placing point inside the bounding box is more likely to find a random point that is inside the circle
             placed_count = 0
@@ -367,7 +343,7 @@ def distribute_in_circles_by_number(
                         f"\nOnly {placed_count} of {number}  could be placed."
                         f"\nactual density: {round(placed_count / placeable_area, 2)} p/m²"
                     )
-                    raise AgentNumberError(message)
+                    raise InvalidValueError(message)
                 temp_point = (
                     np.random.uniform(sec_box[0][0], sec_box[1][0]),
                     np.random.uniform(sec_box[0][1], sec_box[1][1]),
@@ -423,11 +399,10 @@ def distribute_in_circles_by_density(
         2D coordinates
 
     Raises:
-        :class:`AgentNumberError`: if not all agents could be placed.
-        :class:`IncorrectParameterError`: if polygon is not of type
+        :class:`~jupedsim.InvalidValueError`: if not all agents could be
+            placed, or if rings in circle_segment_radii overlapp
+        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
-        :class:`OverlappingCirclesError`: if rings in circle_segment_radii
-            overlapp
     """
 
     __catch_wrong_inputs(
@@ -493,20 +468,19 @@ def distribute_until_filled(
         2D coordinates
 
     Raises:
-        :class:`AgentNumberError`: if not all agents could be placed.
-        :class:`IncorrectParameterError`: if polygon is not of type
+        :class:`~jupedsim.InvalidValueError`: if not all agents could be
+            placed.
+        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
     """
     if not isinstance(polygon, shapely.Polygon):
-        raise IncorrectParameterError(
-            "Polygon is expected to be a shapely Polygon"
-        )
+        raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
     rng = np.random.default_rng(seed)
     # Shrinking the polygon up front turns the "distance to boundary" constraint
     # into a plain point-in-polygon test for all subsequent samples.
     polygon_buffered = polygon.buffer(-distance_to_polygon)
     if polygon_buffered.is_empty:
-        raise IncorrectParameterError(
+        raise InvalidValueError(
             "distance_to_polygon is too large for this polygon."
         )
 
@@ -536,7 +510,7 @@ def distribute_until_filled(
             break
 
     if initial_sample is None:
-        raise IncorrectParameterError(
+        raise InvalidValueError(
             "The first point could not be placed inside the polygon."
             " Check if there is enough space for agents provided inside the polygon"
         )
@@ -635,8 +609,9 @@ def distribute_by_percentage(
         2D coordinates
 
     Raises:
-        :class:`AgentNumberError`: if not all agents could be placed.
-        :class:`IncorrectParameterError`: if polygon is not of type
+        :class:`~jupedsim.InvalidValueError`: if not all agents could be
+            placed.
+        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
     """
     samples = distribute_until_filled(

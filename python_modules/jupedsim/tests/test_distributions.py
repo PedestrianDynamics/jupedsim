@@ -468,7 +468,7 @@ def test_catch_wrong_inputs_for_wrong_polygon_type():
     center_point = (0, 0)
     circle_segment_radii, numbers_of_agents = [(1, 3)], [5]
     # polygon is no Shapely Polygon
-    with pytest.raises(jps.IncorrectParameterError):
+    with pytest.raises(jps.InvalidTypeError):
         jps_dist.__catch_wrong_inputs(
             polygon=polygon,
             center_point=center_point,
@@ -482,7 +482,7 @@ def test_catch_wrong_inputs_negativ_value():
     center_point = (0, 0)
     circle_segment_radii = [(-1, 3), (3, 5)]
     numbers_of_agents = [5, 5]
-    with pytest.raises(jps.NegativeValueError):
+    with pytest.raises(jps.InvalidValueError):
         jps_dist.__catch_wrong_inputs(
             polygon=s_polygon,
             center_point=center_point,
@@ -492,21 +492,39 @@ def test_catch_wrong_inputs_negativ_value():
 
 
 test_parameters = [
-    [[(0, 0), (10, 0), (10, 10), (0, 10)], 5, [(1, 3)], [5]],
-    [[(0, 0), (10, 0), (10, 10), (0, 10)], [0], [(1, 3)], [5]],
-    [[(0, 0), (10, 0), (10, 10), (0, 10)], (0, 0), [(1, 3), (3, 5)], [5]],
+    [
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        5,
+        [(1, 3)],
+        [5],
+        jps.InvalidTypeError,
+    ],
+    [
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [0],
+        [(1, 3)],
+        [5],
+        jps.InvalidValueError,
+    ],
+    [
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        (0, 0),
+        [(1, 3), (3, 5)],
+        [5],
+        jps.InvalidValueError,
+    ],
 ]
 
 
 @pytest.mark.parametrize(
-    "polygon, center_point, circle_segment_radii, numbers_of_agents",
+    "polygon, center_point, circle_segment_radii, numbers_of_agents, error",
     test_parameters,
 )
 def test_catch_wrong_inputs_incorrect_parameter(
-    polygon, center_point, circle_segment_radii, numbers_of_agents
+    polygon, center_point, circle_segment_radii, numbers_of_agents, error
 ):
     s_polygon = shapely.Polygon(polygon)
-    with pytest.raises(jps.IncorrectParameterError):
+    with pytest.raises(error):
         jps_dist.__catch_wrong_inputs(
             polygon=s_polygon,
             center_point=center_point,
@@ -535,7 +553,7 @@ def test_catch_wrong_inputs_overlapping_circles(
     polygon, center_point, circle_segment_radii, numbers_of_agents
 ):
     s_polygon = shapely.Polygon(polygon)
-    with pytest.raises(jps.OverlappingCirclesError):
+    with pytest.raises(jps.InvalidValueError):
         jps_dist.__catch_wrong_inputs(
             polygon=s_polygon,
             center_point=center_point,
