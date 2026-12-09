@@ -122,7 +122,7 @@ def plot_surface(geometry, paths=(), show_triangles=False, ax=None):
         ax.add_collection3d(
             Poly3DCollection(
                 vertices[faces],
-                facecolors="C3" if is_inclined else "C0",
+                facecolors="C5" if is_inclined else "C0",
                 edgecolors="none",
                 alpha=0.35 if is_inclined else 0.08,
             )
