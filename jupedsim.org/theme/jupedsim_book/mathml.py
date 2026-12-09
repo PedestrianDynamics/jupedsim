@@ -47,6 +47,9 @@ _AMS_ENV = re.compile(
     r"\\end\{\1\2\}\s*$",
     re.DOTALL,
 )
+# TeX sets "/" as an ordinary symbol, without space. MathML makes it an
+# operator, and browsers put space around it ("T / 2"): remove that space.
+_SOLIDUS = re.compile(r"<mo( [^>]*)?>/</mo>")
 logger = logging.getLogger(__name__)
 
 
@@ -57,7 +60,10 @@ def _mathml(node, block):
         if m:
             tex = m.group(3)
     try:
-        return latex2mathml.tex2mathml(tex, as_block=block)
+        return _SOLIDUS.sub(
+            r'<mo lspace="0" rspace="0"\1>/</mo>',
+            latex2mathml.tex2mathml(tex, as_block=block),
+        )
     except MathError as err:
         logger.warning("cannot render math: %s", err, location=node)
         tag = "div" if block else "span"
