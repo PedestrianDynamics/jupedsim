@@ -515,7 +515,7 @@ def _reset_light_props(rule):
     return f"{head}{sep} {'; '.join(decls)} {close}{tail}"
 
 
-def dark_pygments_css(style: str = "github-dark") -> str:
+def dark_pygments_css(style: str = "a11y-high-contrast-dark") -> str:
     """Return dark-theme syntax colours for the Pygments style ``style``.
 
     The token rules are scoped to the dark theme twice: ``data-theme="dark"``

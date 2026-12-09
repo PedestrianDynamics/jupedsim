@@ -4,6 +4,8 @@ sphinx-autoapi~=3.4
 sphinx-favicon~=1.0
 sphinx-notfound-page~=1.1
 myst-nb~=1.1
+# code colours of the theme (a11y-high-contrast-light/-dark)
+accessible-pygments~=0.0.5
 nbconvert~=7.16
 requests~=2.32
 

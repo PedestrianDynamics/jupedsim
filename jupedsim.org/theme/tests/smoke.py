@@ -1101,8 +1101,8 @@ def nojs_matches_js_dark(browser):
     body_bg = (vals[True][0] or ["?"])[0]
     kn = dict(zip((s for s, _ in DARK_PROBES), vals[True])).get(KN)
     check(
-        "JS dark theme: code keyword github-dark",
-        bool(kn) and kn[0] == "rgb(255, 123, 114)",
+        "JS dark theme: code keyword a11y-high-contrast-dark",
+        bool(kn) and kn[0] == "rgb(220, 198, 224)",
         str(kn),
     )
     hll = dict(zip((s for s, _ in DARK_PROBES), vals[True])).get(
@@ -1132,8 +1132,8 @@ def light_on_dark_os(browser):
         f"getComputedStyle(document.querySelector('{KN}')).color"
     )
     check(
-        "theme=light on a dark OS: code keyword friendly",
-        kn == "rgb(0, 112, 32)",
+        "theme=light on a dark OS: code keyword a11y-high-contrast-light",
+        kn == "rgb(103, 48, 197)",
         kn,
     )
     check(
@@ -1172,7 +1172,9 @@ def printing(browser):
         f"getComputedStyle(document.querySelector('{KN}')).color"
     )
     check(
-        "print (theme=dark): code keyword friendly", kn == "rgb(0, 112, 32)", kn
+        "print (theme=dark): code keyword a11y-high-contrast-light",
+        kn == "rgb(103, 48, 197)",
+        kn,
     )
     check(
         "print: no top bar",

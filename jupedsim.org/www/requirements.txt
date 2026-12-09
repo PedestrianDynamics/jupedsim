@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 sphinx~=8.1
 myst-nb~=1.1
+# code colours of the theme (a11y-high-contrast-light/-dark)
+accessible-pygments~=0.0.5
 sphinx-copybutton~=0.5
 sphinx-favicon~=1.0
 sphinx-notfound-page~=1.1

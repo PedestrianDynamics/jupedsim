@@ -364,17 +364,17 @@ count "$api" 'sig sig-object py' 1 "autoapi signature"
 count "$api" 'headerlink' 1 "headerlink"
 count "$fs/search.html" 'searchtools\.js' 1 "search page loads searchtools.js"
 count "$fs/search.html" 'name="q" aria-labelledby="search-documentation"' 1 "search page query input"
-count "$fs/_static/pygments.css" '\.highlight \.k \{ color: #007020' 1 "friendly pygments style"
-# Dark syntax colours: generated from Pygments github-dark at build time,
+count "$fs/_static/pygments.css" '\.highlight \.k \{ color: #6730C5' 1 "a11y-high-contrast-light pygments style"
+# Dark syntax colours: generated from Pygments a11y-high-contrast-dark at build time,
 # scoped to the dark theme (data-theme and no-JS), screen only.
 pd="$fs/_static/pygments-dark.css"
 for d in "$fs" "$out/www" "$out/docs"; do
     exists "$d/_static/pygments-dark.css" "pygments-dark.css written (${d#"$out"/})"
 done
-count "$pd" '\[data-theme="dark"\] \.highlight \.kn \{ color: #FF7B72; font-weight: normal; font-style: normal; background-color: transparent; border: 0 \}' 1 "dark .kn: github-dark colour, light bold reset"
-block "$pd" '[data-theme="dark"] .highlight .c {' '}' dark-comment
-count "$out/blocks/dark-comment.html" 'font-style: italic' 1 "dark comment stays italic"
-none "$out/blocks/dark-comment.html" 'font-style: normal' "dark comment: no italic reset"
+count "$pd" '\[data-theme="dark"\] \.highlight \.kn \{ color: #DCC6E0; font-weight: normal; font-style: normal; background-color: transparent; border: 0 \}' 1 "dark .kn: a11y-high-contrast-dark colour, light bold reset"
+block "$pd" '[data-theme="dark"] .highlight .ge {' '}' dark-emph
+count "$out/blocks/dark-emph.html" 'font-style: italic' 1 "dark .ge stays italic"
+none "$out/blocks/dark-emph.html" 'font-style: normal' "dark .ge: no italic reset"
 if res=$(python - "$fs/_static/pygments.css" "$pd" <<'P2'
 import re, sys
 # .hll (emphasised lines) is the theme's own rule (content.css).
@@ -409,8 +409,8 @@ before "$page" '<head>' '_static/pygments.css' '_static/pygments-dark.css' "pygm
 # Written before the pages, so its link gets Sphinx's ?v=<crc32> cache-buster.
 crc=$(python -c 'import sys, zlib; print("%08x" % zlib.crc32(open(sys.argv[1], "rb").read().replace(b"\r", b"")))' "$pd" 2>/dev/null)
 count "$page" "_static/pygments-dark\.css\?v=${crc:-none}\"" 1 "pygments-dark.css link carries its checksum (${crc:-none})"
-# Emphasised lines (.hll) are the theme's: github-dark's grey #6e7681 leaves
-# its tokens at 1.5-2.4:1 contrast. Every dark token rule resets what the
+# Emphasised lines (.hll) are the theme's, not the Pygments style's, so
+# they suit both palettes. Every dark token rule resets what the
 # light style may set (weight, style, background, border) unless it sets it.
 none "$pd" '\.hll' "pygments-dark.css leaves .hll to the theme"
 count "$fs/_static/content.css" '\.report-body \.highlight \.hll \{ background-color: light-dark\(#ffffcc, rgba\(255, 255, 0, 0\.12\)\); \}' 1 "theme .hll: pale yellow in both palettes"
@@ -424,7 +424,7 @@ sys.exit(bool(bad) or not rules)
 P2
 ); then ok "dark token rules reset weight/style/background/border ($res)"
 else bad "dark token rules reset weight/style/background/border ($res)"; fi
-count "$pd" '\[data-theme="dark"\] \.highlight \.gd \{ color: #FFA198; background-color: #490202;' 1 "dark .gd keeps its own background"
+count "$pd" '\[data-theme="dark"\] \.highlight \.gs \{ font-weight: bold; font-style: normal;' 1 "dark .gs keeps its own weight"
 if [ ! -e "$fs/_static/chroma-dark.css" ]; then ok "chroma-dark.css gone"; else bad "chroma-dark.css gone"; fi
 none "$page" 'chroma-dark' "page links no chroma-dark.css"
 
