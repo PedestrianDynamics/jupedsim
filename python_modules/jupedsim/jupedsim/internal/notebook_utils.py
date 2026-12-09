@@ -143,7 +143,7 @@ def plot_surface(geometry, paths=(), show_triangles=False, ax=None):
             elif show_triangles:
                 ax.plot(*vertices[list(edge)].T, color="0.6", lw=0.4)
     for path in paths:
-        ax.plot(*np.array(path).T, color="C1", lw=1.8)
+        ax.plot(*np.array(path).T, color="C2", lw=1.8)
     extent = np.ptp(vertices, axis=0)
     ax.set_box_aspect((extent[0], extent[1], max(extent[2], 1.0)))
     ax.view_init(elev=28, azim=-62)
