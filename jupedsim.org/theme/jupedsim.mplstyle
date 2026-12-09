@@ -30,6 +30,7 @@ axes.titlesize: 10
 axes.titlecolor: 2b2b2b
 axes.labelsize: 9
 axes.labelcolor: dimgrey
+# C0 blue, C1 red, C2 teal, C3 orange, C4 light blue, C5 grey
 axes.prop_cycle: cycler("color", ["3f6fb5", "d7301f", "2a9d8f", "f08c4a", "7aa6d6", "8c96a3"])
 
 grid.color: ebebeb
