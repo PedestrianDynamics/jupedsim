@@ -146,6 +146,8 @@ def plot_surface(geometry, paths=(), show_triangles=False, ax=None):
         ax.plot(*np.array(path).T, color="C2", lw=1.8)
     extent = np.ptp(vertices, axis=0)
     ax.set_box_aspect((extent[0], extent[1], max(extent[2], 1.0)))
+    # One tick per floor height; the default crowds the short z axis.
+    ax.set_zticks(np.unique(vertices[:, 2]))
     ax.view_init(elev=28, azim=-62)
     ax.grid(False)
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
@@ -153,6 +155,9 @@ def plot_surface(geometry, paths=(), show_triangles=False, ax=None):
     ax.set_xlabel("x / m")
     ax.set_ylabel("y / m")
     ax.set_zlabel("z / m")
+    # Cropping the figure leaves out the labels of 3D axes; an empty text at
+    # the right edge keeps the figure wide enough for the z label.
+    ax.figure.text(1, 0.5, " ")
     return ax
 
 
