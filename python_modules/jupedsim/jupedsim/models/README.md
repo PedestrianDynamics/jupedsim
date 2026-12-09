@@ -24,6 +24,7 @@ the installed `jupedsim` package, so a model here is importable as
 | Module | Model | Paper |
 |--------|-------|-------|
 | `rvo` | `ReciprocalVelocityObstacleModel`: Reciprocal Velocity Obstacles | van den Berg, Lin, Manocha, ICRA 2008 |
+| `nomad` | `NomadModel`: anisotropic, anticipating force model (NOMAD) | Hoogendoorn, Bovy, Optim. Control Appl. Methods 2003; Campanella, PhD thesis TU Delft 2016 |
 | `orca` | `ORCAModel`: Optimal Reciprocal Collision Avoidance | van den Berg, Guy, Lin, Manocha, ISRR 2009 (2011) |
 | `pledestrians` | `PLEdestriansModel`: least-effort velocity choice (needs scipy) | Guy et al., SCA 2010 |
 | `sph_crowds` | `SPHCrowdModel`: SPH for extreme densities, with social force or RVO navigation | van Toll, Chatagnon et al., Computers & Graphics 2021 |

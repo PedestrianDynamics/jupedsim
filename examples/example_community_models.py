@@ -10,6 +10,7 @@ one of the Python models contributed to ``jupedsim.models``:
 - ``pledestrians``: least-effort velocity choice (Guy et al. 2010)
 - ``sph_crowds``: SPH crowds (van Toll et al. 2021)
 - ``universal_power_law``: anticipatory power law (Karamouzas et al. 2014)
+- ``nomad``: NOMAD (Hoogendoorn and Bovy 2003)
 
 Every agent is steered to a point on the far side. The models run in Python,
 so the simulation takes from seconds to a minute depending on the model.
@@ -82,6 +83,14 @@ def make_model(name, rng):
             0.01,
             lambda start, goal: PowerLawState(velocity=(0.0, 0.0)),
         )
+    if name == "nomad":
+        from jupedsim.models.nomad import NomadModel, NomadState
+
+        return (
+            NomadModel(),
+            0.01,
+            lambda start, goal: NomadState(),
+        )
     raise ValueError(f"unknown model {name!r}")
 
 
@@ -96,6 +105,7 @@ def main() -> None:
             "pledestrians",
             "sph_crowds",
             "universal_power_law",
+            "nomad",
         ],
     )
     parser.add_argument("--agents-per-group", type=int, default=15)
