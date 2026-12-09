@@ -97,7 +97,7 @@ for agent in simulation.agents():
         xytext=(6, 6),
         textcoords="offset points",
     )
-ax.set(xlabel="x (m)", ylabel="y (m)", title="Starting positions in the hall");
+ax.set(xlabel="x / m", ylabel="y / m", title="Starting positions in the hall");
 ```
 
 Every agent's starting position must be inside the walkable area of its region.
@@ -286,42 +286,17 @@ upper_agents = [
 ```
 
 The 3D overview shows the agents' starting positions colored by placement area.
-The stairs are shaded dark gray, and the ground-floor exit is outlined in red.
+The stairs are shaded gray, and the ground-floor exit is outlined in red.
 
 ```{code-cell} python
 :tags: [hide-input]
 
-from collections import Counter
-
 import matplotlib.pyplot as plt
 import numpy as np
-from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 
-vertices = np.asarray(geometry.vertices())
-triangles = np.asarray(geometry.triangles())
-region_ids = np.asarray(geometry.region_id_per_face())
-fig, ax = plt.subplots(figsize=(8, 5), subplot_kw={"projection": "3d"})
-fig.subplots_adjust(right=0.82)
+from jupedsim.internal.notebook_utils import plot_surface
 
-for region in geometry.regions():
-    faces = triangles[region_ids == region.id]
-    ax.add_collection3d(
-        Poly3DCollection(
-            vertices[faces],
-            facecolors="0.45" if region == stairs else "0.85",
-            alpha=0.65 if region == stairs else 0.18,
-            edgecolors="none",
-        )
-    )
-    # Edges shared by two faces are internal to the region.
-    edges = Counter(
-        tuple(sorted(edge))
-        for a, b, c in faces
-        for edge in ((a, b), (b, c), (c, a))
-    )
-    outline = [vertices[list(edge)] for edge, count in edges.items() if count == 1]
-    ax.add_collection3d(Line3DCollection(outline, colors="0.35", linewidths=0.8))
-
+ax = plot_surface(geometry)
 for region, agents, color in [
     (ground, ground_agents, "C0"),
     (upper, upper_agents, "C3"),
@@ -332,20 +307,6 @@ for region, agents, color in [
 
 x, y = exit_area.exterior.xy
 ax.plot(x, y, np.zeros(len(x)), color="C1", linewidth=2, label="Exit")
-ax.set(
-    xlim=(0, 16),
-    ylim=(0, 8),
-    zlim=(0, 3.5),
-    xlabel="x (m)",
-    ylabel="y (m)",
-)
-ax.set_box_aspect((16, 8, 4))
-ax.view_init(elev=27, azim=-63)
-ax.grid(False)
-for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
-    axis.pane.set_visible(False)
-# A figure label stays visible when the notebook crops the 3D plot.
-fig.text(0.84, 0.50, "z (m)", rotation=90, ha="center", va="center")
 ax.legend(loc="upper left")
 plt.show()
 ```
@@ -407,9 +368,9 @@ for ax, (region, area, height, profile) in zip(axes, floors, strict=True):
         ax.plot(*exit_area.exterior.xy, color="C1")
     xy = [agent.location.xy for agent in agents_by_profile[profile]]
     ax.scatter(*zip(*xy), color=colors[profile], label=profile)
-    ax.set(aspect="equal", xlabel="x (m)", title=f"{region.name.title()} ({height} m)")
+    ax.set(aspect="equal", xlabel="x / m", title=f"{region.name.title()} ({height} m)")
     ax.legend(loc="upper left")
-axes[0].set_ylabel("y (m)")
+axes[0].set_ylabel("y / m")
 fig.tight_layout()
 plt.show()
 
@@ -426,7 +387,7 @@ bins = bin_width * np.arange(
 )
 for profile, speeds in speed_samples.items():
     ax.hist(speeds, bins=bins, color=colors[profile], alpha=0.35, label=profile)
-ax.set(xlabel="Desired speed (m/s)", ylabel="Number of agents")
+ax.set(xlabel="Desired speed / (m/s)", ylabel="Number of agents")
 ax.yaxis.set_major_locator(MaxNLocator(integer=True))
 ax.legend()
 plt.show()
