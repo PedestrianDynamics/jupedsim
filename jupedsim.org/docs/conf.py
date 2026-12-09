@@ -219,10 +219,6 @@ html_last_updated_fmt = "%Y-%m-%d"
 favicons = [
     "logo.png",
 ]
-html_js_files = [
-    "https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js",
-]
-
 html_theme_options = {
     "site_name": "JuPedSim",
     "nav_home_url": "/",
