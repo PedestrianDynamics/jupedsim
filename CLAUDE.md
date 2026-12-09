@@ -110,6 +110,8 @@ project, shared `theme/`, tooling package `tools/` (`jps_website_tooling`, CLI
   default; `<build-dir>/build-website --lenient` keeps warnings.
 - CMake runs the tooling uninstalled via `PYTHONPATH`; workflows `pip install ./jupedsim.org/tools`.
 - Theme / assembled-site checks: `bash jupedsim.org/theme/check.sh --build-dir <build-dir>`.
+- Plots: style `jupedsim.org/theme/jupedsim.mplstyle` (`MATPLOTLIBRC` in `docs/conf.py`);
+  colours as cycle slots `C0`–`C5`, their roles are in its header.
 
 ## Code style
 

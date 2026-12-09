@@ -4,7 +4,11 @@
 # per axis for charts, e.g. ax.grid(axis="y").
 #
 # Colours: use the cycle slots "C0" to "C5" instead of colour names, so
-# that a plot follows the style.
+# that a plot follows the style. Roles in the docs plots:
+#     C0  waypoints, flat regions, agents
+#     C1  exits
+#     C2  paths and trajectories
+#     C3  inclined regions (stairs, ramps)
 #
 # docs/conf.py points MATPLOTLIBRC here, so every notebook executed in the
 # docs build uses it. Figure scripts load it with
