@@ -286,7 +286,7 @@ upper_agents = [
 ```
 
 The 3D overview shows the agents' starting positions colored by placement area.
-The stair is shaded dark gray, and the ground-floor exit is outlined in green.
+The stair is shaded dark gray, and the ground-floor exit is outlined in red.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -323,15 +323,15 @@ for region in geometry.regions():
     ax.add_collection3d(Line3DCollection(outline, colors="0.35", linewidths=0.8))
 
 for region, agents, color in [
-    (ground, ground_agents, "tab:purple"),
-    (upper, upper_agents, "tab:orange"),
+    (ground, ground_agents, "C0"),
+    (upper, upper_agents, "C3"),
 ]:
     locations = [agent.location for agent in agents]
     xyz = np.array([(loc.x, loc.y, loc.z) for loc in locations])
     ax.scatter(*xyz.T, color=color, label=region.name.capitalize(), depthshade=False)
 
 x, y = exit_area.exterior.xy
-ax.plot(x, y, np.zeros(len(x)), color="tab:green", linewidth=2, label="Exit")
+ax.plot(x, y, np.zeros(len(x)), color="C1", linewidth=2, label="Exit")
 ax.set(
     xlim=(0, 16),
     ylim=(0, 8),
@@ -387,7 +387,7 @@ upstairs use a normal distribution with Weidmann's free-flow mean of
 
 The two top views show the starting positions used for the speed-profile run.
 Dashed rectangles mark the placement areas. Blue marks the slower profile
-and red marks the Weidmann profile. The histogram counts agents in 0.1 m/s
+and orange marks the Weidmann profile. The histogram counts agents in 0.1 m/s
 intervals.
 
 ```{code-cell} python
@@ -396,7 +396,7 @@ intervals.
 from matplotlib.ticker import MaxNLocator
 from shapely.plotting import plot_polygon
 
-colors = {"Slow": "tab:blue", "Weidmann": "tab:red"}
+colors = {"Slow": "C0", "Weidmann": "C3"}
 fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(9, 3.5))
 floors = [(ground, ground_area, 0, "Slow"), (upper, upper_area, 3, "Weidmann")]
 for ax, (region, area, height, profile) in zip(axes, floors, strict=True):
@@ -404,7 +404,7 @@ for ax, (region, area, height, profile) in zip(axes, floors, strict=True):
     plot_polygon(polygon, ax=ax, add_points=False, facecolor="0.95", edgecolor="0.4")
     ax.plot(*area.exterior.xy, color="0.45", linestyle="--")
     if region == ground:
-        ax.plot(*exit_area.exterior.xy, color="tab:green")
+        ax.plot(*exit_area.exterior.xy, color="C1")
     xy = [agent.location.xy for agent in agents_by_profile[profile]]
     ax.scatter(*zip(*xy), color=colors[profile], label=profile)
     ax.set(aspect="equal", xlabel="x (m)", title=f"{region.name.title()} ({height} m)")
