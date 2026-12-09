@@ -51,8 +51,7 @@ Full script: :download:`log_messages.py <basics/log_messages.py>`
 Catch errors
 ============
 
-Invalid input raises a :class:`~jupedsim.SimulationError` with a message that says what is wrong: an agent too close to a wall, a location outside its region or a parameter out of range.
-The ``distribute_*`` functions raise their own errors, for example :class:`~jupedsim.AgentNumberError` when not all agents fit:
+Invalid input raises a :class:`~jupedsim.SimulationError` with a message that says what is wrong: an agent too close to a wall, a location outside its region or a parameter out of range:
 
 .. literalinclude:: basics/errors.py
     :language: python

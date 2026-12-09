@@ -4,10 +4,6 @@ from jupedsim.agent import Agent
 from jupedsim.convenience import circle_to_polygon
 from jupedsim.custom_model import CustomOperationalModel
 from jupedsim.distributions import (
-    AgentNumberError,
-    IncorrectParameterError,
-    NegativeValueError,
-    OverlappingCirclesError,
     distribute_by_density,
     distribute_by_number,
     distribute_by_percentage,
@@ -99,7 +95,6 @@ Id of the compiler used to build the native portion of this module.
 __all__ = [
     "AGENT_LOCATION",
     "Agent",
-    "AgentNumberError",
     "AgentStep",
     "AgentView",
     "AnticipationVelocityModel",
@@ -121,16 +116,13 @@ __all__ = [
     "GeometryBuilder",
     "Hdf5TrajectoryLoader",
     "Hdf5TrajectoryWriter",
-    "IncorrectParameterError",
     "InvalidTypeError",
     "InvalidValueError",
     "JupedsimInternalError",
     "LeastTargetedTransition",
     "Location",
-    "NegativeValueError",
     "NeighborView",
     "NotFoundError",
-    "OverlappingCirclesError",
     "Region",
     "RemovalRecord",
     "RoundRobinTransition",

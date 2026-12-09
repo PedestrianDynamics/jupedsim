@@ -3,8 +3,7 @@
 
 Invalid input raises ``jps.SimulationError`` with a message that says what
 is wrong: an agent too close to a wall, a location outside its region, a
-parameter out of range. The ``distribute_*`` functions raise their own
-errors, e.g. ``jps.AgentNumberError`` when not all agents fit.
+parameter out of range.
 
 Run: python errors.py
 """
@@ -47,7 +46,7 @@ try:
         distance_to_polygon=0.2,
         seed=1,
     )
-except jps.AgentNumberError as error:
+except jps.SimulationError as error:
     print(f"Not enough space: {error}")
 
 # A failed add_agent leaves the simulation unchanged.
