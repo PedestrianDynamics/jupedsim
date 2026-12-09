@@ -26,7 +26,7 @@ The following examples use {class}`~jupedsim.CollisionFreeSpeedModel` and its
 matching {class}`~jupedsim.CollisionFreeSpeedModelState`. See
 {doc}`/understanding/model_parameters` for how different models and settings
 affect movement. In these examples, agents head to a single exit without
-intermediate targets. See {doc}`routing` for how to set up routes and explore
+intermediate targets. See {doc}`routing/index` for how to set up routes and explore
 other routing options.
 ```
 

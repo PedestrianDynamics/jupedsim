@@ -30,7 +30,7 @@ To create a {class}`~jupedsim.Simulation`, you need the following
 | `model` | Pedestrian model: Defining the model behavior | {doc}`agents` |
 | `geometry` | Geometry: the area the agents walk on | {doc}`geometry/index` |
 | `dt` | step size in seconds, default `0.01` | {doc}`/understanding/time_step` |
-| `floorfield_options` | Parameters of the floor fields that lead agents to their targets; optional | {doc}`routing` |
+| `floorfield_options` | Parameters of the floor fields that lead agents to their targets; optional | {doc}`routing/index` |
 | `trajectory_writer` | Writes the trajectories of the agents to a file; optional | {doc}`output` |
 
 
@@ -70,7 +70,7 @@ Recipe: {ref}`Receive log messages`.
 ## Necessary ingredients to run a simulation
 
 Besides the simulation object, you need to define targets and routes
-(see {doc}`routing`) as well as add agents (see {doc}`agents`) to
+(see {doc}`routing/index`) as well as add agents (see {doc}`agents`) to
 your simulation.
 The following example adds an exit area at the east border and
 an agent heading towards it. More information can be found in the recipe
@@ -165,7 +165,7 @@ One call of `iterate()` runs these stages, in this order:
    are removed.
 2. Every agent on a {class}`route <jupedsim.Route>` that reached its
    {class}`target <jupedsim.RouteTarget>` gets its next target.
-3. {doc}`Routing <routing>` determines for every agent the direction towards
+3. {doc}`Routing <routing/index>` determines for every agent the direction towards
    its target.
 4. Every agent computes its next internal state and next position based on
    its routing direction, neighbors and walls nearby.
@@ -190,7 +190,7 @@ One call of `iterate()` runs these stages, in this order:
 Between two iterations, your script can
 
 - add agents, mark agents for removal, change agents' parameters or send
-  them elsewhere; see {doc}`agents` and {doc}`routing`,
+  them elsewhere; see {doc}`agents` and {doc}`routing/index`,
 - {doc}`observe_and_react`: check which agents have reached a target or
   left the simulation in the last iteration, find agents within a certain
   area.
