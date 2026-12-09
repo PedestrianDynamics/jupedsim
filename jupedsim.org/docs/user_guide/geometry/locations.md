@@ -104,4 +104,4 @@ moment it was read. It typically changes each iteration of the simulation.
   {meth}`~jupedsim.Simulation.travel_time` take a location.
 
 Agents are explained in {doc}`/user_guide/agents`, targets in
-{doc}`/user_guide/routing`.
+{doc}`/user_guide/routing/index`.
