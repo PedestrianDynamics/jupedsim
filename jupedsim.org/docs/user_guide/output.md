@@ -163,7 +163,7 @@ this information is stored within the region.
 
 With `write_travel_times=True`, the writer additionally stores the floor field
 of every target: its travel times and walking directions, see
-{doc}`routing`. It records a snapshot when a target is added and again when
+{doc}`routing/index`. It records a snapshot when a target is added and again when
 its speed fields change so that simulations with changing speed fields are
 covered. The loader returns the grids per region, as
 {meth}`~jupedsim.Simulation.travel_times` does. The plot below shows the ground
