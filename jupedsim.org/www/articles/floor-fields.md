@@ -6,9 +6,9 @@ description: "How floor fields guide agents towards waypoints and exits, and how
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Floor fields in JuPedSim 2.0
+# Floor fields in JuPedSim
 
-In JuPedSim 2.0, agents use floor fields to reach their targets. A floor field assigns an estimated travel time to each grid cell, based on a prescribed speed field. Agents follow decreasing travel times towards their destination, around obstacles and through connected regions and stairs. Their actual movement is determined by the operational model.
+In JuPedSim, agents use floor fields to reach their targets. A floor field assigns an estimated travel time to each grid cell, based on a prescribed speed field. Agents follow decreasing travel times towards their destination, around obstacles and through connected regions and stairs. Their actual movement, however, is determined by the operational model.
 
 In this article, we will cover how to look at the fields, and how to change them, for example to reroute agents
 around congestion. It ends with what we chose not to do (yet) and what comes next.
@@ -17,26 +17,22 @@ around congestion. It ends with what we chose not to do (yet) and what comes nex
 Floor fields need JuPedSim 2.0 or later.
 ```
 
-## What a floor field is
+## What is a floor field?
 
-A destination is the area of a waypoint or an exit; in the API it is the target
-`add_target` returned. For every destination, JuPedSim covers each region of
+A destination is the area of a waypoint or an exit; in the API it is the returned target from
+`add_target`. For every destination, JuPedSim covers each region of
 your walkable surface with a grid of square cells and computes, for every cell, the
 travel time to the destination. The computation follows a wave that starts in the
 destination's area and spreads out at the local walking speed: around obstacles, through
 the openings between regions, and across stairs that connect floors. Mathematically
-it solves the eikonal equation with the fast sweeping method.
+it solves the Eikonal equation with the fast sweeping method.
 
 Two consequences are worth knowing:
 
 - **Agents head towards the part of the destination with the lowest estimated travel time.** For a wide exit or a destination comprising several areas, this need not be its centre or the closest point.
-- **Routes keep some distance from walls.** Within `wall_influence_radius` of a wall
-  the field assumes slower walking, so the quickest route runs a little away from
-  walls and does not cut corners tightly. Doors and the openings between regions do
-  not count as walls.
+- **Routes tend to keep some distance from walls.** Within `wall_influence_radius` of a wall, the floor field is computed using a reduced walking speed. This favours paths that keep some distance from walls and avoid cutting corners tightly. Doors and openings between regions are not treated as walls.
 
-Direct steering is not affected: an agent with a direct steering target
-still walks the shortest path to that single point.
+Direct steering does not use floor fields. Agents follow the shortest path to a specified point rather than the path with the lowest estimated travel time.
 
 ## Tuning the grid
 
@@ -132,7 +128,7 @@ with jps.Hdf5TrajectoryLoader(path) as loader:
 ```
 
 The travel times are written when the writer is closed, so destinations added during the
-run are included. They are stored as 32-bit floats.
+simulation are included. Travel times are stored as 32-bit floating-point values.
 
 ## Rerouting around congestion: speed fields
 
