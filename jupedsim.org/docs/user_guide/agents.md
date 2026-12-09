@@ -41,10 +41,10 @@ positions and head for the exit at the east end.
 import jupedsim as jps
 import shapely
 
-builder = jps.GeometryBuilder()
-hall = builder.add_region(polygon=shapely.box(0, 0, 12, 6), height=0.0)
+geo_builder = jps.GeometryBuilder()
+hall = geo_builder.add_region(polygon=shapely.box(0, 0, 12, 6), height=0.0)
 simulation = jps.Simulation(
-    model=jps.CollisionFreeSpeedModel(), geometry=builder.build()
+    model=jps.CollisionFreeSpeedModel(), geometry=geo_builder.build()
 )
 ```
 
@@ -222,7 +222,7 @@ Positions are calculated independently for each polygon.
 When placing agents in nearby areas on the same level, check the spacing
 between their positions and those of agents already in the simulation.
 
-In this scenario, two floors are joined by a stair.
+In this scenario, two floors are joined by stairs.
 We distribute agents in a 24 m² area on each floor. The ground-floor polygon
 is 7.5 m × 3.2 m, and the upper-floor polygon is 8 m × 3 m. The initial
 densities differ, with 0.5 agents/m² downstairs and 1.0 agents/m² upstairs.
@@ -230,28 +230,28 @@ densities differ, with 0.5 agents/m² downstairs and 1.0 agents/m² upstairs.
 ```{code-cell} python
 :tags: [hide-input]
 
-builder = jps.GeometryBuilder()
+geo_builder = jps.GeometryBuilder()
 rooms = shapely.box(0, 0, 16, 8)
 wall = shapely.box(7.9, 0, 8.1, 3.5).union(shapely.box(7.9, 4.5, 8.1, 8))
 pillar = shapely.box(3.6, 3.6, 4.4, 4.4)
 stairwell = shapely.box(9, 6.5, 14, 8)
 
-ground = builder.add_region(
+ground = geo_builder.add_region(
     polygon=rooms.difference(wall).difference(pillar).difference(stairwell),
     height=0.0,
     name="ground floor",
 )
-upper = builder.add_region(
+upper = geo_builder.add_region(
     polygon=rooms.difference(stairwell), height=3.0, name="upper floor"
 )
-stair = builder.connect_regions(
+stairs = geo_builder.connect_regions(
     from_region=ground,
     from_edge=((9, 6.5), (9, 8)),
     to_region=upper,
     to_edge=((14, 6.5), (14, 8)),
-    name="stair",
+    name="stairs",
 )
-geometry = builder.build()
+geometry = geo_builder.build()
 simulation = jps.Simulation(model=jps.CollisionFreeSpeedModel(), geometry=geometry)
 exit_area = shapely.box(15.5, 3, 16, 5)
 exit_target = simulation.add_target(jps.Exit([(exit_area, ground)]))
@@ -286,7 +286,7 @@ upper_agents = [
 ```
 
 The 3D overview shows the agents' starting positions colored by placement area.
-The stair is shaded dark gray, and the ground-floor exit is outlined in red.
+The stairs are shaded dark gray, and the ground-floor exit is outlined in red.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -308,8 +308,8 @@ for region in geometry.regions():
     ax.add_collection3d(
         Poly3DCollection(
             vertices[faces],
-            facecolors="0.45" if region == stair else "0.85",
-            alpha=0.65 if region == stair else 0.18,
+            facecolors="0.45" if region == stairs else "0.85",
+            alpha=0.65 if region == stairs else 0.18,
             edgecolors="none",
         )
     )

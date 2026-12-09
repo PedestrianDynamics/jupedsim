@@ -16,7 +16,7 @@ of flat **regions** (e.g. floors) and you can connect regions to simulate
 stairs/ramps.
 
 Here is a simple example of a building with two rooms on the ground floor, an
-upper floor and a stair connecting the floors.
+upper floor and stairs connecting the floors.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -52,7 +52,7 @@ plot_surface(geo_builder.build());
 | Page | What it covers | Read it if |
 |---|---|---|
 | {doc}`regions` | `GeometryBuilder`, polygons, obstacles and walls, rules for a region, floors at different heights, region handles | you build your first geometry |
-| {doc}`connecting_regions` | Stairs and ramps, flat connectors, rules for the whole geometries | you need more than one level |
+| {doc}`connecting_regions` | Stairs and ramps, flat connectors, rules for the whole geometry | you need more than one level |
 | {doc}`locations` | A region and a point in it; where agents, targets and queries use locations | you place agents or targets |
 | {doc}`from_files` | Floor plans from WKT, DXF and GIS data, units, coordinates far from the origin, cleaning up polygons | your floor plan comes from CAD or GIS |
 

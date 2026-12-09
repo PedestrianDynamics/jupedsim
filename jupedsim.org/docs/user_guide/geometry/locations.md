@@ -12,9 +12,11 @@ kernelspec:
 
 A location is a place on the geometry: a region together with a point
 `(x, y)` in it. Agents, targets and queries refer to places by locations.
+This page shows how to get a location from a region, what it contains and
+where the API uses locations.
 
 The examples use the building of {doc}`connecting_regions`: a ground floor,
-an upper floor 3 m above it, and a stair between them.
+an upper floor 3 m above it, and stairs between them.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -36,12 +38,12 @@ ground = geo_builder.add_region(
 upper = geo_builder.add_region(
     polygon=rooms.difference(stairwell), height=3.0, name="upper floor"
 )
-stair = geo_builder.connect_regions(
+stairs = geo_builder.connect_regions(
     from_region=ground,
     from_edge=((9, 6.5), (9, 8)),
     to_region=upper,
     to_edge=((14, 6.5), (14, 8)),
-    name="stair",
+    name="stairs",
 )
 geometry = geo_builder.build()
 ```
@@ -75,11 +77,11 @@ A location has these properties:
 - `x`, `y` and `xy`: the point
 - `z`: the height on the surface
 
-On the stair, the height lies between those of the floors:
+On the stairs, the height lies between those of the floors:
 
 ```{code-cell} python
-on_stair = stair.at(11.5, 7.25)
-print(on_stair.region, f"xy={on_stair.xy}", f"z={on_stair.z}")
+on_stairs = stairs.at(11.5, 7.25)
+print(on_stairs.region, f"xy={on_stairs.xy}", f"z={on_stairs.z}")
 ```
 
 ```{note}
