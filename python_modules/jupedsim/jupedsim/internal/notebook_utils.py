@@ -17,8 +17,26 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from jupedsim.hdf5_serialization import Hdf5TrajectoryLoader
 
-# Fix for plotly 6.x wrt animations in jupyter notebooks
-pio.renderers.default = "sphinx_gallery"
+
+class _HtmlRenderer(pio.base_renderers.MimetypeRenderer):
+    # plotly's "sphinx_gallery" renderer, which fixes animations with plotly
+    # 6.x, but without its MathJax from a CDN as no figure uses LaTeX.
+    def to_mimebundle(self, fig_dict):
+        html = pio.to_html(
+            fig_dict,
+            auto_play=False,
+            include_plotlyjs="cdn",
+            include_mathjax=False,
+            full_html=False,
+            default_width="100%",
+            default_height=525,
+            validate=False,
+        )
+        return {"text/html": html}
+
+
+pio.renderers["jupedsim"] = _HtmlRenderer()
+pio.renderers.default = "jupedsim"
 
 DUMMY_SPEED = -1000
 
