@@ -20,6 +20,7 @@ inside a simulation.
 
 You can find short scripts for single tasks in the corresponding {doc}`Cookbook section </cookbook/basics>`.
 
+(creating-a-simulation)=
 ## Creating a `Simulation` object
 
 To create a {class}`~jupedsim.Simulation`, you need the following

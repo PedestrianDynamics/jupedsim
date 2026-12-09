@@ -119,6 +119,7 @@ builder. In order to fix such an error, you need to start overagain with a
 new builder object.
 ```
 
+(walking-between-floors)=
 ## Example of walking between floors
 
 While {doc}`agents </user_guide/agents>`,
