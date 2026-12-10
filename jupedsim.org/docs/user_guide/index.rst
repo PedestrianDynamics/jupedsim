@@ -15,8 +15,6 @@ The user guide explains how *JuPedSim* works and how to use it.
       - Adding, changing and removing agents, and the pedestrian models that move them.
     * - :doc:`Routing <routing/index>`
       - How agents find their way: targets, routes and floor fields.
-    * - :doc:`Observe and react during a simulation <observe_and_react>`
-      - Read the state of a running simulation and change it.
     * - :doc:`Output <output>`
       - Write trajectories and read them back.
     * - :doc:`Debugging </debugging/index>`
@@ -32,7 +30,6 @@ The user guide explains how *JuPedSim* works and how to use it.
     Geometry <geometry/index>
     Agents <agents/index>
     Routing <routing/index>
-    Observe and react during a simulation <observe_and_react>
     Output <output>
     Debugging </debugging/index>
     Common problems </understanding/index>
