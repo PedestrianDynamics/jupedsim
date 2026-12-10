@@ -14,7 +14,7 @@ to the repository root.
 | `python_modules/jupedsim/` | Python API (package `jupedsim`), tests in `tests/` |
 | `python_modules/jupedsim/jupedsim/models/` | community Python models (see its `README.md`) |
 | `python_modules/jupedsim_examples/` | developer example Python models (`pysocial_force`), not distributed |
-| `python_modules/trame_viewer/` | developer viewer (trame/pyvista), not distributed |
+| `python_modules/jupedsim_viewer/` | developer viewer (trame/pyvista, HDF5 recordings), not distributed |
 | `jupedsim.org/` | website: `www/`, `docs/`, V+V report `vv/`, shared `theme/`, tooling `tools/` |
 | `tools/` | C++ CLI tools (`remesh`), `BUILD_TOOLS=ON` |
 | `scripts/` | standalone Python scripts; CI helpers in `scripts/ci/` |

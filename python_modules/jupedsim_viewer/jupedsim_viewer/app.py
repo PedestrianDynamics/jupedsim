@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""3D viewer for a multi-level navigation mesh, via pyvista + trame.
+"""Developer viewer for JuPedSim HDF5 recordings, via pyvista + trame.
 
 The 3D scene is rendered *offscreen* by VTK (server side) and shown either in the browser or
 in a native desktop window (``--native``, via pywebview's WebKitGTK).
@@ -36,7 +36,7 @@ from trame.ui.vuetify3 import SinglePageWithDrawerLayout  # noqa: E402
 from trame.widgets import vuetify3 as v3  # noqa: E402
 from trame_pyvista.ui import plotter_ui  # noqa: E402
 
-TITLE = "JuPedSim - Multi-Level Viewer"
+TITLE = "JuPedSim Viewer"
 
 # BoundaryIndex implementations selectable in Boundary Highlight mode:
 # (key stored in state, dropdown title, factory building the index from a Geometry).
@@ -1644,7 +1644,7 @@ def run_native(h5_path: str | None, port: int) -> None:
         [
             sys.executable,
             "-m",
-            "trame_viewer",
+            "jupedsim_viewer",
             *(["--h5", h5_path] if h5_path else []),
             "--port",
             str(port),
