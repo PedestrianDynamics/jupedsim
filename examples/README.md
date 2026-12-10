@@ -28,7 +28,5 @@ examples in this folder.
 ## Other files
 
 - `geometry/`: WKT, DXF and OBJ files, some of them used by tests.
-- `simulation_viewer.py`: a small 3D viewer for a running simulation,
-  `SimulationViewer(simulation).run()` (needs pyvista and trame).
 - `benchmark_distribute_until_filled.py`, `benchmark_models/`: benchmarks,
   not examples.
