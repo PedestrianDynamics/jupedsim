@@ -1,23 +1,21 @@
-# trame_viewer
+# jupedsim_viewer
+
+A viewer for the HDF5 files written by `jupedsim.Hdf5TrajectoryWriter`, meant
+for debugging during development. It is not distributed.
 
 ## Install & run
 
-You need a python setup with all of jupedsims dependencies.
-
-`jupedsim` is intentionally **not** a declared dependency, ensure `jupedsim` is
-built and `environemnt` from the build folder is sourced before trying to run
-`trame_viewer`.
-
-Development flow (shared venv + build tree):
+`jupedsim` is intentionally **not** a declared dependency: build it and source
+`environment` from the build folder before running the viewer.
 
 ```sh
-source <build-dir>/environment               # PYTHONPATH: jupedsim + built bindings
-pip install -e python_modules/trame_viewer   # from the checkout root, once
+source <build-dir>/environment                  # PYTHONPATH: jupedsim + built bindings
+pip install -e python_modules/jupedsim_viewer   # from the checkout root, once
 
-trame_viewer [--h5 run.h5] [--native] [--port N]
+jupedsim-viewer [--h5 run.h5] [--native] [--port N]
 ```
 
-`python -m trame_viewer` works as well.
+`python -m jupedsim_viewer` works as well.
 
 ## Replay
 

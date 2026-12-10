@@ -105,7 +105,7 @@ class SimulationViewer:
         self._plotter = pv.Plotter()
         self._plotter.set_background("white")
         # Terrain-style interaction: keeps +z fixed as "up" (no roll / flipping), matching a
-        # floor-plan / multi-level building better than the default trackball. Same as trame_viewer.
+        # floor-plan / multi-level building better than the default trackball. Same as jupedsim_viewer.
         self._plotter.enable_terrain_style(
             mouse_wheel_zooms=True, shift_pans=True
         )
@@ -133,7 +133,7 @@ class SimulationViewer:
         mesh = pv.PolyData(verts, faces)
         mesh["elevation"] = verts[
             :, 2
-        ]  # colour by height (point scalar), like trame_viewer
+        ]  # colour by height (point scalar), like jupedsim_viewer
         region_ids = np.asarray(geo.region_id_per_face(), dtype=float)
         n_regions = int(geo.region_count())
         if len(region_ids) == mesh.n_cells:
@@ -284,7 +284,7 @@ class SimulationViewer:
         def _on_connect(*_a, **_k):
             # The very first streamed frame can miss the edge overlay, so the triangulation stays
             # invisible until the user toggles it. Re-add the floor actor once the client is
-            # actually attached to force a fresh render with edges (same fix as trame_viewer).
+            # actually attached to force a fresh render with edges (same fix as jupedsim_viewer).
             self._draw_floor(bool(state.wireframe), bool(state.color_by_region))
             if ctrl.view_update:
                 ctrl.view_update()
