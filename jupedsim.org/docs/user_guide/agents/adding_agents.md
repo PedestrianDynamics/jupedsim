@@ -198,20 +198,7 @@ upper_points = jps.distribute_by_density(
 )
 ```
 
-Add an agent at each sampled position on the corresponding floor.
-
-```{code-cell} python
-ground_agents = [
-    simulation.add_agent(ground.at(x, y), route=route_to_exit)
-    for x, y in ground_points
-]
-upper_agents = [
-    simulation.add_agent(upper.at(x, y), route=route_to_exit)
-    for x, y in upper_points
-]
-```
-
-The 3D overview shows the agents' starting positions colored by placement area.
+The 3D overview shows the starting positions colored by placement area.
 The stairs are shaded gray, and the ground-floor exit is outlined in red.
 
 ```{code-cell} python
@@ -223,12 +210,11 @@ import numpy as np
 from jupedsim.internal.notebook_utils import plot_surface
 
 ax = plot_surface(geometry)
-for region, agents, color in [
-    (ground, ground_agents, "C0"),
-    (upper, upper_agents, "C3"),
+for region, points, height, color in [
+    (ground, ground_points, 0.0, "C0"),
+    (upper, upper_points, 3.0, "C3"),
 ]:
-    locations = [agent.location for agent in agents]
-    xyz = np.array([(loc.x, loc.y, loc.z) for loc in locations])
+    xyz = np.array([(x, y, height) for x, y in points])
     ax.scatter(*xyz.T, color=color, label=region.name.capitalize(), depthshade=False)
 
 x, y = exit_area.exterior.xy
@@ -247,26 +233,35 @@ A typical use case is to configure agents' desired speeds using a normal
 distribution. If the simulation includes other groups whose expected desired
 speeds differ, assign a desired speed to each agent.
 
-The following example assigns speed profiles to the agents added above. For
-each profile, you calculate and assign desired speeds drawn from a normal
-distribution.
+The following example adds an agent at each position calculated above. For
+each profile, you draw the desired speeds from a normal distribution and pass
+them in the model state when adding the agents.
 
 ```{code-cell} python
+import numpy as np
+
 rng = np.random.default_rng(42)
 profiles = {"Slow": (0.8, 0.1), "Weidmann": (1.34, 0.26)}
-agents_by_profile = {"Slow": ground_agents, "Weidmann": upper_agents}
 
 
-def assign_speed_profile(agents, profile):
+def add_agents_with_profile(region, points, profile):
     mean, std_dev = profiles[profile]
-    speeds = rng.normal(loc=mean, scale=std_dev, size=len(agents))
-    for agent, speed in zip(agents, speeds):
-        agent.state.desired_speed = speed
+    speeds = rng.normal(loc=mean, scale=std_dev, size=len(points))
+    return [
+        simulation.add_agent(
+            region.at(x, y),
+            route=route_to_exit,
+            state=jps.CollisionFreeSpeedModelState(desired_speed=speed),
+        )
+        for (x, y), speed in zip(points, speeds)
+    ]
 
 
-assign_speed_profile(ground_agents, "Slow")
-assign_speed_profile(upper_agents, "Weidmann")
+ground_agents = add_agents_with_profile(ground, ground_points, "Slow")
+upper_agents = add_agents_with_profile(upper, upper_points, "Weidmann")
+agents_by_profile = {"Slow": ground_agents, "Weidmann": upper_agents}
 ```
+
 Agents starting on the ground floor use an illustrative slower profile with a
 mean of **0.8 m/s** and standard deviation of **0.1 m/s**. Agents starting
 upstairs use a normal distribution with Weidmann's free-flow mean of
