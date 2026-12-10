@@ -27,7 +27,7 @@ To create a {class}`~jupedsim.Simulation`, you need the following
 
 | Parameter | Description | Where to find more information |
 |---|---|---|
-| `model` | Pedestrian model: Defining the model behavior | {doc}`agents` |
+| `model` | Pedestrian model: Defining the model behavior | {doc}`agents/index` |
 | `geometry` | Geometry: the area the agents walk on | {doc}`geometry/index` |
 | `dt` | step size in seconds, default `0.01` | {doc}`/understanding/time_step` |
 | `floorfield_options` | Parameters of the floor fields that lead agents to their targets; optional | {doc}`routing/index` |
@@ -70,7 +70,7 @@ Recipe: {ref}`Receive log messages`.
 ## Necessary ingredients to run a simulation
 
 Besides the simulation object, you need to define targets and routes
-(see {doc}`routing/index`) as well as add agents (see {doc}`agents`) to
+(see {doc}`routing/index`) as well as add agents (see {doc}`agents/index`) to
 your simulation.
 The following example adds an exit area at the east border and
 an agent heading towards it. More information can be found in the recipe
@@ -190,7 +190,7 @@ One call of `iterate()` runs these stages, in this order:
 Between two iterations, your script can
 
 - add agents, mark agents for removal, change agents' parameters or send
-  them elsewhere; see {doc}`agents` and {doc}`routing/index`,
+  them elsewhere; see {doc}`agents/index` and {doc}`routing/index`,
 - {doc}`observe_and_react`: check which agents have reached a target or
   left the simulation in the last iteration, find agents within a certain
   area.
