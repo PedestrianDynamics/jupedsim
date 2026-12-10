@@ -9,11 +9,8 @@ tops; walls, curtain walls, columns and railings cut 0.5 m above a slab are hole
 carve its boundary where they stand on its edge). Each stair flight is a ramp between
 the two regions it joins.
 
-    python building.py              # opens the 3D viewer
-    python building.py --no-viewer  # only builds it
+    python building.py  # builds it and prints its size
 """
-
-import argparse
 
 import jupedsim as jps
 
@@ -603,25 +600,8 @@ def build():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--no-viewer",
-        action="store_true",
-        help="build the geometry without showing it",
-    )
-    args = parser.parse_args()
-    geometry, regions = build()
+    geometry, _ = build()
     print(
         f"{len(REGIONS)} regions, {len(CONNECTORS)} stair connectors, "
         f"{len(geometry.triangles())} triangles"
     )
-    if not args.no_viewer:
-        # Imported here: the viewer's dependencies are not needed without it.
-        from simulation_viewer import SimulationViewer
-
-        # The viewer shows a simulation; one without agents shows just the geometry.
-        SimulationViewer(
-            jps.Simulation(
-                model=jps.CollisionFreeSpeedModel(), geometry=geometry
-            )
-        ).run()
