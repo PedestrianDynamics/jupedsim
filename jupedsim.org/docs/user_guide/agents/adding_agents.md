@@ -8,25 +8,14 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Agents
-
-An {class}`~jupedsim.Agent` represents one pedestrian in a
-{class}`~jupedsim.Simulation`. Each agent starts at a location, heads toward a
-target, and has its own movement parameters.
-The simulation's **movement model** determines how agents walk and respond to
-neighbors and walls. All agents in a simulation use the same model. Each agent
-has its own **model state**, which holds settings such as its desired speed and
-radius.
-
-This page shows how to add agents, set and change their state, and remove them
-from the simulation.
+# Adding agents
 
 ```{note}
 The following examples use {class}`~jupedsim.CollisionFreeSpeedModel` and its
 matching {class}`~jupedsim.CollisionFreeSpeedModelState`. See
 {doc}`/understanding/model_parameters` for how different models and settings
 affect movement. In these examples, agents head to a single exit without
-intermediate targets. See {doc}`routing/index` for how to set up routes and explore
+intermediate targets. See {doc}`../routing/index` for how to set up routes and explore
 other routing options.
 ```
 
@@ -141,69 +130,6 @@ and can affect bottleneck capacity. The appropriate agent size depends on the
 model. For example, the generalized centrifugal force model approximates an
 agent with an ellipse. See {ref}`model-checks` for model-specific requirements.
 
-## Inspecting, changing, and removing agents
-
-{meth}`~jupedsim.Simulation.add_agent` returns an agent handle. Keep that
-handle or retrieve it later with {meth}`~jupedsim.Simulation.agent`, using
-the name or numeric ID. Non-empty names must be unique among the agents
-currently in the simulation. A name becomes available again once the
-corresponding agent is removed from the simulation. Use the handle to read
-the agent's location or model state.
-
-```{code-cell} python
-agent_a = simulation.agent("agentA")
-agent_b = simulation.agent("agentB")
-print(agent_a.name, agent_a.location.xy, agent_a.state.desired_speed)
-assert simulation.agent(agent_a.id) == agent_a
-```
-
-An agent handle stays usable across iterations as long as the agent is present.
-A lookup for a missing ID or name raises {class}`~jupedsim.NotFoundError`.
-To inspect several agents, use
-{meth}`~jupedsim.Simulation.agents` or see {doc}`observe_and_react` for
-bulk and spatial queries.
-
-Recipe: {ref}`Find agents by position or name`.
-
-To adjust an agent's movement properties during the simulation, change a model
-parameter through {attr}`~jupedsim.Agent.state` between iterations. The model
-uses the new value the next time it moves the agent.
-
-```{code-cell} python
-simulation.iterate(count=100)
-agent_a.state.desired_speed = 1.2
-print(agent_a.state.desired_speed)
-```
-
-```{note}
-JuPedSim checks model requirements when adding an agent. After changing its
-state directly, check that the new values still meet those requirements. For
-example, a larger radius may leave too little space between the agent and a
-wall or neighbor.
-```
-
-An agent that reaches an {class}`~jupedsim.Exit` leaves at the start of the
-next iteration. To remove an agent yourself, pass its handle to
-{meth}`~jupedsim.Simulation.mark_agent_for_removal`. The
-{attr}`~jupedsim.Agent.leaving` flag is true while removal is pending.
-
-```{code-cell} python
-simulation.mark_agent_for_removal(agent_b)
-print(agent_b.leaving)
-
-simulation.iterate()
-for record in simulation.removed_agents():
-    print(f"Agent {record.agent_id} left at t = {record.time:.2f} s")
-simulation.close()
-```
-
-{meth}`~jupedsim.Simulation.removed_agents` reports removals from the most
-recent `iterate()` call. You can also add agents between iterations. Make sure
-there is enough room for the new agent on the walkable surface.
-
-Recipes: {ref}`Change an agent's parameters during the run`,
-{ref}`Add agents during the run and remove them without an exit`.
-
 ## Distributing agents across areas and levels
 
 You can use helper functions to calculate distributed start positions for a group of agents within an area.
@@ -311,7 +237,7 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-See {doc}`geometry/connecting_regions` and the recipe {ref}`Join two floors with a stair`
+See {doc}`../geometry/connecting_regions` and the recipe {ref}`Join two floors with a stair`
 for multi-level geometry. The recipe {ref}`Place agents in an area` shows
 the other placement functions.
 

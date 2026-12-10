@@ -103,5 +103,5 @@ moment it was read. It typically changes each iteration of the simulation.
 - Queries such as {meth}`~jupedsim.Simulation.agents_in_range` and
   {meth}`~jupedsim.Simulation.travel_time` take a location.
 
-Agents are explained in {doc}`/user_guide/agents`, targets in
+Agents are explained in {doc}`/user_guide/agents/index`, targets in
 {doc}`/user_guide/routing/index`.
