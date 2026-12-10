@@ -25,9 +25,6 @@ __pycache__/
 /dist/
 /jupedsim.egg-info/
 /python_modules/trame_viewer/trame_viewer.egg-info/
-/jupedsim_vis/jupedsim_vis.egg-info/
-/jupedsim_vis/dist/
-/jupedsim_vis/build/
 /jupedsim.org/docs/_build/
 /jupedsim.org/docs/citation/*.bib
 /jupedsim.org/docs/jupyter_execute/
