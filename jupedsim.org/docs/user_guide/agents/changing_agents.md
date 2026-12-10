@@ -61,9 +61,9 @@ assert simulation.agent(agent_a.id) == agent_a
 
 An agent handle stays usable across iterations as long as the agent is present.
 A lookup for a missing ID or name raises {class}`~jupedsim.NotFoundError`.
-To inspect several agents, use
-{meth}`~jupedsim.Simulation.agents` or see {doc}`../observe_and_react` for
-bulk and spatial queries.
+To inspect several agents, use {meth}`~jupedsim.Simulation.agents`, or
+{meth}`~jupedsim.Simulation.agents_in_range` and
+{meth}`~jupedsim.Simulation.agents_in_polygon` for the agents in an area.
 
 Recipe: {ref}`Find agents by position or name`.
 

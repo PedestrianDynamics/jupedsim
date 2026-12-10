@@ -191,9 +191,9 @@ Between two iterations, your script can
 
 - add agents, mark agents for removal, change agents' parameters or send
   them elsewhere; see {doc}`agents/index` and {doc}`routing/index`,
-- {doc}`observe_and_react`: check which agents have reached a target or
-  left the simulation in the last iteration, find agents within a certain
-  area.
+- check which agents have reached a target or left the simulation in the
+  last iteration, or find agents within a certain area; see
+  {doc}`routing/targets_and_routes` and {doc}`agents/changing_agents`.
 
 ```{important}
 - **Changes take effect in the next iteration.** An agent added, a route
