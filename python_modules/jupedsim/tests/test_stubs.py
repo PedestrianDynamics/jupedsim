@@ -12,7 +12,6 @@ CLASSES = [
     "AgentView",
     "AnticipationVelocityModel",
     "AnticipationVelocityModelState",
-    "BoundaryIndex",
     "BuildInfo",
     "CollisionFreeSpeedModelTordeux2016",
     "CollisionFreeSpeedModelTordeux2016State",
@@ -52,7 +51,6 @@ CLASSES = [
 CLASSES_WITHOUT_CONSTRUCTOR = [
     "AgentStep",
     "AgentView",
-    "BoundaryIndex",
     "Geometry",
     "Location",
     "NeighborView",

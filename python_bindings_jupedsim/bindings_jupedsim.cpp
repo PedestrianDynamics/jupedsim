@@ -27,7 +27,6 @@ void init_transition(py::module_& m);
 void init_simulation(py::module_& m);
 void init_agent_view(py::module_& m);
 void init_python_model(py::module_& m);
-void init_boundary_index(py::module_& m);
 void init_geometry_builder(py::module_& m);
 void init_region(py::module_& m);
 
@@ -107,7 +106,6 @@ PYBIND11_MODULE(pyjupedsim, m)
     init_agent(m);
     init_transition(m);
     init_simulation(m);
-    init_boundary_index(m);
     init_geometry_builder(m);
     set_all(m);
 }

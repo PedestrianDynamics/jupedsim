@@ -23,7 +23,6 @@ add_library(pyjupedsim MODULE
     routing.cpp
     simulation.cpp
     social_force_model.cpp
-    temporary/boundary_index.cpp
     trace.cpp
     transition.cpp
     type_casters.hpp

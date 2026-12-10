@@ -356,6 +356,31 @@ TEST_F(PortalVisibility, StandingOnASeamStillAnswers)
     EXPECT_FALSE(seen.empty()) << "nothing at all was reported from the seam";
 }
 
+TEST_F(PortalVisibility, AnswersAllOverASwitchbackStairKeepTheContract)
+{
+    // ask() checks the contract of every answer; this sweeps it over the whole stair, seams,
+    // walls and the overlap of both floors included.
+    auto sut = index_on(fixtures::switchback_stair());
+    std::size_t queries = 0;
+    for(int x = 0; x <= 18; ++x) {
+        for(int y = 0; y <= 8; ++y) {
+            const double flight = 0.75 * (x - 10);
+            for(const double z : {0.0, flight, 3.0}) {
+                const auto loc = _geo->get_location_near_z(x, y, z);
+                if(!loc) {
+                    continue;
+                }
+                for(const double radius : {1.0, 3.0, 100.0}) {
+                    ask(*sut, *loc, radius);
+                    ++queries;
+                }
+            }
+        }
+    }
+    // A sweep that finds no surface would pass vacuously.
+    EXPECT_GT(queries, 500U);
+}
+
 TEST_F(PortalVisibility, AFloorWithNothingLeadingToItNeverShowsUp)
 {
     // Two 10x10 floors over the same footprint and no way between them: the second one has the
