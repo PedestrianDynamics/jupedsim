@@ -27,7 +27,7 @@ To create a {class}`~jupedsim.Simulation`, you need the following
 
 | Parameter | Description | Where to find more information |
 |---|---|---|
-| `model` | Pedestrian model: Defining the model behavior | {doc}`agents/index` |
+| `model` | Pedestrian model: Defining the model behavior | {doc}`agents/models` |
 | `geometry` | Geometry: the area the agents walk on | {doc}`geometry/index` |
 | `dt` | step size in seconds, default `0.01` | {doc}`/understanding/time_step` |
 | `floorfield_options` | Parameters of the floor fields that lead agents to their targets; optional | {doc}`routing/index` |

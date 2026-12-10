@@ -107,28 +107,12 @@ InvalidValueError: Model constraint violation: Agent at (0.1, 2) too close to ge
 InvalidValueError: Model constraint violation: Agent (2.25, 2) too close to agent (2, 2): distance 0.25
 ```
 
-## Understanding model state
+## Model state
 
-The model state holds the values the model uses for one particular agent.
-The built-in models provide default states that you can change for each agent.
-The table lists the per-agent values for the collision-free speed model.
-
-| Parameter | What it controls |
-|---|---|
-| `desired_speed` | Unimpeded walking speed in free flow, in m/s. The agent slows down when space is limited. |
-| `radius` | Radius of the agent's circular shape, in meters. |
-| `time_gap` | Time constant, in seconds, that describes how fast a pedestrian closes gaps. |
-| `orientation` | The direction the agent faces, represented by a unit vector. The model updates it as the agent moves. |
-| `strength_neighbor_repulsion`, `range_neighbor_repulsion` | How strongly nearby agents affect walking direction and how quickly that influence fades with distance. |
-| `strength_geometry_repulsion`, `range_geometry_repulsion` | How strongly walls and obstacle boundaries affect walking direction and how quickly that influence fades with distance. |
-| `neighbor_repulsion_anisotropy` | How much the repulsion depends on the neighbor's direction. |
-
-You typically specify an agent's desired speed when adding it. Change agent
-size with care. Larger agents leave less free space between them at the same
-starting positions, lower the maximum density you can place without overlap,
-and can affect bottleneck capacity. The appropriate agent size depends on the
-model. For example, the generalized centrifugal force model approximates an
-agent with an ellipse. See {ref}`model-checks` for model-specific requirements.
+The model state holds the values the model uses for one particular agent, such
+as its desired speed and radius. Which values a state has depends on the
+model; see {doc}`models`. You typically specify an agent's desired speed when
+adding it and keep the defaults for the other values.
 
 ## Distributing agents across areas and levels
 
