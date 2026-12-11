@@ -548,7 +548,6 @@ def main():
         if args.verbose:
             log.debug("it will be checked if the Trajectories match")
 
-        # creates a list with the file in Class form
         trajecs = []
         for file in args.file:
             trajecs.append(Trajectory(file))

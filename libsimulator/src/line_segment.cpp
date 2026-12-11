@@ -40,7 +40,6 @@ Vector LineSegment::normal_vec() const
 
 double LineSegment::normal_comp(const Vector& v) const
 {
-    // Normierte Vectoren
     Vector l = (p2 - p1).normalized();
     const Vector& n = normal_vec();
 

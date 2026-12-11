@@ -142,7 +142,6 @@ def test_custom_desired_speed_affects_movement():
     )
     route = sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, exit_)])
 
-    # Slow agent
     slow = sim.add_agent(
         room.at(2.0, 8.0),
         route=route,
@@ -151,7 +150,6 @@ def test_custom_desired_speed_affects_movement():
         ),
     )
 
-    # Fast agent
     fast = sim.add_agent(
         room.at(2.0, 12.0),
         route=route,

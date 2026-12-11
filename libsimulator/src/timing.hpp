@@ -61,7 +61,6 @@ private:
     // Duration of the timer entry in microseconds.
     // It is updated with the time elapsed since the last start time when the timer is stopped.
     DurationType _duration_in_microseconds{0};
-    // Flag to indicate whether the timer is currently running or not.
     bool _running{false};
 };
 
@@ -70,7 +69,6 @@ class Timer
     // Log level for the timer. Timer probes with a log level higher than
     // the set log level will not be active and will not record time.
     int _max_log_level{0};
-    // Map of timer entry names to their corresponding TimerEntry objects.
     std::unordered_map<std::string, TimerEntry> _timer_map{};
 
 public:
@@ -102,10 +100,8 @@ public:
                 _stats->pop_timer_probe(_name);
             }
         }
-        // Delete copy constructor and copy assignment operator to prevent copying of the guard.
         ScopedTimerProbeGuard(const ScopedTimerProbeGuard&) = delete;
         ScopedTimerProbeGuard& operator=(const ScopedTimerProbeGuard&) = delete;
-        // Move constructor and move assignment operator to allow moving of the guard.
         ScopedTimerProbeGuard(ScopedTimerProbeGuard&& other) noexcept
             : _stats(other._stats), _name(other._name)
         {
@@ -158,6 +154,5 @@ public:
     // Sets the log level for the timer. Timer probes with a log level higher than the set log
     // level will not be active and will not record time.
     void set_log_level(int level) { _max_log_level = level; };
-    // Returns the current log level of the timer.
     int get_log_level() const { return _max_log_level; };
 };

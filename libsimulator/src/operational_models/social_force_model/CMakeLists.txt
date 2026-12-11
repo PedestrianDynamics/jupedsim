@@ -1,4 +1,3 @@
-## social_force_model sources
 target_sources(simulator PRIVATE
     social_force_model.cpp
     social_force_model.hpp

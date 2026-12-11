@@ -176,7 +176,7 @@ def _get_shapes_for_frame(frame_data, min_speed, max_speed):
                     x1=row["x"] + row["radius"],
                     y1=row["y"] + row["radius"],
                     line=dict(width=0),
-                    fillcolor="rgba(255,255,255,0)",  # Transparent fill
+                    fillcolor="rgba(255,255,255,0)",
                 ),
                 dummy_trace,
                 _create_orientation_line(row, color="rgba(255,255,255,0)"),
@@ -228,10 +228,7 @@ def _create_fig(
     minx, miny, maxx, maxy = area_bounds
     title = f"<b>{title_note + '  |  ' if title_note else ''}Number of Agents: {initial_agent_count}</b>"
     fig = go.Figure(
-        data=geometry_traces
-        + initial_scatter_trace
-        # + hover_traces
-        + initial_hover_trace,
+        data=geometry_traces + initial_scatter_trace + initial_hover_trace,
         frames=frames,
         layout=go.Layout(
             shapes=initial_shapes + initial_arrows, title=title, title_x=0.5

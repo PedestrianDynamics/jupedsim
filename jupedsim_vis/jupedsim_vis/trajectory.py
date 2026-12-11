@@ -36,7 +36,6 @@ class Trajectory:
         polydata.SetPoints(to_vtk_points(rec.frame(0)))
         self.polydata = polydata
 
-        # Create anything you want here, we will use a polygon for the demo.
         polygonSource = vtkRegularPolygonSource()
         polygonSource.SetRadius(0.15)
         polygonSource.SetNumberOfSides(24)

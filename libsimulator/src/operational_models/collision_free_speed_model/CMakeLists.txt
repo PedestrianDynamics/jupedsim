@@ -1,4 +1,3 @@
-## collision_free_speed_model sources
 target_sources(simulator PRIVATE
     collision_free_speed_model.cpp
     collision_free_speed_model.hpp

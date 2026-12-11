@@ -1,4 +1,3 @@
-## Generalized Centrifugal Force Model sources
 target_sources(simulator PRIVATE
     warp_driver_model.cpp
     warp_driver_model.hpp

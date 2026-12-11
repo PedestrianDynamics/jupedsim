@@ -28,19 +28,15 @@
 #include <sstream>
 #include <string>
 
-/// Convenience alias for vertex descriptor types
 template <class G>
 using VertexDescriptor = typename boost::graph_traits<G>::vertex_descriptor;
 
-/// Convenience alias for face descriptor types
 template <class G>
 using FaceDescriptor = typename boost::graph_traits<G>::face_descriptor;
 
-/// Convenience alias for half edge descriptor types
 template <class G>
 using HalfedgeDescriptor = typename boost::graph_traits<G>::halfedge_descriptor;
 
-/// Convenience alias for face descriptor types
 template <class G>
 using EdgeDescriptor = typename boost::graph_traits<G>::edge_descriptor;
 

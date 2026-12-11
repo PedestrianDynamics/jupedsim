@@ -24,7 +24,6 @@
 //   avoidance around corners and bends. The routing infrastructure exists
 //   (RoutingEngine::get_shortest_path provides the full waypoint path);
 //   the path could serve as the graph for Algorithm 3's spatial projection.
-//
 #include "warp_driver_model.hpp"
 
 #include "agent_rng.hpp"
@@ -466,7 +465,6 @@ Vector WarpDriverModel::compute_next_state(
         orient = orient.normalized();
     }
 
-    // Direction towards destination
     Vector desired_dir = step.route_orientation();
     if(desired_dir == Vector{}) {
         // The old update carried default-initialized stuck/detour state here,
@@ -542,7 +540,6 @@ Vector WarpDriverModel::compute_next_state(
             continue;
         }
 
-        // Neighbor orientation
         Vector nb_orient = nb_data->orientation;
         if(nb_orient.norm() < 1e-9) {
             nb_orient = Vector{1.0, 0.0};
@@ -550,7 +547,6 @@ Vector WarpDriverModel::compute_next_state(
             nb_orient = nb_orient.normalized();
         }
 
-        // Neighbor speed (from v0)
         const double nb_speed = nb_data->v0;
 
         // TODO(perf): WarpParams and all neighbor-derived constants (orientation,
@@ -642,14 +638,12 @@ Vector WarpDriverModel::compute_next_state(
         }
     }
 
-    // Clamp speed to [0, v0]
     const double new_speed = std::min(new_vel_local.norm(), agent_data.v0);
 
     // Convert to world coordinates: rotate by effective_orient
     Vector new_vel_world;
     if(new_speed > 1e-9) {
         Vector new_dir_local = new_vel_local.normalized();
-        // Rotate from agent-centric to world
         new_vel_world =
             Vector{
                 effective_orient.x() * new_dir_local.x() - effective_orient.y() * new_dir_local.y(),
@@ -660,7 +654,6 @@ Vector WarpDriverModel::compute_next_state(
         new_vel_world = desired_dir * agent_data.v0 * 0.01; // tiny push towards goal
     }
 
-    // State repulsion
     new_vel_world = new_vel_world + repulsion;
 
     // Boundary avoidance: steer agents away from walls

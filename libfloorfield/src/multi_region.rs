@@ -680,14 +680,12 @@ impl MultiRegionFloorfield {
         let speeds: Vec<&[f32]> = self.regions.iter().map(|g| &g.default_speed[..]).collect();
         let test_solution = self.solve(&dest_cells, &speeds)?;
 
-        // lambda function to check per region and per cell that a cell that is walkable has been solved to a finite value.
         let walkable_cell_is_unreached = |r: usize, c: u32| -> bool {
             self.regions[r].walkable(c)
                 && test_solution.query[r]
                     .as_ref()
                     .is_none_or(|q| q[c as usize].is_infinite())
         };
-        // we iterate over all regions and then all cells within said region, applying the lambda from above.
         let any_unreached = (0..self.regions.len()).any(|r| {
             (0..self.regions[r].grid.cell_count() as u32).any(|c| walkable_cell_is_unreached(r, c))
         });

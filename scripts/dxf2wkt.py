@@ -244,7 +244,6 @@ def save_as_wkt(geometry, out_file: pathlib.Path):
     @param geometry: shapely geometry
     @param out_file: The file to write the output to.
     """
-    # create result dir
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
     geometry_collection = GeometryCollection(geometry)
@@ -499,7 +498,6 @@ def parse_dxf_file(
     waypoints = []
     journeys = []
 
-    # Open the DXF file
     # Filter only visible layers
     visible_layers = [
         layer.dxf.name
@@ -527,7 +525,6 @@ def parse_dxf_file(
     )
     journey_layers = validate_layers(layers_in_dxf, journey_layers, "journey")
 
-    # Iterate over all entities in the model
     for entity in msp:
         if entity.dxftype() in ["LWPOLYLINE", "POLYLINE"]:
             coords = extract_coords(entity)
@@ -719,7 +716,6 @@ def parse_dxf_file(
             other_distributions,
         )
 
-    # create new Polygon with exits
     simple_distributions = polygonize(simple_distributions)
     validate_exits_and_distributions(
         outer_polygon, simple_exits, simple_distributions
@@ -1528,12 +1524,11 @@ def make_journeys(
                 journey_data["transitions"].append(transition)
                 journey_transitions.append(transition)
 
-            # Add journey to data structure
             journey_data["journeys"].append(
                 {
                     "id": journey_id,
                     "stages": stage_ids,
-                    "transitions": journey_transitions,  # Add transitions directly to journey
+                    "transitions": journey_transitions,
                 }
             )
         else:

@@ -92,7 +92,6 @@ def test_timer_integration_small_simulation(tmp_path):
         dt=0.01,
     )
 
-    # underlying C++ simulation object exposed as _obj
     timer = sim.timer
     timer.push_timer("integration_test")
 

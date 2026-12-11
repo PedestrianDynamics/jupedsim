@@ -38,7 +38,6 @@ void init_trace(py::module_& m)
             ``True`` while a tracing session is running.
         )")
             .c_str());
-    // Hard-coded "Python" category for trace events
     m.def(
         "start_trace_event",
         [](const char* name) { TRACE_EVENT_BEGIN("Python", perfetto::DynamicString{name}); },

@@ -73,7 +73,6 @@ Vector GeneralizedCentrifugalForceModel::compute_next_state(
         step.dt(),
         e0);
 
-    // repulsive forces to the walls and transitions that are not my target
     Vector repwall{};
     const Vector velocity_without_walls =
         (current_state.orientation * current_state.speed) +
@@ -178,7 +177,6 @@ Vector GeneralizedCentrifugalForceModel::force_driv(
 {
     Vector f_driv;
     if(orientation_to_target != Vector{}) {
-        // expect this to never trigger as stage system should cover it.
         const Vector e0 = mollify_e0(
             orientation_to_target, delta_t, current_state.orientation_delay, current_state.e0);
         e0update = e0;
@@ -246,13 +244,12 @@ Vector GeneralizedCentrifugalForceModel::force_rep_ped(
         return f_rep; // Parameter values are not chosen wisely --> unrealistic overlaping ...
                       // ignore.
     }
-    // calculate the parameter (whatever dist is)
     tmp = (vp1 - vp2).scalar_product(ep12); // < v_ij , e_ij >
     v_ij = 0.5 * (tmp + fabs(tmp));
     tmp2 = vp1.scalar_product(ep12); // < v_i , e_ij >
 
     // todo: runtime normsquare?
-    if(vp1.norm() < j_eps) { // if(norm(v_i)==0)
+    if(vp1.norm() < j_eps) {
         k_ij = 0;
     } else {
         double bla = tmp2 + fabs(tmp2);
@@ -310,8 +307,8 @@ inline Vector GeneralizedCentrifugalForceModel::force_rep_wall(
     if(w.length_square() < 0.01) { // ignore walls smaller than 10 cm
         return f;
     }
-    // Kraft soll nur orthgonal wirken
-    // ???
+    // Push only orthogonally: skip walls whose closest point is an end point, not the foot of
+    // the perpendicular from the agent.
     if(fabs((w.p1 - w.p2).scalar_product(Point{} - wall.closest_point)) > j_eps) {
         return f;
     }
@@ -324,15 +321,14 @@ inline Vector GeneralizedCentrifugalForceModel::force_rep_wall(
     return f; // line --> l != 0
 }
 
-/* abstoßende Punktkraft zwischen ped und Punkt p
- * Parameter:
- *   - ped: Fußgänger für den die Kraft berechnet wird
- *   - p: Punkt von dem die Kaft wirkt
- *   - l: Parameter zur Käfteinterpolation
- *   - vn: Parameter zur Käfteinterpolation
- * Rückgabewerte:
- *   - Vektor(x,y) mit abstoßender Kraft
- * */
+/* Repulsive force on an agent from the static point p.
+ * Parameters:
+ *   - current_state: state of the agent the force acts on
+ *   - p: the point, relative to the agent
+ *   - l: distance the near-field interpolation is centred on (see force_interpolation)
+ *   - vn: normal component of the agent's velocity towards the obstacle
+ * Returns the repulsive force.
+ */
 // TODO: use effective DistanceToEllipse and simplify this function.
 Vector GeneralizedCentrifugalForceModel::force_rep_stat_point(
     const State& current_state,
@@ -351,7 +347,7 @@ Vector GeneralizedCentrifugalForceModel::force_rep_stat_point(
     double tmp;
     double bla;
     Point r;
-    Vector pin_e; // vorher x1, y1
+    Vector pin_e;
     const Ellipse e{
         current_state.av, current_state.a_min, current_state.b_max, current_state.b_min};
 
@@ -360,20 +356,17 @@ Vector GeneralizedCentrifugalForceModel::force_rep_stat_point(
     e_ij = dist / d;
     tmp = v.scalar_product(e_ij); // < v_i , e_ij >;
     bla = (tmp + fabs(tmp));
-    if(!bla) // Fussgaenger nicht im Sichtfeld
+    if(!bla) // p is not ahead of the agent
         return Vector(0.0, 0.0);
-    if(fabs(v.x()) < j_eps && fabs(v.y()) < j_eps) // v==0)
+    if(fabs(v.x()) < j_eps && fabs(v.y()) < j_eps)
         return Vector(0.0, 0.0);
     double k_ij;
-    k_ij = 0.5 * bla / v.norm(); // K_ij
-    // Punkt auf der Ellipse
+    k_ij = 0.5 * bla / v.norm();
     // p is relative to the agent, the centre of its ellipse, so only the rotation remains.
     pin_e = p.rotate(current_state.orientation.x(), -current_state.orientation.y());
     const auto v0 = current_state.v0;
-    // Punkt auf der Ellipse
     r = e.point_on_ellipse(
         pin_e, current_state.speed / v0, Point{}, current_state.speed, current_state.orientation);
-    // interpolierte Kraft
     f_rep = force_interpolation(v0, k_ij, e_ij, vn, d, distance(r, Point{}), l);
     return f_rep;
 }
@@ -409,7 +402,6 @@ Vector GeneralizedCentrifugalForceModel::force_interpolation(
     double tmp5 = smax + r;
 
     if(dist_eff >= tmp1) { // 1
-        // f_rep = Vector(0.0, 0.0);
         return f_rep;
     }
 

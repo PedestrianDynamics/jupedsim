@@ -14,7 +14,6 @@ include(helper_functions)
 
 print_var(PROJECT_VERSION)
 
-# Set default build type to release
 set(default_build_type "Release")
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   message(STATUS "Setting build type to '${default_build_type}' as none was specified.")
@@ -149,13 +148,11 @@ mark_as_advanced(GIT_SCM)
 find_file(GITDIR NAMES .git PATHS ${PROJECT_SOURCE_DIR} NO_DEFAULT_PATH)
 if (GIT_SCM AND GITDIR)
     # the commit's SHA1, and whether the building workspace was dirty or not
-    # describe --match=NeVeRmAtCh --always --tags --abbrev=40 --dirty
     execute_process(COMMAND
         "${GIT_EXECUTABLE}" --no-pager describe --match=Nevermatch --tags --always --dirty
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
     OUTPUT_VARIABLE GIT_SHA1
     ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
-    # branch
     execute_process(
     COMMAND "${GIT_EXECUTABLE}" rev-parse --abbrev-ref HEAD
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
@@ -163,7 +160,6 @@ if (GIT_SCM AND GITDIR)
     OUTPUT_STRIP_TRAILING_WHITESPACE
     )
 
-    # the date of the commit
     execute_process(COMMAND
     "${GIT_EXECUTABLE}" log -1 --format=%ad --date=local
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
@@ -176,7 +172,6 @@ if (GIT_SCM AND GITDIR)
     OUTPUT_VARIABLE GIT_TAG
     ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
 
-    # the subject of the commit
     execute_process(COMMAND
     "${GIT_EXECUTABLE}" log -1 --format=%s
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"

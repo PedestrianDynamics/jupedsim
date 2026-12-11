@@ -26,7 +26,6 @@ inline constexpr double near_z_tolerance = 0.1;
 /// as a quick pre-filter.
 inline constexpr double interaction_height = 2.0;
 
-/// The 3D geometry
 class Geometry
 {
 public:

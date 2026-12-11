@@ -23,7 +23,6 @@ def parse_geo_file(geo_file):
     tree = ET.parse(geo_file)
     root = tree.getroot()
     rooms = root.findall(".//room")
-    # list with all polygons from this geometry
     geometry_polygons = []
     for room in rooms:
         subrooms = room.findall(".//subroom")
@@ -86,7 +85,6 @@ def parse_geo_file(geo_file):
             # add all crossings from the room to room_lines list
             crossings = room.findall("crossings")
             if len(crossings) > 0:
-                # at least one crossing for this room found
                 crossings = crossings[0]
                 for crossing in crossings:
                     sub1_id = crossing.attrib["subroom1_id"]
@@ -105,7 +103,6 @@ def parse_geo_file(geo_file):
                         room_lines.append([point1, point2])
             # put lines together to form a polygon
             try:
-                # create polygon from lines parsed from this room
                 room_polygon = polygonize(room_lines)[0]
                 # create polygon from this rooms polygon and parsed obstacles and add to list of geometries polygons
                 geometry_polygons.append(

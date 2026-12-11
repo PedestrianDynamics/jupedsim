@@ -439,7 +439,6 @@ std::unique_ptr<Geometry::RegionGraph2D> GeometryBuilder::create_region_graph_2d
     };
 
     auto graph = std::make_unique<Geometry::RegionGraph2D>();
-    // Add vertices.
     for(const auto region_id : boost::make_iterator_range(boost::vertices(_region_graph))) {
         boost::add_vertex(_region_graph[region_id].poly_with_holes, *graph);
     }
