@@ -176,7 +176,7 @@ def _get_shapes_for_frame(frame_data, min_speed, max_speed):
                     x1=row["x"] + row["radius"],
                     y1=row["y"] + row["radius"],
                     line=dict(width=0),
-                    fillcolor="rgba(255,255,255,0)",
+                    fillcolor="rgba(255,255,255,0)",  # Transparent fill
                 ),
                 dummy_trace,
                 _create_orientation_line(row, color="rgba(255,255,255,0)"),

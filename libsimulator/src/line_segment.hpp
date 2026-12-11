@@ -23,7 +23,8 @@ public:
 
     Vector normal_vec() const;
 
-    double normal_comp(const Vector& v) const; // component of v along the segment's normal
+    // Magnitude of the component of v along the segment's normal.
+    double normal_comp(const Vector& v) const;
 
     /**
      * Note that that result must not lie on the segment

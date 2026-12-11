@@ -128,6 +128,8 @@ class MainWindow(QMainWindow):
         exit = self._build_exit_state()
         sm.addState(exit)
 
+        # start.addTransition(self.button.clicked, exit)
+
         sm.setInitialState(start)
         sm.start()
         self.state_machine = sm
