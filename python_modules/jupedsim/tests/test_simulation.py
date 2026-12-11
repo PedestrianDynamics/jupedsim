@@ -395,6 +395,25 @@ def test_simulation_rejects_a_geometry_builder():
         )
 
 
+@pytest.mark.parametrize("dt", [0.0, -0.1, float("nan"), float("inf")])
+def test_simulation_rejects_a_time_step_that_is_not_positive_and_finite(dt):
+    surface = jps.GeometryBuilder()
+    surface.add_region(boundary=rect(0, 0, 10, 10), height=0.0)
+    with pytest.raises(jps.InvalidValueError, match="dt"):
+        jps.Simulation(
+            model=jps.CollisionFreeSpeedModelTordeux2016(),
+            geometry=surface.build(),
+            dt=dt,
+        )
+
+
+def test_iterate_rejects_a_negative_count():
+    simulation, _ = square_simulation()
+    with pytest.raises(jps.InvalidValueError, match="count"):
+        simulation.iterate(-1)
+    assert simulation.iteration_count() == 0
+
+
 def test_a_geometry_is_shared_not_consumed():
     builder = jps.GeometryBuilder()
     builder.add_region(boundary=rect(0, 0, 10, 10), height=0.0)
