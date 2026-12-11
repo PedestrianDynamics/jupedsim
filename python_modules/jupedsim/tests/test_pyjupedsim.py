@@ -84,7 +84,6 @@ def test_can_run_simulation():
     def log_msg_handler(msg):
         messages.append(msg)
 
-    # jps.set_debug_callback(log_msg_handler)
     jps.set_info_callback(log_msg_handler)
     jps.set_warning_callback(log_msg_handler)
     jps.set_error_callback(log_msg_handler)
@@ -147,7 +146,6 @@ def test_get_single_agent_from_simulation():
     def log_msg_handler(msg):
         messages.append(msg)
 
-    # jps.set_debug_callback(log_msg_handler)
     jps.set_info_callback(log_msg_handler)
     jps.set_warning_callback(log_msg_handler)
     jps.set_error_callback(log_msg_handler)
@@ -189,7 +187,6 @@ def test_get_agent_non_existing_agent_from_simulation():
     def log_msg_handler(msg):
         messages.append(msg)
 
-    # jps.set_debug_callback(log_msg_handler)
     jps.set_info_callback(log_msg_handler)
     jps.set_warning_callback(log_msg_handler)
     jps.set_error_callback(log_msg_handler)
@@ -237,7 +234,6 @@ def test_agent_can_be_removed_from_simulation():
     def log_msg_handler(msg):
         messages.append(msg)
 
-    # jps.set_debug_callback(log_msg_handler)
     jps.set_info_callback(log_msg_handler)
     jps.set_warning_callback(log_msg_handler)
     jps.set_error_callback(log_msg_handler)

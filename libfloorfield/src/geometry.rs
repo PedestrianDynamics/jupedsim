@@ -259,7 +259,6 @@ pub fn cells_inside_polygon(grid: &GridParams, polygon: &Polygon<f64>) -> Vec<u3
     cells
 }
 
-/// The polygon bounded by `outer`, with `holes` cut out.
 /// Whether `p` lies on the segment from `a` to `b`, endpoints excluded. Exact:
 /// a point is on it or not, with no tolerance, so the two regions either side
 /// of a seam always agree on which cell centres lie on it.
@@ -268,6 +267,7 @@ pub fn on_segment(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> bool {
         .contains(&Point::new(p[0], p[1]))
 }
 
+/// The polygon bounded by `outer`, with `holes` cut out.
 pub fn polygon(outer: &Ring, holes: &[Ring]) -> Polygon<f64> {
     Polygon::new(line_string(outer), holes.iter().map(line_string).collect())
 }

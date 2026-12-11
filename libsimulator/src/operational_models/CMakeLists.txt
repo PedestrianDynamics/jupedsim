@@ -8,7 +8,6 @@ target_include_directories(simulator PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-# include per-model lists
 add_subdirectory(anticipation_velocity_model)
 add_subdirectory(collision_free_speed_model_tordeux2016)
 add_subdirectory(collision_free_speed_model)

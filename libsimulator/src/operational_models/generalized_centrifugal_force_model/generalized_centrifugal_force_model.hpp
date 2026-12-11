@@ -50,10 +50,8 @@ private:
     /**
      * Driving force \f$ F_i =\frac{\mathbf{v_0}-\mathbf{v_i}}{\tau}\f$
      *
-     * @param self State of the pedestrian the force acts on
-     * @param to_target Vector from the pedestrian to its next target
-     *
-     * @return Vector
+     * @param current_state State of the pedestrian the force acts on
+     * @param orientation_to_target Direction towards the next target, zero once arrived
      */
     Vector force_driv(
         const State& current_state,
@@ -66,16 +64,10 @@ private:
      * Repulsive force between two pedestrians according to
      * the Generalized Centrifugal Force Model (chraibi2010a)
      *
-     * @param self State of the pedestrian the force acts on
+     * @param current_state State of the pedestrian the force acts on
      * @param neighbor The other pedestrian, seen from the first one
-     *
-     * @return Vector
      */
     Vector force_rep_ped(const State& current_state, const NeighborView& neighbor) const;
-    /**
-     * Sum of the repulsive forces of all walls surrounding the pedestrian.
-     * @see force_rep_wall
-     */
     Vector force_rep_wall(const State& current_state, const WallView& wall) const;
     Vector
     force_rep_stat_point(const State& current_state, const Vector& p, double l, double vn) const;

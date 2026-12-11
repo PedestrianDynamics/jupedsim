@@ -8,11 +8,8 @@ from jupedsim.pyjupedsim import InvalidTypeError, InvalidValueError
 
 def __intersecting_area_polygon_circle(mid_point, radius, polygon):
     """returns the intersecting area of circle and polygon"""
-    # creates a point
     point = shapely.Point(mid_point)
-    # creates a layer with the size of the radius all around this point
     circle = point.buffer(radius)
-    # returns the size of the intersecting area
     return polygon.intersection(circle).area
 
 
@@ -265,7 +262,6 @@ def distribute_in_circles_by_number(
             :class:`~shapely.Polygon`
     """
 
-    # catch wrong inputs
     __catch_wrong_inputs(
         polygon=polygon,
         center_point=center_point,
@@ -291,7 +287,6 @@ def distribute_in_circles_by_number(
         # inside the circle segment or
         # inside the bounding box of the intersection of polygon and Circle Segment
 
-        # determine the entire area of the circle segment
         entire_circle_area = np.pi * (outer_radius**2 - inner_radius**2)
         # determine the area where a point might be placed around the polygon
         sec_box = __box_of_intersection(polygon, center_point, outer_radius)
@@ -311,7 +306,6 @@ def distribute_in_circles_by_number(
                     rho = np.sqrt(
                         np.random.uniform(inner_radius**2, outer_radius**2)
                     )
-                    # determines a random degree
                     theta = np.random.uniform(0, 2 * np.pi)
                     pt = (
                         center_point[0] + rho * np.cos(theta),
@@ -652,10 +646,7 @@ def __box_of_intersection(polygon, center_point, outer_radius):
     @:param outer_radius is the radius of the Circle
     @:return bounding box formatted like [(min(x_values), min(y_values)), (max(x_values), max(y_values))]
     """
-    # creates a point
     point = shapely.Point(center_point)
-    # creates a layer with the size of the radius all around this point
     circle = point.buffer(outer_radius)
-    # returns the size of the intersecting area
     shapely_bounds = polygon.intersection(circle).bounds
     return [shapely_bounds[:2], shapely_bounds[2:]]

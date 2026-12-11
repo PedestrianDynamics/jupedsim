@@ -51,7 +51,6 @@ Vector AnticipationVelocityModel::compute_next_state(
         direction = current_state.orientation;
     }
 
-    // update direction towards the newly calculated direction
     direction = update_direction(current_state, desired_direction, direction, step.dt());
     auto spacing = std::numeric_limits<double>::max();
     for(const auto& neighbor : neighborhood) {
@@ -264,7 +263,7 @@ Vector AnticipationVelocityModel::neighbor_repulsion(
     const double s_gap = (current_state.velocity - neighbor_state.velocity).scalar_product(ep12) *
                          current_state.anticipation_time;
     double r_dist = adjusted_dist - s_gap;
-    r_dist = std::max(r_dist, 0.0); // Clamp to zero if negative
+    r_dist = std::max(r_dist, 0.0);
 
     // Interaction strength (Eq. 3 & 4)
     constexpr double alignment_base = 1.0;
@@ -277,7 +276,6 @@ Vector AnticipationVelocityModel::neighbor_repulsion(
     const auto newep12 =
         distp12 + neighbor_state.velocity * neighbor_state.anticipation_time; // e_ij(t+ta)
 
-    // Compute adjusted influence direction
     const auto influence_direction = calculate_influence_direction(d1, newep12, rng);
     return influence_direction * interaction_strength;
 }

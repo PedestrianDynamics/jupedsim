@@ -1,4 +1,3 @@
-## anticipation_velocity_model sources
 target_sources(simulator PRIVATE
     anticipation_velocity_model.cpp
     anticipation_velocity_model.hpp

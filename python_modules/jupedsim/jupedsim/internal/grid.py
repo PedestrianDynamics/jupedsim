@@ -25,7 +25,6 @@ class Grid:
             int(width / self.c_s_l) + 1,
             int(height / self.c_s_l) + 1,
         )
-        # A list of coordinates in the grid of cells
         self.coords_list = [
             (ix, iy) for ix in range(self.nx) for iy in range(self.ny)
         ]

@@ -1044,10 +1044,8 @@ def initialize_simulation_from_json(
                 global_parameters,
             )
         )
-        # Return empty spawning_info for fallback
         return result_data, positions, agent_radii, spawning_info
     else:
-        # Use original logic for complete configurations
         result_data, positions, agent_radii, spawning_info = (
             _initialize_complete_config(
                 simulation,
@@ -1076,8 +1074,6 @@ def _initialize_complete_config(
         simulation, data, walkable_area
     )
     dist_geom, dist_params = _process_distributions(data)
-    # Journey Definition v2 (issue #376) is now the only journey path.
-    # The legacy waypoint-routing builder was removed in phase 5d.
     journey_data = _create_journeys_v2(simulation, data, stage_map)
 
     positions, agent_radii, spawning_info = _add_agents(
@@ -1094,7 +1090,6 @@ def _initialize_complete_config(
         direct_steering_info=direct_steering_info,
     )
 
-    # Inject direct steering info into spawning_info
     spawning_info["direct_steering_info"] = direct_steering_info
 
     return (
@@ -1190,8 +1185,6 @@ def _initialize_with_fallback(
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
 
-    # print("Data:", data)
-
     # Extract default parameters from distributions if available
     default_agent_radius = 0.2
     default_v0 = 1.2
@@ -1218,11 +1211,6 @@ def _initialize_with_fallback(
                     )
                     default_n_agents = params.get("number", default_n_agents)
                     break
-
-    # # Default parameters
-    # default_agent_radius = 0.2
-    # default_v0 = 1.2
-    # default_n_agents = 100
 
     # Override defaults with global parameters if provided
     if global_parameters:
@@ -1340,7 +1328,7 @@ def _initialize_with_fallback(
 
     # Step 2: Handle distributions (use walkable area if none provided)
     distributions = []
-    distribution_params = []  # Store parameters for each distribution
+    distribution_params = []
     # Stable per-distribution identifier (e.g. "jps-distributions_0") carried
     # through every spawn step so user-facing errors reference what the
     # editor / config author wrote, not an opaque enumerate index.
@@ -1348,7 +1336,6 @@ def _initialize_with_fallback(
     total_agents = 0
 
     if "distributions" in data and data["distributions"]:
-        # Use provided distributions
         for dist_id, dist_data in data["distributions"].items():
             if "coordinates" in dist_data:
                 coords = dist_data["coordinates"]
@@ -1357,7 +1344,6 @@ def _initialize_with_fallback(
                     distributions.append(dist_polygon)
                     distribution_ids.append(str(dist_id))
 
-                    # Get parameters for this specific distribution
                     params = dist_data.get("parameters", {})
                     if isinstance(params, str):
                         try:
@@ -1507,7 +1493,6 @@ def _initialize_with_fallback(
                 logger.warning(f"No agents fit in distribution '{dist_id}'")
                 continue
 
-            # Get flow parameters
             flow_start_time = max(0, dist_params.get("flow_start_time", 0))
             flow_end_time = max(
                 flow_start_time + 0.1, dist_params.get("flow_end_time", 10)
@@ -1545,7 +1530,6 @@ def _initialize_with_fallback(
             )
             starting_pos_per_source.append(positions)
 
-            # Store flow distribution info
             flow_distributions.append(
                 {
                     "dist_index": i,
@@ -1561,7 +1545,6 @@ def _initialize_with_fallback(
                 f"Flow spawning: Distribution '{dist_id}' - {n_agents} agents over {flow_duration}s"
             )
         else:
-            # Store for immediate spawning
             immediate_spawn_distributions.append(
                 {
                     "area": clean_dist_area,
@@ -1609,7 +1592,6 @@ def _initialize_with_fallback(
             logger.error(f"{error_msg}")
             raise Exception(error_msg)
 
-        # Check if this distribution uses premovement
         use_premovement = spawn_data["params"].get("use_premovement", False)
 
         # Generate premovement times if enabled
@@ -2288,7 +2270,6 @@ def _add_agents(
                     logger.warning(f"No agents fit in distribution {dist_key}")
                     continue
 
-                # Get flow parameters
                 flow_start_time = max(0, params.get("flow_start_time", 0))
                 flow_end_time = max(
                     flow_start_time + 0.1, params.get("flow_end_time", 10)
@@ -2322,7 +2303,6 @@ def _add_agents(
                 )
                 starting_pos_per_source.append(positions)
 
-                # Store distribution info for flow spawning
                 flow_distributions.append(
                     {
                         "dist_key": dist_key,
@@ -2338,7 +2318,6 @@ def _add_agents(
                     f"Flow spawning: {dist_key} - {n_agents} agents over {flow_duration}s (freq: {frequency:.2f}s, rate: {1 / frequency:.2f} agents/s)"
                 )
             else:
-                # Store for immediate spawning
                 immediate_spawn_distributions[dist_key] = {
                     "polygon": polygon,
                     "params": params,
@@ -2352,7 +2331,6 @@ def _add_agents(
 
     agent_counter_per_source = [0] * len(flow_distributions)
 
-    # Initialize premovement tracking
     premovement_times = {}
     has_premovement = False
 
@@ -2382,7 +2360,6 @@ def _add_agents(
 
             distribution_journeys = spawn_data["distribution_journeys"]
 
-            # Check if this distribution uses premovement
             use_premovement = params.get("use_premovement", False)
 
             # Generate premovement times if enabled
@@ -2449,11 +2426,9 @@ def _add_agents(
                         # Last variant gets all remaining agents to ensure exact total
                         variant_agents = remaining_agents
                     else:
-                        # Calculate proportional assignment (rounded)
                         variant_agents = round(
                             (len(positions) * variant_weight) / total_weight
                         )
-                        # Ensure we don't exceed remaining agents
                         variant_agents = min(variant_agents, remaining_agents)
 
                     if variant_agents > 0:
@@ -2495,7 +2470,6 @@ def _add_agents(
                                 agent_radius = float(sampled_radii[agent_index])
                                 agent_v0 = float(sampled_v0s[agent_index])
 
-                                # Use v0=0 if premovement is enabled, otherwise use sampled v0
                                 actual_v0 = 0.0 if use_premovement else agent_v0
                                 # Record path-based direct steering state.
                                 # Use agent_index (not JuPedSim agent_id) for seeding
@@ -2547,7 +2521,6 @@ def _add_agents(
                                 # the agent itself is steered directly.
                                 agent_journeys[agent_id] = journey_key
 
-                                # Store premovement time if enabled
                                 if (
                                     use_premovement
                                     and agent_premovement_times is not None
@@ -2654,7 +2627,6 @@ def _add_agents(
                         "base_seed": base_seed,
                     }
 
-                    # Store premovement time if enabled
                     if use_premovement and agent_premovement_times is not None:
                         premovement_times[agent_id] = {
                             "premovement_time": float(

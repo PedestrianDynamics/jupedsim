@@ -1,4 +1,3 @@
-## collision_free_speed_model_tordeux2016 sources
 target_sources(simulator PRIVATE
     collision_free_speed_model_tordeux2016.cpp
     collision_free_speed_model_tordeux2016.hpp

@@ -11,7 +11,7 @@
 // http://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/
 bool almost_equal(double a, double b, double eps)
 {
-    return fabs(a - b) < eps; // std::numeric_limits<double>::epsilon();
+    return fabs(a - b) < eps;
 }
 
 /*

@@ -36,23 +36,18 @@ private:
     Integer _m_value{++uid_counter};
 
 public:
-    /// Represents an invalid id
     static UniqueID<Tag, Integer> invalid;
 
     UniqueID() = default;
 
     UniqueID(Integer id) : _m_value(id) {}
 
-    /// UniqueIds are copyable.
     UniqueID(UniqueID const& p_other) = default;
 
-    /// UniqueIds are copyable.
     UniqueID& operator=(UniqueID const& p_other) = default;
 
-    /// UniqueIds are movable.
     UniqueID(UniqueID&& p_other) noexcept = default;
 
-    /// UniqueIds are movable.
     UniqueID& operator=(UniqueID&& p_other) noexcept = default;
 
     ~UniqueID() noexcept = default;

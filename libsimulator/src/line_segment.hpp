@@ -23,10 +23,8 @@ public:
 
     Vector normal_vec() const;
 
-    /**
-     *TODO: FIXME
-     */
-    double normal_comp(const Vector& v) const; // Normale Komponente von v auf l
+    // Magnitude of the component of v along the segment's normal.
+    double normal_comp(const Vector& v) const;
 
     /**
      * Note that that result must not lie on the segment
@@ -44,9 +42,6 @@ public:
      */
     double dist_to(const Point& p) const;
 
-    /**
-     * @return the lenght square of  the segment
-     */
     double length_square() const;
 };
 

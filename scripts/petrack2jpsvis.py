@@ -136,14 +136,12 @@ def write_geometry(data, _unit, geo_file):
     :returns: geometry file names geometry.xml
 
     """
-    # ----------
     delta = 100 if _unit == "cm" else 1
     # 1 m around to better contain the trajectories
     xmin = np.min(data[:, 2]) - delta
     xmax = np.max(data[:, 2]) + delta
     ymin = np.min(data[:, 3]) - delta
     ymax = np.max(data[:, 3]) + delta
-    # --------
     # create_geo_header
     data = ET.Element("geometry")
     data.set("version", "0.8")

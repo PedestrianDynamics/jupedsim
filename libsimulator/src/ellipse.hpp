@@ -15,7 +15,6 @@ public:
     double get_ea(double speed) const; // ellipse semi-axis in the direction of the velocity
     // ellipse semi-axis in the orthogonal direction of the velocity
     double get_eb(double scale) const;
-    // Effective distance between two ellipses
     double effective_distance_to_ellipse(
         const Ellipse& other,
         Point center_first,
@@ -26,7 +25,6 @@ public:
         double speed_second,
         const Vector& orientation_first,
         const Vector& orientation_second) const;
-    // Schnittpunkt der Ellipse mit der Gerade durch P und AP (=ActionPoint von E)
     Point point_on_ellipse(
         const Vector& p,
         double scale,
