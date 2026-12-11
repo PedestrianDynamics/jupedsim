@@ -115,6 +115,8 @@ project, **vv** Sphinx project (V+V report), shared `theme/`, tooling package `t
   `<build-dir>/build-website` wrapper), `publish vv`, `tag vv`, `versions <pages>/vv`.
 - CMake runs the tooling uninstalled via `PYTHONPATH`; workflows `pip install ./jupedsim.org/tools`.
 - Theme / assembled-site checks: `bash jupedsim.org/theme/check.sh --build-dir <build-dir>`.
+- Plots: style `jupedsim.org/theme/jupedsim.mplstyle` (`MATPLOTLIBRC` in `docs/conf.py`);
+  colours as cycle slots `C0`–`C5`, their roles are in its header.
 
 ## Code style
 

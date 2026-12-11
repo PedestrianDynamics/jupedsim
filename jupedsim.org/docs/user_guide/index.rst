@@ -9,20 +9,14 @@ The user guide explains how *JuPedSim* works and how to use it.
 
     * - :doc:`Simulation <simulation>`
       - How a simulation is set up and how it runs.
-    * - :doc:`Geometry <geometry>`
-      - The area agents walk on.
-    * - :doc:`Agents <agents>`
+    * - :doc:`Geometry <geometry/index>`
+      - The area agents walk on: floors, obstacles, stairs and ramps.
+    * - :doc:`Agents <agents/index>`
       - Adding, changing and removing agents, and the pedestrian models that move them.
-    * - :doc:`Routing <routing>`
+    * - :doc:`Routing <routing/index>`
       - How agents find their way: targets, routes and floor fields.
-    * - :doc:`Observe and react during a simulation <observe_and_react>`
-      - Read the state of a running simulation and change it.
     * - :doc:`Output <output>`
       - Write trajectories and read them back.
-    * - :doc:`Cookbook </cookbook/index>`
-      - Short, tested scripts that each solve one task.
-    * - :doc:`Examples </notebooks/index>`
-      - Complete scenarios with their analysis.
     * - :doc:`Debugging </debugging/index>`
       - Measure and profile a simulation.
     * - :doc:`Common problems </understanding/index>`
@@ -33,12 +27,9 @@ The user guide explains how *JuPedSim* works and how to use it.
     :hidden:
 
     Simulation <simulation>
-    Geometry <geometry>
-    Agents <agents>
-    Routing <routing>
-    Observe and react during a simulation <observe_and_react>
+    Geometry <geometry/index>
+    Agents <agents/index>
+    Routing <routing/index>
     Output <output>
-    Cookbook </cookbook/index>
-    Examples </notebooks/index>
     Debugging </debugging/index>
     Common problems </understanding/index>

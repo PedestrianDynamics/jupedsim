@@ -3,7 +3,7 @@ Routing
 =======
 
 These recipes send agents to targets: through waypoints, to one of several exits, or to a location you choose while the simulation runs.
-How routes and floor fields work is explained in :doc:`/user_guide/routing`.
+How routes and floor fields work is explained in :doc:`/user_guide/routing/index`.
 Each recipe shows the code that matters for its task; the full script runs on its own.
 
 Send agents through waypoints
@@ -103,7 +103,7 @@ Full script: :download:`first_target.py <routing/first_target.py>`
 Steer an agent to a location without a route
 ============================================
 
-``steer_to=`` sends an agent along the shortest path to a location, without a route (see :doc:`/user_guide/routing`).
+``steer_to=`` sends an agent along the shortest path to a location, without a route (see :doc:`/user_guide/routing/index`).
 Your code decides where it goes next.
 Here the agent walks the corners of a square, one after another:
 
