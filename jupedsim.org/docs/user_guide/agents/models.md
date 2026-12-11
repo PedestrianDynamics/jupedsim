@@ -126,5 +126,4 @@ unsuitable parameters, such as overlaps, oscillations and clogging, and what
 *JuPedSim* checks. The example {doc}`/notebooks/model-comparison` runs several
 models on the same scenarios.
 
-To write a model of your own in Python, see the recipe
-{ref}`Write your own movement model in Python`.
+*JuPedSim* allows writing models in Python, see {doc}`python_models`.
