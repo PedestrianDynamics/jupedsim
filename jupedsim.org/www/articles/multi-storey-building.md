@@ -138,9 +138,8 @@ short steps between two floors are the mid landings.
 
 ## Further reading
 
-- `building.py` builds the geometry; `python building.py` opens it in the 3D
-  viewer. `make_figures.py` runs the evacuation and draws the figures. Both
-  are next to the source of this article.
+- `building.py` builds the geometry, `make_figures.py` runs the evacuation
+  and draws the figures. Both are next to the source of this article.
 - Burghardt, S., Seyfried, A., Klingsch, W. (2013). Performance of stairs –
   fundamental diagram and topographical measurements. Transportation Research
   Part C.
