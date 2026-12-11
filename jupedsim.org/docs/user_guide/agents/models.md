@@ -92,18 +92,15 @@ surroundings of an agent into its movement:
 - **Speed and velocity models** compute the velocity of an agent directly.
 - **Force models** compute forces that change the velocity of an agent.
 
-| Model | Approach | Agent shape | Publication |
-|---|---|---|---|
-| {class}`~jupedsim.CollisionFreeSpeedModel` | Speed model: speed from the free space ahead, direction from the repulsion of neighbors and walls | Circle | Based on Tordeux et al. (2016), with a vision factor and calibrated defaults ([note](https://pedestriandynamics.org/notes/dakota-defaults/)) |
-| {class}`~jupedsim.CollisionFreeSpeedModelTordeux2016` | As above, as published | Circle | [Tordeux et al. (2016)](https://arxiv.org/abs/1512.05597) |
-| {class}`~jupedsim.MotivationCollisionFreeSpeedModel` | Speed model with rotational steering | Circle | [Üsten et al. (2026)](https://arxiv.org/abs/2604.26858) |
-| {class}`~jupedsim.AnticipationVelocityModel` | Velocity model: anticipates the movement of neighbors | Circle | [Xu et al. (2021)](https://doi.org/10.1016/j.trc.2021.103464) |
-| {class}`~jupedsim.WarpDriverModel` | Velocity model: predicts collisions as probabilities | Circle | Wolinski, Lin and Pettré (2016) |
-| {class}`~jupedsim.GeneralizedCentrifugalForceModel` | Force model | Ellipse | [Chraibi et al. (2010)](https://arxiv.org/abs/1008.4297) |
-| {class}`~jupedsim.SocialForceModel` | Force model, with body force and friction when agents touch | Circle | [Helbing et al. (2000)](https://doi.org/10.1038/35035023) |
-
-Detailed descriptions of models can be found on
-[PedestrianDynamics](https://pedestriandynamics.org/models/).
+| Model | Approach | Agent shape | Publication | Description |
+|---|---|---|---|---|
+| {class}`~jupedsim.CollisionFreeSpeedModel` | Speed model: speed from the free space ahead, direction from the repulsion of neighbors and walls | Circle | Based on Tordeux et al. (2016), with a vision factor and calibrated defaults ([note](https://pedestriandynamics.org/notes/dakota-defaults/)) | [PedestrianDynamics](https://pedestriandynamics.org/models/collision_free_speed_model/) |
+| {class}`~jupedsim.CollisionFreeSpeedModelTordeux2016` | As above, as published | Circle | [Tordeux et al. (2016)](https://arxiv.org/abs/1512.05597) | [PedestrianDynamics](https://pedestriandynamics.org/models/collision_free_speed_model/) |
+| {class}`~jupedsim.MotivationCollisionFreeSpeedModel` | Speed model with rotational steering | Circle | [Üsten et al. (2026)](https://arxiv.org/abs/2604.26858) | (see publication) |
+| {class}`~jupedsim.AnticipationVelocityModel` | Velocity model: anticipates the movement of neighbors | Circle | [Xu et al. (2021)](https://doi.org/10.1016/j.trc.2021.103464) | [PedestrianDynamics](https://pedestriandynamics.org/models/anticipation_velocity_model/) |
+| {class}`~jupedsim.WarpDriverModel` | Velocity model: predicts collisions as probabilities | Circle | [Wolinski, Lin and Pettré (2016)](https://doi.org/10.1145/2980179.2982442) | (see publication) |
+| {class}`~jupedsim.GeneralizedCentrifugalForceModel` | Force model | Ellipse | [Chraibi et al. (2010)](https://arxiv.org/abs/1008.4297) | [PedestrianDynamics](https://pedestriandynamics.org/models/generalized_centrifugal_force_model/) |
+| {class}`~jupedsim.SocialForceModel` | Force model, with body force and friction when agents touch | Circle | [Helbing et al. (2000)](https://doi.org/10.1038/35035023) | [PedestrianDynamics](https://pedestriandynamics.org/models/social_force_model/) |
 
 ```{note}
 The collision-free speed models were renamed in 2.0:
