@@ -111,8 +111,8 @@ class Simulation:
                 The geometry is not modified and may be shared, e.g. by several simulations
                 or with a :class:`~jupedsim.SurfaceMeshShortestPathRoutingEngine`.
 
-            dt: Iteration step size in seconds. It is recommended to leave this at its default
-                value.
+            dt: Iteration step size in seconds, finite and greater than 0. It is recommended
+                to leave this at its default value.
             floorfield_options: Parameters of the floor fields used to route agents to their
                 target areas. Defaults to :class:`~jupedsim.FloorfieldOptions` with its default
                 values.
@@ -120,6 +120,11 @@ class Simulation:
                 provides :class:`~jupedsim.Hdf5TrajectoryWriter`, which writes HDF5 files. If
                 you want other formats such as CSV you need to provide your own custom
                 implementation.
+
+        Raises:
+            InvalidTypeError: If model is not a built-in model or a
+                :class:`~jupedsim.CustomOperationalModel`.
+            InvalidValueError: If dt is not finite or not greater than 0.
         """
         if isinstance(model, OperationalModel):
             the_model = model
@@ -559,8 +564,15 @@ class Simulation:
         """Advance the simulation by the given number of iterations.
 
         Args:
-            count: Number of iterations to advance
+            count: Number of iterations to advance, at least 0.
+
+        Raises:
+            InvalidValueError: If count is negative.
         """
+        if count < 0:
+            raise InvalidValueError(
+                f"count must be at least 0 iterations, got {count}"
+            )
         # Before the writer and the records are touched: called from a model
         # callback, iterate is rejected and must leave them as they are.
         self._obj.check_can_enter("iterate")
