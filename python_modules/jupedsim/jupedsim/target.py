@@ -54,6 +54,13 @@ class Exit(_TargetDescription):
     Agents reaching an exit leave the simulation at the beginning of the next
     iteration.
 
+    An exit area removes agents; it does not limit the flow. Agents that leave
+    no longer hold back the agents behind them. To model a door as a
+    bottleneck, make the opening part of the walkable area and place the exit
+    area some distance behind it. An exit area at the opening, or in an open
+    room where agents reach it from several sides, lets considerably more
+    agents through than a door of the same width.
+
     Args:
         areas: Pairs of an area and the region it lies in, as for
             :class:`Waypoint`.
