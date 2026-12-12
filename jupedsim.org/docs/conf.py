@@ -49,7 +49,6 @@ logging.info(f"Create documentation for JuPedSim {version}")
 extensions = [
     "jupedsim_book",
     "sphinx_copybutton",
-    "sphinx.ext.mathjax",
     "sphinx.ext.viewcode",
     "autoapi.extension",
     "sphinx_favicon",
@@ -212,6 +211,9 @@ html_theme_path = ["../theme"]
 html_static_path = ["_static"]
 html_baseurl = "https://www.jupedsim.org/docs/stable/"
 html_permalinks_icon = "#"
+# Math is rendered to MathML at build time (jupedsim_book/mathml.py), so the
+# docs make no request to a MathJax CDN.
+html_math_renderer = "mathml"
 html_copy_source = False
 html_show_sourcelink = False
 html_last_updated_fmt = "%Y-%m-%d"
@@ -219,10 +221,6 @@ html_last_updated_fmt = "%Y-%m-%d"
 favicons = [
     "logo.png",
 ]
-html_js_files = [
-    "https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js",
-]
-
 html_theme_options = {
     "site_name": "JuPedSim",
     "nav_home_url": "/",
