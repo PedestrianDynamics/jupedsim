@@ -41,15 +41,21 @@ std::set<Cell> cells_from_line_segment(LineSegment ls)
     const AABB bounds(ls.p1, ls.p2);
     const auto vec_p1p2 = ls.p2 - ls.p1;
     std::vector<Point> intersections{};
-    for(double x_intersect = to_multiple(bounds.xmin); x_intersect <= bounds.xmax;
-        x_intersect += cell_extend) {
-        const double fact = (x_intersect - ls.p1.x()) / vec_p1p2.x();
-        intersections.emplace_back(x_intersect, ls.p1.y() + fact * vec_p1p2.y());
+    // Skip the grid lines parallel to the segment: if it lies on one, 'fact' is 0/0. std::sort may
+    // then move the NaN between two intersections, and the cell between them is missed.
+    if(vec_p1p2.x() != 0) {
+        for(double x_intersect = to_multiple(bounds.xmin); x_intersect <= bounds.xmax;
+            x_intersect += cell_extend) {
+            const double fact = (x_intersect - ls.p1.x()) / vec_p1p2.x();
+            intersections.emplace_back(x_intersect, ls.p1.y() + fact * vec_p1p2.y());
+        }
     }
-    for(double y_intersect = to_multiple(bounds.ymin); y_intersect <= bounds.ymax;
-        y_intersect += cell_extend) {
-        const double fact = (y_intersect - ls.p1.y()) / vec_p1p2.y();
-        intersections.emplace_back(ls.p1.x() + fact * vec_p1p2.x(), y_intersect);
+    if(vec_p1p2.y() != 0) {
+        for(double y_intersect = to_multiple(bounds.ymin); y_intersect <= bounds.ymax;
+            y_intersect += cell_extend) {
+            const double fact = (y_intersect - ls.p1.y()) / vec_p1p2.y();
+            intersections.emplace_back(ls.p1.x() + fact * vec_p1p2.x(), y_intersect);
+        }
     }
     std::sort(std::begin(intersections), std::end(intersections));
     for(size_t index = 1; index < intersections.size(); ++index) {
