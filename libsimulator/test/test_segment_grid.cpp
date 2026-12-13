@@ -420,3 +420,16 @@ TEST_F(LongDiagonalRectangle, CellsWithTwoLSMiddle)
         ASSERT_EQ(actual, expected);
     }
 }
+
+TEST(SegmentGrid, LongWallsOnAGridLineTouchEveryCell)
+{
+    constexpr int length = 150 * cell_extend;
+    std::set<Cell> vertical{};
+    std::set<Cell> horizontal{};
+    for(int along = 0; along <= length; along += cell_extend) {
+        vertical.emplace(40, along);
+        horizontal.emplace(along, 40);
+    }
+    EXPECT_EQ(cells_from_line_segment({{40., 0.}, {40., length}}), vertical);
+    EXPECT_EQ(cells_from_line_segment({{0., 40.}, {length, 40.}}), horizontal);
+}
