@@ -81,6 +81,32 @@ jobs:
           CC: ${{ matrix.toolchain.cc }}
           CXX: ${{ matrix.toolchain.cxx }}
         run: ./scripts/ci/gh_build_linux.sh
+  sanitizers:
+    name: Run unit tests with sanitizers [${{ matrix.toolchain.cxx }}]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: [{cc: clang, cxx: clang++}, {cc: gcc, cxx: g++}]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: install rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      # Configuring with BUILD_TESTS requires pytest.
+      - name: Install dependencies
+        run: pip install pytest
+      - name: Build & test with address and undefined behavior sanitizer [${{ matrix.toolchain.cxx }}]
+        env:
+          CC: ${{ matrix.toolchain.cc }}
+          CXX: ${{ matrix.toolchain.cxx }}
+        run: ./scripts/ci/gh_build_linux_sanitizers.sh
   build_sdist:
     name: Build sdist
     runs-on: ubuntu-latest
@@ -219,6 +245,37 @@ jobs:
       - name: Check installation
         run: |
           python -c "import jupedsim; print(jupedsim.__version__)"
+  # test-wheels only imports the package. Compilers and standard libraries
+  # differ between systems, so run the Python tests on one wheel of those that
+  # the `tests` job does not cover. The V+V runner and report run on Linux only.
+  test-wheels-python:
+    name: Run Python tests on ${{ matrix.os }}
+    needs: [build_wheels]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: python-packages-*
+          merge-multiple: true
+          path: dist
+      # --no-index: never test a jupedsim from PyPI instead of the built wheel.
+      - name: Install wheel and test dependencies
+        run: |
+          python -m pip install --no-index --no-deps --find-links=dist jupedsim
+          python -m pip install "jupedsim[vv]" -r requirements-test.txt
+      - name: Run Python tests
+        run: pytest python_modules/jupedsim/tests "--ignore-glob=*test_vv_*"
   test-sdist:
     name: Test sdist install
     needs: [build_sdist]
@@ -244,7 +301,7 @@ jobs:
         run: |
           python -c "import jupedsim; print(jupedsim.__version__)"
   pypi-publish:
-    needs: [tests, test-wheels, test-sdist]
+    needs: [tests, test-wheels, test-wheels-python, test-sdist]
     if: ${{ github.event_name == 'release' && github.event.action == 'published' }}
     name: Publish to PyPI
     runs-on: ubuntu-latest

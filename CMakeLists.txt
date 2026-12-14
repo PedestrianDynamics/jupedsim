@@ -109,6 +109,12 @@ target_compile_options(project_options INTERFACE
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fno-optimize-sibling-calls>
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fno-sanitize-recover=all>
+    # CGAL casts the records of its arrangements to derived classes that were never constructed,
+    # which the vptr check reports. Clang leaves out the checks in CGAL's headers at compile time.
+    # GCC cannot: there the check is recoverable, so that the suppressions file leaves out CGAL's
+    # types at runtime, and the unittests target makes every other error fatal (halt_on_error).
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize-ignorelist=${PROJECT_SOURCE_DIR}/libsimulator/test/ubsan-ignorelist.txt>
+    $<$<AND:$<CXX_COMPILER_ID:GNU>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize-recover=vptr>
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
 )
 
@@ -260,7 +266,10 @@ if(BUILD_TESTS)
     )
     add_custom_target(libsimulator-unittests
         COMMENT "Running unit tests"
-        COMMAND $<TARGET_FILE:libsimulator-tests>
+        # Only takes effect in sanitizer builds with GCC, see -fsanitize-recover=vptr.
+        COMMAND ${CMAKE_COMMAND} -E env
+                "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/libsimulator/test/ubsan-suppressions.txt"
+                $<TARGET_FILE:libsimulator-tests>
                 --gtest_output=xml:result-libsimulator-unittests.xml
         DEPENDS libsimulator-tests
     )
