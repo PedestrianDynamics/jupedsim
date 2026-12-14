@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 import dataclasses
+import math
 
 import jupedsim as jps
 import numpy as np
@@ -763,6 +764,33 @@ def test_social_force_model_can_not_set_zero(
             room.at(*agent_position),
             route=route,
             state=jps.SocialForceModelState(**{field: 0.0}),
+        )
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf])
+@pytest.mark.parametrize(
+    ("model", "state", "field"),
+    [
+        (jps.SocialForceModel, jps.SocialForceModelState, "mass"),
+        (jps.SocialForceModel, jps.SocialForceModelState, "desired_speed"),
+        (jps.SocialForceModel, jps.SocialForceModelState, "reaction_time"),
+        (jps.SocialForceModel, jps.SocialForceModelState, "radius"),
+        (jps.SocialForceModel, jps.SocialForceModelState, "agent_scale"),
+        (jps.SocialForceModel, jps.SocialForceModelState, "obstacle_scale"),
+        (jps.SocialForceModel, jps.SocialForceModelState, "force_distance"),
+        (jps.WarpDriverModel, jps.WarpDriverModelState, "desired_speed"),
+        (jps.WarpDriverModel, jps.WarpDriverModelState, "radius"),
+    ],
+)
+def test_models_reject_non_finite_state_values(model, state, field, value):
+    surface = jps.GeometryBuilder()
+    room = surface.add_region(
+        boundary=[(0, 0), (10, 0), (10, 10), (0, 10)], height=0.0
+    )
+    simulation = jps.Simulation(model=model(), geometry=surface.build())
+    with pytest.raises(jps.InvalidValueError, match="not in allowed range"):
+        simulation.add_agent(
+            room.at(5, 5), steer_to=room.at(8, 5), state=state(**{field: value})
         )
 
 

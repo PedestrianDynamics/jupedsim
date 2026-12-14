@@ -30,6 +30,7 @@
 #include "agent_view.hpp"
 #include "generic_agent.hpp"
 #include "kernel.hpp"
+#include "operational_model.hpp"
 #include "operational_model_state.hpp"
 #include "operational_model_type.hpp"
 #include "simulation_error.hpp"
@@ -41,6 +42,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -349,7 +351,7 @@ WarpDriverModel::WarpDriverModel(
     , _cut_off_radius(2.0 * 1.5 * time_horizon + 2.0 * 0.3 + 0.5)
     , _rng_seeder(rng_seed)
 {
-    if(sigma <= 0.0) {
+    if(!(sigma > 0.0)) {
         throw InvalidValueError("WarpDriverModel: sigma must be > 0, got {}", sigma);
     }
     _intrinsic_field.compute(sigma);
@@ -368,55 +370,15 @@ void WarpDriverModel::check_model_constraint(const GenericAgent& agent, const Ag
             "WarpDriverModel constraint check: agent {} does not have WarpDriverModel data",
             agent.id);
     }
-    if(data->radius <= 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid radius {}",
-            agent.id,
-            data->radius);
-    }
-    if(data->v0 < 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid v0 {}", agent.id, data->v0);
-    }
-    if(this->_time_horizon <= 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid timeHorizon {}, must be > 0",
-            agent.id,
-            this->_time_horizon);
-    }
-    if(this->_step_size <= 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid stepSize {}, must be > 0",
-            agent.id,
-            this->_step_size);
-    }
-    if(this->_num_samples < 1) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid numSamples {}, must be >= 1",
-            agent.id,
-            this->_num_samples);
-    }
-    if(this->_time_uncertainty < 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid timeUncertainty {}, must be "
-            ">= 0",
-            agent.id,
-            this->_time_uncertainty);
-    }
-    if(this->_velocity_uncertainty_x < 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid velocityUncertaintyX {}, must "
-            "be >= 0",
-            agent.id,
-            this->_velocity_uncertainty_x);
-    }
-    if(this->_velocity_uncertainty_y < 0.0) {
-        throw InvalidValueError(
-            "WarpDriverModel constraint check: agent {} has invalid velocityUncertaintyY {}, must "
-            "be >= 0",
-            agent.id,
-            this->_velocity_uncertainty_y);
-    }
+    constexpr double finite_max = std::numeric_limits<double>::max();
+    validate_constraint(data->radius, 0.0, finite_max, "radius", true);
+    validate_constraint(data->v0, 0.0, finite_max, "v0");
+    validate_constraint(_time_horizon, 0.0, finite_max, "timeHorizon", true);
+    validate_constraint(_step_size, 0.0, finite_max, "stepSize", true);
+    validate_constraint(_num_samples, 1, std::numeric_limits<int>::max(), "numSamples");
+    validate_constraint(_time_uncertainty, 0.0, finite_max, "timeUncertainty");
+    validate_constraint(_velocity_uncertainty_x, 0.0, finite_max, "velocityUncertaintyX");
+    validate_constraint(_velocity_uncertainty_y, 0.0, finite_max, "velocityUncertaintyY");
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {

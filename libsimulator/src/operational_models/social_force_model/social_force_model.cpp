@@ -10,7 +10,7 @@
 #include "simulation_error.hpp"
 
 #include <cmath>
-#include <string>
+#include <limits>
 
 namespace
 {
@@ -65,40 +65,19 @@ void SocialForceModel::check_model_constraint(const GenericAgent& agent, const A
 {
     // none of these constraint are given by the paper but are useful to create a simulation that
     // does not break immediately
-    auto throw_unless_positive = [](double value, std::string name) {
-        if(value <= 0) {
-            throw InvalidValueError(
-                "Model constraint violation: {} {} not in allowed range, "
-                "{} needs to be positive",
-                name,
-                value,
-                name);
-        }
-    };
-    auto throw_if_negative = [](double value, std::string name) {
-        if(value < 0) {
-            throw InvalidValueError(
-                "Model constraint violation: {} {} not in allowed range, "
-                "{} must not be negative",
-                name,
-                value,
-                name);
-        }
-    };
-
     const auto& current_state = std::get<State>(agent.state);
 
-    const auto mass = current_state.mass;
-    throw_unless_positive(mass, "mass");
-
-    const auto desired_speed = current_state.desired_speed;
-    throw_if_negative(desired_speed, "desired speed");
-
-    const auto reaction_time = current_state.reaction_time;
-    throw_unless_positive(reaction_time, "reaction time");
-
-    const auto radius = current_state.radius;
-    throw_if_negative(radius, "radius");
+    constexpr double finite_max = std::numeric_limits<double>::max();
+    validate_constraint(current_state.mass, 0.0, finite_max, "mass", true);
+    validate_constraint(current_state.desired_speed, 0.0, finite_max, "desired speed");
+    validate_constraint(current_state.reaction_time, 0.0, finite_max, "reaction time", true);
+    validate_constraint(current_state.radius, 0.0, finite_max, "radius");
+    // Any finite value is allowed for these.
+    validate_constraint(current_state.velocity.x(), -finite_max, finite_max, "velocity x");
+    validate_constraint(current_state.velocity.y(), -finite_max, finite_max, "velocity y");
+    validate_constraint(current_state.agent_scale, -finite_max, finite_max, "agent scale");
+    validate_constraint(current_state.obstacle_scale, -finite_max, finite_max, "obstacle scale");
+    validate_constraint(current_state.force_distance, -finite_max, finite_max, "force distance");
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
