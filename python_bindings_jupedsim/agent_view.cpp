@@ -126,7 +126,7 @@ void init_agent_view(py::module_& m)
             Return agents within *radius*, excluding the agent itself.
 
             Args:
-                radius: Search radius.
+                radius: Search radius, finite and at least 0.
                 predicate: Optional callable ``(neighbor) -> bool``. Only neighbors
                     for which the predicate returns a true value are included. Use
                     :meth:`no_geometry_between` to filter by line-of-sight, or
@@ -172,7 +172,7 @@ void init_agent_view(py::module_& m)
             Return the walls within *distance* of the agent.
 
             Args:
-                distance: Maximum distance.
+                distance: Maximum distance, finite and at least 0.
 
             Returns:
                 List of :class:`~jupedsim.WallView`, each as seen from the agent.

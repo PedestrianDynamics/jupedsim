@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <functional>
 #include <iterator>
+#include <limits>
 #include <unordered_map>
 #include <vector>
 
@@ -64,9 +65,15 @@ template <typename Value>
 class NeighborhoodSearch
 {
     using Grid = std::unordered_map<Grid2DIndex, std::vector<const Value*>>;
+    using IndexType = decltype(Grid2DIndex::idx);
+    static constexpr IndexType index_max = std::numeric_limits<IndexType>::max();
+    static constexpr IndexType index_min = std::numeric_limits<IndexType>::min();
 
     double _cell_size;
     Grid _grid{};
+    /// Smallest and largest cell index in use, per axis; lowest > highest while _grid is empty.
+    Grid2DIndex _lowest{index_max, index_max};
+    Grid2DIndex _highest{index_min, index_min};
 
 private:
     Grid2DIndex get_index(const Point& pos) const
@@ -81,9 +88,10 @@ public:
 
     void add_agent(const Value& item)
     {
-        auto index = get_index(item.location.xy());
-        auto& vec = _grid[index];
-        vec.push_back(&item);
+        const auto index = get_index(item.location.xy());
+        _lowest = {std::min(_lowest.idx, index.idx), std::min(_lowest.idy, index.idy)};
+        _highest = {std::max(_highest.idx, index.idx), std::max(_highest.idy, index.idy)};
+        _grid[index].push_back(&item);
     }
 
     void remove_agent(const Value& item)
@@ -104,23 +112,34 @@ public:
     void update(const AgentContainer<Value>& items)
     {
         _grid.clear();
+        _lowest = {index_max, index_max};
+        _highest = {index_min, index_min};
         for(const auto& item : items) {
-            auto index = get_index(item.location.xy());
-            auto& vec = _grid[index];
-            vec.push_back(&item);
+            add_agent(item);
         }
     }
 
-    /// Calls 'fn' for every item within 'radius' of 'pos'.
+    /// Calls 'fn' for every item within 'radius' of 'pos'. Throws if 'radius' is negative or not
+    /// finite.
     template <std::invocable<const Value&> Fn>
     void for_each_in_range(Point pos, double radius, Fn&& fn) const
     {
+        if(!std::isfinite(radius) || radius < 0.0) {
+            throw InvalidValueError("Search radius must be finite and at least 0, got {}", radius);
+        }
         const auto pos_idx = get_index(pos);
-        const auto offset = static_cast<int32_t>(std::ceil(radius / _cell_size));
-        const int32_t x_min = pos_idx.idx - offset;
-        const int32_t x_max = pos_idx.idx + offset;
-        const int32_t y_min = pos_idx.idy - offset;
-        const int32_t y_max = pos_idx.idy + offset;
+        // Clamped to the cells in use. An empty grid results in no cell.
+        const double offset = std::ceil(radius / _cell_size);
+        const auto first = [offset](IndexType center, IndexType lowest) {
+            return static_cast<IndexType>(std::max(center - offset, static_cast<double>(lowest)));
+        };
+        const auto last = [offset](IndexType center, IndexType highest) {
+            return static_cast<IndexType>(std::min(center + offset, static_cast<double>(highest)));
+        };
+        const IndexType x_min = first(pos_idx.idx, _lowest.idx);
+        const IndexType x_max = last(pos_idx.idx, _highest.idx);
+        const IndexType y_min = first(pos_idx.idy, _lowest.idy);
+        const IndexType y_max = last(pos_idx.idy, _highest.idy);
 
         const auto radius_squared = radius * radius;
 

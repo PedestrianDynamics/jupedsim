@@ -859,7 +859,10 @@ class Simulation:
 
         Args:
             location: Where to search around, e.g. ``region.at(x, y)``.
-            distance: Search radius in metres.
+            distance: Search radius in metres, finite and at least 0.
+
+        Raises:
+            InvalidValueError: If ``distance`` is negative or not finite.
         """
         return [
             Agent(self, agent_id)

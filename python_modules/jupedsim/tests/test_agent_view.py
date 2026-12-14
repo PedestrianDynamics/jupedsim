@@ -451,3 +451,26 @@ def test_neighbors_cannot_be_used_after_the_callback():
     del sim
     with pytest.raises(jps.SimulationError, match="only valid during"):
         neighbor.state
+
+
+_BAD_DISTANCES = [-1.0, math.inf, math.nan]
+
+
+@pytest.mark.parametrize("distance", _BAD_DISTANCES)
+@pytest.mark.parametrize("query", ["other_agents_in_range", "walls_in_range"])
+def test_views_reject_a_negative_or_non_finite_distance(query, distance):
+    class _Model(jps.CustomOperationalModel):
+        def compute_next_state(self, state, step):
+            getattr(step, query)(distance)
+
+    sim, _, route, room = _make_sim(_Model())
+    _add_agent(sim, room, route, (5, 5))
+    with pytest.raises(jps.InvalidValueError, match="finite and at least 0"):
+        sim.iterate()
+
+
+@pytest.mark.parametrize("distance", _BAD_DISTANCES)
+def test_agents_in_range_rejects_a_negative_or_non_finite_distance(distance):
+    sim, _, _, room = _make_sim(_CapturingModel())
+    with pytest.raises(jps.InvalidValueError, match="finite and at least 0"):
+        sim.agents_in_range(room.at(5, 5), distance)
