@@ -244,7 +244,7 @@ jobs:
         run: |
           python -c "import jupedsim; print(jupedsim.__version__)"
   pypi-publish:
-    needs: [test-wheels, test-sdist]
+    needs: [tests, test-wheels, test-sdist]
     if: ${{ github.event_name == 'release' && github.event.action == 'published' }}
     name: Publish to PyPI
     runs-on: ubuntu-latest
