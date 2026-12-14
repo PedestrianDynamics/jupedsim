@@ -1,0 +1,8 @@
+# UndefinedBehaviorSanitizer ignore list of sanitizer builds with Clang (-fsanitize-ignorelist).
+# GCC has none; libsimulator/test/ubsan-suppressions.txt does the same for it at runtime.
+#
+# CGAL's arrangements cast the faces, halfedges and vertices they store to derived classes that
+# were never constructed; the derived classes only add functions. Leaves out the vptr check where
+# the cast is: in CGAL's headers, not in our own code.
+[vptr]
+src:*/third-party/cgal/*

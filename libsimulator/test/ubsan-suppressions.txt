@@ -1,0 +1,7 @@
+# UndefinedBehaviorSanitizer suppressions of sanitizer builds with GCC, read by the unittests
+# target. Clang leaves these checks out at compile time, see ubsan-ignorelist.txt.
+#
+# CGAL's arrangements cast the faces, halfedges and vertices they store to derived classes that
+# were never constructed; the derived classes only add functions. ^N4CGAL matches the mangled
+# names of types in namespace CGAL only, not those of our own types with CGAL template arguments.
+vptr_check:^N4CGAL

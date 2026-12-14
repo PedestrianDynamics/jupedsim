@@ -8,10 +8,9 @@ scikit-build-core~=1.1
 pybind11-stubgen>=3.0,<4
 
 # test deps
-pytest~=9.1
+-r requirements-test.txt
 pandas~=2.2
 pedpy~=1.5
-plotly>=6
 # jupedsim[vv] (V+V notebooks); the extra also pins pandas, pedpy and
 # matplotlib: keep [project.optional-dependencies] vv in pyproject.toml in sync
 scipy~=1.18
@@ -25,8 +24,6 @@ jinja2~=3.1
 # same minor version as the ruff hook in .pre-commit-config.yaml
 ruff~=0.17.0
 pre-commit~=4.5
-mypy~=2.3
-types-shapely~=2.1
 # deps of jupedsim.org/tools (jps_website_tooling); its tests run in `ninja tests`
 # and build a minimal Sphinx project (the Sphinx pin lives in the www file)
 packaging~=26.0

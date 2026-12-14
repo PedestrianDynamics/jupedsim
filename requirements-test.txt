@@ -1,0 +1,5 @@
+# Test deps on top of jupedsim[vv]; CI installs only these to test a wheel.
+pytest~=9.1
+plotly>=6
+mypy~=2.3
+types-shapely~=2.1
