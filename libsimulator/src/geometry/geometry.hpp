@@ -106,7 +106,8 @@ public:
     // -- `EnvironmentQuery` API -----------------------------------------------
 
     /// The wall segments within @p distance of @p who that @p who can see, each clipped to
-    /// that distance. Sight lines crosses regions seams.
+    /// that distance. Sight lines crosses regions seams. Throws if @p distance is negative or
+    /// not finite.
     std::vector<LineSegment> line_segments_in_range(const Location& who, double distance) const;
 
     /// True iff the straight horizontal step @p direction, taken from @p who, crosses no

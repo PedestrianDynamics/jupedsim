@@ -115,6 +115,9 @@ bool Geometry::is_valid_location(const epick::Point3D& p) const
 std::vector<LineSegment>
 Geometry::line_segments_in_range(const Location& who, double distance) const
 {
+    if(!std::isfinite(distance) || distance < 0.0) {
+        throw InvalidValueError("Search distance must be finite and at least 0, got {}", distance);
+    }
     // No wall of the region within reach, and no seam that could open a view onto others.
     if(clearance(who) > distance) {
         return {};

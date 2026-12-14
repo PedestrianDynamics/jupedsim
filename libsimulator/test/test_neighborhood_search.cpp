@@ -97,3 +97,23 @@ TEST(NeighborhoodSearch, ReturnsValueExactlyDistanceAwayFromQueryPoint)
 
     ASSERT_EQ(item_ids_in_range(neighborhood, {0, 0}, 1), (std::set<int>{1}));
 }
+
+TEST(NeighborhoodSearch, ReturnsAllValuesWithinAHugeRadius)
+{
+    NeighborhoodSearch<ValueWithPos<int>> neighborhood{3};
+    const AgentContainer<ValueWithPos<int>> agents{
+        {{0, 0}, 1}, {{-300, 40}, 2}, {{5000, -7000}, 3}};
+    neighborhood.update(agents);
+
+    ASSERT_EQ(item_ids_in_range(neighborhood, {10, 10}, 1e12), (std::set<int>{1, 2, 3}));
+}
+
+TEST(NeighborhoodSearch, ReturnsValuesInRangeOfAPointOutsideTheOccupiedCells)
+{
+    NeighborhoodSearch<ValueWithPos<int>> neighborhood{3};
+    const AgentContainer<ValueWithPos<int>> agents{{{0, 0}, 1}, {{-300, 40}, 2}};
+    neighborhood.update(agents);
+
+    ASSERT_EQ(item_ids_in_range(neighborhood, {100, 100}, 150), (std::set<int>{1}));
+    ASSERT_TRUE(item_ids_in_range(neighborhood, {100, 100}, 100).empty());
+}
