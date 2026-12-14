@@ -421,10 +421,11 @@ def run_sweep(
             for (_idx, _combo, seed, sc) in plan
         )
     else:
-        results = [
+        # Lazy, like the parallel branch: a list would run every trial first.
+        results = (
             _run_trial(sc, seed=seed, dt=dt, every_nth_frame=every_nth_frame)
             for (_idx, _combo, seed, sc) in plan
-        ]
+        )
 
     trials: list[Trial] = []
     for (trial_index, combo, seed, _sc), result in zip(
@@ -589,10 +590,11 @@ def run_sweep_from_factory(
             for (_idx, _params, seed, sc, _extras) in plan
         )
     else:
-        results = [
+        # Lazy, like the parallel branch: a list would run every trial first.
+        results = (
             _run_trial(sc, seed=seed)
             for (_idx, _params, seed, sc, _extras) in plan
-        ]
+        )
 
     out_trials: list[Trial] = []
     for (trial_index, trial_params, seed, _sc, extras), result in zip(
