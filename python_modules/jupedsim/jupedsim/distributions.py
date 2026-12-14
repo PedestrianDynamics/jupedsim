@@ -87,7 +87,7 @@ def distribute_by_number(
         raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
     box = __get_bounding_box(polygon)
 
-    np.random.seed(seed)
+    rng = np.random.RandomState(seed)
 
     grid = Grid(box, distance_to_agents)
     created_points = 0
@@ -100,8 +100,8 @@ def distribute_by_number(
             )
             raise InvalidValueError(msg)
         temp_point = (
-            np.random.uniform(box[0][0], box[1][0]),
-            np.random.uniform(box[0][1], box[1][1]),
+            rng.uniform(box[0][0], box[1][0]),
+            rng.uniform(box[0][1], box[1][1]),
         )
         if __check_distance_constraints(
             temp_point, distance_to_polygon, grid, polygon
@@ -268,7 +268,7 @@ def distribute_in_circles_by_number(
         circle_segment_radii=circle_segment_radii,
         fill_parameters=numbers_of_agents,
     )
-    np.random.seed(seed)
+    rng = np.random.RandomState(seed)
     box = __get_bounding_box(polygon)
     grid = Grid(box, distance_to_agents)
 
@@ -303,10 +303,8 @@ def distribute_in_circles_by_number(
                 while i < max_iterations:
                     i += 1
                     # determines a random radius within the circle segment
-                    rho = np.sqrt(
-                        np.random.uniform(inner_radius**2, outer_radius**2)
-                    )
-                    theta = np.random.uniform(0, 2 * np.pi)
+                    rho = np.sqrt(rng.uniform(inner_radius**2, outer_radius**2))
+                    theta = rng.uniform(0, 2 * np.pi)
                     pt = (
                         center_point[0] + rho * np.cos(theta),
                         center_point[1] + rho * np.sin(theta),
@@ -339,8 +337,8 @@ def distribute_in_circles_by_number(
                     )
                     raise InvalidValueError(message)
                 temp_point = (
-                    np.random.uniform(sec_box[0][0], sec_box[1][0]),
-                    np.random.uniform(sec_box[0][1], sec_box[1][1]),
+                    rng.uniform(sec_box[0][0], sec_box[1][0]),
+                    rng.uniform(sec_box[0][1], sec_box[1][1]),
                 )
                 if __is_inside_circle(
                     temp_point, center_point, inner_radius, outer_radius
@@ -618,8 +616,7 @@ def distribute_by_percentage(
     )
     sample_amount = len(samples)
     needed_amount = round(sample_amount * (percent / 100))
-    np.random.seed(seed)
-    np.random.shuffle(samples)
+    np.random.RandomState(seed).shuffle(samples)
 
     return samples[:needed_amount]
 

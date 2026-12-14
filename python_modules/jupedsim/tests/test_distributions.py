@@ -2,6 +2,7 @@
 import math
 
 import jupedsim as jps
+import numpy as np
 import pytest
 import shapely
 from jupedsim import distributions as jps_dist
@@ -691,3 +692,36 @@ def test_distribute_until_filled_square_within_theoretical_bounds(
             dx = sample[0] - samples[j][0]
             dy = sample[1] - samples[j][1]
             assert math.sqrt(dx**2 + dy**2) >= distance_to_agents
+
+
+@pytest.mark.parametrize("seed", [None, 1337])
+@pytest.mark.parametrize(
+    "distribute, arguments",
+    [
+        (jps.distribute_by_number, {"number_of_agents": 3}),
+        (jps.distribute_by_density, {"density": 0.1}),
+        (jps.distribute_by_percentage, {"percent": 10}),
+        (
+            jps.distribute_in_circles_by_number,
+            {
+                "center_point": (5, 5),
+                "circle_segment_radii": [(0, 4)],
+                "numbers_of_agents": [3],
+            },
+        ),
+    ],
+)
+def test_distributing_leaves_the_global_generator_alone(
+    distribute, arguments, seed
+):
+    np.random.seed(42)
+    expected = np.random.random()
+    np.random.seed(42)
+    distribute(
+        polygon=shapely.box(0, 0, 10, 10),
+        distance_to_agents=0.5,
+        distance_to_polygon=0.2,
+        seed=seed,
+        **arguments,
+    )
+    assert np.random.random() == expected

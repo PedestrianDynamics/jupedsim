@@ -1448,8 +1448,6 @@ def _initialize_with_fallback(
 
     immediate_spawn_distributions = []
 
-    np.random.seed(seed)
-
     # Separate flow spawning from immediate spawning
     for i, (dist_area, dist_params) in enumerate(
         zip(distributions, distribution_params, strict=False)
@@ -2194,7 +2192,6 @@ def _add_agents(
     """Add agents to the simulation based on distributions and journeys."""
     journeys_per_distribution = journey_data["journeys_per_distribution"]
 
-    np.random.seed(seed)
     all_positions = []
     agent_radii = {}
     current_agent_id = 0
