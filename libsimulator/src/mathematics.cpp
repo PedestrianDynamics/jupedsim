@@ -5,32 +5,7 @@
 
 #include <cassert>
 #include <cmath>
-#include <complex>
 
-// ok that is not perfect. For a profound discussion see
-// http://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/
-bool almost_equal(double a, double b, double eps)
-{
-    return fabs(a - b) < eps;
-}
-
-/*
- * Determines the sign of the number x.
- * Returns -1 if x is negativ else 1.
- */
-double sign(double x)
-{
-    return (x < 0) ? -1.0 : 1.0;
-}
-
-/// http://en.wikipedia.org/wiki/Sigmoid_function
-/// b is negative
-/// a is positive
-
-double sigmoid(double a, double b, double x)
-{
-    return a / (1 + exp(b * x));
-}
 // thanks to Sean Curtis
 double hermite_interp(double t, double x1, double x2, double y1, double y2, double dy1, double dy2)
 {
@@ -48,24 +23,6 @@ double hermite_interp(double t, double x1, double x2, double y1, double y2, doub
     double left = y1 * h1 + dy1 * h3 * scale;
     double right = y2 * h2 + dy2 * h4 * scale;
     return left + right;
-}
-
-/* Principal cubic root of a complex number */
-std::complex<double> c_cbrt(std::complex<double> x)
-{
-    double a, b, r, phi, rn;
-    std::complex<double> i(0, 1);
-    double s;
-    a = real(x);
-    b = imag(x);
-
-    r = sqrt(a * a + b * b);
-
-    phi = atan2(b, a);
-    phi /= 3.0;
-    rn = cbrt(r);
-    s = sin(phi);
-    return rn * cos(phi) + i * rn * s;
 }
 
 Vector mollify_e0(

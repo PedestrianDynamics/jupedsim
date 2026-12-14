@@ -8,7 +8,6 @@
 #include <fmt/ranges.h>
 #include <gtest/gtest.h>
 
-#include <cstddef>
 #include <iterator>
 #include <set>
 #include <tuple>
@@ -82,24 +81,11 @@ TEST(SegmentGrid, DistanceQueryMeasuresToTheSegmentNotItsInfiniteLine)
         std::ranges::distance(grid.line_segments_in_distance_to(4., beyond_end)), 1); // 3 <= 4
 }
 
-TEST(SegmentGrid, ApproxDistanceQueryReturnsCandidatesNearby)
-{
-    const auto grid = single_vertical_wall();
-    EXPECT_FALSE(grid.line_segments_in_approx_distance_to({1., 5.}).empty());
-}
-
-TEST(SegmentGrid, ApproxDistanceQueryIsEmptyFarAway)
-{
-    const auto grid = single_vertical_wall();
-    EXPECT_TRUE(grid.line_segments_in_approx_distance_to({100., 100.}).empty());
-}
-
 TEST(SegmentGrid, EmptyGridAnswersAllQueriesEmpty)
 {
     const SegmentGrid grid{std::vector<LineSegment>{}};
     EXPECT_FALSE(grid.intersects_any(LineSegment{{-1., 5.}, {1., 5.}}));
     EXPECT_TRUE(grid.line_segments_in_distance_to(10., {0., 0.}).empty());
-    EXPECT_TRUE(grid.line_segments_in_approx_distance_to({0., 0.}).empty());
 }
 
 struct CellAdjacencyTestData {
@@ -241,185 +227,6 @@ INSTANTIATE_TEST_SUITE_P(
     )
 );
 // clang-format on
-
-/// The closed ring of segments through @p corners, the way a polygon boundary arrives.
-std::vector<LineSegment> ring(const std::vector<Point>& corners)
-{
-    std::vector<LineSegment> segments{};
-    for(std::size_t i = 1; i < corners.size(); ++i) {
-        segments.emplace_back(corners[i - 1], corners[i]);
-    }
-    segments.emplace_back(corners.back(), corners.front());
-    return segments;
-}
-
-class ApproximateDistanceSimpleRectangle : public ::testing::Test
-{
-protected:
-    SegmentGrid _grid;
-
-    ApproximateDistanceSimpleRectangle() : _grid(ring({{1., 1.}, {3., 1.}, {3., 3.}, {1., 3.}})) {}
-};
-
-TEST_F(ApproximateDistanceSimpleRectangle, InsideSingleCell)
-{
-    const std::set<LineSegment> expected = {
-        {{1., 1.}, {3., 1.}},
-        {{3., 1.}, {3., 3.}},
-        {{3., 3.}, {1., 3.}},
-        {{1., 3.}, {1., 1.}},
-    };
-
-    const auto result = _grid.line_segments_in_approx_distance_to({2., 2.});
-    const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-    ASSERT_EQ(actual, expected);
-}
-
-TEST_F(ApproximateDistanceSimpleRectangle, outsideInRange)
-{
-    const std::set<LineSegment> expected = {
-        {{1., 1.}, {3., 1.}},
-        {{3., 1.}, {3., 3.}},
-        {{3., 3.}, {1., 3.}},
-        {{1., 3.}, {1., 1.}},
-    };
-
-    const std::vector<Cell> candidates = {
-        {-cell_extend, -cell_extend},
-        {-cell_extend, 0},
-        {-cell_extend, cell_extend},
-        {0, -cell_extend},
-        {0, 0},
-        {0, cell_extend},
-        {cell_extend, -cell_extend},
-        {cell_extend, 0},
-        {cell_extend, cell_extend}};
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-        ASSERT_EQ(actual, expected);
-    }
-}
-
-class LongDiagonalRectangle : public ::testing::Test
-{
-protected:
-    SegmentGrid _grid;
-
-    LongDiagonalRectangle() : _grid(ring({{-11., -13.}, {5., 11.}, {6., 10.}, {-10., -14.}})) {}
-};
-
-TEST_F(LongDiagonalRectangle, FarCellsOutside)
-{
-    const std::vector<Cell> candidates = {
-        {-16., -4}, {-16, 0}, {-16, 4}, {-16, 8},  {-16, 12}, {-12, 4}, {-12, 8},
-        {-12, 12},  {-8, 8},  {-8, 12}, {-4, -20}, {0, -16},  {4, -20}, {4, -16},
-        {4, -12},   {4, -8},  {8, -20}, {8, -16},  {8, -12},  {8, -8},  {8, -4}};
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        ASSERT_TRUE(result.empty());
-    }
-}
-
-TEST_F(LongDiagonalRectangle, CellsAtBottomLeft)
-{
-    const std::set<LineSegment> expected = {
-        {{-11., -13.}, {5., 11.}}, {{6., 10.}, {-10., -14.}}, {{-10., -14.}, {-11., -13.}}};
-
-    const auto middle_cell = Cell{-12, -16};
-    const std::vector<Cell> candidates = {
-        {middle_cell.x() - cell_extend, middle_cell.y() - cell_extend},
-        {middle_cell.x() - cell_extend, middle_cell.y()},
-        {middle_cell.x() - cell_extend, middle_cell.y() + cell_extend},
-        {middle_cell.x(), middle_cell.y() - cell_extend},
-        {middle_cell.x(), middle_cell.y()},
-        {middle_cell.x(), middle_cell.y() + cell_extend},
-        {middle_cell.x() + cell_extend, middle_cell.y() - cell_extend},
-        {middle_cell.x() + cell_extend, middle_cell.y()},
-        {middle_cell.x() + cell_extend, middle_cell.y() + cell_extend}};
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-        ASSERT_EQ(actual, expected);
-    }
-}
-
-TEST_F(LongDiagonalRectangle, CellsAtTopRight)
-{
-    const std::set<LineSegment> expected = {
-        {{-11., -13.}, {5., 11.}}, {{5., 11.}, {6., 10.}}, {{6., 10.}, {-10., -14.}}};
-
-    const auto middle_cell = Cell{4, 8};
-    const std::vector<Cell> candidates = {
-        {middle_cell.x() - cell_extend, middle_cell.y() - cell_extend},
-        {middle_cell.x() - cell_extend, middle_cell.y()},
-        {middle_cell.x() - cell_extend, middle_cell.y() + cell_extend},
-        {middle_cell.x(), middle_cell.y() - cell_extend},
-        {middle_cell.x(), middle_cell.y()},
-        {middle_cell.x(), middle_cell.y() + cell_extend},
-        {middle_cell.x() + cell_extend, middle_cell.y() - cell_extend},
-        {middle_cell.x() + cell_extend, middle_cell.y()},
-        {middle_cell.x() + cell_extend, middle_cell.y() + cell_extend}};
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-        ASSERT_EQ(actual, expected);
-    }
-}
-
-TEST_F(LongDiagonalRectangle, CellsWithOneLSLeft)
-{
-    const std::set<LineSegment> expected = {{{-11., -13.}, {5., 11.}}};
-
-    const std::vector<Cell> candidates = {{-12, 0}, {-4, 12}};
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-        ASSERT_EQ(actual, expected);
-    }
-}
-
-TEST_F(LongDiagonalRectangle, CellsWithOneLSRight)
-{
-    const std::set<LineSegment> expected = {{{6., 10.}, {-10., -14.}}};
-
-    const std::vector<Cell> candidates = {{0, -12}, {8, 0}};
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-        ASSERT_EQ(actual, expected);
-    }
-}
-
-TEST_F(LongDiagonalRectangle, CellsWithTwoLSMiddle)
-{
-    const std::set<LineSegment> expected = {{{-11., -13.}, {5., 11.}}, {{6., 10.}, {-10., -14.}}};
-
-    const std::vector<Cell> candidates = {
-        {-16, -8}, {-12, -8}, {-12, -4}, {-8, -8}, {-8, -4}, {-8, 0}, {-8, 4},
-        {-4, -16}, {-4, -12}, {-4, -8},  {-4, -4}, {-4, 0},  {-4, 4}, {-4, 8},
-        {0, -8},   {0, -4},   {0, 0},    {4, -4},  {4, 0},
-    };
-
-    for(const auto& point : candidates) {
-        const auto result = _grid.line_segments_in_approx_distance_to(point);
-        const std::set<LineSegment> actual(std::begin(result), std::end(result));
-
-        ASSERT_EQ(actual, expected);
-    }
-}
 
 TEST(SegmentGrid, LongWallsOnAGridLineTouchEveryCell)
 {

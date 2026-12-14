@@ -3,7 +3,6 @@
 #include "geometry/boundary_index.hpp"
 #include "geometry/geometry.hpp"
 #include "geometry/location.hpp"
-#include "geometry/region_split.hpp"
 #include "kernel.hpp"
 #include "line_segment.hpp"
 #include "mesh_fixtures.hpp"
@@ -18,64 +17,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-struct TestBoundaryIndexTwoLevelsWithStairs : public testing::Test {
-    epick::Mesh mesh;
-    RegionSplit split;
-    std::unique_ptr<Geometry> geo;
-
-    void SetUp() override
-    {
-        mesh = fixtures::switchback_stair();
-        // TODO(kkratz): Investigate segfault if region split is applied before handing mesh to
-        // Geometry.
-        geo = std::make_unique<Geometry>(mesh);
-        split = split_into_regions(mesh);
-    }
-
-    void TearDown() override {}
-};
-
-TEST_F(TestBoundaryIndexTwoLevelsWithStairs, CanConstruct)
-{
-    std::unique_ptr<BoundaryIndex> bi = make_naive_boundary_index(mesh, split);
-}
-
-TEST_F(TestBoundaryIndexTwoLevelsWithStairs, Neighboors1)
-{
-    std::unique_ptr<BoundaryIndex> sut = make_naive_boundary_index(mesh, split);
-
-    auto loc = geo->get_location_near_z(2, 2, 0).value();
-    auto res = sut->query(loc, 100); // Ensure we get everything.
-    EXPECT_EQ(res.size(), 7);
-
-    loc = geo->get_location_near_z(16, 6, 3).value();
-    res = sut->query(loc, 100); // Ensure we get everything.
-    EXPECT_EQ(res.size(), 7);
-}
-
-TEST_F(TestBoundaryIndexTwoLevelsWithStairs, Neighboors2)
-{
-    std::unique_ptr<BoundaryIndex> sut = make_naive_boundary_index(mesh, split);
-
-    auto loc = geo->get_location_near_z(2, 2, 0).value();
-    auto res = sut->query(loc, 100); // Ensure we get everything.
-    EXPECT_EQ(res.size(), 7);
-
-    loc = geo->get_location_near_z(16, 6, 3).value();
-    res = sut->query(loc, 100); // Ensure we get everything.
-    EXPECT_EQ(res.size(), 7);
-}
-
-#include <CGAL/IO/polygon_mesh_io.h>
-TEST_F(TestBoundaryIndexTwoLevelsWithStairs, WriteMesh)
-{
-    // Into gtest's temp directory rather than the working directory: a test run should not
-    // leave a mesh behind wherever it happened to be started from.
-    const std::string path = testing::TempDir() + "TestBoundaryIndex_example.obj";
-    ASSERT_TRUE(CGAL::IO::write_polygon_mesh(path, mesh, CGAL::parameters::verbose(true)));
-    std::unique_ptr<BoundaryIndex> bi = make_naive_boundary_index(mesh, split);
-}
 
 //==================================================================================================
 // Portal visibility

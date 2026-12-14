@@ -44,31 +44,11 @@ public:
     /// grazing a corner, where the seen piece has zero length -- may be omitted: such walls
     /// are a set of measure zero, and there is nothing there to keep an agent away from.
     ///
-    /// NaiveBoundaryIndex keeps its naive semantics instead: all walls of the agent's own
-    /// region within range, whole and unoccluded.
-    ///
     /// @precondition Every region of the split projects injectively onto (x, y), so that the
     /// segments of one region meet only at their endpoints. split_into_regions() guarantees
     /// this; a region map produced by any other means must satisfy it too, or what is answered
     /// at coincident geometry is best effort.
     virtual std::vector<LineSegment> query(const Location& loc, double maximum_distance) = 0;
-};
-
-//==================================================================================================
-// NaiveBoundaryIndex
-//==================================================================================================
-/// NaiveBoundaryIndex
-/// Most naive implementation:
-/// - Returns only linesegments from current region
-/// - Does not remove occluded LineSegments
-class NaiveBoundaryIndex final : public BoundaryIndex
-{
-private:
-    std::vector<SegmentGrid> _regions;
-
-public:
-    explicit NaiveBoundaryIndex(std::vector<SegmentGrid> regions);
-    std::vector<LineSegment> query(const Location& loc, double maximum_distance) override;
 };
 
 //==================================================================================================
@@ -108,10 +88,6 @@ public:
 //==================================================================================================
 /// @precondition mesh has been split into region.
 std::unique_ptr<BoundaryIndex>
-make_naive_boundary_index(const epick::Mesh& mesh, const RegionSplit& region_split);
-
-/// @precondition mesh has been split into region.
-std::unique_ptr<BoundaryIndex>
 make_portal_boundary_index(const epick::Mesh& mesh, const RegionSplit& region_split);
 
 //==================================================================================================
@@ -119,9 +95,6 @@ make_portal_boundary_index(const epick::Mesh& mesh, const RegionSplit& region_sp
 //==================================================================================================
 std::tuple<epick::Mesh::Face_index, epick::Mesh::Halfedge_index>
 incident_face_and_halfedge(const epick::Mesh& mesh, epick::Mesh::Edge_index e);
-
-std::vector<SegmentGrid>
-create_per_region_segment_grids(const epick::Mesh& mesh, const RegionSplit& region_split);
 
 std::unique_ptr<RegionGraph>
 create_region_graph(const epick::Mesh& mesh, const RegionSplit& region_split);
