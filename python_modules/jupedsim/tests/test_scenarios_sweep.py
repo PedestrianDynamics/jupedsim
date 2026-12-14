@@ -13,6 +13,7 @@ import json
 import pathlib
 
 import pytest
+from jupedsim.internal.scenarios import sweep as sweep_module
 from jupedsim.internal.scenarios.runner import ScenarioResult
 from jupedsim.internal.scenarios.sweep import (
     SweepResult,
@@ -401,3 +402,30 @@ def test_run_sweep_parallel_progress_is_live(corridor_scenario, tmp_path):
         assert finished - ticks[0][1] > 0.5
     finally:
         sweep.cleanup()
+
+
+@pytest.mark.parametrize("from_factory", [False, True])
+def test_sequential_progress_is_live(
+    corridor_scenario, monkeypatch, from_factory
+):
+    """``progress`` fires after each trial, before the next one starts."""
+    events = []
+
+    def _run_trial(scenario, *, seed, **_):
+        events.append(f"run {seed}")
+        return ScenarioResult(metrics={"seed": seed})
+
+    def _progress(done, total, payload):
+        events.append(f"progress {done}/{total}")
+
+    monkeypatch.setattr(sweep_module, "_run_trial", _run_trial)
+    if from_factory:
+        sweep_module.run_sweep_from_factory(
+            lambda _: corridor_scenario,
+            trials=[{"a": 1}],
+            seeds=[1, 2],
+            progress=_progress,
+        )
+    else:
+        run_sweep(corridor_scenario, seeds=[1, 2], progress=_progress)
+    assert events == ["run 1", "progress 1/2", "run 2", "progress 2/2"]
