@@ -11,34 +11,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <iterator>
 #include <limits>
 #include <unordered_map>
 #include <vector>
-
-template <typename T>
-T* as_ptr(T* t)
-{
-    return t;
-}
-
-template <typename T>
-const T* as_ptr(const T* t)
-{
-    return t;
-}
-
-template <typename T>
-T* as_ptr(T& t)
-{
-    return &t;
-}
-
-template <typename T>
-const T* as_ptr(const T& t)
-{
-    return &t;
-}
 
 struct Grid2DIndex {
     std::int32_t idx;
@@ -92,21 +67,6 @@ public:
         _lowest = {std::min(_lowest.idx, index.idx), std::min(_lowest.idy, index.idy)};
         _highest = {std::max(_highest.idx, index.idx), std::max(_highest.idy, index.idy)};
         _grid[index].push_back(&item);
-    }
-
-    void remove_agent(const Value& item)
-    {
-        for(auto& [_, agents] : _grid) {
-            const auto iter =
-                std::find_if(std::begin(agents), std::end(agents), [item](auto& agent) {
-                    return agent.id == item.id;
-                });
-            if(iter != std::end(agents)) {
-                agents.erase(iter);
-                return;
-            }
-        }
-        throw JupedsimInternalError("Unknown agent id {}", item.id);
     }
 
     void update(const AgentContainer<Value>& items)

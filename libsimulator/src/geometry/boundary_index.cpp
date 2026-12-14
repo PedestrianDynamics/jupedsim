@@ -33,20 +33,6 @@
 #include <vector>
 
 //==================================================================================================
-// NaiveBoundaryIndex
-//==================================================================================================
-NaiveBoundaryIndex::NaiveBoundaryIndex(std::vector<SegmentGrid> regions)
-    : _regions(std::move(regions))
-{
-}
-
-std::vector<LineSegment> NaiveBoundaryIndex::query(const Location& loc, double maximum_distance)
-{
-    auto range = _regions[loc.region()].line_segments_in_distance_to(maximum_distance, loc.xy());
-    return {std::begin(range), std::end(range)};
-}
-
-//==================================================================================================
 // Shared portal visibility helpers
 //==================================================================================================
 namespace
@@ -609,13 +595,6 @@ std::vector<LineSegment> PortalBoundaryIndex::query(const Location& loc, double 
 // Factories
 //==================================================================================================
 std::unique_ptr<BoundaryIndex>
-make_naive_boundary_index(const epick::Mesh& mesh, const RegionSplit& region_split)
-{
-    auto boundaries = create_per_region_segment_grids(mesh, region_split);
-    return std::make_unique<NaiveBoundaryIndex>(std::move(boundaries));
-}
-
-std::unique_ptr<BoundaryIndex>
 make_portal_boundary_index(const epick::Mesh& mesh, const RegionSplit& region_split)
 {
     auto g = create_region_graph(mesh, region_split);
@@ -636,32 +615,6 @@ incident_face_and_halfedge(const epick::Mesh& mesh, epick::Mesh::Edge_index e)
         throw JupedsimInternalError("Input mesh contains edges without incident faces.");
     }
     return {mesh.face(h), h};
-}
-
-std::vector<SegmentGrid>
-create_per_region_segment_grids(const epick::Mesh& mesh, const RegionSplit& region_split)
-{
-    std::vector<std::vector<LineSegment>> elements{};
-    elements.resize(region_split.count);
-
-    for(const auto edge : mesh.edges()) {
-        if(mesh.is_border(edge)) {
-            const auto [f, he] = incident_face_and_halfedge(mesh, edge);
-            const auto region_id = region_split.region[f];
-            const auto v0 = mesh.point(mesh.source(he));
-            const auto v1 = mesh.point(mesh.target(he));
-            elements.at(region_id).emplace_back(Point(v0.x(), v0.y()), Point(v1.x(), v1.y()));
-            continue;
-        }
-    }
-    std::vector<SegmentGrid> boundaries{};
-    boundaries.reserve(region_split.count);
-    std::transform(
-        std::begin(elements),
-        std::end(elements),
-        std::back_inserter(boundaries),
-        [](const auto& e) { return SegmentGrid(e); });
-    return boundaries;
 }
 
 std::unique_ptr<RegionGraph>

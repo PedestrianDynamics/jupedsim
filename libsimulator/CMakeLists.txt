@@ -6,8 +6,6 @@
 add_library(simulator STATIC)
 
 target_sources(simulator PRIVATE
-    src/aabb.cpp
-    src/aabb.hpp
     src/agent_generations.hpp
     src/agent_removal_system.hpp
     src/agent_view.hpp
@@ -67,7 +65,6 @@ target_sources(simulator PRIVATE
     src/simulation_error.hpp
     src/stage.hpp
     src/stage_description.hpp
-    src/stage_manager.cpp
     src/stage_manager.hpp
     src/strategical_desicion_system.hpp
     src/surface_mesh_shortest_path_routing_engine.cpp
@@ -78,7 +75,6 @@ target_sources(simulator PRIVATE
     src/tracing.cpp
     src/tracing.hpp
     src/unique_id.hpp
-    src/util.hpp
 )
 
 add_subdirectory(src/operational_models)
@@ -109,7 +105,6 @@ target_include_directories(simulator PUBLIC
 if (BUILD_TESTS)
     add_executable(libsimulator-tests
         test/geometry_fixtures.hpp
-        test/test_aabb.cpp
         test/test_agent_generations.cpp
         test/test_agent_rng.cpp
         test/test_agent_view.cpp

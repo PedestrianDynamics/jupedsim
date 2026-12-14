@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 
-#include "aabb.hpp"
 #include "geometric_functions.hpp"
 #include "hash_combine.hpp"
 #include "iterator_pair.hpp"
@@ -12,7 +11,6 @@
 #include <cstddef>
 #include <functional>
 #include <iterator>
-#include <limits>
 #include <set>
 #include <unordered_map>
 #include <utility>
@@ -104,21 +102,12 @@ struct std::hash<Cell> {
 /// Creates all cells that are trouched by the linesegment
 std::set<Cell> cells_from_line_segment(LineSegment ls);
 
-/// Cell membership and the search radius are computed from the inflated bounds of a segment.
-inline AABB search_bounds(const LineSegment& ls, double radius)
-{
-    const AABB bounds({ls.p1, ls.p2});
-    const Vector extend(radius, radius);
-    return AABB(bounds.bottom_left() - extend, bounds.top_right() + extend);
-}
-
 /// Spatial grid over a set of line segments (like walls or seams).
 class SegmentGrid
 {
 private:
     std::vector<LineSegment> _segments;
     std::unordered_map<Cell, std::set<LineSegment>> _grid{};
-    std::unordered_map<Cell, std::vector<LineSegment>> _approximate_grid{};
 
 public:
     using LineSegmentRange = IteratorPair<DistanceQueryIterator>;
@@ -130,10 +119,6 @@ public:
             for(const auto& cell : cells_from_line_segment(segment)) {
                 _grid[cell].insert(segment);
             }
-            insert_into_approximate_grid(segment);
-        }
-        for(auto& [_, vec] : _approximate_grid) {
-            vec.shrink_to_fit();
         }
     }
 
@@ -150,20 +135,6 @@ public:
             DistanceQueryIterator{distance, p, _segments.cbegin(), _segments.cend()},
             DistanceQueryIterator{distance, p, _segments.cend(), _segments.cend()}};
     }
-
-    LineSegmentRange line_segments_in_approx_distance_to(Point p) const
-    {
-        constexpr double inf = std::numeric_limits<double>::infinity();
-        static const std::vector<LineSegment> empty{};
-        const auto it = _approximate_grid.find(make_cell(p));
-        const auto& vec = (it != _approximate_grid.end()) ? it->second : empty;
-        return {
-            DistanceQueryIterator(inf, p, vec.begin(), vec.end()),
-            DistanceQueryIterator(inf, p, vec.end(), vec.end())};
-    }
-
-    /// Smallest radius for which the approximate query is meaningful (the grid cell size).
-    double min_approx_radius() const { return cell_extend; }
 
     /// Performs a linesegment intersection versus every indexed segment.
     /// @param linesegment to test for intersection with the indexed segments
@@ -185,27 +156,5 @@ public:
             }
         }
         return false;
-    }
-
-private:
-    void insert_into_approximate_grid(const LineSegment& segment)
-    {
-        constexpr double search_radius = 4.;
-        const AABB bounds = search_bounds(segment, search_radius);
-        const auto bottom_left = make_cell(bounds.bottom_left());
-        const auto top_right = make_cell(bounds.top_right());
-
-        for(double x = bottom_left.x(); x <= top_right.x(); x += cell_extend) {
-            for(double y = bottom_left.y(); y <= top_right.y(); y += cell_extend) {
-                const auto cell = make_cell({x, y});
-                const AABB cell_with_search_radius(
-                    {cell.x() - search_radius, cell.y() - search_radius},
-                    {cell.x() + search_radius + cell_extend,
-                     cell.y() + search_radius + cell_extend});
-                if(cell_with_search_radius.intersects(segment)) {
-                    _approximate_grid[cell].push_back(segment);
-                }
-            }
-        }
     }
 };
