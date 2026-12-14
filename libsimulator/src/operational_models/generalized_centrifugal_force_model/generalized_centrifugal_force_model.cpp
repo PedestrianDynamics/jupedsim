@@ -95,16 +95,9 @@ Vector GeneralizedCentrifugalForceModel::compute_next_state(
     return velocity * step.dt();
 }
 
-void GeneralizedCentrifugalForceModel::check_model_constraint(
-    const GenericAgent& agent,
-    const AgentView& view) const
+void GeneralizedCentrifugalForceModel::check_state(const OperationalModelState& state) const
 {
-    const auto& current_state = std::get<State>(agent.state);
-
-    if(!current_state.orientation.is_unit_length()) {
-        throw InvalidValueError(
-            "Orientation is invalid: {}. Length should be 1.", current_state.orientation);
-    }
+    const auto& current_state = std::get<State>(state);
 
     const auto mass = current_state.mass;
     constexpr double mass_min = 1.;
@@ -137,9 +130,26 @@ void GeneralizedCentrifugalForceModel::check_model_constraint(
     validate_constraint(b_min, b_min_min, b_min_max, "BMin");
 
     const auto b_max = current_state.b_max;
-    const double b_max_min = b_min;
+    constexpr double b_max_min = 0.1;
     constexpr double b_max_max = 2.;
     validate_constraint(b_max, b_max_min, b_max_max, "BMax");
+    // Checked on its own, so that a too small BMax and a too large BMin both name the pair.
+    if(b_max < b_min) {
+        throw InvalidValueError(
+            "Model constraint violation: BMax {} must be at least BMin {}", b_max, b_min);
+    }
+}
+
+void GeneralizedCentrifugalForceModel::check_model_constraint(
+    const GenericAgent& agent,
+    const AgentView& view) const
+{
+    const auto& current_state = std::get<State>(agent.state);
+
+    if(!current_state.orientation.is_unit_length()) {
+        throw InvalidValueError(
+            "Orientation is invalid: {}. Length should be 1.", current_state.orientation);
+    }
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
@@ -158,7 +168,7 @@ void GeneralizedCentrifugalForceModel::check_model_constraint(
         }
     }
 
-    const auto max_radius = std::max(a_min, b_max) / 2.;
+    const auto max_radius = std::max(current_state.a_min, current_state.b_max) / 2.;
     if(!view.walls_in_range(max_radius).empty()) {
         throw InvalidValueError(
             "Model constraint violation: Agent {} too close to geometry boundaries, distance < {}",

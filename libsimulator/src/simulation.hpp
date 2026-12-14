@@ -200,6 +200,8 @@ public:
     bool has_agent(GenericAgent::ID id) const;
     const GenericAgent& agent(GenericAgent::ID id) const;
     GenericAgent& agent(GenericAgent::ID id);
+    /// Throws if the model does not allow a value in the state of agent @p id.
+    void check_agent_state(GenericAgent::ID id) const;
     AgentContainer<GenericAgent>& agents();
     OperationalModelType model_type() const;
     const BaseStage* stage(BaseStage::ID stage_id) const;

@@ -143,11 +143,9 @@ Vector MotivationCollisionFreeSpeedModel::compute_next_state(
     return velocity * step.dt();
 }
 
-void MotivationCollisionFreeSpeedModel::check_model_constraint(
-    const GenericAgent& agent,
-    const AgentView& view) const
+void MotivationCollisionFreeSpeedModel::check_state(const OperationalModelState& state) const
 {
-    const auto& current_state = std::get<State>(agent.state);
+    const auto& current_state = std::get<State>(state);
 
     validate_constraint(current_state.radius, 0.0, 2.0, "radius", true);
     validate_constraint(current_state.v0, 0.0, 10.0, "v0");
@@ -181,6 +179,13 @@ void MotivationCollisionFreeSpeedModel::check_model_constraint(
     validate_constraint(
         current_state.theta_max_upper_bound, 0.0, std::acos(-1.0), "thetaMaxUpperBound");
     validate_constraint(current_state.agent_buffer, 0.0, 100.0, "agentBuffer");
+}
+
+void MotivationCollisionFreeSpeedModel::check_model_constraint(
+    const GenericAgent& agent,
+    const AgentView& view) const
+{
+    const auto& current_state = std::get<State>(agent.state);
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {

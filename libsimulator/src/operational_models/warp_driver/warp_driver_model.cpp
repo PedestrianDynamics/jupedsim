@@ -362,6 +362,14 @@ OperationalModelType WarpDriverModel::type() const
     return OperationalModelType::WarpDriver;
 }
 
+void WarpDriverModel::check_state(const OperationalModelState& state) const
+{
+    const auto& data = std::get<State>(state);
+    constexpr double finite_max = std::numeric_limits<double>::max();
+    validate_constraint(data.radius, 0.0, finite_max, "radius", true);
+    validate_constraint(data.v0, 0.0, finite_max, "v0");
+}
+
 void WarpDriverModel::check_model_constraint(const GenericAgent& agent, const AgentView& view) const
 {
     const auto* data = std::get_if<State>(&agent.state);
@@ -371,8 +379,6 @@ void WarpDriverModel::check_model_constraint(const GenericAgent& agent, const Ag
             agent.id);
     }
     constexpr double finite_max = std::numeric_limits<double>::max();
-    validate_constraint(data->radius, 0.0, finite_max, "radius", true);
-    validate_constraint(data->v0, 0.0, finite_max, "v0");
     validate_constraint(_time_horizon, 0.0, finite_max, "timeHorizon", true);
     validate_constraint(_step_size, 0.0, finite_max, "stepSize", true);
     validate_constraint(_num_samples, 1, std::numeric_limits<int>::max(), "numSamples");

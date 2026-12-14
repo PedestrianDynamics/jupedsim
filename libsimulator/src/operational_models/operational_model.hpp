@@ -67,6 +67,11 @@ public:
         OperationalModelState& next,
         const AgentStep& step) const = 0;
 
+    /// Throws if a value of @p state is not allowed, whatever surrounds the agent. Called before
+    /// check_model_constraint() for a new agent, and for every value set on an agent later.
+    virtual void check_state(const OperationalModelState& /*state*/) const {}
+
+    /// Throws if @p agent, whose state passed check_state(), cannot be added where it stands.
     virtual void check_model_constraint(const GenericAgent& agent, const AgentView& view) const = 0;
 
     /// Called once for every agent added to a simulation, after it passed validation. Models

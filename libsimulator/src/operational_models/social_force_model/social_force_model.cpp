@@ -60,12 +60,11 @@ Vector SocialForceModel::compute_next_state(
     return velocity * step.dt();
 }
 
-void SocialForceModel::check_model_constraint(const GenericAgent& agent, const AgentView& view)
-    const
+void SocialForceModel::check_state(const OperationalModelState& state) const
 {
+    const auto& current_state = std::get<State>(state);
     // none of these constraint are given by the paper but are useful to create a simulation that
     // does not break immediately
-    const auto& current_state = std::get<State>(agent.state);
 
     constexpr double finite_max = std::numeric_limits<double>::max();
     validate_constraint(current_state.mass, 0.0, finite_max, "mass", true);
@@ -78,6 +77,12 @@ void SocialForceModel::check_model_constraint(const GenericAgent& agent, const A
     validate_constraint(current_state.agent_scale, -finite_max, finite_max, "agent scale");
     validate_constraint(current_state.obstacle_scale, -finite_max, finite_max, "obstacle scale");
     validate_constraint(current_state.force_distance, -finite_max, finite_max, "force distance");
+}
+
+void SocialForceModel::check_model_constraint(const GenericAgent& agent, const AgentView& view)
+    const
+{
+    const auto& current_state = std::get<State>(agent.state);
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {

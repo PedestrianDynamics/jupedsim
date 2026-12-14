@@ -364,6 +364,10 @@ void init_simulation(py::module_& m)
             py::arg("agent_id"),
             py::return_value_policy::reference,
             py::keep_alive<0, 1>())
+        .def(
+            "check_agent_state",
+            [](const Simulation& sim, uint64_t agent_id) { sim.check_agent_state(agent_id); },
+            py::arg("agent_id"))
         .def("target_ids", &Simulation::stage_ids)
         .def(
             "default_speed_fields",
