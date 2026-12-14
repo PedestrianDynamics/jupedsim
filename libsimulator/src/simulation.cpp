@@ -510,6 +510,11 @@ GenericAgent& Simulation::agent(GenericAgent::ID id)
     return *agent;
 }
 
+void Simulation::check_agent_state(GenericAgent::ID id) const
+{
+    _operational_decision_system.check_state(agent(id).state);
+}
+
 const std::vector<RemovalRecord>& Simulation::removed_agents() const
 {
     check_open("removed_agents");

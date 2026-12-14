@@ -73,11 +73,9 @@ Vector CollisionFreeSpeedModel::compute_next_state(
     return velocity * step.dt();
 }
 
-void CollisionFreeSpeedModel::check_model_constraint(
-    const GenericAgent& agent,
-    const AgentView& view) const
+void CollisionFreeSpeedModel::check_state(const OperationalModelState& state) const
 {
-    const auto& current_state = std::get<State>(agent.state);
+    const auto& current_state = std::get<State>(state);
 
     const auto r = current_state.radius;
     constexpr double r_min = 0.;
@@ -107,6 +105,14 @@ void CollisionFreeSpeedModel::check_model_constraint(
         current_state.strength_geometry_repulsion, 0.0, finite_max, "strengthGeometryRepulsion");
     validate_constraint(
         current_state.range_geometry_repulsion, 0.0, finite_max, "rangeGeometryRepulsion", true);
+}
+
+void CollisionFreeSpeedModel::check_model_constraint(
+    const GenericAgent& agent,
+    const AgentView& view) const
+{
+    const auto& current_state = std::get<State>(agent.state);
+    const auto r = current_state.radius;
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {

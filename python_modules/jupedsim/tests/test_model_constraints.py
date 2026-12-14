@@ -685,6 +685,29 @@ def test_generalized_centrifugal_force_model_can_not_set_b_max_too_large(
         )
 
 
+def test_generalized_centrifugal_force_model_b_min_above_b_max_names_both(
+    square_room_100x100_gcfm,
+):
+    simulation, route, exit_, agent_position, room = square_room_100x100_gcfm
+    agent = simulation.add_agent(
+        room.at(*agent_position),
+        route=route,
+        state=jps.GeneralizedCentrifugalForceModelState(
+            orientation=(1.0, 0.0), b_min=0.2, b_max=0.4
+        ),
+    )
+    with pytest.raises(
+        jps.InvalidValueError,
+        match=r"BMax 0.4 must be at least BMin 0.5",
+    ):
+        agent.state.b_min = 0.5
+    assert agent.state.b_min == 0.2
+
+    agent.state.b_max = 0.8
+    agent.state.b_min = 0.5
+    assert (agent.state.b_min, agent.state.b_max) == (0.5, 0.8)
+
+
 @pytest.mark.parametrize("b_max", np.arange(0.3, 0.7, 0.1))
 def test_generalized_centrifugal_force_model_can_not_add_agent_too_close_to_wall(
     square_room_100x100_gcfm,
@@ -794,24 +817,66 @@ def test_models_reject_non_finite_state_values(model, state, field, value):
         )
 
 
-@pytest.mark.parametrize("field", ["mass", "reaction_time"])
-def test_social_force_model_zero_set_after_add_agent_warns_and_stays_finite(
-    square_room_100x100_sfm, field
-):
-    simulation, route, exit_, agent_position, room = square_room_100x100_sfm
-    warnings = []
-    jps.set_warning_callback(warnings.append)
-
-    agent = simulation.add_agent(
-        room.at(*agent_position),
-        route=route,
-        state=jps.SocialForceModelState(),
+@pytest.mark.parametrize(
+    ("model", "state", "values"),
+    [
+        (
+            jps.CollisionFreeSpeedModel,
+            jps.CollisionFreeSpeedModelState,
+            {"desired_speed": -1.0, "time_gap": 0.0, "radius": math.nan},
+        ),
+        (
+            jps.CollisionFreeSpeedModelTordeux2016,
+            jps.CollisionFreeSpeedModelTordeux2016State,
+            {"desired_speed": -1.0, "time_gap": 0.0, "radius": math.nan},
+        ),
+        (
+            jps.MotivationCollisionFreeSpeedModel,
+            jps.MotivationCollisionFreeSpeedModelState,
+            {"desired_speed": -1.0, "range_x_scale": 0.0, "radius": math.nan},
+        ),
+        (
+            jps.AnticipationVelocityModel,
+            jps.AnticipationVelocityModelState,
+            {"desired_speed": -1.0, "reaction_time": 0.0, "radius": math.nan},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            jps.GeneralizedCentrifugalForceModelState,
+            {"desired_speed": -1.0, "mass": 0.0, "b_min": 0.05},
+        ),
+        (
+            jps.SocialForceModel,
+            jps.SocialForceModelState,
+            {"desired_speed": -1.0, "mass": 0.0, "reaction_time": 0.0},
+        ),
+        (
+            jps.WarpDriverModel,
+            jps.WarpDriverModelState,
+            {"desired_speed": -1.0, "radius": 0.0},
+        ),
+    ],
+)
+def test_values_set_after_add_agent_are_checked(model, state, values):
+    surface = jps.GeometryBuilder()
+    room = surface.add_region(
+        boundary=[(0, 0), (10, 0), (10, 10), (0, 10)], height=0.0
     )
-    setattr(agent.state, field, 0.0)
-    simulation.iterate(3)
-
-    assert np.all(np.isfinite(agent.location.xy))
-    assert any("guarded_division" in w for w in warnings)
+    simulation = jps.Simulation(model=model(), geometry=surface.build())
+    agent = simulation.add_agent(
+        room.at(5, 5), steer_to=room.at(8, 5), state=state()
+    )
+    # A force model's agent has no orientation while it stands still.
+    agent.state.desired_speed = 0.0
+    simulation.iterate(10)
+    for field, value in values.items():
+        before = getattr(agent.state, field)
+        with pytest.raises(jps.InvalidValueError, match="not in allowed range"):
+            setattr(agent.state, field, value)
+        assert getattr(agent.state, field) == before
+    agent.state.desired_speed = 1.0
+    simulation.iterate(10)
+    assert agent.state.desired_speed == 1.0
 
 
 @pytest.fixture

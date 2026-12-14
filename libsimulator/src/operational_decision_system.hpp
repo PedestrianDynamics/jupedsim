@@ -54,9 +54,12 @@ public:
         const NeighborhoodSearch<GenericAgent>& neighborhood_search,
         const Geometry& geometry) const
     {
+        check_state(agent.state);
         const EnvironmentQuery env_query{geometry, neighborhood_search};
         _model->check_model_constraint(agent, AgentView{env_query, agent});
     }
+
+    void check_state(const OperationalModelState& state) const { _model->check_state(state); }
 
     void seed_agent_state(OperationalModelState& state) { _model->seed_agent_state(state); }
 };

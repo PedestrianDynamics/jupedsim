@@ -48,7 +48,13 @@ class _ModelStateHandle:
             raise AttributeError(
                 f"'{type(state).__name__}' has no attribute '{name}'"
             )
+        previous = getattr(state, name)
         setattr(state, name, value)
+        try:
+            self.__simulation._obj.check_agent_state(self.__id)
+        except SimulationError:
+            setattr(state, name, previous)
+            raise
 
     def __dir__(self):
         return sorted(
@@ -164,8 +170,9 @@ class Agent:
 
         For built-in models this returns a state handle that resolves the
         agent on every attribute access, e.g.
-        ``agent.state.desired_speed = 1.5``. For custom Python models this
-        returns the user supplied state object.
+        ``agent.state.desired_speed = 1.5``. A value the model does not allow
+        raises :class:`~jupedsim.InvalidValueError` and is not set. For custom
+        Python models this returns the user supplied state object.
         """
         sim = self._simulation
         if sim._uses_custom_model:

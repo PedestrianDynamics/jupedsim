@@ -35,6 +35,7 @@ public:
         const OperationalModelState& current,
         OperationalModelState& next,
         const AgentStep& step) const override;
+    void check_state(const OperationalModelState& state) const override;
     void check_model_constraint(const GenericAgent& agent, const AgentView& view) const override;
     void seed_agent_state(OperationalModelState& state) override;
 

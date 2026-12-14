@@ -205,8 +205,8 @@ def test_set_model_parameters_collision_free_speed_model(
     agent.state.time_gap = 3.0
     assert agent.state.time_gap == 3.0
 
-    agent.state.radius = 4.0
-    assert agent.state.radius == 4.0
+    agent.state.radius = 1.4
+    assert agent.state.radius == 1.4
 
     agent.state.strength_neighbor_repulsion = 5.0
     assert agent.state.strength_neighbor_repulsion == 5.0
@@ -258,17 +258,17 @@ def test_set_model_parameters_anticipation_velocity_model(
     agent.state.time_gap = 3.0
     assert agent.state.time_gap == 3.0
 
-    agent.state.radius = 4.0
-    assert agent.state.radius == 4.0
+    agent.state.radius = 1.4
+    assert agent.state.radius == 1.4
 
     agent.state.strength_neighbor_repulsion = 5.0
     assert agent.state.strength_neighbor_repulsion == 5.0
 
-    agent.state.range_neighbor_repulsion = 6.0
-    assert agent.state.range_neighbor_repulsion == 6.0
+    agent.state.range_neighbor_repulsion = 4.0
+    assert agent.state.range_neighbor_repulsion == 4.0
 
-    agent.state.wall_buffer_distance = 1.1
-    assert agent.state.wall_buffer_distance == 1.1
+    agent.state.wall_buffer_distance = 0.9
+    assert agent.state.wall_buffer_distance == 0.9
 
     agent.state.anticipation_time = 2.1
     assert agent.state.anticipation_time == 2.1
@@ -314,8 +314,8 @@ def test_set_model_parameters_collision_free_speed_model_tordeux2016(
     agent.state.time_gap = 3.0
     assert agent.state.time_gap == 3.0
 
-    agent.state.radius = 4.0
-    assert agent.state.radius == 4.0
+    agent.state.radius = 1.4
+    assert agent.state.radius == 1.4
 
 
 def test_collision_free_speed_model_tordeux2016_repulsion_parameters_are_model_level():
@@ -411,14 +411,14 @@ def test_set_model_parameters_generalized_centrifugal_force_model(
     agent.state.a_v = 6.0
     assert agent.state.a_v == 6.0
 
-    agent.state.a_min = 7.0
-    assert agent.state.a_min == 7.0
+    agent.state.a_min = 0.7
+    assert agent.state.a_min == 0.7
 
-    agent.state.b_min = 8.0
-    assert agent.state.b_min == 8.0
+    agent.state.b_min = 0.3
+    assert agent.state.b_min == 0.3
 
-    agent.state.b_max = 9.0
-    assert agent.state.b_max == 9.0
+    agent.state.b_max = 0.9
+    assert agent.state.b_max == 0.9
 
 
 @pytest.fixture

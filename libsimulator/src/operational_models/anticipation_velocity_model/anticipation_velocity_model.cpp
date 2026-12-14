@@ -107,11 +107,9 @@ void AnticipationVelocityModel::seed_agent_state(OperationalModelState& state)
     std::get<State>(state).rng = _rng_seeder.next();
 }
 
-void AnticipationVelocityModel::check_model_constraint(
-    const GenericAgent& agent,
-    const AgentView& view) const
+void AnticipationVelocityModel::check_state(const OperationalModelState& state) const
 {
-    const auto& current_state = std::get<State>(agent.state);
+    const auto& current_state = std::get<State>(state);
     const auto r = current_state.radius;
     constexpr double r_min = 0.;
     constexpr double r_max = 2.;
@@ -153,6 +151,14 @@ void AnticipationVelocityModel::check_model_constraint(
     constexpr double reaction_time_min = 0.0;
     constexpr double reaction_time_max = 1.0;
     validate_constraint(reaction_time, reaction_time_min, reaction_time_max, "reactionTime", true);
+}
+
+void AnticipationVelocityModel::check_model_constraint(
+    const GenericAgent& agent,
+    const AgentView& view) const
+{
+    const auto& current_state = std::get<State>(agent.state);
+    const auto r = current_state.radius;
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {

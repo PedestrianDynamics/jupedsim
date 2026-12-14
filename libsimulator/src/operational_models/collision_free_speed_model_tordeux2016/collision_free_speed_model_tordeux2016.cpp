@@ -81,11 +81,9 @@ Vector CollisionFreeSpeedModelTordeux2016::compute_next_state(
     return velocity * step.dt();
 }
 
-void CollisionFreeSpeedModelTordeux2016::check_model_constraint(
-    const GenericAgent& agent,
-    const AgentView& view) const
+void CollisionFreeSpeedModelTordeux2016::check_state(const OperationalModelState& state) const
 {
-    const auto& current_state = std::get<State>(agent.state);
+    const auto& current_state = std::get<State>(state);
 
     const auto r = current_state.radius;
     constexpr double r_min = 0.;
@@ -101,6 +99,14 @@ void CollisionFreeSpeedModelTordeux2016::check_model_constraint(
     constexpr double time_gap_min = 0.1;
     constexpr double time_gap_max = 10.;
     validate_constraint(time_gap, time_gap_min, time_gap_max, "timeGap");
+}
+
+void CollisionFreeSpeedModelTordeux2016::check_model_constraint(
+    const GenericAgent& agent,
+    const AgentView& view) const
+{
+    const auto& current_state = std::get<State>(agent.state);
+    const auto r = current_state.radius;
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
