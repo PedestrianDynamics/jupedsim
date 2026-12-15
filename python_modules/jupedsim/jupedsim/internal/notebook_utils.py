@@ -7,9 +7,13 @@ reservere us the right to change the code here w.o. warning. Do not use the
 code here. Use it at your own peril.
 """
 
+import base64
 import collections
+import io
 import pathlib
+import re
 
+import matplotlib.animation
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -18,9 +22,11 @@ import plotly.io as pio
 import shapely
 import shapely.ops
 import shapely.plotting
+from IPython.display import HTML
 from jupedsim.sqlite_serialization import SqliteTrajectoryLoader
 from jupedsim.target import Exit
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+from PIL import Image
 
 
 class _HtmlRenderer(pio.base_renderers.MimetypeRenderer):
@@ -206,3 +212,35 @@ def read_trajectory_file(
         ),
         pedpy.WalkableArea(result["wkt"]),
     )
+
+
+_PNG_FRAME = re.compile(r'data:image/png;base64,([^"]+)')
+
+
+def _quantize_frame(match: re.Match[str]) -> str:
+    # b64decode drops the line continuations of the JavaScript string
+    with Image.open(io.BytesIO(base64.b64decode(match.group(1)))) as frame:
+        palette = frame.convert("RGB").quantize(
+            colors=256, method=Image.Quantize.MEDIANCUT
+        )
+    png = io.BytesIO()
+    palette.save(png, format="PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()
+
+
+def animation_to_html(animation: matplotlib.animation.Animation) -> HTML:
+    """Embed an animation in a notebook with its frames reduced to 256 colors.
+
+    Like ``HTML(animation.to_jshtml())``, but each frame is stored as a
+    256-color PNG: less than half the size, with no visible difference for
+    the plots in the examples.
+
+    Args:
+        animation: animation to embed, e.g. from
+            :func:`pedpy.animate_trajectories`.
+
+    Returns:
+        The animation with playback controls, shown when it is the last
+        expression of a cell or passed to ``display``.
+    """
+    return HTML(_PNG_FRAME.sub(_quantize_frame, animation.to_jshtml()))
