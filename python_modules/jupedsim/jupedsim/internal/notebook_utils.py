@@ -10,6 +10,7 @@ code here. Use it at your own peril.
 import base64
 import collections
 import io
+import logging
 import pathlib
 import re
 
@@ -48,6 +49,10 @@ class _HtmlRenderer(pio.base_renderers.MimetypeRenderer):
 
 pio.renderers["jupedsim"] = _HtmlRenderer()
 pio.renderers.default = "jupedsim"
+
+# matplotlib logs every rendered animation on INFO level, and pedpy enables
+# INFO logging on import
+logging.getLogger("matplotlib.animation").setLevel(logging.WARNING)
 
 
 def plot_geometry(geometry, ax=None):
