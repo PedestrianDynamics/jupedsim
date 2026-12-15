@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace
 {
@@ -42,6 +43,29 @@ GeneralizedCentrifugalForceModel::GeneralizedCentrifugalForceModel(
     , _max_neighbor_repulsion_force(max_neighbor_repulsion_force)
     , _max_geometry_repulsion_force(max_geometry_repulsion_force)
 {
+    constexpr double finite_max = std::numeric_limits<double>::max();
+    validate_constraint(_strength_neighbor_repulsion, 0.0, finite_max, "strengthNeighborRepulsion");
+    validate_constraint(_strength_geometry_repulsion, 0.0, finite_max, "strengthWallRepulsion");
+    validate_constraint(
+        _max_neighbor_interaction_distance,
+        0.0,
+        finite_max,
+        "maxNeighborInteractionDistance",
+        true);
+    validate_constraint(
+        _max_geometry_interaction_distance,
+        0.0,
+        finite_max,
+        "maxGeometryInteractionDistance",
+        true);
+    validate_constraint(
+        _max_neighbor_interpolation_distance, 0.0, finite_max, "maxNeighborInterpolationDistance");
+    validate_constraint(
+        _max_geometry_interpolation_distance, 0.0, finite_max, "maxGeometryInterpolationDistance");
+    validate_constraint(
+        _max_neighbor_repulsion_force, 0.0, finite_max, "maxNeighborRepulsionForce");
+    validate_constraint(
+        _max_geometry_repulsion_force, 0.0, finite_max, "maxGeometryRepulsionForce");
 }
 
 OperationalModelType GeneralizedCentrifugalForceModel::type() const

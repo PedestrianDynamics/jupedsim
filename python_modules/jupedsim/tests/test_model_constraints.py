@@ -790,6 +790,71 @@ def test_social_force_model_can_not_set_zero(
         )
 
 
+@pytest.mark.parametrize(
+    ("model", "parameters"),
+    [
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"strength_neighbor_repulsion": math.nan},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"strength_wall_repulsion": -1.0},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"max_neighbor_interaction_distance": 0.0},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"max_geometry_interaction_distance": math.inf},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"max_neighbor_interpolation_distance": -1.0},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"max_geometry_interpolation_distance": math.nan},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"max_neighbor_repulsion_force": -1.0},
+        ),
+        (
+            jps.GeneralizedCentrifugalForceModel,
+            {"max_geometry_repulsion_force": math.inf},
+        ),
+        (
+            jps.CollisionFreeSpeedModelTordeux2016,
+            {"strength_neighbor_repulsion": math.nan},
+        ),
+        (
+            jps.CollisionFreeSpeedModelTordeux2016,
+            {"range_neighbor_repulsion": 0.0},
+        ),
+        (
+            jps.CollisionFreeSpeedModelTordeux2016,
+            {"strength_geometry_repulsion": -1.0},
+        ),
+        (
+            jps.CollisionFreeSpeedModelTordeux2016,
+            {"range_geometry_repulsion": math.inf},
+        ),
+        (jps.WarpDriverModel, {"sigma": math.nan}),
+        (jps.WarpDriverModel, {"time_horizon": 0.0}),
+        (jps.WarpDriverModel, {"step_size": math.nan}),
+        (jps.WarpDriverModel, {"num_samples": 0}),
+        (jps.WarpDriverModel, {"time_uncertainty": -1.0}),
+        (jps.WarpDriverModel, {"velocity_uncertainty_x": math.inf}),
+        (jps.WarpDriverModel, {"velocity_uncertainty_y": -1.0}),
+    ],
+)
+def test_models_reject_invalid_parameters_on_construction(model, parameters):
+    with pytest.raises(jps.InvalidValueError):
+        model(**parameters)
+
+
 @pytest.mark.parametrize("value", [math.nan, math.inf])
 @pytest.mark.parametrize(
     ("model", "state", "field"),
