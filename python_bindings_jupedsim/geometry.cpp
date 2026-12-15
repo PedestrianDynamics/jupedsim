@@ -34,7 +34,14 @@ void init_polygon2d(py::module_& m)
 void init_geometry(py::module_& m)
 {
     // smart_holder: a Simulation shares ownership of its geometry with Python.
-    py::class_<Geometry, py::smart_holder>(m, "Geometry")
+    py::class_<Geometry, py::smart_holder> geometry(m, "Geometry");
+    geometry.doc() = clean_doc(R"(
+        The walkable surface: the regions of a building joined into one triangle mesh.
+
+        Built with :meth:`~jupedsim.GeometryBuilder.build`, never created directly. It
+        may be shared by several simulations.
+    )");
+    geometry
         .def(
             "region",
             [](const std::shared_ptr<Geometry>& geometry, const py::object& key) {
@@ -80,8 +87,17 @@ void init_geometry(py::module_& m)
                 return regions;
             },
             clean_doc("All regions, in ascending order of their ids.").c_str())
-        .def("region_count", &Geometry::region_count)
-        .def("region_id_per_face", &Geometry::region_id_per_face)
-        .def("vertices", &Geometry::vertices)
-        .def("triangles", &Geometry::triangles);
+        .def("region_count", &Geometry::region_count, clean_doc("Number of regions.").c_str())
+        .def(
+            "region_id_per_face",
+            &Geometry::region_id_per_face,
+            clean_doc("Region id of each triangle, in the order of :meth:`triangles`.").c_str())
+        .def(
+            "vertices",
+            &Geometry::vertices,
+            clean_doc("Vertices of the triangle mesh as ``(x, y, z)``.").c_str())
+        .def(
+            "triangles",
+            &Geometry::triangles,
+            clean_doc("Triangles of the mesh as triples of vertex indices.").c_str());
 }

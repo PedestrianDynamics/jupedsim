@@ -93,7 +93,7 @@ void init_routing(py::module_& m)
     const FloorfieldOptions floorfield_defaults{};
     py::class_<FloorfieldOptions> floorfield_options(m, "FloorfieldOptions");
     floorfield_options.doc() = clean_doc(R"(
-        Parameters of the floor fields used to route agents to their stage areas.
+        Parameters of the floor fields that route agents to their targets.
 
         Args:
             cell_size: Edge length of a floor field grid cell [m]. Smaller cells give
@@ -119,7 +119,7 @@ void init_routing(py::module_& m)
 
     py::class_<TravelTimeGrid> travel_time_grid(m, "TravelTimeGrid");
     travel_time_grid.doc() = clean_doc(R"(
-        Travel times and walking directions to one stage over the floor field grid of one
+        Travel times and walking directions to one target on the floor field grid of one
         region.
 
         Get one from :func:`~jupedsim.Simulation.travel_times`. All regions share one
@@ -128,9 +128,10 @@ void init_routing(py::module_& m)
 
         .. code:: python
 
-            grid = sim.travel_times(exit_id)[room]
+            exit_ = sim.add_target(jps.Exit([(exit_area, room)]))
+            grid = sim.travel_times(exit_)[room]
             plt.imshow(
-                numpy.ma.masked_invalid(grid.values),
+                np.ma.masked_invalid(grid.values),
                 origin="lower",
                 extent=grid.extent,
             )
@@ -283,7 +284,15 @@ void init_routing(py::module_& m)
             return py::str("Location({!r}, {!r}, {!r})").format(l.xy().x(), l.xy().y(), l.z());
         });
 
-    py::class_<SurfaceMeshShortestPathRoutingEngine>(m, "SurfaceMeshShortestPathRoutingEngine")
+    py::class_<SurfaceMeshShortestPathRoutingEngine> shortest_path(
+        m, "SurfaceMeshShortestPathRoutingEngine");
+    shortest_path.doc() = clean_doc(R"(
+        Shortest paths over the walkable surface of a geometry, across floors.
+
+        Paths keep :meth:`wall_clearance` off the wall corners they turn around.
+        Direct steering uses this engine.
+    )");
+    shortest_path
         // The engine borrows the geometry; keep_alive ties the Python-side
         // Geometry's lifetime to the engine so the borrow can't dangle.
         .def(
@@ -334,5 +343,8 @@ void init_routing(py::module_& m)
                     InvalidValueError: If a location belongs to another geometry.
             )")
                 .c_str())
-        .def("wall_clearance", &SurfaceMeshShortestPathRoutingEngine::wall_clearance);
+        .def(
+            "wall_clearance",
+            &SurfaceMeshShortestPathRoutingEngine::wall_clearance,
+            clean_doc("Distance in metres that paths keep from wall corners.").c_str());
 }

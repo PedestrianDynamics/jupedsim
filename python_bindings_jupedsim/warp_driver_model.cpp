@@ -93,10 +93,10 @@ void init_warp_driver_model(py::module_& m)
             radius: Physical radius of the agent [m]. Used in the Minkowski sum for
                 collision detection and in the short-range repulsion.
             desired_speed: Free-flow speed the agent tries to maintain [m/s].
-            stuck_time: Time the agent has stayed within the stuck radius of its
-                anchor position [s].
-            displacement_x: Net displacement from the anchor position along x [m].
-            displacement_y: Net displacement from the anchor position along y [m].
+            stuck_time: How long, in seconds, the agent has moved less than 0.3 m
+                net. After 5 s it makes a short lateral detour.
+            displacement_x: Net displacement during ``stuck_time`` along x [m].
+            displacement_y: Net displacement during ``stuck_time`` along y [m].
             detour_time: Remaining duration of the current detour [s]; zero when
                 the agent is not detouring.
             detour_side: Side of the lateral detour, ``1`` or ``-1``.

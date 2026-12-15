@@ -242,8 +242,8 @@ public:
 
     double dt() const { return _dt; }
 
-    /// Unit vector along the route to the final target. Zero when the agent has already
-    /// reached it.
+    /// Unit vector along the route to the current target. Zero once the agent has reached
+    /// it.
     Vector route_orientation() const { return _agent.route_orientation; }
 
 private:

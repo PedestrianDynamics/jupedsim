@@ -7,9 +7,11 @@ from jupedsim.pyjupedsim import _Simulation, end_trace_event, start_trace_event
 
 
 class Timer:
-    """
-    Timer can be used to measure the time spent in a code block. It is used
-    internally to measure the time spent in different stages of the simulation.
+    """Measures how long the parts of a simulation take.
+
+    Get it from :attr:`~jupedsim.Simulation.timer`. Printing it lists each part
+    with its share of the total time. Add own measurements with
+    :meth:`timer_event`.
     """
 
     def __init__(self, sim_object: _Simulation, timer_log_level: int = 0):
@@ -43,9 +45,10 @@ class Timer:
         return out
 
     def elapsed_time_us(self, key: str) -> int:
-        """
-        Returns:
-            Elapsed time in microseconds.
+        """Total time in microseconds measured under ``key``.
+
+        Args:
+            key: Name of the measurement, e.g. ``"Operational Decision System"``.
         """
         return self._obj.get_duration(key)
 
@@ -70,9 +73,9 @@ class Timer:
 
     @property
     def iteration_duration_us(self) -> int:
-        """
-        Returns:
-            Elapsed time of the iteration in microseconds.
+        """Time in microseconds spent iterating since this property was last read.
+
+        Read after every iteration, this is the duration of that iteration.
         """
         current_iteration_time = self._obj.get_duration("Total Iteration")
         iteration_duration = current_iteration_time - self._prev_iteration_time
@@ -81,9 +84,9 @@ class Timer:
 
     @property
     def operational_level_duration_us(self) -> int:
-        """
-        Returns:
-            Elapsed time per iteration of the operational level in microseconds.
+        """Time in microseconds spent in the operational model since this property was last read.
+
+        Read after every iteration, this is the model's share of that iteration.
         """
         current_op_dec_time = self._obj.get_duration(
             "Operational Decision System"

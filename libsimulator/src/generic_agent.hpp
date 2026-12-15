@@ -48,7 +48,7 @@ struct GenericAgent {
     Location location;
 
     // This is evaluated by the "operational level"
-    /// Unit vector along the route to the final target. Zero if the agent has reached it.
+    /// Unit vector along the route to the current target. Zero once the agent has reached it.
     Vector route_orientation{};
     RoutingTarget current_target;
 

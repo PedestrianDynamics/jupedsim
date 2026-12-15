@@ -68,6 +68,45 @@ class Simulation:
     removed at will. The simulation processes one step at a time. No automatic stop condition
     exists. You can simulate multiple disconnected walkable areas by instantiating multiple
     instances of simulation.
+
+    Args:
+        model:
+            Defines the operational model used in the simulation. Every built-in model is passed
+            as a configured instance, e.g. :class:`~jupedsim.CollisionFreeSpeedModel` or
+            :class:`~jupedsim.SocialForceModel`. A model with model-level parameters carries
+            them in this instance.
+            Custom Python models are passed as instances of a
+            :class:`~jupedsim.CustomOperationalModel` subclass.
+
+            .. warning::
+
+                Model instances are consumed by this constructor and must not be reused
+                afterwards.
+        geometry:
+            The walkable area, created with :meth:`~jupedsim.GeometryBuilder.build` from
+            regions which may be stacked into floors and joined by stairs or ramps.
+
+            The geometry is not modified and may be shared, e.g. by several simulations
+            or with a :class:`~jupedsim.SurfaceMeshShortestPathRoutingEngine`.
+
+        dt: Iteration step size in seconds, finite and greater than 0. It is recommended
+            to leave this at its default value.
+        floorfield_options: Parameters of the floor fields used to route agents to their
+            target areas. Defaults to :class:`~jupedsim.FloorfieldOptions` with its default
+            values.
+        trajectory_writer: Any object implementing the TrajectoryWriter interface. JuPedSim
+            provides :class:`~jupedsim.SqliteTrajectoryWriter`, which writes SQLite files. If
+            you want other formats such as CSV you need to provide your own custom
+            implementation.
+        timer_log_level: How much :attr:`timer` measures: 0 only the total time,
+            1 also the parts of each iteration, 2 also adding agents, routes and
+            targets, agent removal and the neighborhood search, 3 also
+            :meth:`agents_in_range` and :meth:`agents_in_polygon`.
+
+    Raises:
+        InvalidTypeError: If model is not a built-in model or a
+            :class:`~jupedsim.CustomOperationalModel`.
+        InvalidValueError: If dt is not finite or not greater than 0.
     """
 
     def __init__(
@@ -89,43 +128,6 @@ class Simulation:
         trajectory_writer: TrajectoryWriter | None = None,
         timer_log_level: int = 1,
     ) -> None:
-        """Creates a Simulation.
-
-        Args:
-            model:
-                Defines the operational model used in the simulation. Every built-in model is passed
-                as a configured instance, e.g. :class:`~jupedsim.CollisionFreeSpeedModel` or
-                :class:`~jupedsim.SocialForceModel`. A model with model-level parameters carries
-                them in this instance.
-                Custom Python models are passed as instances of a
-                :class:`~jupedsim.CustomOperationalModel` subclass.
-
-                .. warning::
-
-                    Model instances are consumed by this constructor and must not be reused
-                    afterwards.
-            geometry:
-                The walkable area, created with :meth:`~jupedsim.GeometryBuilder.build` from
-                regions which may be stacked into floors and joined by stairs or ramps.
-
-                The geometry is not modified and may be shared, e.g. by several simulations
-                or with a :class:`~jupedsim.SurfaceMeshShortestPathRoutingEngine`.
-
-            dt: Iteration step size in seconds, finite and greater than 0. It is recommended
-                to leave this at its default value.
-            floorfield_options: Parameters of the floor fields used to route agents to their
-                target areas. Defaults to :class:`~jupedsim.FloorfieldOptions` with its default
-                values.
-            trajectory_writer: Any object implementing the TrajectoryWriter interface. JuPedSim
-                provides :class:`~jupedsim.SqliteTrajectoryWriter`, which writes SQLite files. If
-                you want other formats such as CSV you need to provide your own custom
-                implementation.
-
-        Raises:
-            InvalidTypeError: If model is not a built-in model or a
-                :class:`~jupedsim.CustomOperationalModel`.
-            InvalidValueError: If dt is not finite or not greater than 0.
-        """
         if isinstance(model, OperationalModel):
             the_model = model
         elif isinstance(model, CustomOperationalModel):
@@ -851,11 +853,9 @@ class Simulation:
     def agents_in_range(
         self, location: Location, distance: float
     ) -> list[Agent]:
-        """Handles to the agents near a location.
+        """Return the agents within ``distance`` of ``location`` that can be seen from it.
 
-        The agents within ``distance`` of ``location`` that are its neighbors in the
-        sense of the operational models: in plain sight over the walkable surface.
-        Agents on a floor above or below, or behind a wall, are not.
+        The distance is measured horizontally.
 
         Args:
             location: Where to search around, e.g. ``region.at(x, y)``.
@@ -910,9 +910,8 @@ class Simulation:
 
     @property
     def timer(self) -> Timer:
-        """Timer for measuring time spent in different stages of the simulation.
+        """Measures how long the parts of the simulation take.
 
-        Returns:
-            Timer object.
+        ``print(simulation.timer)`` shows a summary.
         """
         return self._timer

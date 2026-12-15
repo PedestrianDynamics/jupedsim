@@ -157,10 +157,9 @@ class Agent:
 
     @property
     def route_orientation(self) -> tuple[float, float]:
-        """Unit vector towards the current target.
+        """Unit vector along the route to the current target.
 
-        It is used by the operational model to compute the next state of the agent.
-        ``(0, 0)`` inside the area of the target.
+        ``(0, 0)`` once the agent has reached it.
         """
         return self._resolve().route_orientation
 
