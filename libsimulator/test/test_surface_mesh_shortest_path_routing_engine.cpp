@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include "cfg_cgal.hpp"
 #include "geometry/geometry.hpp"
 #include "geometry/location.hpp"
 #include "geometry_fixtures.hpp"
@@ -82,8 +81,8 @@ TEST(SurfaceMeshShortestPathWallClearance, NegativeIsNoDistance)
 TEST(SurfaceMeshShortestPathWallClearance, TheSurfaceEngineKeepsItToo)
 {
     const auto room = test_geometries::from_polygon(l_shape);
-    const epick::Point3D source{2.5, 0.5, 1};
-    const epick::Point3D target{0.5, 2.5, 1};
+    const auto source = located(*room.geometry, 2.5, 0.5);
+    const auto target = located(*room.geometry, 0.5, 2.5);
 
     // Zero routes through the corner, which is the bare geodesic.
     SurfaceMeshShortestPathRoutingEngine bare{*room.geometry, 0.0};

@@ -12,23 +12,30 @@ def engine(u_stair_geometry):
     return jps.SurfaceMeshShortestPathRoutingEngine(u_stair_geometry)
 
 
-def test_a_point_off_the_surface_is_rejected(engine):
-    with pytest.raises(jps.InvalidValueError, match="walkable surface"):
-        engine.get_shortest_path((100, 100, 50), (3, 4, 2))
+@pytest.mark.parametrize("method", ["get_shortest_path", "get_orientation"])
+def test_a_location_of_another_geometry_is_rejected(
+    u_stair_geometry, engine, method
+):
+    builder = jps.GeometryBuilder()
+    other = builder.add_region(
+        boundary=[(0, 0), (20, 0), (20, 20), (0, 20)], height=0.0
+    )
+    builder.build()
+    with pytest.raises(jps.InvalidValueError, match="another geometry"):
+        getattr(engine, method)(
+            other.at(3, 4), u_stair_geometry.region(0).at(3, 4)
+        )
 
 
-def test_shortest_path_across_stair(engine):
-    source = (3, 4, 2)
-    target = (13, 14, 15)
+def test_shortest_path_across_stair(u_stair_geometry, engine):
+    source = u_stair_geometry.region(0).at(3, 4)
+    target = u_stair_geometry.region(1).at(13, 14)
     path = engine.get_shortest_path(source, target)
 
     assert isinstance(path, list)
     assert all(len(p) == 3 for p in path)
-    # endpoints keep the query x/y and are projected onto the surface
-    assert path[0][:2] == pytest.approx(source[:2])
-    assert path[-1][:2] == pytest.approx(target[:2])
-    assert path[0][2] == pytest.approx(0.0)
-    assert path[-1][2] == pytest.approx(3.0)
+    assert path[0] == pytest.approx((3, 4, 0))
+    assert path[-1] == pytest.approx((13, 14, 3))
     # the way leads over the stair, so it is longer than the straight line through the air
     length = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
     assert length > math.dist(path[0], path[-1])
@@ -80,7 +87,9 @@ def test_a_route_on_a_flat_region_keeps_clear_of_a_hole():
     # its corners, and the route is held off each of them by the wall clearance -- so it is
     # longer than the geodesic through them, which measures 2 + 2*sqrt(5).
     engine = jps.SurfaceMeshShortestPathRoutingEngine(geo)
-    path = engine.get_shortest_path((2, 5, 1), (8, 5, 1))
+    path = engine.get_shortest_path(
+        geo.region(0).at(2, 5), geo.region(0).at(8, 5)
+    )
     corners = [(4, 4), (6, 4), (4, 6), (6, 6)]
     to_nearest_corner = [
         min(math.dist(p[:2], c) for c in corners) for p in path
@@ -99,14 +108,16 @@ def test_a_route_on_a_flat_region_keeps_clear_of_a_hole():
     assert all(p[2] == pytest.approx(0.0) for p in path)
 
 
-def test_fixed_target_several_sources(engine):
-    target = (13, 14, 15)
+def test_fixed_target_several_sources(u_stair_geometry, engine):
+    ground = u_stair_geometry.region(0)
+    upper = u_stair_geometry.region(1)
+    target = upper.at(13, 14)
     # repeated query from the same source yields same result
-    first = engine.get_shortest_path((3, 4, 2), target)
-    again = engine.get_shortest_path((3, 4, 2), target)
+    first = engine.get_shortest_path(ground.at(3, 4), target)
+    again = engine.get_shortest_path(ground.at(3, 4), target)
     assert first == again
     # a different source reuses the same target and gets its own way there
-    other = engine.get_shortest_path((13, 13, 15), target)
+    other = engine.get_shortest_path(upper.at(13, 13), target)
     assert other != first
 
 
@@ -119,10 +130,13 @@ def test_simple_path():
     surface.add_region(
         boundary=[(0, 0), (0, 10), (10, 10), (10, 0)], height=0.0
     )
-    engine = jps.SurfaceMeshShortestPathRoutingEngine(surface.build())
+    geo = surface.build()
+    engine = jps.SurfaceMeshShortestPathRoutingEngine(geo)
 
     # Ensure it does not cross the triangles so that the path length is 2
-    path = engine.get_shortest_path((1, 1, 0), (4, 1, 0))
+    path = engine.get_shortest_path(
+        geo.region(0).at(1, 1), geo.region(0).at(4, 1)
+    )
     assert len(path) == 2
     # distance is simple as we only move along the x-axis
     assert math.isclose(_path_length(path), 3)
@@ -144,16 +158,16 @@ ROUTE_LENGTH_CONTINUITY = [
         "test_name": "corner_with_shortcut",
         "description": "Same starting point, but end points differ just 0.2 on y axis",
         "wkt_path": "examples/geometry/corner_with_shortcut.wkt",
-        "path1": [(11.43, 0.44, 0), (27.93, 15.0, 0)],
-        "path2": [(11.43, 0.44, 0), (27.93, 15.2, 0)],
+        "path1": [(11.43, 0.44), (27.93, 15.0)],
+        "path2": [(11.43, 0.44), (27.93, 15.2)],
         "max_diff": 0.2,
     },
     {
         "test_name": "corner_with_shortcut2",
         "description": "Same starting point, but end points differ just 0.01 on y axis",
         "wkt_path": "examples/geometry/corner_with_shortcut.wkt",
-        "path1": [(11.80, 1.00, 0), (28.50, 13.54, 0)],
-        "path2": [(11.80, 1.00, 0), (28.50, 13.55, 0)],
+        "path1": [(11.80, 1.00), (28.50, 13.54)],
+        "path2": [(11.80, 1.00), (28.50, 13.55)],
         "max_diff": 0.01,
     },
 ]
@@ -167,9 +181,14 @@ ROUTE_LENGTH_CONTINUITY = [
 def test_route_length_follows_the_target(test_entry):
     geometry = _load_geometry_from_wkt(test_entry["wkt_path"])
     engine = jps.SurfaceMeshShortestPathRoutingEngine(geometry)
+    region = geometry.region(0)
 
-    path1 = engine.get_shortest_path(*test_entry["path1"])
-    path2 = engine.get_shortest_path(*test_entry["path2"])
+    path1 = engine.get_shortest_path(
+        *(region.at(*xy) for xy in test_entry["path1"])
+    )
+    path2 = engine.get_shortest_path(
+        *(region.at(*xy) for xy in test_entry["path2"])
+    )
 
     distance_diff = math.fabs(_path_length(path2) - _path_length(path1))
     assert distance_diff <= test_entry["max_diff"]
