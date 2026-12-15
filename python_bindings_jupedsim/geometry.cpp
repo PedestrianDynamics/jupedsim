@@ -35,7 +35,6 @@ void init_geometry(py::module_& m)
 {
     // smart_holder: a Simulation shares ownership of its geometry with Python.
     py::class_<Geometry, py::smart_holder>(m, "Geometry")
-        .def("is_valid_location", &Geometry::is_valid_location)
         .def(
             "region",
             [](const std::shared_ptr<Geometry>& geometry, const py::object& key) {
