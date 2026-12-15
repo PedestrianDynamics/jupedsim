@@ -37,7 +37,7 @@ EXPECTED_OUTPUT = {
     ],
     "cookbook/routing/direct_steering": ["0 agents still inside"],
     "cookbook/routing/travel_times": ["Same as the live grid: True"],
-    "cookbook/routing/shortest_path": ["Is (9, 2) walkable? False"],
+    "cookbook/routing/shortest_path": ["Path with 4 points, 19.5 m long:"],
     "cookbook/models/custom_python": [ALL_AGENTS_LEFT],
 }
 

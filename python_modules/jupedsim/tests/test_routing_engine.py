@@ -12,13 +12,9 @@ def engine(u_stair_geometry):
     return jps.SurfaceMeshShortestPathRoutingEngine(u_stair_geometry)
 
 
-def test_valid_and_invalid_locations(engine):
-    # points whose -z ray hits the surface (z given above it) are valid
-    assert engine.is_valid_location((3, 4, 2))
-    assert engine.is_valid_location((10, 10, 5))
-    # outside the footprint the -z ray misses the surface entirely
-    assert not engine.is_valid_location((100, 100, 50))
-    assert not engine.is_valid_location((-5, -5, 10))
+def test_a_point_off_the_surface_is_rejected(engine):
+    with pytest.raises(jps.InvalidValueError, match="walkable surface"):
+        engine.get_shortest_path((100, 100, 50), (3, 4, 2))
 
 
 def test_shortest_path_across_stair(engine):
@@ -77,9 +73,6 @@ def test_a_route_on_a_flat_region_keeps_clear_of_a_hole():
     geo = surface.build()
 
     assert geo.region_count() == 1
-    assert geo.is_valid_location((1, 1, 1))
-    assert not geo.is_valid_location((5, 5, 1))  # inside the hole
-    assert not geo.is_valid_location((20, 20, 1))  # outside geometry
     # flat lift: every vertex at z=0
     assert all(v[2] == 0.0 for v in geo.vertices())
 

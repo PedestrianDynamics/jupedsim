@@ -282,7 +282,6 @@ void init_routing(py::module_& m)
             }),
             py::arg("geometry"),
             py::keep_alive<1, 2>())
-        .def("is_valid_location", &SurfaceMeshShortestPathRoutingEngine::is_valid_location)
         .def("get_shortest_path", &SurfaceMeshShortestPathRoutingEngine::get_shortest_path)
         .def("get_orientation", &SurfaceMeshShortestPathRoutingEngine::get_orientation)
         .def("wall_clearance", &SurfaceMeshShortestPathRoutingEngine::wall_clearance);
