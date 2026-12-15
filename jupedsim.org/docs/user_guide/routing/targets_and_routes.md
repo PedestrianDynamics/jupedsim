@@ -96,13 +96,37 @@ agent_b = simulation.add_agent(room.at(2, 7), route=via_waypoint, name="Agent B"
 :tags: [hide-input]
 :mystnb: {"image": {"alt": "Agent A starts near the bottom and takes the solid path to the east exit. Agent B starts on the left and takes the dashed path through the waypoint at the top. Labeled circles show both agents at their actual size."}, "figure": {"caption": "Two routes to one exit. Agent B visits the waypoint on its route."}}
 
+def run_and_record_paths(
+    simulation, *, max_iterations, sample_every=10, include_arrival_positions=True
+):
+    paths = {agent.id: [agent.location.xy] for agent in simulation.agents()}
+
+    for step in range(0, max_iterations, sample_every):
+        if simulation.agent_count() == 0:
+            break
+        simulation.iterate(count=min(sample_every, max_iterations - step))
+        if include_arrival_positions:
+            for record in simulation.reached_targets():
+                paths[record.agent_id].append(record.location.xy)
+        ids, positions, _ = simulation.agent_locations()
+        for agent_id, (x, y, _) in zip(ids, positions, strict=True):
+            paths[int(agent_id)].append((x, y))
+
+    return paths
+
+
+from io import BytesIO
+from itertools import cycle
+
+from IPython.display import Image, display
+from matplotlib.figure import Figure
 from matplotlib.patches import Circle
 
 from jupedsim.internal.notebook_utils import plot_simulation
 
 
 def plot_agent_circles(simulation):
-    ax = plot_simulation(simulation)
+    ax = plot_simulation(simulation, ax=Figure().subplots())
     for agent in simulation.agents():
         ax.add_patch(
             Circle(
@@ -116,45 +140,45 @@ def plot_agent_circles(simulation):
     return ax
 
 
-def run_and_plot(simulation, *, show_route_details=False):
+def plot_route_setup(simulation):
     ax = plot_agent_circles(simulation)
-    agents = list(simulation.agents())
-    positions = {agent.id: [agent.location.xy] for agent in agents}
-    path_labels = []
-    for agent in agents:
-        if show_route_details:
-            ax.annotate(
-                agent.name, positions[agent.id][0], xytext=(0, 7), textcoords="offset points",
-                ha="center", va="bottom",
-            )
-            path_labels.append(agent.route.name)
-        else:
-            path_labels.append(agent.name)
-    arrivals = []
-    while simulation.agent_count() and simulation.elapsed_time() < 30:
-        simulation.iterate(count=10)
-        for record in simulation.reached_targets():
-            arrivals.append(record)
-            positions[record.agent_id].append(record.location.xy)
-        for agent in simulation.agents():
-            positions[agent.id].append(agent.location.xy)
+    route_labels = {}
+    for agent in simulation.agents():
+        ax.annotate(
+            agent.name, agent.location.xy, xytext=(0, 7), textcoords="offset points",
+            ha="center", va="bottom",
+        )
+        route_labels[agent.id] = agent.route.name
+    return ax, route_labels
 
-    styles = dict(zip(dict.fromkeys(path_labels), ("-", "--")))
-    for path, label in zip(positions.values(), path_labels, strict=True):
-        ax.plot(*zip(*path), color="C2", linestyle=styles[label], label=label)
+
+def plot_agent_paths(ax, paths, *, route_labels=None, alpha=None):
+    route_labels = route_labels or {}
+    styles = dict(zip(dict.fromkeys(route_labels.values()), cycle(("-", "--"))))
+    for agent_id, path in paths.items():
+        label = route_labels.get(agent_id)
+        ax.plot(
+            *zip(*path), color="C2", linestyle=styles.get(label, "-"), label=label, alpha=alpha
+        )
     ax.set(xlabel="x / m", ylabel="y / m")
-    handles, labels = ax.get_legend_handles_labels()
-    entries = dict(zip(labels, handles, strict=True))
-    ax.legend(
-        entries.values(), entries.keys(),
-        loc="upper right" if show_route_details else "lower center",
-        ncols=2,
-    )
-    return arrivals
+    if route_labels:
+        handles, labels = ax.get_legend_handles_labels()
+        entries = dict(zip(labels, handles, strict=True))
+        ax.legend(entries.values(), entries.keys(), loc="upper right", ncols=2)
 
 
+def display_plot(ax):
+    output = BytesIO()
+    ax.figure.savefig(output, format="png", dpi="figure", bbox_inches="tight")
+    display(Image(data=output.getvalue()))
+
+
+ax, route_labels = plot_route_setup(simulation)
 with simulation:
-    run_and_plot(simulation, show_route_details=True)
+    paths = run_and_record_paths(simulation, max_iterations=3000)
+
+plot_agent_paths(ax, paths, route_labels=route_labels)
+display_plot(ax)
 ```
 
 ## Set an agent's first target
@@ -205,8 +229,12 @@ and head to different first targets.
 :tags: [hide-input]
 :mystnb: {"image": {"alt": "Agent A heads directly to the east exit. Agent B reaches the waypoint near the top of the room before heading to the same exit. Both paths use the same route."}, "figure": {"caption": "One route with different first targets. Agent A joins the route at the exit target."}}
 
+ax, route_labels = plot_route_setup(simulation)
 with simulation:
-    run_and_plot(simulation, show_route_details=True)
+    paths = run_and_record_paths(simulation, max_iterations=3000)
+
+plot_agent_paths(ax, paths, route_labels=route_labels)
+display_plot(ax)
 ```
 
 Recipe: {ref}`Start an agent in the middle of a route`.
@@ -237,8 +265,12 @@ starting positions. After reaching it, Agent A continues to the west exit
 and Agent B to the east exit, following different routes.
 
 ```{code-cell} python
+:tags: [hide-input]
 west_exit_area = shapely.box(0, 4, 1, 6)
 simulation = new_simulation()
+```
+
+```{code-cell} python
 shared = simulation.add_target(
     jps.Waypoint([(waypoint_area, room)]), name="shared waypoint"
 )
@@ -261,8 +293,12 @@ agent_b = simulation.add_agent(room.at(15, 8), route=east_route, name="Agent B")
 :tags: [hide-input]
 :mystnb: {"image": {"alt": "Two paths approach the shared waypoint from different starting positions. Agent A follows the solid path from below the waypoint to the west exit. Agent B follows the dashed path from the upper right to the waypoint and then to the east exit."}, "figure": {"caption": "Two routes share one waypoint. Each route leads from the same waypoint to a different exit."}}
 
+ax, route_labels = plot_route_setup(simulation)
 with simulation:
-    run_and_plot(simulation, show_route_details=True)
+    paths = run_and_record_paths(simulation, max_iterations=3000)
+
+plot_agent_paths(ax, paths, route_labels=route_labels)
+display_plot(ax)
 ```
 
 ### Create a loop
@@ -306,23 +342,28 @@ loop = simulation.add_route(
     ]
 )
 agent = simulation.add_agent(loop_room.at(3, 0.5), route=loop)
-steps = 4000  # 40 s at the default time step
+max_iterations = 4000  # 40 s at the default time step
+```
+
+```{code-cell} python
+:tags: [hide-input]
+
+ax = plot_agent_circles(simulation)
+```
+
+```{code-cell} python
+with simulation:
+    paths = run_and_record_paths(
+        simulation, max_iterations=max_iterations, include_arrival_positions=False
+    )
 ```
 
 ```{code-cell} python
 :tags: [hide-input]
 :mystnb: {"image": {"alt": "One circle marks the agent’s starting position in the lower corridor. Arrows show the route around the four corner waypoints, from A to B to C to D and back to A."}, "figure": {"caption": "The agent follows a loop through four waypoints. The circle shows the agent at its actual size at the start."}}
 
-with simulation:
-    ax = plot_agent_circles(simulation)
-    path = [agent.location.xy]
-    for step in range(0, steps, 10):
-        simulation.iterate(count=min(10, steps - step))
-        path.append(agent.location.xy)
-
-ax.plot(*zip(*path), color="C2")
-ax.set(xlabel="x / m", ylabel="y / m")
-ax.text(path[0][0], 1.25, "Start", ha="center", va="bottom")
+plot_agent_paths(ax, paths)
+ax.text(paths[agent.id][0][0], 1.25, "Start", ha="center", va="bottom")
 arrows = [
     ((5, 1.5), (7, 1.5)),
     ((10.5, 2.5), (10.5, 4.5)),
@@ -331,6 +372,7 @@ arrows = [
 ]
 for start, end in arrows:
     ax.annotate("", xy=end, xytext=start, arrowprops={"arrowstyle": "->", "color": "C2"})
+display_plot(ax)
 ```
 
 ```{important}
@@ -375,23 +417,14 @@ for x, y in positions:
 :tags: [hide-input]
 :mystnb: {"image": {"alt": "Trajectories from 30 starting positions split between red door areas on the west and east walls."}, "figure": {"caption": "The 30 agents split between the west and east area of one exit target."}}
 
-def plot_agent_paths(simulation):
-    ax = plot_agent_circles(simulation)
-    ids, xyz, _ = simulation.agent_locations()
-    paths = {agent_id: [position[:2]] for agent_id, position in zip(ids, xyz)}
-    while simulation.agent_count() and simulation.elapsed_time() < 30:
-        simulation.iterate()
-        ids, xyz, _ = simulation.agent_locations()
-        for agent_id, position in zip(ids, xyz):
-            paths[agent_id].append(position[:2])
-
-    for path in paths.values():
-        ax.plot(*zip(*path), color="C2", alpha=0.7)
-    ax.set(xlabel="x / m", ylabel="y / m")
-
-
+ax = plot_agent_circles(simulation)
 with simulation:
-    plot_agent_paths(simulation)
+    paths = run_and_record_paths(
+        simulation, max_iterations=3000, sample_every=1, include_arrival_positions=False
+    )
+
+plot_agent_paths(ax, paths, alpha=0.7)
+display_plot(ax)
 ```
 
 Recipe: {ref}`Let agents take the nearest of several doors`.
@@ -431,9 +464,14 @@ for x, y in positions:
 :tags: [hide-input]
 :mystnb: {"image": {"alt": "15 trajectories start on the left, pass through either the upper or lower blue waypoint area, and converge at the red east exit."}, "figure": {"caption": "Agents pass through either area of the same waypoint and then continue to the east exit."}}
 
+ax = plot_agent_circles(simulation)
 with simulation:
-    plot_agent_paths(simulation)
+    paths = run_and_record_paths(
+        simulation, max_iterations=3000, sample_every=1, include_arrival_positions=False
+    )
 
+plot_agent_paths(ax, paths, alpha=0.7)
+display_plot(ax)
 ```
 
 ### Identify which area an agent reached
@@ -463,14 +501,31 @@ for x, y in positions:
 ```
 
 ```{code-cell} python
-agents_by_area = {"upper": [], "lower": []}
+def run_and_record_targets(simulation, *, max_iterations, record_removals=False):
+    arrivals = list(simulation.reached_targets())
+    removals = []
+
+    for step in range(0, max_iterations, 10):
+        if simulation.agent_count() == 0:
+            break
+        simulation.iterate(count=min(10, max_iterations - step))
+        arrivals.extend(simulation.reached_targets())
+        if record_removals:
+            removals.extend(simulation.removed_agents())
+
+    return arrivals, removals
+
+
 with simulation:
-    while simulation.agent_count() and simulation.elapsed_time() < 30:
-        simulation.iterate(count=10)
-        for record in simulation.reached_targets():
-            if record.target == waypoint:
-                area = "lower" if record.location.y < 5 else "upper"
-                agents_by_area[area].append(record.agent_id)
+    arrivals, _ = run_and_record_targets(simulation, max_iterations=3000)
+```
+
+```{code-cell} python
+agents_by_area = {"upper": [], "lower": []}
+for record in arrivals:
+    if record.target == waypoint:
+        area = "lower" if record.location.y < 5 else "upper"
+        agents_by_area[area].append(record.agent_id)
 
 for area, agent_ids in agents_by_area.items():
     ids = ", ".join(str(agent_id) for agent_id in sorted(agent_ids))
@@ -514,20 +569,27 @@ of the iteration after it has reached the exit.
 
 ```{code-cell} python
 agent_names = {agent.id: agent.name for agent in (agent_a, agent_b)}
+target_names = {target: target.name for target in simulation.targets()}
+# Reuse the helper from "Identify which area an agent reached".
 with simulation:
-    while simulation.agent_count() and simulation.elapsed_time() < 30:
-        simulation.iterate(count=10)
-        for record in simulation.reached_targets():
-            x, y = record.location.xy
-            print(
-                f"t = {record.time:.2f} s: {agent_names[record.agent_id]} "
-                f"reached {record.target.name} at ({x:.1f}, {y:.1f})"
-            )
-        for record in simulation.removed_agents():
-            print(
-                f"t = {record.time:.2f} s: {agent_names[record.agent_id]} "
-                f"left through {record.exit.name}"
-            )
+    arrivals, removals = run_and_record_targets(
+        simulation, max_iterations=3000, record_removals=True
+    )
+```
+
+```{code-cell} python
+for record in sorted(arrivals + removals, key=lambda record: record.time):
+    if isinstance(record, jps.TargetReachedRecord):
+        x, y = record.location.xy
+        print(
+            f"t = {record.time:.2f} s: {agent_names[record.agent_id]} "
+            f"reached {target_names[record.target]} at ({x:.1f}, {y:.1f})"
+        )
+    else:
+        print(
+            f"t = {record.time:.2f} s: {agent_names[record.agent_id]} "
+            f"left through {target_names[record.exit]}"
+        )
 ```
 
 When you advance several iterations in one call as above, the reports cover that
