@@ -34,6 +34,11 @@ CollisionFreeSpeedModelTordeux2016::CollisionFreeSpeedModelTordeux2016(
     , _strength_geometry_repulsion(strength_geometry_repulsion)
     , _range_geometry_repulsion(range_geometry_repulsion)
 {
+    constexpr double finite_max = std::numeric_limits<double>::max();
+    validate_constraint(_strength_neighbor_repulsion, 0.0, finite_max, "strengthNeighborRepulsion");
+    validate_constraint(_range_neighbor_repulsion, 0.0, finite_max, "rangeNeighborRepulsion", true);
+    validate_constraint(_strength_geometry_repulsion, 0.0, finite_max, "strengthGeometryRepulsion");
+    validate_constraint(_range_geometry_repulsion, 0.0, finite_max, "rangeGeometryRepulsion", true);
 }
 
 OperationalModelType CollisionFreeSpeedModelTordeux2016::type() const

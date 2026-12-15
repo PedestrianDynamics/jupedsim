@@ -354,6 +354,13 @@ WarpDriverModel::WarpDriverModel(
     if(!(sigma > 0.0)) {
         throw InvalidValueError("WarpDriverModel: sigma must be > 0, got {}", sigma);
     }
+    constexpr double finite_max = std::numeric_limits<double>::max();
+    validate_constraint(_time_horizon, 0.0, finite_max, "timeHorizon", true);
+    validate_constraint(_step_size, 0.0, finite_max, "stepSize", true);
+    validate_constraint(_num_samples, 1, std::numeric_limits<int>::max(), "numSamples");
+    validate_constraint(_time_uncertainty, 0.0, finite_max, "timeUncertainty");
+    validate_constraint(_velocity_uncertainty_x, 0.0, finite_max, "velocityUncertaintyX");
+    validate_constraint(_velocity_uncertainty_y, 0.0, finite_max, "velocityUncertaintyY");
     _intrinsic_field.compute(sigma);
 }
 
@@ -378,14 +385,6 @@ void WarpDriverModel::check_model_constraint(const GenericAgent& agent, const Ag
             "WarpDriverModel constraint check: agent {} does not have WarpDriverModel data",
             agent.id);
     }
-    constexpr double finite_max = std::numeric_limits<double>::max();
-    validate_constraint(_time_horizon, 0.0, finite_max, "timeHorizon", true);
-    validate_constraint(_step_size, 0.0, finite_max, "stepSize", true);
-    validate_constraint(_num_samples, 1, std::numeric_limits<int>::max(), "numSamples");
-    validate_constraint(_time_uncertainty, 0.0, finite_max, "timeUncertainty");
-    validate_constraint(_velocity_uncertainty_x, 0.0, finite_max, "velocityUncertaintyX");
-    validate_constraint(_velocity_uncertainty_y, 0.0, finite_max, "velocityUncertaintyY");
-
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
         const auto distance = neighbor.relative_position.norm();
