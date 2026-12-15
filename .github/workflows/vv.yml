@@ -14,6 +14,16 @@ on:
 permissions:
   contents: read
 
+# A newer run on the same ref cancels the one in flight, so an older build of
+# that ref never publishes after a newer one. Runs on different refs (another
+# rls-X.Y, or a vX.Y.Z release next to a dispatch on its branch) are not
+# ordered; they race only on the Pages branch, through the tooling's push-retry
+# loop. A re-run of an old run after a newer one finished still publishes the
+# old build.
+concurrency:
+  group: vv-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   # Python of every job in this workflow.
   PYTHON_VERSION: "3.14"
@@ -148,13 +158,6 @@ jobs:
   publish:
     name: Publish the V+V report
     needs: [resolve, report]
-    # One report publish at a time (a pending one can still be replaced by a
-    # newer pending one; re-run it within the artifact's 30-day retention).
-    # The docs and www publishers use their own groups; all race on the
-    # Pages branch through the tooling's push-retry loop.
-    concurrency:
-      group: pages-vv
-      cancel-in-progress: false
     permissions:
       actions: read
       contents: write
