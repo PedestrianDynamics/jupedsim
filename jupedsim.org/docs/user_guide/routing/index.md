@@ -308,8 +308,8 @@ and can switch between iterations.
 |---|---|---|
 | {doc}`targets_and_routes` | Exits, waypoints, fixed transitions and starting targets | you want to send agents to one or more destinations |
 | {doc}`route_branching` | Round-robin and least-targeted transitions | you want to send agents from the same waypoint to different targets |
-| {doc}`change_target` | Switching routes, choosing a new target and direct steering | you need to redirect agents during the run |
-| {doc}`pathfinding` | Travel times, floor field options and speed fields | you want to inspect or influence the path to a target |
+| {doc}`change_navigation` | Route changes, direct steering and speed field updates | you need to change how agents navigate during the run |
+| {doc}`advanced_navigation` | Travel-time grids, target-specific speed fields and congestion | you want to inspect floor fields or customize wayfinding for selected targets or areas |
 
 ```{toctree}
 :hidden:
@@ -317,6 +317,6 @@ and can switch between iterations.
 
 targets_and_routes
 route_branching
-change_target
-pathfinding
+change_navigation
+advanced_navigation
 ```
