@@ -41,8 +41,7 @@ provide maintenance, support, updates, enhancements or modifications.
 Limitation of liability
 -----------------------
 
-To the extent permitted by applicable law, in no event shall Forschungszentrum
-Jülich GmbH or the contributors be liable to any party for direct, indirect,
-special, incidental or consequential damages, including lost profits, arising
+FZJ shall not be liable for personal, material and property damage arising
 out of the use of or the inability to use this software and its
-documentation, even if advised of the possibility of such damage.
+documentation, unless such damage has been caused willfully or by gross
+negligence or unless such damage is covered by insurance protection.
