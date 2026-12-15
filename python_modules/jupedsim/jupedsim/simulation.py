@@ -677,12 +677,12 @@ class Simulation:
 
         .. code:: python
 
-            # Reroute a subset of agents using filter().
+            # Update the navigation of a subset of agents using filter().
             for agent in filter(
                 lambda a: a.route == route_c and a.current_target == wp2,
                 sim.agents(),
             ):
-                agent.reroute(first_target=wp3)
+                agent.update_navigation(first_target=wp3)
 
         Returns:
             Iterator over handles to all agents in the simulation. The handles resolve the agent on

@@ -26,8 +26,8 @@ public:
 
     /// Records in @p reached the agents in @p agents that reached their target, a stage of their
     /// route or the location they are steered to. Reaching it again is not recorded until the
-    /// agent moves on or is rerouted. An agent reaching an exit leaves: it is recorded in
-    /// @p leaving, to be removed at the beginning of the next iteration.
+    /// agent moves on or its navigation is updated. An agent reaching an exit leaves: it is
+    /// recorded in @p leaving, to be removed at the beginning of the next iteration.
     template <typename Agents>
     void record_reached(
         Agents&& agents,

@@ -101,7 +101,7 @@ class Simulation
     /// The stage @p stage_id of @p route; throws if it is not part of it.
     BaseStage* stage_in(const Route& route, BaseStage::ID stage_id) const;
     /// The agent @p agent_id; throws if it leaves the simulation.
-    GenericAgent& reroutable(GenericAgent::ID agent_id);
+    GenericAgent& staying_agent(GenericAgent::ID agent_id);
     /// Lets @p agent follow @p route_id from @p stage on.
     void follow(GenericAgent& agent, Route::ID route_id, BaseStage& stage);
     void validate_new_agent(const GenericAgent& agent) const;
@@ -158,16 +158,16 @@ public:
     double dt() const;
     /// Lets the agent follow @p route_id, from @p first_stage on, or from where the route's
     /// first transition leads if none is given. The agent reaches its new target after the next
-    /// step at the earliest, even if it stands in it already. Every reroute() throws for an agent
-    /// that leaves the simulation: it reached an exit, or was marked for removal.
-    void reroute(
+    /// step at the earliest, even if it stands in it already. Every update_navigation() throws for
+    /// an agent that leaves the simulation: it reached an exit, or was marked for removal.
+    void update_navigation(
         GenericAgent::ID agent_id,
         Route::ID route_id,
         std::optional<BaseStage::ID> first_stage = {});
     /// Lets the agent go on from @p first_stage along the route it follows.
-    void reroute(GenericAgent::ID agent_id, BaseStage::ID first_stage);
+    void update_navigation(GenericAgent::ID agent_id, BaseStage::ID first_stage);
     /// Steers the agent to @p steer_to, off its route.
-    void reroute(GenericAgent::ID agent_id, const Location& steer_to);
+    void update_navigation(GenericAgent::ID agent_id, const Location& steer_to);
     uint64_t iteration() const;
     /// Ids of the agents within @p distance of @p from that are neighbors in the sense of the
     /// operational models: in plain sight over the surface, see Geometry::no_geometry_between.
@@ -176,8 +176,8 @@ public:
     /// Ids of the agents inside @p polygon, clipped to region @p region_id as a stage area is.
     /// Throws if @p polygon does not intersect that region.
     std::vector<GenericAgent::ID> agents_in_polygon(const Polygon& polygon, std::size_t region_id);
-    /// Adds an agent at @p location that follows @p route_id, see reroute(). An agent added
-    /// inside its first stage has reached it; it moves on in the next iteration.
+    /// Adds an agent at @p location that follows @p route_id, see update_navigation(). An agent
+    /// added inside its first stage has reached it; it moves on in the next iteration.
     /// @p name has to be unique among the agents, unless empty, which means no name; it is free
     /// again once its agent has left.
     GenericAgent::ID add_agent(

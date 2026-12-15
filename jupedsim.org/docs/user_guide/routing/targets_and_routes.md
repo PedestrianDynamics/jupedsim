@@ -377,7 +377,8 @@ display_plot(ax)
 
 ```{important}
 If you define a loop in your route graph, stop the simulation loop after a
-specific time or manually reroute the agents to their next target.
+specific time or send the agents to their next target with
+{meth}`~jupedsim.Agent.update_navigation`.
 Otherwise, the agents will keep following the loop.
 ```
 

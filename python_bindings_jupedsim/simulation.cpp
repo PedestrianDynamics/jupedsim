@@ -240,12 +240,12 @@ void init_simulation(py::module_& m)
             [](const Simulation& sim, uint64_t agent_id) { return sim.has_agent(agent_id); },
             py::arg("agent_id"))
         .def(
-            "reroute",
+            "update_navigation",
             [](Simulation& sim,
                uint64_t agent_id,
                uint64_t route_id,
                std::optional<uint64_t> first_target_id) {
-                sim.reroute(
+                sim.update_navigation(
                     agent_id,
                     route_id,
                     first_target_id ? std::optional<BaseStage::ID>{*first_target_id} :
@@ -255,16 +255,16 @@ void init_simulation(py::module_& m)
             py::arg("route_id"),
             py::arg("first_target_id"))
         .def(
-            "reroute_within_route",
+            "update_navigation_within_route",
             [](Simulation& sim, uint64_t agent_id, uint64_t first_target_id) {
-                sim.reroute(agent_id, BaseStage::ID{first_target_id});
+                sim.update_navigation(agent_id, BaseStage::ID{first_target_id});
             },
             py::arg("agent_id"),
             py::arg("first_target_id"))
         .def(
             "steer",
             [](Simulation& sim, uint64_t agent_id, const Location& steer_to) {
-                sim.reroute(agent_id, steer_to);
+                sim.update_navigation(agent_id, steer_to);
             },
             py::arg("agent_id"),
             py::arg("steer_to"))

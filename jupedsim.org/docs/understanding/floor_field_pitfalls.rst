@@ -143,7 +143,7 @@ The agents of the collision-free speed model below have a radius of 0.15 m and a
 
 - **By direct steering.**
   Direct steering uses the exact geometry, so an agent steered to a point behind the narrow corridor walks through it.
-  If the agent is put on a route while it is inside the corridor (``agent.reroute(route=...)``), the next ``iterate()`` fails.
+  If the agent is put on a route while it is inside the corridor (``agent.update_navigation(route=...)``), the next ``iterate()`` fails.
 - **By overshooting a waypoint.**
   With the social force model, an agent heading for a waypoint at the mouth of the closed corridor ran about 0.4 m into it, with no other agent nearby, and ``iterate()`` failed after 2 s.
 - **Squeezed in by other agents.**
@@ -159,7 +159,7 @@ The agents of the collision-free speed model below have a radius of 0.15 m and a
     Bottom: a crowd waiting 1.5 m before the corridor squeezes an agent (red) into it.
 
 Then ``iterate()`` fails with ``Floor field: (x, y) is not walkable in region 0``, and so does every following ``iterate()`` as long as the agent stays there.
-Steering the agent out of the passage, for example with ``agent.reroute(steer_to=...)``, lets the simulation continue.
+Steering the agent out of the passage, for example with ``agent.update_navigation(steer_to=...)``, lets the simulation continue.
 The better fix is to avoid closed passages in the first place: choose a cell size at which the passage is open, or remove the passage from the geometry if agents are not meant to use it.
 
 .. _speed-near-walls:

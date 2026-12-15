@@ -48,7 +48,7 @@ class CustomOperationalModel(ABC):
         neighborhood queries are transient as well; never store them. Calling
         mutating methods on the simulation (``add_agent``,
         ``mark_agent_for_removal``, ``add_target``, ``add_route``,
-        ``agent.reroute``) from within a callback raises
+        ``agent.update_navigation``) from within a callback raises
         :class:`~jupedsim.SimulationError`.
     """
 

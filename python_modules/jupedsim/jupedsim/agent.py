@@ -128,7 +128,7 @@ class Agent:
         """What the agent heads for now.
 
         The target on its route, or the location it is steered to, see
-        :meth:`reroute`.
+        :meth:`update_navigation`.
         """
         agent = self._resolve()
         if agent.target_id is not None:
@@ -175,7 +175,7 @@ class Agent:
             self._resolve()
         return _ModelStateHandle(sim, self._id)
 
-    def reroute(
+    def update_navigation(
         self,
         *,
         route: Route | None = None,
@@ -187,10 +187,10 @@ class Agent:
 
         .. code:: python
 
-            agent.reroute(route=r)                  # join r, AGENT_LOCATION decides
-            agent.reroute(route=r, first_target=t)  # join r at t
-            agent.reroute(first_target=t)           # jump to t in the current route
-            agent.reroute(steer_to=location)        # direct steering
+            agent.update_navigation(route=r)                  # join r, AGENT_LOCATION decides
+            agent.update_navigation(route=r, first_target=t)  # join r at t
+            agent.update_navigation(first_target=t)           # jump to t in the current route
+            agent.update_navigation(steer_to=location)        # direct steering
 
         It takes effect in the next iteration and cannot be called while the
         simulation iterates. :attr:`current_target` returns the new target at once.
@@ -214,7 +214,7 @@ class Agent:
                 self._id, sim._checked_location(steer_to, "steer_to")
             )
         elif route is not None:
-            sim._obj.reroute(
+            sim._obj.update_navigation(
                 self._id,
                 sim._own(route, Route, "route").id,
                 None
@@ -222,7 +222,7 @@ class Agent:
                 else sim._own(first_target, RouteTarget, "first_target").id,
             )
         elif first_target is not None:
-            sim._obj.reroute_within_route(
+            sim._obj.update_navigation_within_route(
                 self._id, sim._own(first_target, RouteTarget, "first_target").id
             )
         else:

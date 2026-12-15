@@ -4,9 +4,9 @@
 ``add_agent(..., steer_to=location)`` sends the agent to a point along the
 shortest path over the walkable area. Your code decides where it goes next:
 here it walks the corners of a square, one after another, using
-``reached_targets()`` to learn when it arrived and ``reroute(steer_to=)`` to
-send it on. Steered agents never leave on their own; remove them with
-``mark_agent_for_removal``.
+``reached_targets()`` to learn when it arrived and
+``update_navigation(steer_to=)`` to send it on. Steered agents never leave on
+their own; remove them with ``mark_agent_for_removal``.
 
 Run: python direct_steering.py
 """
@@ -43,7 +43,7 @@ def walk_until_arrived(simulation):
 with simulation:
     for corner in CORNERS[1:]:
         walk_until_arrived(simulation)
-        agent.reroute(steer_to=room.at(*corner))
+        agent.update_navigation(steer_to=room.at(*corner))
     walk_until_arrived(simulation)
     simulation.mark_agent_for_removal(agent)
     simulation.iterate()

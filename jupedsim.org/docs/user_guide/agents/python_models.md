@@ -353,8 +353,8 @@ except ValueError as error:
   raises an error.
 - The `step` and everything you get from it are valid only during the call.
   Do not store them.
-- Do not change the simulation from within the model: adding, removing or
-  rerouting agents raises {class}`~jupedsim.SimulationError`.
+- Do not change the simulation from within the model: adding or removing
+  agents or updating their navigation raises {class}`~jupedsim.SimulationError`.
 
 ## Community models
 

@@ -31,8 +31,9 @@ AGENT_LOCATION: Final = _AgentLocation()
 """Source of the transition that chooses an agent's first target.
 
 The location of the agent when it joins the route, in
-:meth:`~jupedsim.Simulation.add_agent` or :meth:`~jupedsim.Agent.reroute`. It is not
-a target, and no transition can lead to it.
+:meth:`~jupedsim.Simulation.add_agent` or
+:meth:`~jupedsim.Agent.update_navigation`. It is not a target, and no
+transition can lead to it.
 """
 
 Source = RouteTarget | _AgentLocation

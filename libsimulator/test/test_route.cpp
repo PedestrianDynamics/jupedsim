@@ -458,7 +458,7 @@ TEST_F(FollowRoute, AnAgentMarkedAfterReachingAnExitIsRecordedOnce)
     EXPECT_EQ(_sim.removed_agents().front().exit, exit1);
 }
 
-TEST_F(FollowRoute, ALeavingAgentCannotBeRerouted)
+TEST_F(FollowRoute, TheNavigationOfALeavingAgentCannotBeUpdated)
 {
     const auto wp1 = waypoint({15, 15});
     const auto to_wp1 = _sim.add_route({fixed({}, wp1)});
@@ -467,9 +467,9 @@ TEST_F(FollowRoute, ALeavingAgentCannotBeRerouted)
     _sim.mark_agent_for_removal(marked);
 
     const auto leaves = ThrowsMessage<SimulationError>(HasSubstr("leaves the simulation"));
-    EXPECT_THAT([&] { _sim.reroute(exited, to_wp1); }, leaves);
-    EXPECT_THAT([&] { _sim.reroute(marked, wp1); }, leaves);
-    EXPECT_THAT([&] { _sim.reroute(marked, at({10, 10})); }, leaves);
+    EXPECT_THAT([&] { _sim.update_navigation(exited, to_wp1); }, leaves);
+    EXPECT_THAT([&] { _sim.update_navigation(marked, wp1); }, leaves);
+    EXPECT_THAT([&] { _sim.update_navigation(marked, at({10, 10})); }, leaves);
 }
 
 TEST_F(FollowRoute, AnAgentNameIsFreeAgainOnceItsAgentHasLeft)
@@ -503,7 +503,7 @@ TEST_F(FollowRoute, TheEmptyNameNamesNoAgent)
     EXPECT_EQ(_sim.agent_named(""), std::nullopt);
 }
 
-TEST_F(FollowRoute, RerouteWithinTheRouteJumpsToTheStage)
+TEST_F(FollowRoute, UpdateNavigationWithinTheRouteJumpsToTheStage)
 {
     const auto wp1 = waypoint({2, 2});
     const auto wp2 = waypoint({15, 15});
@@ -513,7 +513,7 @@ TEST_F(FollowRoute, RerouteWithinTheRouteJumpsToTheStage)
     _sim.iterate();
     ASSERT_EQ(_sim.agent(id).stage_id, wp2);
 
-    _sim.reroute(id, wp1);
+    _sim.update_navigation(id, wp1);
     EXPECT_EQ(_sim.agent(id).stage_id, wp1);
     _sim.iterate();
     EXPECT_EQ(_sim.reached_targets().size(), 1u) << "reached again after the step";
@@ -522,13 +522,13 @@ TEST_F(FollowRoute, RerouteWithinTheRouteJumpsToTheStage)
     EXPECT_EQ(_sim.agent(id).stage_id, wp2);
 }
 
-TEST_F(FollowRoute, ARerouteIsReachedAfterTheNextStepEvenInsideTheTarget)
+TEST_F(FollowRoute, AnUpdatedTargetIsReachedAfterTheNextStepEvenInsideTheTarget)
 {
     const auto id = add_agent({2, 2}, _sim.add_route({fixed({}, waypoint({2, 2}))}));
     _sim.iterate();
     const auto wp2 = waypoint({2, 2});
 
-    _sim.reroute(id, _sim.add_route({fixed({}, wp2)}));
+    _sim.update_navigation(id, _sim.add_route({fixed({}, wp2)}));
     EXPECT_TRUE(_sim.reached_targets().empty());
     _sim.iterate();
     ASSERT_EQ(_sim.reached_targets().size(), 1u);
@@ -540,7 +540,7 @@ TEST_F(FollowRoute, ASteeredAgentHasNoRouteToJumpIn)
     const auto wp1 = waypoint({2, 2});
     const auto id = _sim.add_agent(at({2, 2}), at({15, 15}), State{});
     EXPECT_THAT(
-        [&] { _sim.reroute(id, wp1); },
+        [&] { _sim.update_navigation(id, wp1); },
         ThrowsMessage<SimulationError>(HasSubstr("The agent has no route")));
 }
 
@@ -741,9 +741,9 @@ TEST_P(AgentLookup, FindsExactlyTheAgentsInTheSimulation)
                     const auto id = any_present_agent();
                     const auto route = routes[draw(routes.size())];
                     if(_leaving.contains(id)) {
-                        EXPECT_THROW(_sim.reroute(id, route), SimulationError);
+                        EXPECT_THROW(_sim.update_navigation(id, route), SimulationError);
                     } else {
-                        _sim.reroute(id, route);
+                        _sim.update_navigation(id, route);
                     }
                 }
                 break;

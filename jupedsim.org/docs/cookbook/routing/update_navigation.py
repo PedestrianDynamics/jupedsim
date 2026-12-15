@@ -2,11 +2,12 @@
 """Shows: how to change an agent's route while the simulation runs.
 
 All agents start on the route to the east exit. At t = 3 s the east exit is
-declared blocked and ``agent.reroute()`` puts every agent on the route to
-the west exit. ``reroute`` can also jump to another target of the current
-route (``first_target=``) or steer the agent to a location (``steer_to=``).
+declared blocked and ``agent.update_navigation()`` puts every agent on the
+route to the west exit. ``update_navigation`` can also jump to another target
+of the current route (``first_target=``) or steer the agent to a location
+(``steer_to=``).
 
-Run: python reroute.py
+Run: python update_navigation.py
 """
 
 import pathlib
@@ -20,7 +21,7 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("reroute.h5")
+        output_file=pathlib.Path("update_navigation.h5")
     ),
 )
 east = simulation.add_target(
@@ -38,7 +39,7 @@ with simulation:
     # [recipe-start]
     simulation.iterate(300)  # 3 s towards the east exit
     for agent in simulation.agents():
-        agent.reroute(route=to_west)
+        agent.update_navigation(route=to_west)
     # [recipe-end]
     print(f"t = {simulation.elapsed_time():.1f} s: east blocked, go west")
 

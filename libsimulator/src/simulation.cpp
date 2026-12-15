@@ -342,32 +342,32 @@ Location Simulation::get_location(double x, double y, std::size_t region_id) con
     return _geometry->get_location(x, y, region_id);
 }
 
-void Simulation::reroute(
+void Simulation::update_navigation(
     GenericAgent::ID agent_id,
     Route::ID route_id,
     std::optional<BaseStage::ID> first_stage)
 {
-    const auto guard = enter("reroute");
-    auto& agent = reroutable(agent_id);
+    const auto guard = enter("update_navigation");
+    auto& agent = staying_agent(agent_id);
     auto& route = this->route(route_id);
     follow(agent, route_id, first_stage ? *stage_in(route, *first_stage) : *route.first_stage());
 }
 
-void Simulation::reroute(GenericAgent::ID agent_id, BaseStage::ID first_stage)
+void Simulation::update_navigation(GenericAgent::ID agent_id, BaseStage::ID first_stage)
 {
-    const auto guard = enter("reroute");
-    auto& agent = reroutable(agent_id);
+    const auto guard = enter("update_navigation");
+    auto& agent = staying_agent(agent_id);
     if(agent.route_id == Route::ID::invalid) {
         throw InvalidValueError("The agent has no route; pass route=.");
     }
     follow(agent, agent.route_id, *stage_in(route(agent.route_id), first_stage));
 }
 
-void Simulation::reroute(GenericAgent::ID agent_id, const Location& steer_to)
+void Simulation::update_navigation(GenericAgent::ID agent_id, const Location& steer_to)
 {
-    const auto guard = enter("reroute");
+    const auto guard = enter("update_navigation");
     check_routable(steer_to, "steer_to");
-    auto& agent = reroutable(agent_id);
+    auto& agent = staying_agent(agent_id);
     if(agent.stage_id != BaseStage::ID::invalid) {
         _stage_manager.handle_remove_agent(agent.stage_id);
     }
@@ -377,13 +377,13 @@ void Simulation::reroute(GenericAgent::ID agent_id, const Location& steer_to)
     agent.target_reached = false;
 }
 
-GenericAgent& Simulation::reroutable(GenericAgent::ID agent_id)
+GenericAgent& Simulation::staying_agent(GenericAgent::ID agent_id)
 {
     auto& agent = this->agent(agent_id);
     if(agent.leaving) {
         throw SimulationError(
-            "Agent {} leaves the simulation at the beginning of the next iteration; it cannot be "
-            "rerouted.",
+            "Agent {} leaves the simulation at the beginning of the next iteration; its navigation "
+            "cannot be updated.",
             id_and_name(agent_id, agent.name));
     }
     return agent;

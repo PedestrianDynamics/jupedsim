@@ -154,18 +154,18 @@ def test_a_marked_agent_is_recorded_without_exit():
     assert (removal.agent_id, removal.exit) == (agent.id, None)
 
 
-def test_reroute_changes_where_the_agent_goes():
+def test_update_navigation_changes_where_the_agent_goes():
     r = _Room()
     other = r.sim.add_route([jps.FixedTransition(jps.AGENT_LOCATION, r.exit)])
     agent = r.sim.add_agent(r.at(5, 5), route=r.route, first_target=r.exit)
     assert agent.current_target == r.exit
 
-    agent.reroute(first_target=r.waypoint)
+    agent.update_navigation(first_target=r.waypoint)
     assert (agent.route, agent.current_target) == (r.route, r.waypoint)
-    agent.reroute(route=other)
+    agent.update_navigation(route=other)
     assert (agent.route, agent.current_target) == (other, r.exit)
     spot = r.at(5, 8)
-    agent.reroute(steer_to=spot)
+    agent.update_navigation(steer_to=spot)
     assert agent.route is None
     assert agent.current_target.xy == spot.xy
 
@@ -254,17 +254,17 @@ def test_add_agent_needs_a_location():
         r.sim.add_agent((5, 5), route=r.route)
 
 
-def test_reroute_rejects_invalid_calls():
+def test_update_navigation_rejects_invalid_calls():
     r = _Room()
     agent = r.sim.add_agent(r.at(5, 5), steer_to=r.at(5, 8))
     with pytest.raises(jps.SimulationError, match="The agent has no route"):
-        agent.reroute(first_target=r.exit)
+        agent.update_navigation(first_target=r.exit)
     with pytest.raises(
         ValueError, match="give route=, first_target= or steer_to="
     ):
-        agent.reroute()
+        agent.update_navigation()
     with pytest.raises(ValueError, match="not both"):
-        agent.reroute(route=r.route, steer_to=r.at(5, 8))
+        agent.update_navigation(route=r.route, steer_to=r.at(5, 8))
 
 
 def test_a_location_of_another_geometry_is_rejected():

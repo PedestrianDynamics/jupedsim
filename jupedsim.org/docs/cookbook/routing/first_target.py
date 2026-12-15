@@ -4,8 +4,8 @@
 A route here leads through waypoint A, then B, then the exit.
 
 - ``add_agent(..., first_target=B)`` joins the route at B and skips A.
-- ``agent.reroute(first_target=exit_)`` jumps to another target of the
-  agent's current route while it walks.
+- ``agent.update_navigation(first_target=exit_)`` jumps to another target of
+  the agent's current route while it walks.
 - ``agent.current_target`` tells where an agent heads now.
 
 Run: python first_target.py
@@ -56,7 +56,7 @@ for name, agent in [("whole_route", whole_route), ("from_b", from_b)]:
 
 with simulation:
     simulation.iterate(200)  # 2 s
-    jumper.reroute(first_target=exit_)
+    jumper.update_navigation(first_target=exit_)
     print(f"jumper now heads for {jumper.current_target.name}")
 
     while simulation.agent_count() > 0 and simulation.iteration_count() < 10000:

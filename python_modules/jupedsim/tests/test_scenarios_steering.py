@@ -2,7 +2,7 @@
 """Direct steering, waiting and zone speed factors on the current API.
 
 1.4 steered agents through ``agent.target`` of a direct-steering stage; the
-port uses ``add_agent(steer_to=...)`` and ``agent.reroute(steer_to=...)``.
+port uses ``add_agent(steer_to=...)`` and ``agent.update_navigation(steer_to=...)``.
 These tests pin the per-tick behaviour the V+V scenarios rely on.
 """
 

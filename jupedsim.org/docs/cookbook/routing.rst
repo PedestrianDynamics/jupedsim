@@ -71,10 +71,10 @@ Full script: :download:`nearest_area.py <routing/nearest_area.py>`
 Change an agent's route during the run
 ======================================
 
-:meth:`Agent.reroute() <jupedsim.Agent.reroute>` puts an agent on another route while the simulation runs.
+:meth:`Agent.update_navigation() <jupedsim.Agent.update_navigation>` puts an agent on another route while the simulation runs.
 Here all agents start towards the east exit, and after 3 s they are sent to the west exit instead:
 
-.. literalinclude:: routing/reroute.py
+.. literalinclude:: routing/update_navigation.py
     :language: python
     :start-after: # [recipe-start]
     :end-before: # [recipe-end]
@@ -82,7 +82,7 @@ Here all agents start towards the east exit, and after 3 s they are sent to the 
 
 All three agents leave through the west exit.
 
-Full script: :download:`reroute.py <routing/reroute.py>`
+Full script: :download:`update_navigation.py <routing/update_navigation.py>`
 
 Start an agent in the middle of a route
 =======================================
@@ -95,8 +95,8 @@ Start an agent in the middle of a route
     :start-after: # [recipe-start]
     :end-before: # [recipe-end]
 
-The same argument of :meth:`Agent.reroute() <jupedsim.Agent.reroute>` makes a walking agent jump ahead on its route.
-In the full script, ``jumper.reroute(first_target=exit_)`` sends the third agent straight to the exit after 2 s.
+The same argument of :meth:`Agent.update_navigation() <jupedsim.Agent.update_navigation>` makes a walking agent jump ahead on its route.
+In the full script, ``jumper.update_navigation(first_target=exit_)`` sends the third agent straight to the exit after 2 s.
 
 Full script: :download:`first_target.py <routing/first_target.py>`
 
@@ -111,7 +111,7 @@ Here the agent walks the corners of a square, one after another:
     :language: python
     :start-at: import
 
-:meth:`~jupedsim.Simulation.reached_targets` tells when the agent arrived, and ``reroute(steer_to=...)`` sends it on.
+:meth:`~jupedsim.Simulation.reached_targets` tells when the agent arrived, and ``update_navigation(steer_to=...)`` sends it on.
 A steered agent never leaves on its own; :meth:`~jupedsim.Simulation.mark_agent_for_removal` removes it.
 
 Full script: :download:`direct_steering.py <routing/direct_steering.py>`

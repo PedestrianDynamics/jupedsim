@@ -17,7 +17,7 @@ direct steering work together.
 
 ## Change an agent's route or current target
 
-Use {meth}`~jupedsim.Agent.reroute` to change where an agent is heading
+Use {meth}`~jupedsim.Agent.update_navigation` to change where an agent is heading
 between calls to {meth}`~jupedsim.Simulation.iterate`. The agent’s
 {attr}`~jupedsim.Agent.current_target` updates immediately. The simulation
 uses the new target in the next iteration.
@@ -122,7 +122,7 @@ with simulation:
     switch_time = simulation.elapsed_time()
     previous_target = agents[0].current_target.name
     for agent in agents:
-        agent.reroute(route=to_west)
+        agent.update_navigation(route=to_west)
     new_target = agents[0].current_target.name
 
     after, _, removals = run_and_record(simulation, max_iterations=3000)
@@ -131,7 +131,7 @@ with simulation:
 
 ```{code-cell} python
 :tags: [hide-input]
-:mystnb: {"image": {"alt": "Three agents start in the middle of the room and head east along dashed paths. At the crosses, they switch to solid paths leading to the west exit."}, "figure": {"caption": "After 3 s, all three agents switch routes and head to the west exit. Crosses mark their positions when rerouting is triggered."}}
+:mystnb: {"image": {"alt": "Three agents start in the middle of the room and head east along dashed paths. At the crosses, they switch to solid paths leading to the west exit."}, "figure": {"caption": "After 3 s, all three agents switch routes and head to the west exit. Crosses mark their positions when their navigation is updated."}}
 
 plot_paths(ax, after, color="C2")
 plot_paths(ax, before, color="C3", linestyle="--", zorder=3)
@@ -202,11 +202,11 @@ ax = plot_setup(simulation)
 ```{code-cell} python
 with simulation:
     toward_west, _, _ = run_and_record(simulation, max_iterations=200)
-    agent.reroute(route=via_waypoints, first_target=waypoint_b)
+    agent.update_navigation(route=via_waypoints, first_target=waypoint_b)
     first_target_name = agent.current_target.name
 
     toward_b, _, _ = run_and_record(simulation, max_iterations=200)
-    agent.reroute(first_target=east_exit)
+    agent.update_navigation(first_target=east_exit)
     next_target_name = agent.current_target.name
 
     toward_east, _, _ = run_and_record(simulation, max_iterations=3000)
@@ -239,9 +239,9 @@ print(f"After jumping ahead, the agent heads to the {next_target_name}.")
 ```
 
 ```{important}
-Reroute an agent before it reaches its exit. Once
+Update an agent's navigation before it reaches its exit. Once
 {attr}`~jupedsim.Agent.leaving` is true, the agent is scheduled for removal
-and can no longer be rerouted.
+and its navigation can no longer be updated.
 ```
 
 ## Steer an agent to a location
@@ -249,14 +249,14 @@ and can no longer be rerouted.
 Pass `steer_to=` with a {class}`~jupedsim.Location` to send an agent to a
 specific point on the walkable surface. You can set it in
 {meth}`~jupedsim.Simulation.add_agent` or change it with
-{meth}`~jupedsim.Agent.reroute`. The agent follows a shortest path to the
+{meth}`~jupedsim.Agent.update_navigation`. The agent follows a shortest path to the
 point, and {attr}`~jupedsim.Agent.route` is `None` while it is being steered.
 
 Use {meth}`~jupedsim.Simulation.reached_targets` to detect when the agent
 arrives. The record’s `target` is the requested location, and its
 `location` is where the agent was when arrival was detected. After
 arrival, you can give the agent another location or send it onto a route
-with `reroute(route=...)`.
+with `update_navigation(route=...)`.
 
 In this example, an agent starts on a route to the east exit. We steer it step by step
 to two locations, waiting for an arrival record at each
@@ -279,7 +279,7 @@ steering_arrivals = []
 with simulation:
     before, _, _ = run_and_record(simulation, max_iterations=100)
     for destination in destinations:
-        agent.reroute(steer_to=destination)
+        agent.update_navigation(steer_to=destination)
         paths, arrivals, _ = run_and_record(
             simulation, max_iterations=1500, stop_after_arrival_of=agent.id
         )
@@ -288,7 +288,7 @@ with simulation:
         steered_paths.append(paths)
         steering_arrivals.extend(arrivals)
 
-    agent.reroute(route=to_east)
+    agent.update_navigation(route=to_east)
     after, _, removals = run_and_record(simulation, max_iterations=3000)
     exits_used = [(record.agent_id, record.exit.name) for record in removals]
 ```

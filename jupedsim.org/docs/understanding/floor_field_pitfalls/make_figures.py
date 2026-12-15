@@ -151,14 +151,14 @@ def steered_into_closed_corridor():
             raise RuntimeError("the agent did not walk into the corridor")
         sim.iterate()
         path.append((agent.location.x, agent.location.y))
-    agent.reroute(route=route)
+    agent.update_navigation(route=route)
     errors = []
     for _ in range(2):
         try:
             sim.iterate()
         except jps.SimulationError as error:
             errors.append(error)
-    agent.reroute(steer_to=region.at(20, y))
+    agent.update_navigation(steer_to=region.at(20, y))
     sim.iterate()
     return np.array(path), errors
 

@@ -266,7 +266,7 @@ TEST(MultiStoreySimulation, AStageIsPutInTheRegionItNames)
 
     // Downstairs, it is in plain sight. Floor field directions follow a gradient on a grid, so
     // straight ahead holds only up to the grid.
-    sim.reroute(id, down_route);
+    sim.update_navigation(id, down_route);
     sim.iterate();
     const Vector straight = (stacked_point - sim.agent(id).location.xy()).normalized();
     EXPECT_NEAR(sim.agent(id).route_orientation.x(), straight.x(), 1e-2);
@@ -633,7 +633,7 @@ TEST(SimulationClose, RejectsFurtherUse)
     EXPECT_THAT(
         [&] { sim.add_agent(at(sim, Point{5, 5}, flat.room_id), route, {}, State{}); }, closed);
     EXPECT_THAT([&] { route_to(sim, Point{10, 10}, flat.room_id); }, closed);
-    EXPECT_THAT([&] { sim.reroute(id, route); }, closed);
+    EXPECT_THAT([&] { sim.update_navigation(id, route); }, closed);
     EXPECT_THAT([&] { sim.reached_targets(); }, closed);
     // The stage outlives close, its destination's floor field does not.
     EXPECT_THAT([&] { sim.travel_times(stage); }, closed);
@@ -695,7 +695,7 @@ TEST(Simulation, ALocationThatCannotBeRoutedIsRejectedWhereverItIsHandedIn)
     EXPECT_EQ(sim.agent_count(), 0u);
 
     const auto id = sim.add_agent(fine, route, {}, state);
-    EXPECT_THAT([&] { sim.reroute(id, spot); }, rejected("steer_to"));
+    EXPECT_THAT([&] { sim.update_navigation(id, spot); }, rejected("steer_to"));
     EXPECT_THAT([&] { sim.travel_time(stage, spot); }, rejected("location"));
     EXPECT_NO_THROW(sim.iterate());
 }

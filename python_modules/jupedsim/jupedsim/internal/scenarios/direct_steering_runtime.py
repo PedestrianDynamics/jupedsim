@@ -70,13 +70,15 @@ def assign_agent_target(agent, target):
     """Steer ``agent`` to ``target``; no-op without a target.
 
     1.4 assigned ``agent.target`` of a direct-steering stage; now the agent
-    is rerouted to a location in its own region. Takes effect in the next
+    is steered to a location in its own region. Takes effect in the next
     iteration, like the 1.4 assignment.
     """
     if not target:
         return
     region = agent.location.region
-    agent.reroute(steer_to=region.at(float(target[0]), float(target[1])))
+    agent.update_navigation(
+        steer_to=region.at(float(target[0]), float(target[1]))
+    )
 
 
 def is_inside_polygon(x, y, polygon):
