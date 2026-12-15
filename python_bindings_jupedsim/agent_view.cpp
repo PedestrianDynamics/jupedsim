@@ -84,6 +84,7 @@ void init_agent_view(py::module_& m)
     py::class_<PyAgentView> agent_view(m, "AgentView");
     agent_view.doc() = clean_doc(R"(
         What an agent perceives of its surroundings, relative to where it stands.
+        Offsets and distances are horizontal, in (x, y).
 
         Passed to
         :meth:`~jupedsim.CustomOperationalModel.check_model_constraint`
@@ -94,14 +95,13 @@ void init_agent_view(py::module_& m)
         :class:`~jupedsim.SimulationError`.
 
         Example:
-            Visibility-filtered neighborhood::
+            Use :meth:`no_geometry_between` to filter for agents in sight::
 
                 def compute_next_state(self, state, step):
-                    boundaries = step.walls_in_range(1.0)
-                    neighbors = step.other_agents_in_range(
-                        5.0,
-                        lambda n: step.no_geometry_between(n),
+                    visible = step.other_agents_in_range(
+                        5.0, lambda n: step.no_geometry_between(n)
                     )
+                    ...
     )");
     agent_view
         .def(
@@ -125,12 +125,15 @@ void init_agent_view(py::module_& m)
             clean_doc(R"(
             Return agents within *radius*, excluding the agent itself.
 
+            Agents are filtered by height: those more than 2 m higher or lower are
+            left out. Agents behind walls, or on another floor less than 2 m higher
+            or lower, are included. To leave those out, use
+            :meth:`no_geometry_between`.
+
             Args:
-                radius: Search radius, finite and at least 0.
+                radius: Horizontal search radius [m], finite and at least 0.
                 predicate: Optional callable ``(neighbor) -> bool``. Only neighbors
-                    for which the predicate returns a true value are included. Use
-                    :meth:`no_geometry_between` to filter by line-of-sight, or
-                    compose multiple predicates with ``lambda n: p1(n) and p2(n)``.
+                    for which it returns ``True`` are included.
 
             Returns:
                 List of :class:`~jupedsim.NeighborView`. Only valid during the
@@ -149,17 +152,16 @@ void init_agent_view(py::module_& m)
             clean_doc(R"(
             Return ``True`` when nothing blocks the straight line to *target*.
 
-            Given a :class:`~jupedsim.NeighborView`, this answers whether that
-            neighbor can be seen. Given an offset, it answers whether the straight
-            line to that point is free of geometry — which is also whether the agent
-            can move there, as what blocks the line of sight blocks the step.
+            For an offset ``(dx, dy)``, it checks that no wall intersects the line, so
+            the agent can walk straight there. For a :class:`~jupedsim.NeighborView`, it
+            also checks that the line ends in the region the neighbor stands in.
 
             Args:
                 target: A :class:`~jupedsim.NeighborView`, or an offset from the
                     agent as ``(dx, dy)``.
 
             Returns:
-                ``True`` if no geometry intersects the line to *target*.
+                ``True`` if the checks pass.
             )")
                 .c_str())
         .def(
@@ -169,10 +171,13 @@ void init_agent_view(py::module_& m)
             },
             py::arg("distance"),
             clean_doc(R"(
-            Return the walls within *distance* of the agent.
+            Return the walls within *distance* that the agent can see.
+
+            For a partly visible wall, only the visible part is returned. Each wall
+            is clipped to *distance*.
 
             Args:
-                distance: Maximum distance, finite and at least 0.
+                distance: Horizontal search distance [m], finite and at least 0.
 
             Returns:
                 List of :class:`~jupedsim.WallView`, each as seen from the agent.
@@ -256,9 +261,9 @@ void init_agent_view(py::module_& m)
             "route_orientation",
             [](const PyAgentStep& self) { return self.step().route_orientation(); },
             clean_doc(R"(
-            Unit vector along the route to the agent's final target.
+            Unit vector along the route to the current target.
 
-            Zero when the agent has already reached it.
+            ``(0, 0)`` once the agent has reached it.
             )")
                 .c_str());
 }

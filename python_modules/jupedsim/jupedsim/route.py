@@ -65,7 +65,7 @@ class FixedTransition:
 
     Args:
         source: The target the transition leaves, or :data:`AGENT_LOCATION`.
-        target: The target that follows.
+        target: The target after ``source``.
     """
 
     __slots__ = ("_source", "_target")
@@ -76,10 +76,12 @@ class FixedTransition:
 
     @property
     def source(self) -> Source:
+        """The target the transition leaves, or :data:`AGENT_LOCATION`."""
         return self._source
 
     @property
     def target(self) -> RouteTarget:
+        """The target after ``source``."""
         return self._target
 
     def _description(self) -> _FixedTransitionDescription:
@@ -103,7 +105,7 @@ class RoundRobinTransition:
     Args:
         source: The target the transition leaves, or :data:`AGENT_LOCATION`.
         weights: Integer weight from 1 to 1000000000 of every target that can
-            follow.
+            come after ``source``.
     """
 
     __slots__ = ("_source", "_weights")
@@ -131,10 +133,12 @@ class RoundRobinTransition:
 
     @property
     def source(self) -> Source:
+        """The target the transition leaves, or :data:`AGENT_LOCATION`."""
         return self._source
 
     @property
     def weights(self) -> Mapping[RouteTarget, int]:
+        """Weight of every target that can come after ``source``."""
         return MappingProxyType(self._weights)
 
     def _description(self) -> _RoundRobinTransitionDescription:
@@ -157,7 +161,7 @@ class LeastTargetedTransition:
 
     Args:
         source: The target the transition leaves, or :data:`AGENT_LOCATION`.
-        targets: The targets that can follow.
+        targets: The targets that can come after ``source``.
     """
 
     __slots__ = ("_source", "_candidates")
@@ -172,10 +176,12 @@ class LeastTargetedTransition:
 
     @property
     def source(self) -> Source:
+        """The target the transition leaves, or :data:`AGENT_LOCATION`."""
         return self._source
 
     @property
     def targets(self) -> tuple[RouteTarget, ...]:
+        """The targets that can come after ``source``."""
         return self._candidates
 
     def _description(self) -> _LeastTargetedTransitionDescription:

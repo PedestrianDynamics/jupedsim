@@ -56,9 +56,9 @@ def distribute_by_number(
 ) -> list[tuple[float, float]]:
     """Generates specified number of randomized 2D coordinates.
 
-    This function will generate the speficied number of 2D coordinates where
+    This function will generate the specified number of 2D coordinates where
     all coordinates are inside the specified geometry and generated coordinates
-    are constraint by distance_to_agents and distance_to_polygon. This function
+    are constrained by distance_to_agents and distance_to_polygon. This function
     may not always be able to generate the requested coordinate because it
     cannot do so without violating the constraints. In this case the function
     will stop after max_iterations and raise an Exception.
@@ -70,18 +70,17 @@ def distribute_by_number(
         distance_to_polygon: minimal distance between the center of agents
             and the polygon edges
         seed: Will be used to seed the random number generator.
-        max_iterations: Up to max_iterations are attempts are made to
+        max_iterations: Up to max_iterations attempts are made to
             place a random point without constraint violation, default is 10_000
 
     Returns:
-        2D coordinates
+        The ``(x, y)`` positions.
 
     Raises:
         :class:`~jupedsim.InvalidValueError`: if not all agents could be
             placed.
         :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
-
     """
     if not isinstance(polygon, shapely.Polygon):
         raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
@@ -143,19 +142,18 @@ def distribute_by_density(
         distance_to_polygon: minimal distance between the center of agents
             and the polygon edges
         seed: Will be used to seed the random number generator.
-        max_iterations: Up to max_iterations are attempts are made to
+        max_iterations: Up to max_iterations attempts are made to
             place a random point without constraint violation, default is 10_000
 
 
     Returns:
-        2D coordinates
+        The ``(x, y)`` positions.
 
     Raises:
         :class:`~jupedsim.InvalidValueError`: if not all agents could be
             placed.
         :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
-
     """
 
     if not isinstance(polygon, shapely.Polygon):
@@ -233,8 +231,8 @@ def distribute_in_circles_by_number(
     """Generates randomized 2D coordinates in a user defined number of rings.
 
     This function will generate 2D coordinates in the intersection of the
-    polygon and the rings specified by the centerpoint and the min/max radii of
-    each ring. `number_of_agents` is expected to contain the number of agents
+    polygon and the rings specified by the center point and the min/max radii of
+    each ring. ``numbers_of_agents`` is expected to contain the number of agents
     to be placed for each ring. This function may not always be able to
     generate the requested coordinate because it cannot do so without violating
     the constraints. In this case the function will stop after max_iterations
@@ -247,17 +245,17 @@ def distribute_in_circles_by_number(
             and the polygon edges
         center_point: Center point of the rings.
         circle_segment_radii: min/max radius per ring, rings may not overlap
-        number_of_agents: agents to be placed per ring
+        numbers_of_agents: agents to be placed per ring
         seed: Will be used to seed the random number generator.
-        max_iterations: Up to max_iterations are attempts are made to
+        max_iterations: Up to max_iterations attempts are made to
             place a random point without constraint violation, default is 10_000
 
     Returns:
-        2D coordinates
+        The ``(x, y)`` positions.
 
     Raises:
         :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed, or if rings in circle_segment_radii overlapp
+            placed, or if rings in circle_segment_radii overlap.
         :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
     """
@@ -368,9 +366,9 @@ def distribute_in_circles_by_density(
     with defined density.
 
     This function will generate 2D coordinates in the intersection of the
-    polygon and the rings specified by the centerpoint and the min/max radii of
+    polygon and the rings specified by the center point and the min/max radii of
     each ring. The number of positions generated is defined by the desired
-    density and available space of each ring. This function may not always by
+    density and available space of each ring. This function may not always be
     able to generate the requested coordinate because it cannot do so without
     violating the constraints. In this case the function will stop after
     max_iterations and raise an Exception.
@@ -382,17 +380,17 @@ def distribute_in_circles_by_density(
             and the polygon edges
         center_point: Center point of the rings.
         circle_segment_radii: min/max radius per ring, rings may not overlap
-        desnities: density in positionsper square meter for each ring
+        densities: density in positions per square meter for each ring
         seed: Will be used to seed the random number generator.
-        max_iterations: Up to max_iterations are attempts are made to place a
+        max_iterations: Up to max_iterations attempts are made to place a
             random point without constraint violation, default is 10_000
 
     Returns:
-        2D coordinates
+        The ``(x, y)`` positions.
 
     Raises:
         :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed, or if rings in circle_segment_radii overlapp
+            placed, or if rings in circle_segment_radii overlap.
         :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
     """
@@ -438,11 +436,10 @@ def distribute_until_filled(
     """Generates randomized 2D coordinates that fill the specified area.
 
     This function will generate 2D coordinates in the specified area. The
-    number of positions generated depends on the ability to place aditional
-    points. This function may not always be able to generate the requested
-    coordinate because it cannot do so without violating the constraints. In
-    this case the function will stop after max_iterations and raise an
-    Exception.
+    number of positions generated depends on the ability to place additional
+    points. This function may not be able to generate even one coordinate
+    without violating the constraints. In this case the function will stop
+    after max_iterations and raise an Exception.
 
     Args:
         polygon: polygon where agents can be placed.
@@ -450,18 +447,18 @@ def distribute_until_filled(
         distance_to_polygon: minimal distance between the center of agents
             and the polygon edges
         seed: Will be used to seed the random number generator.
-        max_iterations: Up to max_iterations are attempts are made to
-            place a random point without constraint violation, default is 10_000
+        max_iterations: Up to max_iterations attempts are made to
+            place the first random point without constraint violation,
+            default is 10_000
         k: maximum number of attempts to place neighbors to already inserted
             points. A higher value will result in a higher density but will greatly
-            increase runtim.
+            increase runtime.
 
     Returns:
-        2D coordinates
+        The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed.
+        :class:`~jupedsim.InvalidValueError`: if not even one agent fits.
         :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
     """
@@ -577,32 +574,31 @@ def distribute_by_percentage(
     percentage of a possible maximum.
 
     This function will generate 2D coordinates in the specified area. The
-    number of positions generated depends on the ability to place aditional
-    points. This function may not always be able to generate the requested
-    coordinate because it cannot do so without violating the constraints. In
-    this case the function will stop after max_iterations and raise an
-    Exception.
+    number of positions generated depends on the ability to place additional
+    points. This function may not be able to generate even one coordinate
+    without violating the constraints. In this case the function will stop
+    after max_iterations and raise an Exception.
 
     Args:
         polygon: polygon where agents can be placed.
         percent: percent value of occupancy to generate. needs to be in
-            the intervall (0, 100]
+            the interval (0, 100]
         distance_to_agents: minimal distance between the centers of agents
         distance_to_polygon: minimal distance between the center of agents
             and the polygon edges
         seed: Will be used to seed the random number generator.
-        max_iterations: Up to max_iterations are attempts are made to
-            place a random point without constraint violation, default is 10_000
+        max_iterations: Up to max_iterations attempts are made to
+            place the first random point without constraint violation,
+            default is 10_000
         k: maximum number of attempts to place neighbors to already inserted
             points. A higher value will result in a higher density but will greatly
-            increase runtim.
+            increase runtime.
 
     Returns:
-        2D coordinates
+        The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed.
+        :class:`~jupedsim.InvalidValueError`: if not even one agent fits.
         :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
             :class:`~shapely.Polygon`
     """

@@ -36,7 +36,8 @@ class _TargetDescription:
 class Waypoint(_TargetDescription):
     """Describes a waypoint, to be added with :meth:`~jupedsim.Simulation.add_target`.
 
-    An agent reaches the waypoint when it stands in any one of its areas.
+    An agent reaches the waypoint when it stands in one of its areas, accurate
+    to about half a :attr:`~jupedsim.FloorfieldOptions.cell_size`.
 
     Args:
         areas: Pairs of an area and the region it lies in. An area is a
