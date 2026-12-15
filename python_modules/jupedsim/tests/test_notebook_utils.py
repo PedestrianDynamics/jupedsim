@@ -1,13 +1,25 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Tests for the pedpy helpers in jupedsim.internal.notebook_utils."""
+"""Tests for the helpers in jupedsim.internal.notebook_utils."""
 
+import base64
+import io
 import pathlib
+import re
 
 import jupedsim as jps
+import matplotlib
+import matplotlib.animation
+import matplotlib.pyplot as plt
 import pedpy
 import pytest
 import shapely
-from jupedsim.internal.notebook_utils import read_trajectory_file
+from jupedsim.internal.notebook_utils import (
+    animation_to_html,
+    read_trajectory_file,
+)
+from PIL import Image
+
+matplotlib.use("Agg")
 
 ROOM = shapely.Polygon([(0, 0), (10, 0), (10, 10), (0, 10)])
 ITERATIONS = 50
@@ -116,3 +128,35 @@ def test_read_trajectory_file_unknown_region(single_region_file):
         jps.SqliteTrajectoryLoader.Error, match="No region with id=42"
     ):
         read_trajectory_file(single_region_file, region_id=42)
+
+
+def _frames(html: str) -> list[Image.Image]:
+    return [
+        Image.open(io.BytesIO(base64.b64decode(frame)))
+        for frame in re.findall(r'data:image/png;base64,([^"]+)', html)
+    ]
+
+
+def test_animation_to_html_quantizes_every_frame():
+    figure, axes = plt.subplots()
+    axes.set_xlim(0, 1)
+    points = axes.scatter([], [], c=[], cmap="jet", vmin=0, vmax=1)
+    figure.colorbar(points)
+
+    def update(frame):
+        points.set_offsets([[frame / 4, frame / 4]])
+        points.set_array([frame / 4])
+        return (points,)
+
+    animation = matplotlib.animation.FuncAnimation(figure, update, frames=5)
+    plt.close(figure)
+    original = _frames(animation.to_jshtml())
+
+    embedded = animation_to_html(animation).data
+
+    frames = _frames(embedded)
+    assert len(frames) == len(original) == 5
+    for frame, reference in zip(frames, original):
+        assert frame.mode == "P"
+        assert frame.size == reference.size
+    assert len(embedded) < len(animation.to_jshtml())
