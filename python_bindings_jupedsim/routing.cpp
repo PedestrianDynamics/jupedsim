@@ -38,6 +38,16 @@ void check_cell_count(const TravelTimeGrid& grid)
     }
 }
 
+void check_on_engine_geometry(
+    const SurfaceMeshShortestPathRoutingEngine& engine,
+    const Location& location,
+    const char* what)
+{
+    if(!location.belongs_to(engine.geometry())) {
+        throw InvalidValueError("{} {} belongs to another geometry.", what, location);
+    }
+}
+
 /// The placement properties every floor field grid has: origin, size and extent.
 template <typename Grid>
 void def_placement(py::class_<Grid>& grid)
@@ -282,7 +292,47 @@ void init_routing(py::module_& m)
             }),
             py::arg("geometry"),
             py::keep_alive<1, 2>())
-        .def("get_shortest_path", &SurfaceMeshShortestPathRoutingEngine::get_shortest_path)
-        .def("get_orientation", &SurfaceMeshShortestPathRoutingEngine::get_orientation)
+        .def(
+            "get_shortest_path",
+            [](SurfaceMeshShortestPathRoutingEngine& self,
+               const Location& source,
+               const Location& target) {
+                check_on_engine_geometry(self, source, "source");
+                check_on_engine_geometry(self, target, "target");
+                return self.get_shortest_path(source, target);
+            },
+            py::arg("source"),
+            py::arg("target"),
+            clean_doc(R"(
+                Shortest path from ``source`` to ``target``.
+
+                Returns:
+                    The corner points ``(x, y, z)`` of the path, from ``source`` to
+                    ``target``.
+
+                Raises:
+                    InvalidValueError: If a location belongs to another geometry.
+            )")
+                .c_str())
+        .def(
+            "get_orientation",
+            [](SurfaceMeshShortestPathRoutingEngine& self,
+               const Location& source,
+               const Location& target) {
+                check_on_engine_geometry(self, source, "source");
+                check_on_engine_geometry(self, target, "target");
+                return self.get_orientation(source, target);
+            },
+            py::arg("source"),
+            py::arg("target"),
+            clean_doc(R"(
+                Unit vector from ``source`` along the path to ``target``, in (x, y).
+
+                ``(0, 0)`` once ``target`` is reached.
+
+                Raises:
+                    InvalidValueError: If a location belongs to another geometry.
+            )")
+                .c_str())
         .def("wall_clearance", &SurfaceMeshShortestPathRoutingEngine::wall_clearance);
 }

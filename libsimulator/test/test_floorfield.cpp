@@ -303,15 +303,16 @@ TEST(Floorfield, ComparedWithTheExactGeodesic)
         {"doorway", std::move(rooms.geometry), rooms.room_1, {5, 1, 0}, rooms.room_2, {20, 9, 0}});
 
     for(auto& c : cases) {
+        const auto from = c.geo->get_location(c.from.x(), c.from.y(), c.from_region);
         SurfaceMeshShortestPathRoutingEngine geodesic{*c.geo};
-        const auto geodesic_path = geodesic.get_shortest_path(c.from, c.to);
+        const auto geodesic_path =
+            geodesic.get_shortest_path(from, c.geo->get_location(c.to.x(), c.to.y(), c.to_region));
         double g = 0.0;
         for(std::size_t i = 1; i < geodesic_path.size(); ++i) {
             g += std::sqrt(CGAL::squared_distance(geodesic_path[i - 1], geodesic_path[i]));
         }
         auto field = field_over(*c.geo, 0.1);
         const auto dest = field->add_point_destination(c.to_region, {c.to.x(), c.to.y()});
-        const auto from = c.geo->get_location(c.from.x(), c.from.y(), c.from_region);
         const double walked = length_3d(trace(*field, from, dest));
 
         EXPECT_LT(std::abs(walked / g - 1), 0.03) << c.name << ": walked " << walked << " vs " << g;

@@ -31,22 +31,20 @@ public:
     SurfaceMeshShortestPathRoutingEngine&
     operator=(SurfaceMeshShortestPathRoutingEngine&&) = delete;
 
-    /// True iff @p loc projects onto the walkable surface.
-    bool is_valid_location(const epick::Point3D& loc) const;
-
     /// Compute the shortest path from @p source to @p target, held off wall corners by the
     /// engine's wall clearance.
     /// @param source where to route from
     /// @param target where to route to
     /// @return the path, including source as first and target as last element
-    std::vector<epick::Point3D>
-    get_shortest_path(const epick::Point3D& source, const epick::Point3D& target);
+    std::vector<epick::Point3D> get_shortest_path(const Location& source, const Location& target);
 
     /// Unit vector from @p from along the route to @p to, projected to x/y. Zero once @p from
     /// has reached @p to.
     Vector get_orientation(const Location& from, const Location& to);
 
     double wall_clearance() const { return _wall_clearance; }
+
+    const Geometry& geometry() const { return _geometry; }
 
 private:
     using Traits = CGAL::Surface_mesh_shortest_path_traits<epick::Kernel, epick::Mesh>;
@@ -59,21 +57,18 @@ private:
     };
     using Way = std::vector<Step>;
 
-    /// Where @p p sits on the surface. Throws naming @p what if it sits nowhere.
-    Geometry::FaceLocation on_surface(const epick::Point3D& p, const char* what) const;
-
     /// The sequence tree for @p target. The last one built is cached. Therefore asking
     /// for the same target again in a row does not rebuild it.
-    ShortestPath& tree_for(const epick::Point3D& target);
+    ShortestPath& tree_for(const Location& target);
 
-    Way trace_way(const epick::Point3D& source, const epick::Point3D& target);
+    Way trace_way(const Location& source, const Location& target);
 
     /// @p corner moved into the open by the wall clearance, put back onto the surface.
     epick::Point3D held_off_the_wall(const epick::Point3D& corner, Vector into_the_open) const;
 
     /// Next point of the path from @p source to @p target
     /// Returns @p source itself when @p target is already reached.
-    Point next_waypoint(const epick::Point3D& source, const epick::Point3D& target);
+    Point next_waypoint(const Location& source, const Location& target);
 
     const Geometry& _geometry;
     double _wall_clearance;

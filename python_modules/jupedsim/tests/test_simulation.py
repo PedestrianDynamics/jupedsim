@@ -433,7 +433,8 @@ def test_a_geometry_is_shared_not_consumed():
     )
     del first, second
     gc.collect()
-    path = engine.get_shortest_path((1, 1, 0), (9, 9, 0))
+    region = geometry.region(0)
+    path = engine.get_shortest_path(region.at(1, 1), region.at(9, 9))
     assert path[0] == pytest.approx((1, 1, 0))
     assert path[-1] == pytest.approx((9, 9, 0))
 

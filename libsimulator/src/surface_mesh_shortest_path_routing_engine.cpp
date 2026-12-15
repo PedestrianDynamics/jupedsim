@@ -22,44 +22,26 @@ SurfaceMeshShortestPathRoutingEngine::SurfaceMeshShortestPathRoutingEngine(
     }
 }
 
-bool SurfaceMeshShortestPathRoutingEngine::is_valid_location(const epick::Point3D& loc) const
-{
-    return _geometry.face_below(loc).face != epick::Mesh::null_face();
-}
-
-Geometry::FaceLocation
-SurfaceMeshShortestPathRoutingEngine::on_surface(const epick::Point3D& p, const char* what) const
-{
-    const auto below = _geometry.face_below(p);
-    if(below.face == epick::Mesh::null_face()) {
-        throw InvalidValueError(
-            "GetShortestPath(): {} does not project onto the walkable surface.", what);
-    }
-    return below;
-}
-
 SurfaceMeshShortestPathRoutingEngine::ShortestPath&
-SurfaceMeshShortestPathRoutingEngine::tree_for(const epick::Point3D& target)
+SurfaceMeshShortestPathRoutingEngine::tree_for(const Location& target)
 {
-    if(_last_tree == nullptr || _last_target != target) {
-        const auto below = on_surface(target, "target");
+    const auto position = target.position_3d();
+    if(_last_tree == nullptr || _last_target != position) {
         auto tree = std::make_unique<ShortestPath>(_geometry.mesh());
-        const auto to_loc = tree->locate(below.point, _geometry.aabb_tree());
+        const auto to_loc = tree->locate(position, _geometry.aabb_tree());
         tree->add_source_point(to_loc);
         tree->build_sequence_tree();
         _last_tree = std::move(tree);
-        _last_target = target;
+        _last_target = position;
     }
     return *_last_tree;
 }
 
-SurfaceMeshShortestPathRoutingEngine::Way SurfaceMeshShortestPathRoutingEngine::trace_way(
-    const epick::Point3D& source,
-    const epick::Point3D& target)
+SurfaceMeshShortestPathRoutingEngine::Way
+SurfaceMeshShortestPathRoutingEngine::trace_way(const Location& source, const Location& target)
 {
-    const auto from_below = on_surface(source, "source");
     auto& tree = tree_for(target);
-    const auto from_loc = tree.locate(from_below.point, _geometry.aabb_tree());
+    const auto from_loc = tree.locate(source.position_3d(), _geometry.aabb_tree());
 
     // The very points `shortest_path_points_to_source_points` gives -- that call is this walk
     // with the kind of simplex thrown away. Keeping it is what tells a corner from a crossing.
@@ -146,8 +128,8 @@ epick::Point3D SurfaceMeshShortestPathRoutingEngine::held_off_the_wall(
 }
 
 std::vector<epick::Point3D> SurfaceMeshShortestPathRoutingEngine::get_shortest_path(
-    const epick::Point3D& source,
-    const epick::Point3D& target)
+    const Location& source,
+    const Location& target)
 {
     const auto way = trace_way(source, target);
 
@@ -163,10 +145,10 @@ std::vector<epick::Point3D> SurfaceMeshShortestPathRoutingEngine::get_shortest_p
 }
 
 Point SurfaceMeshShortestPathRoutingEngine::next_waypoint(
-    const epick::Point3D& source,
-    const epick::Point3D& target)
+    const Location& source,
+    const Location& target)
 {
-    const Point here{source.x(), source.y()};
+    const Point here = source.xy();
     // CGAL sets a point wherever the way crosses a triangle edge.
     for(const auto& p : get_shortest_path(source, target)) {
         const Point xy{p.x(), p.y()};
@@ -182,5 +164,5 @@ Vector
 SurfaceMeshShortestPathRoutingEngine::get_orientation(const Location& from, const Location& to)
 {
     // Zero when the way heads for where it already is: nowhere left to go.
-    return (next_waypoint(from.position_3d(), to.position_3d()) - from.xy()).normalized();
+    return (next_waypoint(from, to) - from.xy()).normalized();
 }
