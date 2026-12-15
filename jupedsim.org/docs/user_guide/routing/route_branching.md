@@ -282,20 +282,14 @@ for position in start_positions:
 
 ```{code-cell} python
 :tags: [hide-input]
+:mystnb: {"image": {"alt": "Ten agents labeled with their internal IDs start on the left and head to a waypoint near the north exit. Six orange trajectories continue north, while four teal trajectories continue to the lower east exit."}, "figure": {"caption": "Six agents leave through the nearer north exit and four through the farther east exit."}}
 
 exit_colors = {"east exit": "C2", "north exit": "C3"}
 ax = plot_route_setup(simulation, exit_colors)
-```
 
-```{code-cell} python
 with simulation:
     paths, arrivals, removals = run_and_record(simulation, max_iterations=3000)
     agent_exits = {record.agent_id: record.exit.name for record in removals}
-```
-
-```{code-cell} python
-:tags: [hide-input]
-:mystnb: {"image": {"alt": "Ten agents labeled with their internal IDs start on the left and head to a waypoint near the north exit. Six orange trajectories continue north, while four teal trajectories continue to the lower east exit."}, "figure": {"caption": "Six agents leave through the nearer north exit and four through the farther east exit."}}
 
 plot_exit_paths(
     ax,
