@@ -57,7 +57,9 @@ html_show_sourcelink = False
 # Math is rendered to MathML at build time (jupedsim_book/mathml.py), so the
 # website makes no request to a MathJax CDN.
 html_math_renderer = "mathml"
-favicons = ["logo.png"]
+favicons = [
+    {"rel": "icon", "href": "jupedsim-favicon.svg", "type": "image/svg+xml"},
+]
 
 html_theme_options = {
     "site_name": "JuPedSim",

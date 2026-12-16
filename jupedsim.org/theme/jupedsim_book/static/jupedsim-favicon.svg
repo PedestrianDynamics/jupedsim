@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JuPedSim favicon: the plate of jupedsim-mark-{light,dark}.svg without the wordmark, squared.
+  Crowd, the left wall and the J's foot (right wall) are the mark's geometry, clipped to the square.
+  Colours follow prefers-color-scheme: light plate #f6f7f9 / ink #16181d, dark plate #1b1e25 / ink #e6e8ec.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.68311 0 171.65576 171.65576" width="64" height="64">
+  <style>
+    .plate { fill: #f6f7f9; }
+    .ink { fill: #16181d; }
+    .line { fill: none; stroke: #16181d; }
+    @media (prefers-color-scheme: dark) {
+      .plate { fill: #1b1e25; }
+      .ink { fill: #e6e8ec; }
+      .line { stroke: #e6e8ec; }
+    }
+  </style>
+  <defs>
+    <clipPath id="square"><rect x="-8.68311" y="0" width="171.65576" height="171.65576"/></clipPath>
+  </defs>
+  <rect class="plate" x="-8.68311" y="0" width="171.65576" height="171.65576"/>
+  <g clip-path="url(#square)">
+    <g transform="translate(-59.451294,-47.597778)">
+      <ellipse transform="rotate(113.7,42.632401,85.207806)" rx="11.71" ry="8.8199997" class="ink"/>
+      <ellipse transform="rotate(0.1,-46975.08,113624.2)" rx="9.6499996" ry="8.79" class="ink"/>
+      <ellipse transform="rotate(102.7,14.612351,83.826021)" rx="12.34" ry="8.3999996" class="ink"/>
+      <ellipse transform="rotate(60.2,-40.031481,111.27071)" rx="11.46" ry="9.4399996" class="ink"/>
+      <ellipse transform="rotate(113.5,57.895251,103.62361)" rx="11.69" ry="8.7799997" class="ink"/>
+      <ellipse transform="rotate(98.4,31.75879,119.48357)" rx="13.01" ry="7.9899998" class="ink"/>
+      <ellipse transform="rotate(85.2,4.4660764,125.4476)" rx="12.38" ry="8.4700003" class="ink"/>
+      <ellipse transform="rotate(101.7,7.2949647,100.45284)" rx="10.06" ry="9.0299997" class="ink"/>
+      <ellipse transform="rotate(95.4,30.384237,142.19743)" rx="12.85" ry="9.79" class="ink"/>
+      <ellipse transform="rotate(89.4,-12.217377,129.22652)" rx="13.88" ry="8.0600004" class="ink"/>
+      <ellipse transform="rotate(96.5,9.3554727,140.09602)" rx="15.62" ry="8.8800001" class="ink"/>
+      <ellipse transform="rotate(97.7,-16.759998,142.76287)" rx="14.91" ry="7.96" class="line" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+      <ellipse transform="rotate(87.4,-22.68134,168.95638)" rx="17.309999" ry="9.46" class="line" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g class="ink" transform="translate(-59.451294,-47.597778)">
+      <rect x="50" y="152.54765" width="60.852994" height="15.057981"/>
+      <path d="m 213.5,168.28 -54.55993,-0.48188 c -0.27775,-0.005 0,0 0,0 l 0.0426,-15.9501 v 0 L 213.75,151.96 c 8.46667,0.16667 16.96667,0.0833 25.5,-0.25 4.83,-0.18 8.01,-5.47 8.87,-9.64 2.50667,-12.04 6.72667,-32.94667 12.66,-62.72 0.08,-0.4 0.32333,-0.6 0.73,-0.6 h 15.72 c 0.34,0 0.47667,0.166667 0.41,0.5 -4.08667,20.7 -8.23,41.39 -12.43,62.07 -3.52,17.32 -9.39,26.96 -28.6,26.94 -7.7,-0.0133 -15.40333,-0.007 -23.11,0.02 z"/>
+    </g>
+  </g>
+</svg>

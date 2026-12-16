@@ -219,7 +219,7 @@ html_show_sourcelink = False
 html_last_updated_fmt = "%Y-%m-%d"
 
 favicons = [
-    "logo.png",
+    {"rel": "icon", "href": "jupedsim-favicon.svg", "type": "image/svg+xml"},
 ]
 html_theme_options = {
     "site_name": "JuPedSim",
