@@ -8,8 +8,8 @@ Profiling and Timing
 the C++ core and from Python:
 
 * **Timer** — lightweight wall-clock measurement that accumulates elapsed time
-  per named region.  Useful for comparing the relative cost of simulation
-  subsystems and for writing results to CSV.
+  per part of the simulation.  Useful for comparing the relative cost of
+  simulation subsystems.
 * **Profiler** — Perfetto-based tracing that records a full timeline of events
   to a ``.pftrace`` file.  Useful for visual inspection in `Perfetto UI
   <https://ui.perfetto.dev>`_.
@@ -24,18 +24,16 @@ Timings
 How It Works
 ============
 
-Every :class:`~jupedsim.simulation.Simulation` instance owns a
-:class:`~jupedsim.internal.tracing.Timer`.  The timer is backed by the C++
-``Timer`` class which uses ``std::chrono::high_resolution_clock``.  Elapsed
-time is accumulated in **microseconds** across all ``push`` / ``pop`` calls for
-the same name, so multiple intervals are summed together.
+Every :class:`~jupedsim.Simulation` instance owns a timer, backed by the C++
+``Timer`` class which uses ``std::chrono::high_resolution_clock``.  The time
+spent in each part of the simulation is summed over the whole run.
 
 Timer Log Levels
 ================
 
-Each timer probe carries a *probe log level*.  The simulation's *timer log
-level* acts as a filter: only probes with a level **≤** the simulation's
-log level are recorded.
+Each part of the simulation that is timed has a level.  The simulation's
+*timer log level* acts as a filter: only parts with a level **≤** the
+simulation's log level are recorded.
 
 +-------+------------+
 | Value | Meaning    |
@@ -83,100 +81,10 @@ Debug     ``"Agents in Range"``              ``agents_in_range()``
 Debug     ``"Agents in Polygon"``            ``agents_in_polygon()``
 ========  =================================  ===============================
 
-Python Timer API
-================
+Timing Report
+=============
 
-The timer is accessed via :attr:`simulation.timer`.
-
-Measuring a Code Block
-----------------------
-
-Use :meth:`~jupedsim.internal.tracing.Timer.push_timer` and
-:meth:`~jupedsim.internal.tracing.Timer.pop_timer` to bracket any region:
-
-.. code:: python
-
-    sim.timer.push_timer("my_preprocessing")
-    # ... work ...
-    sim.timer.pop_timer("my_preprocessing")
-
-    elapsed = sim.timer.elapsed_time_us("my_preprocessing")
-    print(f"preprocessing took {elapsed / 1000:.2f} ms")
-
-The name is free-form; the same name can be pushed and popped multiple times
-and the durations accumulate.
-
-Decorator Usage
----------------
-
-Decorate a function so that every call is automatically timed:
-
-.. code:: python
-
-    @sim.timer.timer_event
-    def spawn_agents():
-        for pos in positions:
-            sim.add_agent(...)
-
-    spawn_agents()   # timer key "spawn_agents()" is recorded
-
-Use ``name=`` to override the key:
-
-.. code:: python
-
-    @sim.timer.timer_event(name="agent-init")
-    def spawn_agents():
-        ...
-
-Context-Manager Usage
----------------------
-
-Wrap any inline block without defining a function:
-
-.. code:: python
-
-    with sim.timer.timer_event("route-computation"):
-        for agent_id in agent_ids:
-            routing.compute_waypoints(...)
-
-Per-Iteration Timing
---------------------
-
-:attr:`sim.timer.iteration_duration_us` returns the
-time spent in the **last** call to ``iterate()``, making it easy to display
-live throughput:
-
-.. code:: python
-
-    while sim.agent_count() > 0:
-        sim.iterate()
-        it_ms = sim.timer.iteration_duration_us / 1000
-        print(f"iteration {sim.iteration_count():5d}  {it_ms:.2f} ms/it", end="\r")
-
-:attr:`~jupedsim.internal.tracing.Timer.operational_level_duration_us` is the
-analogous per-iteration time for the Operational Decision System subsystem
-only.
-
-Reading All Accumulated Durations
-----------------------------------
-
-Call :meth:`~jupedsim.internal.tracing.Timer.elapsed_time_us` with a key to
-get a single value, or retrieve all keys at once from the underlying C++
-object:
-
-.. code:: python
-
-    keys = [
-        "Total Simulation Time",
-        "Neighborhood Search",
-        "Operational Decision System",
-    ]
-    for key in keys:
-        us = sim.timer.elapsed_time_us(key)
-        print(f"{key:<35} {us / 1_000_000:.3f} s")
-
-Formatted Timing Report
------------------------
+:attr:`Simulation.timer <jupedsim.Simulation.timer>` gives the timer.
 
 Converting the timer to a string prints a human-readable table.
 Entries below 0.01 % of total time are suppressed:
@@ -194,23 +102,6 @@ Example output::
     Strategical Decision System   |     0.02 s ( 0.16%)
     -----------------------------------------------------
     Total Simulation Time         |    12.50 s
-
-Saving Timing Results to CSV
------------------------------
-
-.. code:: python
-
-    import pandas as pd
-
-    keys = [
-        "Total Simulation Time",
-        "Neighborhood Search",
-        "Operational Decision System",
-    ]
-
-    row = {key: sim.timer.elapsed_time_us(key) for key in keys}
-    df = pd.DataFrame([row])
-    df.to_csv("timings.csv", index=False)
 
 --------
 Tracing
@@ -357,7 +248,6 @@ the profiler gives you a visual timeline with the same event boundaries.
 .. code:: python
 
     import jupedsim as jps
-    import pandas as pd
 
     sim = jps.Simulation(
         model=jps.CollisionFreeSpeedModel(),
@@ -367,7 +257,6 @@ the profiler gives you a visual timeline with the same event boundaries.
 
     jps.enable_tracing()
 
-    @sim.timer.timer_event
     @jps.trace_event
     def spawn_agents():
         for pos in initial_positions:
@@ -383,15 +272,3 @@ the profiler gives you a visual timeline with the same event boundaries.
 
     # print timing table
     print(sim.timer)
-
-    # write per-subsystem timings to CSV
-    keys = [
-        "Total Simulation Time",
-        "Neighborhood Search",
-        "Operational Decision System",
-        "Strategical Decision System",
-        "Tactical Decision System",
-    ]
-    pd.DataFrame([{k: sim.timer.elapsed_time_us(k) for k in keys}]).to_csv(
-        "timings.csv", index=False
-    )
