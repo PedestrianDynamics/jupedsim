@@ -32,20 +32,17 @@ void init_anticipation_velocity_model(py::module_& m)
 
         .. code:: python
 
-            sim = jupedsim.Simulation(
-                model=jupedsim.AnticipationVelocityModel(rng_seed=1234),
+            sim = jps.Simulation(
+                model=jps.AnticipationVelocityModel(rng_seed=1234),
                 geometry=...,
             )
             sim.add_agent(
                 region.at(1.0, 1.0),
                 route=route,
-                state=jupedsim.AnticipationVelocityModelState(),
+                state=jps.AnticipationVelocityModelState(),
             )
 
-        .. warning::
-
-            The model instance is consumed by the ``Simulation`` constructor and must
-            not be reused afterwards.
+        An instance can be passed to one simulation only.
 
         Args:
             pushout_strength: Scale of the outward component added to an agent's

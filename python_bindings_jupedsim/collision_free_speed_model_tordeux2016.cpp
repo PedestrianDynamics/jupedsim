@@ -32,20 +32,17 @@ void init_collision_free_speed_model_tordeux2016(py::module_& m)
 
         .. code:: python
 
-            sim = jupedsim.Simulation(
-                model=jupedsim.CollisionFreeSpeedModelTordeux2016(),
+            sim = jps.Simulation(
+                model=jps.CollisionFreeSpeedModelTordeux2016(),
                 geometry=...,
             )
             sim.add_agent(
                 region.at(1.0, 1.0),
                 route=route,
-                state=jupedsim.CollisionFreeSpeedModelTordeux2016State(desired_speed=1.4),
+                state=jps.CollisionFreeSpeedModelTordeux2016State(desired_speed=1.4),
             )
 
-        .. warning::
-
-            The model instance is consumed by the ``Simulation`` constructor and must
-            not be reused afterwards.
+        An instance can be passed to one simulation only.
 
         Args:
             strength_neighbor_repulsion: Strength of the repulsion from neighbors.

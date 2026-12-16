@@ -27,20 +27,17 @@ void init_generalized_centrifugal_force_model(py::module_& m)
 
         .. code:: python
 
-            sim = jupedsim.Simulation(
-                model=jupedsim.GeneralizedCentrifugalForceModel(),
+            sim = jps.Simulation(
+                model=jps.GeneralizedCentrifugalForceModel(),
                 geometry=...,
             )
             sim.add_agent(
                 region.at(1.0, 1.0),
                 route=route,
-                state=jupedsim.GeneralizedCentrifugalForceModelState(desired_speed=1.0),
+                state=jps.GeneralizedCentrifugalForceModelState(desired_speed=1.0),
             )
 
-        .. warning::
-
-            The model instance is consumed by the ``Simulation`` constructor and must
-            not be reused afterwards.
+        An instance can be passed to one simulation only.
 
         Args:
             strength_neighbor_repulsion: Strength of the repulsion from neighbors.

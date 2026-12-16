@@ -26,8 +26,8 @@ void init_social_force_model(py::module_& m)
 
         .. code:: python
 
-            sim = jupedsim.Simulation(
-                model=jupedsim.SocialForceModel(
+            sim = jps.Simulation(
+                model=jps.SocialForceModel(
                     body_force=120000, friction=240000
                 ),
                 geometry=...,
@@ -35,13 +35,10 @@ void init_social_force_model(py::module_& m)
             sim.add_agent(
                 region.at(1.0, 1.0),
                 route=route,
-                state=jupedsim.SocialForceModelState(mass=75.0),
+                state=jps.SocialForceModelState(mass=75.0),
             )
 
-        .. warning::
-
-            The model instance is consumed by the ``Simulation`` constructor and must
-            not be reused afterwards.
+        An instance can be passed to one simulation only.
 
         Args:
             body_force: Strength with which an agent is influenced by pushing forces

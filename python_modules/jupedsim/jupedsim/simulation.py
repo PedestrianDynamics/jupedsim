@@ -78,10 +78,7 @@ class Simulation:
             Custom Python models are passed as instances of a
             :class:`~jupedsim.CustomOperationalModel` subclass.
 
-            .. warning::
-
-                Model instances are consumed by this constructor and must not be reused
-                afterwards.
+            A built-in model instance can be passed to one simulation only.
         geometry:
             The walkable area, created with :meth:`~jupedsim.GeometryBuilder.build` from
             regions which may be stacked into floors and joined by stairs or ramps.
@@ -184,15 +181,14 @@ class Simulation:
             Handle to the new target.
 
         Raises:
-            TypeError: if ``description`` is neither, or ``name`` is not a ``str``,
-                e.g. ``None``.
-            ValueError: if an area has holes, or a region belongs to another geometry.
-            SimulationError: if an area does not overlap its region, or the name is
-                already used.
+            InvalidTypeError: If ``description`` is neither, or ``name`` is not a
+                ``str``, e.g. ``None``.
+            InvalidValueError: If an area has holes or does not overlap its region,
+                a region belongs to another geometry, or the name is already used.
         """
         if not isinstance(description, Waypoint | Exit):
             raise InvalidTypeError(
-                "description must be a jupedsim.Waypoint or jupedsim.Exit, got "
+                "description must be a Waypoint or Exit, got "
                 f"{type(description).__name__}"
             )
         name = self._checked_name(name)
@@ -232,10 +228,10 @@ class Simulation:
             Handle to the new route.
 
         Raises:
-            TypeError: if ``name`` is not a ``str``, e.g. ``None``.
-            ValueError: if a target belongs to another simulation.
-            SimulationError: if the transitions do not form a route as described,
-                or the name is already used.
+            InvalidTypeError: If ``name`` is not a ``str``, e.g. ``None``.
+            InvalidValueError: If a target belongs to another simulation, the
+                transitions do not form a route as described, or the name is
+                already used.
         """
         name = self._checked_name(name)
         native = []
@@ -303,14 +299,14 @@ class Simulation:
             Handle to the new agent.
 
         Raises:
-            TypeError: if ``location`` is not a :class:`~jupedsim.Location`, or
-                ``name`` is not a ``str``, e.g. ``None``.
-            ValueError: if neither or both of ``route`` and ``steer_to`` are given,
-                or a handle belongs to another simulation.
-            SimulationError: if ``first_target`` is not part of the route, a location
-                belongs to another geometry or cannot be routed (the floor field has
-                no walkable cell within two cells of it, which takes a dead end
-                narrower than two cells), or the name is already used.
+            InvalidTypeError: If ``location`` is not a :class:`~jupedsim.Location`,
+                or ``name`` is not a ``str``, e.g. ``None``.
+            InvalidValueError: If neither or both of ``route`` and ``steer_to`` are
+                given, a handle belongs to another simulation, ``first_target`` is
+                not part of the route, a location belongs to another geometry or
+                cannot be routed (the floor field has no walkable cell within two
+                cells of it, which takes a dead end narrower than two cells), or the
+                name is already used.
         """
         location = self._checked_location(location, "location")
         name = self._checked_name(name)
@@ -387,7 +383,7 @@ class Simulation:
         """Get the speed fields a target has of its own, for every region.
 
         A target can have its own speed field in a region instead of the default, see
-        :func:`set_custom_speed_field`.
+        :meth:`set_custom_speed_field`.
 
         Args:
             target: The target whose speed fields to get.
@@ -395,7 +391,7 @@ class Simulation:
         Returns:
             The grid of every region, in ascending order of region ids: ``None``
             where the target has no speed field of its own and uses the default, see
-            :func:`default_speed_fields`.
+            :meth:`default_speed_fields`.
         """
         return self._by_region(
             self._obj.custom_speed_fields(
@@ -408,7 +404,7 @@ class Simulation:
     ) -> bool:
         """Whether a target has a speed field of its own in a region.
 
-        Unlike :func:`custom_speed_fields`, this does not copy the speed fields.
+        Unlike :meth:`custom_speed_fields`, this does not copy the speed fields.
 
         Args:
             target: The target.
@@ -428,7 +424,7 @@ class Simulation:
         Every region has a default speed field, which starts out slowing agents down
         near walls (see :class:`~jupedsim.FloorfieldOptions`). Every target uses it in
         a region where it has no speed field of its own, see
-        :func:`custom_speed_fields`.
+        :meth:`custom_speed_fields`.
 
         Returns:
             The grid of every region, in ascending order of region ids.
@@ -441,7 +437,7 @@ class Simulation:
         """Set the default walking speeds a region's floor fields are computed with.
 
         Use this to make agents route around slow areas, for example smoke: start
-        from :func:`default_speed_fields`, change the values and set them again.
+        from :meth:`default_speed_fields`, change the values and set them again.
         Every target without a speed field of its own in this region is affected; its
         floor field is computed again when next needed.
 
@@ -456,8 +452,8 @@ class Simulation:
                 walkable is fixed by the geometry.
 
         Raises:
-            ValueError: if ``values`` has the wrong shape.
-            SimulationError: if a value is not allowed.
+            InvalidValueError: If ``values`` has the wrong shape.
+            SimulationError: If a value is not allowed.
         """
         region_id = self._region_id(region)
         self._obj.set_default_speed_field(region_id, values)
@@ -473,7 +469,7 @@ class Simulation:
         The target then uses these speeds instead of the default in this region, for
         example where smoke only matters on the way to one exit. Other targets are not
         affected; the target's floor field is computed again when next needed. Use
-        :func:`clear_custom_speed_field` to go back to the default.
+        :meth:`clear_custom_speed_field` to go back to the default.
 
         The speeds only change the routes, not how fast agents walk.
 
@@ -481,11 +477,11 @@ class Simulation:
             target: Target whose speed field to set.
             region: Region whose speed field to set.
             values: Speeds in m/s, with the same rules as for
-                :func:`set_default_speed_field`.
+                :meth:`set_default_speed_field`.
 
         Raises:
-            ValueError: if ``values`` has the wrong shape.
-            SimulationError: if a value is not allowed.
+            InvalidValueError: If ``values`` has the wrong shape.
+            SimulationError: If a value is not allowed.
         """
         target_id = self._own(target, RouteTarget, "target").id
         self._obj.set_custom_speed_field(
@@ -688,7 +684,7 @@ class Simulation:
 
         Returns:
             Iterator over handles to all agents in the simulation. The handles resolve the agent on
-            every attribute access and stay valid across :func:`iterate` as long as the agent
+            every attribute access and stay valid across :meth:`iterate` as long as the agent
             exists.
         """
         return (Agent(self, agent_id) for agent_id in self._obj.agent_ids())
@@ -701,7 +697,7 @@ class Simulation:
         """Ids, positions and region ids of all agents as numpy arrays.
 
         Reads all agents in one call, which is much faster than reading
-        ``agent.location`` for each agent from :func:`agents`, for example in
+        ``agent.location`` for each agent from :meth:`agents`, for example in
         trajectory writers or plotting loops. The arrays are a copy taken when
         this method is called; they do not change when the simulation advances.
         Row ``i`` of all three arrays belongs to the same agent; the order of
@@ -724,10 +720,11 @@ class Simulation:
 
         Returns:
             Handle to the agent. The handle resolves the agent on every attribute
-            access and stays valid across :func:`iterate` as long as the agent exists.
+            access and stays valid across :meth:`iterate` as long as the agent exists.
 
         Raises:
-            KeyError: if there is no such agent.
+            NotFoundError: If there is no such agent.
+            InvalidTypeError: If ``key`` is neither an int nor a str.
         """
         if isinstance(key, str):
             agent_id = self._obj.agent_named(key)
@@ -748,7 +745,7 @@ class Simulation:
         """Look a target up by id or by name.
 
         Raises:
-            KeyError: if there is no such target.
+            NotFoundError: If there is no such target.
         """
         return self._lookup(key, self.targets(), "target")
 
@@ -760,7 +757,7 @@ class Simulation:
         """Look a route up by id or by name.
 
         Raises:
-            KeyError: if there is no such route.
+            NotFoundError: If there is no such route.
         """
         return self._lookup(key, self.routes(), "route")
 
@@ -889,9 +886,8 @@ class Simulation:
             region: The region the polygon lies in.
 
         Raises:
-            ValueError: If the polygon has holes, or the region belongs to another
-                geometry.
-            SimulationError: If the polygon does not overlap the region.
+            InvalidValueError: If the polygon has holes or does not overlap the
+                region, or the region belongs to another geometry.
         """
         return [
             Agent(self, agent_id)

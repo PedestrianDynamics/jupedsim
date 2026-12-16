@@ -67,7 +67,7 @@ class _ModelStateHandle:
 
 
 class Agent:
-    """Handle to an agent in a :class:`~jupedsim.simulation.Simulation`.
+    """Handle to an agent in a :class:`~jupedsim.Simulation`.
 
     Agent handles are always retrieved from the simulation and never created
     directly:
@@ -87,7 +87,7 @@ class Agent:
     A handle stores only the simulation and the agent id. Every attribute
     read or write resolves the agent freshly through the simulation, so
     handles remain valid across calls to
-    :meth:`~jupedsim.simulation.Simulation.iterate`. Accessing a handle whose
+    :meth:`~jupedsim.Simulation.iterate`. Accessing a handle whose
     agent no longer exists raises :class:`~jupedsim.SimulationError`. Handles
     are equal if they refer to the same agent.
 
@@ -189,7 +189,7 @@ class Agent:
         steer_to: Location | None = None,
     ) -> None:
         """Change where the agent goes, with the parameters of
-        :meth:`~jupedsim.simulation.Simulation.add_agent`.
+        :meth:`~jupedsim.Simulation.add_agent`.
 
         .. code:: python
 
@@ -204,11 +204,11 @@ class Agent:
         in it already.
 
         Raises:
-            ValueError: if the arguments do not form one of the calls above, or a
-                handle belongs to another simulation.
-            SimulationError: if ``first_target`` is not part of the route, the agent
-                has no route to jump in, the location belongs to another geometry or
-                cannot be routed, or the agent is :attr:`leaving`.
+            InvalidValueError: If the arguments do not form one of the calls above,
+                a handle belongs to another simulation, ``first_target`` is not part
+                of the route, the agent has no route to jump in, or the location
+                belongs to another geometry or cannot be routed.
+            SimulationError: If the agent is :attr:`leaving`.
         """
         sim = self._simulation
         if steer_to is not None:

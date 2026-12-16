@@ -62,7 +62,7 @@ class CustomOperationalModel(ABC):
 
         Args:
             state: The agent's current model state, the object you handed to
-                :meth:`~jupedsim.simulation.Simulation.add_agent`.
+                :meth:`~jupedsim.Simulation.add_agent`.
             step: What the agent perceives during this step, relative to where
                 it stands. Only valid for the duration of this call.
 
@@ -91,7 +91,7 @@ class CustomOperationalModel(ABC):
 
         Args:
             state: The agent's model state, the object you handed to
-                :meth:`~jupedsim.simulation.Simulation.add_agent`.
+                :meth:`~jupedsim.Simulation.add_agent`.
 
         Returns:
             The state the agent starts with, of the same type as ``state``.

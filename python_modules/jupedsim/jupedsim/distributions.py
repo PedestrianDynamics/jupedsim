@@ -77,10 +77,8 @@ def distribute_by_number(
         The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed.
-        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
-            :class:`~shapely.Polygon`
+        InvalidValueError: If not all agents could be placed.
+        InvalidTypeError: If ``polygon`` is not a :class:`~shapely.Polygon`.
     """
     if not isinstance(polygon, shapely.Polygon):
         raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
@@ -150,10 +148,8 @@ def distribute_by_density(
         The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed.
-        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
-            :class:`~shapely.Polygon`
+        InvalidValueError: If not all agents could be placed.
+        InvalidTypeError: If ``polygon`` is not a :class:`~shapely.Polygon`.
     """
 
     if not isinstance(polygon, shapely.Polygon):
@@ -254,10 +250,9 @@ def distribute_in_circles_by_number(
         The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed, or if rings in circle_segment_radii overlap.
-        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
-            :class:`~shapely.Polygon`
+        InvalidValueError: If not all agents could be placed, or rings in
+            ``circle_segment_radii`` overlap.
+        InvalidTypeError: If ``polygon`` is not a :class:`~shapely.Polygon`.
     """
 
     __catch_wrong_inputs(
@@ -389,10 +384,9 @@ def distribute_in_circles_by_density(
         The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not all agents could be
-            placed, or if rings in circle_segment_radii overlap.
-        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
-            :class:`~shapely.Polygon`
+        InvalidValueError: If not all agents could be placed, or rings in
+            ``circle_segment_radii`` overlap.
+        InvalidTypeError: If ``polygon`` is not a :class:`~shapely.Polygon`.
     """
 
     __catch_wrong_inputs(
@@ -458,9 +452,8 @@ def distribute_until_filled(
         The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not even one agent fits.
-        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
-            :class:`~shapely.Polygon`
+        InvalidValueError: If not even one agent fits.
+        InvalidTypeError: If ``polygon`` is not a :class:`~shapely.Polygon`.
     """
     if not isinstance(polygon, shapely.Polygon):
         raise InvalidTypeError("Polygon is expected to be a shapely Polygon")
@@ -598,9 +591,8 @@ def distribute_by_percentage(
         The ``(x, y)`` positions.
 
     Raises:
-        :class:`~jupedsim.InvalidValueError`: if not even one agent fits.
-        :class:`~jupedsim.InvalidTypeError`: if polygon is not of type
-            :class:`~shapely.Polygon`
+        InvalidValueError: If not even one agent fits.
+        InvalidTypeError: If ``polygon`` is not a :class:`~shapely.Polygon`.
     """
     samples = distribute_until_filled(
         polygon=polygon,

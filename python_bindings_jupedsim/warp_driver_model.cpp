@@ -30,20 +30,17 @@ void init_warp_driver_model(py::module_& m)
 
         .. code:: python
 
-            sim = jupedsim.Simulation(
-                model=jupedsim.WarpDriverModel(sigma=0.3, rng_seed=42),
+            sim = jps.Simulation(
+                model=jps.WarpDriverModel(sigma=0.3, rng_seed=42),
                 geometry=...,
             )
             sim.add_agent(
                 region.at(1.0, 1.0),
                 route=route,
-                state=jupedsim.WarpDriverModelState(),
+                state=jps.WarpDriverModelState(),
             )
 
-        .. warning::
-
-            The model instance is consumed by the ``Simulation`` constructor and must
-            not be reused afterwards.
+        An instance can be passed to one simulation only.
 
         Args:
             sigma: Gaussian spread of the intrinsic field. Larger values create

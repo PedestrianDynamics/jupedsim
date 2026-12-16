@@ -205,7 +205,8 @@ void init_agent_view(py::module_& m)
 
             Args:
                 repack: Callable ``(neighbor_state) -> state``, called once per
-                    neighbor per query. It has to return a built-in model state.
+                    neighbor per query. It must return a state of the built-in model you
+                    delegate to.
 
             Returns:
                 A new :class:`~jupedsim.AgentView`. Only valid during the current
@@ -246,7 +247,8 @@ void init_agent_view(py::module_& m)
 
             Args:
                 repack: Callable ``(neighbor_state) -> state``, called once per
-                    neighbor per query. It has to return a built-in model state.
+                    neighbor per query. It must return a state of the built-in model you
+                    delegate to.
 
             Returns:
                 A new :class:`~jupedsim.AgentStep`. Only valid during the current

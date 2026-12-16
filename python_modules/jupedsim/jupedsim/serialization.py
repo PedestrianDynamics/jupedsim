@@ -16,7 +16,7 @@ if typing.TYPE_CHECKING:
 
 
 class TrajectoryWriter(metaclass=abc.ABCMeta):
-    """Interface for trajectory serialization
+    """Interface for trajectory writers.
 
     Writers are context managers: leaving a ``with`` block calls
     :meth:`close`, or :meth:`close_after_error` when the block raises::
@@ -50,48 +50,39 @@ class TrajectoryWriter(metaclass=abc.ABCMeta):
         """
 
     def close_after_error(self) -> None:
-        """Called instead of :meth:`close` when a ``with`` block ends on an
-        exception.
+        """Close after an exception ended the ``with`` block.
 
-        The error is still propagating, so do only what keeps the output
+        Called instead of :meth:`close`. The error is still propagating, so do only what keeps the output
         usable and skip expensive extras. Calls :meth:`close` by default.
         """
         self.close()
 
     @abc.abstractmethod
     def begin_writing(self, simulation: Simulation) -> None:
-        """Begin writing trajectory data.
+        """Write what is written once, before the first iteration, such as metadata.
 
-        This method is intended to handle all data writing that has to be done
-        once before the trajectory data can be written. E.g. Meta information
-        such as frame rate etc...
-
+        Args:
+            simulation: The simulation to read from.
         """
         raise NotImplementedError
 
     @abc.abstractmethod
     def write_iteration_state(self, simulation: Simulation) -> None:
-        """Write trajectory data of one simulation iteration.
+        """Write the state of the simulation after an iteration.
 
-        This method is intended to handle serialization of the trajectory data
-        of a single iteration.
+        Called once before the first iteration and after every iteration. Skip
+        the iterations :meth:`every_nth_frame` leaves out.
 
+        Args:
+            simulation: The simulation to read from.
         """
         raise NotImplementedError
 
     @abc.abstractmethod
     def every_nth_frame(self) -> int:
-        """Returns the interval of this writer in frames between writes.
-
-        1 indicates all frames are written, 10 indicates every 10th frame is
-        writen and so on.
-
-        Returns:
-            Number of frames between writes as int
-
-        """
+        """Iterations between two recorded frames."""
 
     class Error(Exception):
-        """Represents exceptions specific to the trajectory writer."""
+        """Error raised by a trajectory writer."""
 
         pass
