@@ -382,3 +382,10 @@ def test_seed_agent_state_must_return_the_agents_state(
             state=_Wrapped(sub=jps.WarpDriverModelState()),
         )
     assert sim.agent_count() == 0
+
+
+def test_built_in_models_share_a_public_base():
+    assert isinstance(jps.WarpDriverModel(), jps.OperationalModel)
+    assert not isinstance(
+        _DelegatingModel(jps.WarpDriverModel()), jps.OperationalModel
+    )
