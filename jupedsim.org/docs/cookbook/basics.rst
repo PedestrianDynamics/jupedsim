@@ -9,7 +9,7 @@ Run a minimal simulation
 ========================
 
 The smallest complete simulation has a room, an exit, a route to the exit and some agents.
-It runs until every agent has left and writes the trajectories to an HDF5 file:
+It runs until every agent has left and writes the trajectories to a SQLite file:
 
 .. literalinclude:: basics/minimal_simulation.py
     :language: python
@@ -24,7 +24,7 @@ Set the time step and the output rate, and stop after a fixed time
 ==================================================================
 
 ``dt`` is the length of one iteration in seconds; keep its default of 0.01 s unless you have a reason to change it.
-``every_nth_frame`` of :class:`~jupedsim.Hdf5TrajectoryWriter` writes only every n-th iteration, which keeps trajectory files small.
+``every_nth_frame`` of :class:`~jupedsim.SqliteTrajectoryWriter` writes only every n-th iteration, which keeps trajectory files small.
 The loop stops after a fixed simulated time instead of waiting for all agents to leave:
 
 .. literalinclude:: basics/time_and_output.py

@@ -14,8 +14,8 @@ from pedpy import SpeedCalculation, TrajectoryData, compute_individual_speed
 
 
 def load_trajectory(trajectory_file) -> TrajectoryData:
-    """Load a single-region JuPedSim HDF5 trajectory file as pedpy data."""
-    with jps.Hdf5TrajectoryLoader(Path(trajectory_file)) as loader:
+    """Load a single-region JuPedSim SQLite trajectory file as pedpy data."""
+    with jps.SqliteTrajectoryLoader(Path(trajectory_file)) as loader:
         (region_id,) = loader.load_region_ids()
         res = loader.load_region_trajectory(int(region_id))
     return TrajectoryData(

@@ -51,8 +51,8 @@ corridor = geo_builder.add_region(polygon=shapely.box(0, 0, 20, 2), height=0.0)
 simulation = jps.Simulation(
     model=StopAndGoModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("custom_python.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("custom_python.sqlite")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 0, 20, 2), corridor)]))

@@ -21,8 +21,8 @@ corridor = geo_builder.add_region(polygon=shapely.box(0, 0, 20, 4), height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("add_and_remove.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("add_and_remove.sqlite")
     ),
 )
 # A waypoint at the far end: agents stop there instead of leaving.

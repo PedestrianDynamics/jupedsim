@@ -63,7 +63,7 @@ def test_result_callable_mid_run(corridor_scenario):
 
 
 def test_output_path_persists_after_close(corridor_scenario, tmp_path):
-    target = tmp_path / "interactive.h5"
+    target = tmp_path / "interactive.sqlite"
     with ScenarioRunner(
         corridor_scenario, seed=42, output_path=target
     ) as runner:
@@ -132,7 +132,7 @@ def test_exception_in_with_block_cleans_tempfile(corridor_scenario):
 
 
 def test_explicit_output_path_kept_after_exception(corridor_scenario, tmp_path):
-    target = tmp_path / "kept.h5"
+    target = tmp_path / "kept.sqlite"
     with pytest.raises(RuntimeError, match="boom"):
         with ScenarioRunner(
             corridor_scenario, seed=42, output_path=target
@@ -145,7 +145,7 @@ def test_explicit_output_path_kept_after_exception(corridor_scenario, tmp_path):
 
 
 def test_close_reraises_writer_error(corridor_scenario):
-    # A failing writer close means a truncated HDF5 file: it must surface.
+    # A failing writer close means a truncated SQLite file: it must surface.
     runner = ScenarioRunner(corridor_scenario, seed=42)
     trajectory_path = runner.result().trajectory_file
     real_close = runner._writer.close

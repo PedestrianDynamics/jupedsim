@@ -24,8 +24,8 @@ room = geo_builder.add_region(polygon=shapely.box(0, 0, 20, 10), height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("speed_fields.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("speed_fields.sqlite")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 4, 20, 6), room)]))

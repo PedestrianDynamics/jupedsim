@@ -23,8 +23,8 @@ room = geo_builder.add_region(polygon=shapely.box(0, 0, 10, 10), height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("direct_steering.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("direct_steering.sqlite")
     ),
 )
 agent = simulation.add_agent(room.at(2, 2), steer_to=room.at(*CORNERS[0]))

@@ -6,11 +6,11 @@ to walk to the target. Agents walk down this field. ``travel_times(target)``
 returns the grid of every region and ``travel_time(target, location)`` one
 value. Travel times are computed at the speeds of the speed field (up to
 1 m/s), not at the agents' desired speeds.
-``Hdf5TrajectoryWriter(write_travel_times=True)`` stores the fields
-in the trajectory file, where ``Hdf5TrajectoryLoader`` reads them back.
+``SqliteTrajectoryWriter(write_travel_times=True)`` stores the fields
+in the trajectory file, where ``SqliteTrajectoryLoader`` reads them back.
 
 Run: python travel_times.py
-(needs matplotlib; writes travel_times.h5 and .png)
+(needs matplotlib; writes travel_times.sqlite and .png)
 """
 
 import pathlib
@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import shapely
 
-output_file = pathlib.Path("travel_times.h5")
+output_file = pathlib.Path("travel_times.sqlite")
 
 walkable_area = shapely.box(0, 0, 20, 10).difference(shapely.box(8, 0, 10, 7))
 geo_builder = jps.GeometryBuilder()
@@ -28,7 +28,7 @@ room = geo_builder.add_region(polygon=walkable_area, height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
+    trajectory_writer=jps.SqliteTrajectoryWriter(
         output_file=output_file, write_travel_times=True
     ),
 )
@@ -45,7 +45,7 @@ with simulation:
         simulation.iterate()
     print(f"The agent took {simulation.elapsed_time():.1f} s")
 
-with jps.Hdf5TrajectoryLoader(output_file) as loader:
+with jps.SqliteTrajectoryLoader(output_file) as loader:
     target_ids = loader.load_travel_time_target_ids()
     from_file = loader.load_travel_times(target_ids[0])[room_id]
 same = np.allclose(from_file.values, grid.values, rtol=1e-6, equal_nan=True)

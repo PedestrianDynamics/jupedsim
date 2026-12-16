@@ -11,10 +11,6 @@ from jupedsim.distributions import (
     distribute_in_circles_by_number,
     distribute_until_filled,
 )
-from jupedsim.hdf5_serialization import (
-    Hdf5TrajectoryLoader,
-    Hdf5TrajectoryWriter,
-)
 from jupedsim.internal.tracing import Timer, trace_event
 from jupedsim.pyjupedsim import (
     AgentStep,
@@ -71,6 +67,10 @@ from jupedsim.route import (
 )
 from jupedsim.serialization import TrajectoryWriter
 from jupedsim.simulation import Simulation
+from jupedsim.sqlite_serialization import (
+    SqliteTrajectoryLoader,
+    SqliteTrajectoryWriter,
+)
 from jupedsim.target import Exit, RouteTarget, Waypoint
 
 __version__ = get_build_info().library_version
@@ -113,8 +113,8 @@ __all__ = [
     "GeneralizedCentrifugalForceModelState",
     "Geometry",
     "GeometryBuilder",
-    "Hdf5TrajectoryLoader",
-    "Hdf5TrajectoryWriter",
+    "SqliteTrajectoryLoader",
+    "SqliteTrajectoryWriter",
     "InvalidTypeError",
     "InvalidValueError",
     "JupedsimInternalError",

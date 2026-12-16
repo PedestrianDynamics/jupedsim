@@ -2,7 +2,7 @@
 """Shows: the smallest complete simulation.
 
 A room, an exit, a route to the exit and some agents. The simulation runs
-until every agent has left and writes the trajectories to an HDF5 file.
+until every agent has left and writes the trajectories to a SQLite file.
 
 Run: python minimal_simulation.py
 """
@@ -20,8 +20,8 @@ room = geo_builder.add_region(polygon=shapely.box(0, 0, 10, 10), height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("minimal_simulation.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("minimal_simulation.sqlite")
     ),
 )
 

@@ -23,7 +23,7 @@ Usage:
 
     python example_community_models.py --model orca
 
-The script writes ``community_<model>.h5`` to the current working directory.
+The script writes ``community_<model>.sqlite`` to the current working directory.
 """
 
 import argparse
@@ -117,8 +117,8 @@ def main() -> None:
 
     builder = jps.GeometryBuilder()
     corridor = builder.add_region(polygon=shapely.box(0, 0, 20, 8), height=0.0)
-    out = pathlib.Path(f"community_{args.model}.h5")
-    with jps.Hdf5TrajectoryWriter(
+    out = pathlib.Path(f"community_{args.model}.sqlite")
+    with jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=max(1, round(0.1 / dt))
     ) as writer:
         sim = jps.Simulation(

@@ -28,8 +28,8 @@ simulation = jps.Simulation(
         cell_size=0.1,  # m
         wall_influence_radius=0.3,  # m
     ),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("custom_speed_field.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("custom_speed_field.sqlite")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(19, 4, 20, 6), room)]))

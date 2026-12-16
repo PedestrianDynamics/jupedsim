@@ -18,8 +18,8 @@ corridor = geo_builder.add_region(polygon=shapely.box(0, 0, 30, 4), height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("change_state.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("change_state.sqlite")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(29, 0, 30, 4), corridor)]))

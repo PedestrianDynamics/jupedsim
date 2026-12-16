@@ -19,7 +19,7 @@ import plotly.io as pio
 import shapely
 import shapely.ops
 import shapely.plotting
-from jupedsim.hdf5_serialization import Hdf5TrajectoryLoader
+from jupedsim.sqlite_serialization import SqliteTrajectoryLoader
 from jupedsim.target import Exit
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
@@ -179,21 +179,21 @@ def plot_surface(geometry, paths=(), show_triangles=False, ax=None):
     return ax
 
 
-def read_hdf5_file(
+def read_trajectory_file(
     trajectory_file: str | pathlib.Path, region_id: int | None = None
 ) -> tuple[pedpy.TrajectoryData, pedpy.WalkableArea]:
-    """Load one region of a JuPedSim HDF5 trajectory file for pedpy.
+    """Load one region of a JuPedSim SQLite trajectory file for pedpy.
 
     Args:
-        trajectory_file: file written by :class:`~jupedsim.Hdf5TrajectoryWriter`.
+        trajectory_file: file written by :class:`~jupedsim.SqliteTrajectoryWriter`.
         region_id: region to load. ``None`` picks the only region in the file.
 
     Raises:
         ValueError: if ``region_id`` is ``None`` and the file holds several
             regions.
-        Hdf5TrajectoryLoader.Error: if ``region_id`` is not in the file.
+        SqliteTrajectoryLoader.Error: if ``region_id`` is not in the file.
     """
-    with Hdf5TrajectoryLoader(pathlib.Path(trajectory_file)) as loader:
+    with SqliteTrajectoryLoader(pathlib.Path(trajectory_file)) as loader:
         if region_id is None:
             region_ids = loader.load_region_ids()
             if len(region_ids) != 1:

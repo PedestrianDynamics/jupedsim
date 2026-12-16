@@ -155,7 +155,7 @@ Plot travel times
 
 Every target has a floor field: for each cell of a grid, the time it takes to walk to the target.
 :meth:`~jupedsim.Simulation.travel_times` returns the grid of every region, and :meth:`~jupedsim.Simulation.travel_time` the value at one location.
-``Hdf5TrajectoryWriter(write_travel_times=True)`` stores the fields in the trajectory file, where :class:`~jupedsim.Hdf5TrajectoryLoader` reads them back:
+``SqliteTrajectoryWriter(write_travel_times=True)`` stores the fields in the trajectory file, where :class:`~jupedsim.SqliteTrajectoryLoader` reads them back:
 
 .. literalinclude:: routing/travel_times.py
     :language: python

@@ -5,9 +5,8 @@ requires = [
     "pybind11-stubgen>=3.0,<4",
     # pybind11-stubgen imports shapely to resolve the shapely.Polygon annotation
     "shapely>=2.0",
-    # pybind11-stubgen imports the jupedsim package, which imports the HDF5 writer
-    "h5py~=3.11",
-    "hdf5plugin~=7.0",
+    # pybind11-stubgen imports the jupedsim package, which imports the SQLite writer
+    "backports.zstd~=1.0; python_version < '3.14'",
 ]
 build-backend = "scikit_build_core.build"
 
@@ -21,12 +20,11 @@ license-files = ["LICENSE"]
 maintainers = [
     { name = "JuPedSim Development Core Team", email = "dev@jupedsim.org" },
 ]
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12,<3.16"
 dependencies = [
     "numpy~=2.2",
     "shapely~=2.0",
-    "h5py~=3.11",
-    "hdf5plugin~=7.0",
+    "backports.zstd~=1.0; python_version < '3.14'",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -41,6 +39,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
 ]

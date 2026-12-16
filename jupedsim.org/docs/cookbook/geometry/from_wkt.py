@@ -31,8 +31,8 @@ region = geo_builder.add_region(polygon=walkable_area, height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("from_wkt.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("from_wkt.sqlite")
     ),
 )
 # The stem of the T, at the bottom, is the exit.

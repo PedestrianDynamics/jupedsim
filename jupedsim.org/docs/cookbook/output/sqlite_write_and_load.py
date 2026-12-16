@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-"""Shows: how to write trajectories to HDF5 and read them back.
+"""Shows: how to write trajectories to SQLite and read them back.
 
-Runs a short simulation, writes the trajectory to an HDF5 file, then reads
-the file back with ``Hdf5TrajectoryLoader`` and plots the trajectories on top
+Runs a short simulation, writes the trajectory to a SQLite file, then reads
+the file back with ``SqliteTrajectoryLoader`` and plots the trajectories on top
 of the walkable area.
 
 Extra dependencies for this example (beyond JuPedSim itself):
 
     pip install matplotlib
 
-The script writes ``hdf5_write_and_load.h5`` and ``.png`` to the
+The script writes ``sqlite_write_and_load.sqlite`` and ``.png`` to the
 current working directory.
 
-Run: python hdf5_write_and_load.py
+Run: python sqlite_write_and_load.py
 """
 
 import pathlib
@@ -33,8 +33,10 @@ def main() -> None:
     region = geo_builder.add_region(
         polygon=corridor.union(room1.union(room2)), height=0.0
     )
-    out = pathlib.Path("hdf5_write_and_load.h5")
-    with jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=4) as writer:
+    out = pathlib.Path("sqlite_write_and_load.sqlite")
+    with jps.SqliteTrajectoryWriter(
+        output_file=out, every_nth_frame=4
+    ) as writer:
         sim = jps.Simulation(
             model=jps.CollisionFreeSpeedModel(),
             geometry=geo_builder.build(),
@@ -67,7 +69,7 @@ def main() -> None:
         f"every_nth_frame=4)"
     )
 
-    with jps.Hdf5TrajectoryLoader(out) as loader:
+    with jps.SqliteTrajectoryLoader(out) as loader:
         region_trajectories = [
             loader.load_region_trajectory(int(region_id))
             for region_id in loader.load_region_ids()
@@ -87,7 +89,7 @@ def main() -> None:
             rows = traj[traj["id"] == agent_id]
             ax.plot(rows["x"], rows["y"], linewidth=0.5)
     ax.set_aspect("equal")
-    ax.set_title("Hdf5TrajectoryWriter output")
+    ax.set_title("SqliteTrajectoryWriter output")
     png = out.with_suffix(".png")
     fig.savefig(png, dpi=120, bbox_inches="tight")
     print(f"Saved plot to {png.resolve()}")

@@ -189,7 +189,7 @@ Keep targets wider than a step, and keep the step short compared with the smalle
 Trajectory output
 =================
 
-:class:`~jupedsim.Hdf5TrajectoryWriter` records every ``every_nth_frame``-th iteration (4 by default), not a fixed time interval.
+:class:`~jupedsim.SqliteTrajectoryWriter` records every ``every_nth_frame``-th iteration (4 by default), not a fixed time interval.
 With ``dt=0.01`` that is 25 frames per second, with ``dt=0.05`` only 5.
 When you change ``dt``, change ``every_nth_frame`` with it, so that ``dt * every_nth_frame`` stays the same.
 The same applies to your own loops that count iterations instead of reading :meth:`~jupedsim.Simulation.elapsed_time`.

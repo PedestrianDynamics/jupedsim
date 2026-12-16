@@ -22,7 +22,7 @@ that mutates the scenario in place works:
     df = sweep.to_dataframe()    # one row per trial; axis values + metrics
 
 The library owns: cartesian product, seed iteration, per-trial scenario
-isolation (`.copy()` per trial), per-trial HDF5 output naming, and
+isolation (`.copy()` per trial), per-trial SQLite output naming, and
 result tabulation.
 
 Set ``workers=N`` (or ``workers=0`` for one process per CPU) to run trials
@@ -123,7 +123,7 @@ class SweepResult:
     """Collection of trials produced by `run_sweep`.
 
     Holds the per-trial `ScenarioResult` objects (each pointing at its own
-    on-disk HDF5). Call `.cleanup()` when done to delete the HDF5 files,
+    on-disk files). Call `.cleanup()` when done to delete the SQLite files,
     or `.save(path)` first if you want to keep the metadata.
     """
 
@@ -177,20 +177,20 @@ class SweepResult:
         return pd.DataFrame(rows)
 
     def cleanup(self) -> int:
-        """Remove every trial's HDF5 trajectory file.
+        """Remove every trial's SQLite trajectory file.
 
         Returns the number of files actually removed (trials whose
-        HDF5 was already deleted or moved don't count).
+        file was already deleted or moved don't count).
         """
         return sum(t.result.cleanup() for t in self.trials)
 
     def save(self, path: str | pathlib.Path) -> None:
         """Persist sweep metadata (axes, seeds, per-trial paths + metrics) as JSON.
 
-        The trajectory HDF5 files themselves are NOT moved — they stay
+        The trajectory SQLite files themselves are NOT moved — they stay
         where ``run_sweep``'s ``output_dir`` put them. Pair with
         :meth:`SweepResult.load` to reattach the metadata to the
-        on-disk HDF5 files later; if the HDF5 files are gone, the loaded
+        on-disk SQLite files later; if the SQLite files are gone, the loaded
         result is still useful for the metrics dataframe.
         """
         data = {
@@ -214,7 +214,7 @@ class SweepResult:
     def load(cls, path: str | pathlib.Path) -> SweepResult:
         """Rebuild a ``SweepResult`` from a JSON written by :meth:`save`.
 
-        Trial HDF5 paths are kept verbatim — if the files moved or
+        Trial SQLite paths are kept verbatim — if the files moved or
         were cleaned up, ``trial.result.trajectory_file`` still points at
         the old location and ``trajectory_dataframe`` will raise
         ``FileNotFoundError``. The metrics-derived properties on
@@ -329,8 +329,8 @@ def run_sweep(
         ``(None,)`` ⇒ one trial per combination with whatever seed the
         scenario carries.
     output_dir
-        If given, every trial's HDF5 trajectory is placed inside it
-        with a deterministic name (``trial_<index>.h5``). If omitted,
+        If given, every trial's SQLite trajectory is placed inside it
+        with a deterministic name (``trial_<index>.sqlite``). If omitted,
         each trial gets its own tempfile (cleaned by ``SweepResult.cleanup``).
     workers
         Number of parallel worker processes. ``1`` runs sequentially in
@@ -436,7 +436,7 @@ def run_sweep(
             payload["seed"] = seed
             progress(trial_index + 1, total, payload)
         if out_dir is not None and result.trajectory_file:
-            target = out_dir / f"trial_{trial_index:05d}.h5"
+            target = out_dir / f"trial_{trial_index:05d}.sqlite"
             shutil.move(result.trajectory_file, target)
             result.trajectory_file = str(target)
         trials.append(
@@ -605,7 +605,7 @@ def run_sweep_from_factory(
             payload["seed"] = seed
             progress(trial_index + 1, total, payload)
         if out_dir is not None and result.trajectory_file:
-            target = out_dir / f"trial_{trial_index:05d}.h5"
+            target = out_dir / f"trial_{trial_index:05d}.sqlite"
             shutil.move(result.trajectory_file, target)
             result.trajectory_file = str(target)
         out_trials.append(

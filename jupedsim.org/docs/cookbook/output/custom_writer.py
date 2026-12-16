@@ -5,7 +5,7 @@
 """Shows: how to write trajectories in your own format, here CSV.
 
 Implement a custom TrajectoryWriter that outputs
-agent trajectory data to a CSV file instead of the built-in HDF5 format.
+agent trajectory data to a CSV file instead of the built-in SQLite format.
 Each row holds z and the region besides (x, y): on floors stacked above
 each other, (x, y) alone does not say where an agent is. The writer reads
 all agents at once with ``Simulation.agent_locations()``.
