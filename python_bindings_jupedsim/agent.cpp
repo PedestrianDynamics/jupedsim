@@ -50,20 +50,20 @@ void init_agent(py::module_& m)
         .def_property_readonly(
             "location",
             // The token points into geometry the simulation owns; this agent wrapper in turn
-            // keeps the simulation alive. keep_alive needs the cpp_function spelling here.
-            py::cpp_function(
-                [](const GenericAgent& agent) { return agent.location; }, py::keep_alive<0, 1>()))
+            // keeps the simulation alive.
+            [](const py::object& self) {
+                return KeptAliveBy<Location>{self.cast<const GenericAgent&>().location, self};
+            })
         .def_property_readonly(
             "current_target",
             // Same lifetime tie as for "location".
-            py::cpp_function(
-                [](const GenericAgent& agent) -> std::optional<Location> {
-                    if(const auto* place = std::get_if<Location>(&agent.current_target)) {
-                        return *place;
-                    }
-                    return std::nullopt;
-                },
-                py::keep_alive<0, 1>()))
+            [](const py::object& self) -> KeptAliveBy<std::optional<Location>> {
+                const auto& agent = self.cast<const GenericAgent&>();
+                if(const auto* place = std::get_if<Location>(&agent.current_target)) {
+                    return {*place, self};
+                }
+                return {std::nullopt, self};
+            })
         .def_property_readonly("leaving", [](const GenericAgent& agent) { return agent.leaving; })
         .def_property_readonly(
             "route_orientation",

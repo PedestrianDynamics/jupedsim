@@ -3,8 +3,10 @@
 
 #include "conversion.hpp"
 #include "geometry/geometry.hpp"
+#include "geometry/location.hpp"
 #include "id_and_name.hpp"
 #include "simulation_error.hpp"
+#include "type_casters.hpp"
 
 #include <fmt/format.h>
 #include <pybind11/pybind11.h>
@@ -46,13 +48,13 @@ void init_region(py::module_& m)
             clean_doc("Name of the region; empty if it has none.").c_str())
         .def(
             "at",
-            [](const RegionHandle& r, double x, double y) {
-                return built_geometry(r).get_location(x, y, r.id);
+            [](const py::object& self, double x, double y) {
+                const auto& r = self.cast<const RegionHandle&>();
+                // The location points into the geometry this handle keeps alive.
+                return KeptAliveBy<Location>{built_geometry(r).get_location(x, y, r.id), self};
             },
             py::arg("x"),
             py::arg("y"),
-            // The location points into the geometry this handle keeps alive.
-            py::keep_alive<0, 1>(),
             clean_doc(R"(
                 The location ``(x, y)`` in this region.
 
