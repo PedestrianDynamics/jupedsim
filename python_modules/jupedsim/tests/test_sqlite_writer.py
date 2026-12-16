@@ -427,8 +427,13 @@ def test_with_block_closes_writer_on_exception(tmp_path):
     assert frame_count(out) == 2
 
 
-def test_travel_times_round_trip(tmp_path):
-    """Every waypoint and exit gets one grid per region."""
+@pytest.mark.parametrize("cells_per_block", [None, 60, 1])
+def test_travel_times_round_trip(tmp_path, monkeypatch, cells_per_block):
+    """Every waypoint and exit gets one grid per region, in one block or several."""
+    if cells_per_block is not None:
+        monkeypatch.setattr(
+            sqlite_serialization, "_CELLS_PER_BLOCK", cells_per_block
+        )
 
     def rectangle(p1, p2):
         return [p1, (p1[0], p2[1]), p2, (p2[0], p1[1])]
@@ -470,12 +475,23 @@ def test_travel_times_round_trip(tmp_path):
     # The exit was added before the first iteration, the waypoint after it.
     assert query(
         out,
-        "SELECT iteration, target_id, region_id FROM travel_times ORDER BY 1, 2, 3",
+        "SELECT DISTINCT iteration, target_id, region_id FROM travel_times "
+        "ORDER BY 1, 2, 3",
     ) == [
         (iteration, target, region)
         for iteration, target in [(0, exit_.id), (1, waypoint.id)]
         for region in range(sim.geometry.region_count())
     ]
+    blocks = query(out, "SELECT width, row_count FROM travel_times")
+    grid_count = 2 * sim.geometry.region_count()
+    if cells_per_block is None:
+        assert len(blocks) == grid_count
+    else:
+        assert len(blocks) > grid_count
+        assert all(
+            rows == 1 or width * rows <= cells_per_block
+            for width, rows in blocks
+        )
     with jps.SqliteTrajectoryLoader(out) as loader:
         for target in (exit_, waypoint):
             stored = loader.load_travel_times(target.id)
