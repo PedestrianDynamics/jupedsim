@@ -257,15 +257,16 @@ void init_routing(py::module_& m)
             clean_doc("Id of the region this location lies in.").c_str())
         .def_property_readonly(
             "region",
-            py::cpp_function(
-                [](const Location& l) {
-                    // Non-owning: the location's own lifetime guarantees keep its geometry
-                    // alive, and the handle keeps the location alive.
-                    return region_of(
+            [](const py::object& self) {
+                const auto& l = self.cast<const Location&>();
+                // Non-owning: the location's own lifetime guarantees keep its geometry
+                // alive, and the handle keeps the location alive.
+                return KeptAliveBy<RegionHandle>{
+                    region_of(
                         std::shared_ptr<const Geometry>(std::shared_ptr<void>{}, &l.geometry()),
-                        l.region());
-                },
-                py::keep_alive<0, 1>()),
+                        l.region()),
+                    self};
+            },
             clean_doc("Region this location lies in.").c_str())
         .def("__repr__", [](const Location& l) {
             // Python float formatting (3.0, not fmt's 3), as the former Python wrapper printed.

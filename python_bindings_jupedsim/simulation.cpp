@@ -360,10 +360,11 @@ void init_simulation(py::module_& m)
             // callers (Python agent handles) resolve it freshly inside every
             // property access.
             "agent",
-            [](Simulation& sim, uint64_t agent_id) -> auto& { return sim.agent(agent_id); },
+            [](const py::object& self, uint64_t agent_id) {
+                return KeptAliveBy<GenericAgent*>{&self.cast<Simulation&>().agent(agent_id), self};
+            },
             py::arg("agent_id"),
-            py::return_value_policy::reference,
-            py::keep_alive<0, 1>())
+            py::return_value_policy::reference)
         .def(
             "check_agent_state",
             [](const Simulation& sim, uint64_t agent_id) { sim.check_agent_state(agent_id); },

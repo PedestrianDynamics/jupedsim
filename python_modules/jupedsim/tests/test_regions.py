@@ -32,6 +32,14 @@ def test_a_location_outside_names_the_region():
         room.at(20, 20)
 
 
+@pytest.mark.parametrize("x, y", [("a", 1), (None, 1), (1, None)])
+def test_a_location_needs_numeric_coordinates(x, y):
+    builder, room = _builder()
+    builder.build()
+    with pytest.raises(TypeError, match="incompatible function arguments"):
+        room.at(x, y)
+
+
 def test_handles_of_one_region_are_equal():
     builder, room = _builder()
     geometry = builder.build()

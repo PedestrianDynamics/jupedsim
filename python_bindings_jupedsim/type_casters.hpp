@@ -15,6 +15,19 @@
 #include <utility>
 #include <vector>
 
+/// @p value returned to Python, kept alive by @p owner: replaces py::keep_alive<0, N>, which in
+/// pybind11 3.1.0 crashes when an argument fails to convert (pybind11 PR #6183).
+template <typename T>
+struct KeptAliveBy {
+    T value;
+    pybind11::handle owner;
+};
+
+static_assert(
+    PYBIND11_VERSION_HEX <= 0x030100F0,
+    "pybind11 was updated: if it contains PR #6183, replace KeptAliveBy with "
+    "py::keep_alive<0, 1>, otherwise raise the version in this check");
+
 // Type caster: According to https://pybind11.readthedocs.io/en/stable/advanced/cast/custom.html
 // which coincidentally also shows a conversion for Point2D. :)
 namespace pybind11::detail
@@ -149,6 +162,23 @@ struct type_caster<jps::UniqueID<Tag, Integer>> {
 
 protected:
     ID _value{ID::invalid};
+};
+
+// C++ -> Python only; the stubs show T.
+template <typename T>
+struct type_caster<KeptAliveBy<T>> {
+    static constexpr auto name = make_caster<T>::name;
+
+    static handle cast(KeptAliveBy<T> src, return_value_policy policy, handle parent)
+    {
+        auto result = reinterpret_steal<object>(make_caster<T>::cast(
+            std::move(src.value), return_value_policy_override<T>::policy(policy), parent));
+        // A failed conversion returns null with the Python error set; keep that error.
+        if(result) {
+            keep_alive_impl(result, src.owner);
+        }
+        return result.release();
+    }
 };
 
 namespace
