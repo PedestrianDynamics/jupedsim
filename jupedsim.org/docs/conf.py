@@ -22,6 +22,7 @@ sys.path.insert(
 )
 
 import jupedsim
+from sphinx import addnodes
 from sphinx.errors import ConfigError
 
 # Notebook kernels inherit the environment, so all of their matplotlib
@@ -119,6 +120,14 @@ suppress_warnings = [
 ]
 
 
+def _public_name(name):
+    """``jupedsim.X`` for a name X that jupedsim exports, else ``name``."""
+    short = name.rsplit(".", 1)[-1]
+    if name.startswith("jupedsim.") and short in jupedsim.__all__:
+        return f"jupedsim.{short}"
+    return name
+
+
 # jupedsim.pyjupedsim must be analysed so that autoapi can resolve the
 # re-exports in jupedsim, but its own page would duplicate every native type
 # under an internal path (and make cross-references ambiguous). It is a single
@@ -126,6 +135,14 @@ suppress_warnings = [
 def skip_rules(app, what, name, obj, skip, options):
     if what == "module":
         skip = True
+    if what == "class":
+        # A private base class is not part of the API, e.g. the one Waypoint and
+        # Exit share; a public one is shown by its short name, as in signatures.
+        obj.bases = [
+            _public_name(base).removeprefix("jupedsim.")
+            for base in obj.bases
+            if not base.rsplit(".", 1)[-1].startswith("_")
+        ]
     if what == "method":
         if name.endswith("as_native"):
             skip = True
@@ -174,8 +191,34 @@ class _UnreachableInventoryFilter(logging.Filter):
         return True
 
 
+# The API is used as ``import jupedsim as jps``; the modules its names are
+# defined in are not part of it. Signatures show types by their short name,
+# e.g. ``Location``, and references to a name under its defining module, e.g.
+# ``jupedsim.pyjupedsim.Location``, resolve to its public name.
+python_use_unqualified_type_names = True
+
+
+def resolve_to_public_name(app, env, node, contnode):
+    target = node.get("reftarget", "")
+    if node.get("refdomain") != "py" or not target.startswith("jupedsim."):
+        return None
+    public = _public_name(target)
+    if public != target:
+        resolved = env.get_domain("py").resolve_xref(
+            env, node["refdoc"], app.builder, node["reftype"], public, node, contnode
+        )
+        if resolved is not None:
+            return resolved
+    # A type in a signature without a documented target, e.g. the alias
+    # jupedsim.route.Transition or Timer: its short name, without a link.
+    if node.next_node(addnodes.pending_xref_condition) is not None:
+        return contnode
+    return None
+
+
 def setup(sphinx):
     sphinx.connect("autoapi-skip-member", skip_rules)
+    sphinx.connect("missing-reference", resolve_to_public_name)
     logging.getLogger("sphinx.autoapi._mapper").addFilter(
         _KnownUnresolvedImportFilter()
     )

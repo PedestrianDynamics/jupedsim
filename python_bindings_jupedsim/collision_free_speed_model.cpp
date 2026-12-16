@@ -32,20 +32,17 @@ void init_collision_free_speed_model(py::module_& m)
 
         .. code:: python
 
-            sim = jupedsim.Simulation(
-                model=jupedsim.CollisionFreeSpeedModel(),
+            sim = jps.Simulation(
+                model=jps.CollisionFreeSpeedModel(),
                 geometry=...,
             )
             sim.add_agent(
                 region.at(1.0, 1.0),
                 route=route,
-                state=jupedsim.CollisionFreeSpeedModelState(strength_neighbor_repulsion=9.0),
+                state=jps.CollisionFreeSpeedModelState(strength_neighbor_repulsion=9.0),
             )
 
-        .. warning::
-
-            The model instance is consumed by the ``Simulation`` constructor and must
-            not be reused afterwards.
+        An instance can be passed to one simulation only.
     )");
     model.def(py::init<>());
 

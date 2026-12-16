@@ -122,7 +122,7 @@ void init_routing(py::module_& m)
         Travel times and walking directions to one target on the floor field grid of one
         region.
 
-        Get one from :func:`~jupedsim.Simulation.travel_times`. All regions share one
+        Get one from :meth:`~jupedsim.Simulation.travel_times`. All regions share one
         lattice, so the grids of neighbouring regions line up cell for cell. Plot one
         with matplotlib:
 
@@ -176,10 +176,10 @@ void init_routing(py::module_& m)
         Walking speeds over the floor field grid of one region, the same grid as
         :class:`~jupedsim.TravelTimeGrid`'s.
 
-        Get one from :func:`~jupedsim.Simulation.default_speed_fields` or
-        :func:`~jupedsim.Simulation.custom_speed_fields`, change its values and hand them
-        back with :func:`~jupedsim.Simulation.set_default_speed_field` or
-        :func:`~jupedsim.Simulation.set_custom_speed_field`, for example to route agents
+        Get one from :meth:`~jupedsim.Simulation.default_speed_fields` or
+        :meth:`~jupedsim.Simulation.custom_speed_fields`, change its values and hand them
+        back with :meth:`~jupedsim.Simulation.set_default_speed_field` or
+        :meth:`~jupedsim.Simulation.set_custom_speed_field`, for example to route agents
         around smoke:
 
         .. code:: python
