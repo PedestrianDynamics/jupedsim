@@ -33,8 +33,8 @@ region = geo_builder.add_region(polygon=walkable_area, height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("obstacles.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("obstacles.sqlite")
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(24, 4, 25, 6), region)]))

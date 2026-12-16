@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["h5py", "hdf5plugin", "matplotlib", "numpy", "shapely"]
+# dependencies = ["backports.zstd; python_version < '3.14'", "matplotlib", "numpy", "shapely"]
 # ///
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Figures and numbers of the page floor_field_pitfalls.rst.

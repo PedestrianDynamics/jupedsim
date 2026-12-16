@@ -7,7 +7,7 @@ import jupedsim as jps
 import pedpy
 import pytest
 import shapely
-from jupedsim.internal.notebook_utils import read_hdf5_file
+from jupedsim.internal.notebook_utils import read_trajectory_file
 
 ROOM = shapely.Polygon([(0, 0), (10, 0), (10, 10), (0, 10)])
 ITERATIONS = 50
@@ -20,8 +20,8 @@ AGENT_POSITIONS = [(2, 5), (3, 4), (3, 6)]
 def single_region_file(tmp_path: pathlib.Path) -> pathlib.Path:
     surface = jps.GeometryBuilder()
     room = surface.add_region(polygon=ROOM, height=0.0)
-    out = tmp_path / "traj.h5"
-    with jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "traj.sqlite"
+    with jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=EVERY_NTH_FRAME
     ) as writer:
         sim = jps.Simulation(
@@ -65,8 +65,8 @@ def two_region_file(tmp_path: pathlib.Path) -> tuple[pathlib.Path, int, int]:
         to_region=upper_floor,
         to_edge=((10, 0), (10, 5)),
     )
-    out = tmp_path / "regions.h5"
-    with jps.Hdf5TrajectoryWriter(output_file=out) as writer:
+    out = tmp_path / "regions.sqlite"
+    with jps.SqliteTrajectoryWriter(output_file=out) as writer:
         sim = jps.Simulation(
             model=jps.CollisionFreeSpeedModel(),
             geometry=surface.build(),
@@ -77,8 +77,8 @@ def two_region_file(tmp_path: pathlib.Path) -> tuple[pathlib.Path, int, int]:
     return out, ground_floor, upper_floor
 
 
-def test_read_hdf5_file_single_region(single_region_file):
-    trajectory, walkable_area = read_hdf5_file(single_region_file)
+def test_read_trajectory_file_single_region(single_region_file):
+    trajectory, walkable_area = read_trajectory_file(single_region_file)
 
     assert isinstance(trajectory, pedpy.TrajectoryData)
     assert isinstance(walkable_area, pedpy.WalkableArea)
@@ -90,29 +90,29 @@ def test_read_hdf5_file_single_region(single_region_file):
     assert walkable_area.polygon.equals(ROOM)
 
 
-def test_read_hdf5_file_accepts_str_path(single_region_file):
-    trajectory, _ = read_hdf5_file(str(single_region_file))
+def test_read_trajectory_file_accepts_str_path(single_region_file):
+    trajectory, _ = read_trajectory_file(str(single_region_file))
     assert len(trajectory.data) > 0
 
 
-def test_read_hdf5_file_requires_region_id_for_several_regions(
+def test_read_trajectory_file_requires_region_id_for_several_regions(
     two_region_file,
 ):
     path, _, _ = two_region_file
     with pytest.raises(ValueError, match="3 regions"):
-        read_hdf5_file(path)
+        read_trajectory_file(path)
 
 
-def test_read_hdf5_file_selects_region(two_region_file):
+def test_read_trajectory_file_selects_region(two_region_file):
     path, ground_floor, upper_floor = two_region_file
-    _, ground = read_hdf5_file(path, region_id=ground_floor.id)
-    _, upper = read_hdf5_file(path, region_id=upper_floor.id)
+    _, ground = read_trajectory_file(path, region_id=ground_floor.id)
+    _, upper = read_trajectory_file(path, region_id=upper_floor.id)
     assert ground.polygon.equals(shapely.box(0, 0, 5, 5))
     assert upper.polygon.equals(shapely.box(10, 0, 15, 5))
 
 
-def test_read_hdf5_file_unknown_region(single_region_file):
+def test_read_trajectory_file_unknown_region(single_region_file):
     with pytest.raises(
-        jps.Hdf5TrajectoryLoader.Error, match="Expected exactly 1 region"
+        jps.SqliteTrajectoryLoader.Error, match="No region with id=42"
     ):
-        read_hdf5_file(single_region_file, region_id=42)
+        read_trajectory_file(single_region_file, region_id=42)

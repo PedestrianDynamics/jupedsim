@@ -1,7 +1,6 @@
 numpy~=2.2
 shapely~=2.1
-h5py~=3.11
-hdf5plugin~=7.0
+backports.zstd~=1.0; python_version < "3.14"
 # build deps
 build
 scikit-build-core~=1.1

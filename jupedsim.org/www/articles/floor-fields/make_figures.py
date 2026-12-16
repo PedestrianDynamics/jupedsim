@@ -1,8 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "h5py",
-#     "hdf5plugin",
+#     "backports.zstd; python_version < '3.14'",
 #     "matplotlib",
 #     "numpy",
 #     "pillow",

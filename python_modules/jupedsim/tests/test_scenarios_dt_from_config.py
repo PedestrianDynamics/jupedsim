@@ -22,11 +22,11 @@ FIXTURE = (
 def test_dt_from_config_is_used(tmp_path):
     scenario = load_scenario(str(FIXTURE))
     assert scenario.sim_params["dt"] == 0.05
-    out = tmp_path / "wd.h5"
+    out = tmp_path / "wd.sqlite"
     result = run_scenario(scenario, seed=1, every_nth_frame=10, output_path=out)
     assert result.dt == pytest.approx(0.05)
     assert result.frame_rate == pytest.approx(2.0)
-    with jps.Hdf5TrajectoryLoader(out) as loader:
+    with jps.SqliteTrajectoryLoader(out) as loader:
         (region_id,) = loader.load_region_ids()
         fps = loader.load_region_trajectory(region_id)["fps"]
     assert float(fps) == pytest.approx(2.0)

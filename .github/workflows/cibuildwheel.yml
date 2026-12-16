@@ -153,6 +153,9 @@ jobs:
           - os: ubuntu-latest
             cibw_archs: "x86_64"
             cibw_build: "cp314-*"
+          - os: ubuntu-latest
+            cibw_archs: "x86_64"
+            cibw_build: "cp315-*"
           - os: windows-latest
             cibw_archs: "auto64"
             cibw_build: "cp312-*"
@@ -162,6 +165,9 @@ jobs:
           - os: windows-latest
             cibw_archs: "auto64"
             cibw_build: "cp314-*"
+          - os: windows-latest
+            cibw_archs: "auto64"
+            cibw_build: "cp315-*"
           # x86_64 wheels are built natively: stub generation imports the built
           # module, which a cross build on arm64 runners cannot do.
           # macos-15-intel is the last x86_64 macOS image and is available
@@ -175,6 +181,9 @@ jobs:
           - os: macos-15-intel
             cibw_archs: "x86_64"
             cibw_build: "cp314-*"
+          - os: macos-15-intel
+            cibw_archs: "x86_64"
+            cibw_build: "cp315-*"
           - os: macos-15
             cibw_archs: "arm64"
             cibw_build: "cp312-*"
@@ -184,6 +193,9 @@ jobs:
           - os: macos-15
             cibw_archs: "arm64"
             cibw_build: "cp314-*"
+          - os: macos-15
+            cibw_archs: "arm64"
+            cibw_build: "cp315-*"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -226,7 +238,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15, macos-26, macos-15-intel, macos-26-intel]
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7

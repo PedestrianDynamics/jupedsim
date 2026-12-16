@@ -117,7 +117,7 @@ class Simulation:
                 target areas. Defaults to :class:`~jupedsim.FloorfieldOptions` with its default
                 values.
             trajectory_writer: Any object implementing the TrajectoryWriter interface. JuPedSim
-                provides :class:`~jupedsim.Hdf5TrajectoryWriter`, which writes HDF5 files. If
+                provides :class:`~jupedsim.SqliteTrajectoryWriter`, which writes SQLite files. If
                 you want other formats such as CSV you need to provide your own custom
                 implementation.
 
@@ -520,7 +520,7 @@ class Simulation:
     def _take_travel_time_changes(self) -> dict[int, int]:
         """The targets whose travel times may have changed since the last call, each
         with the iteration from which on agents are routed with the new ones, by
-        ascending target id. For :class:`~jupedsim.Hdf5TrajectoryWriter`."""
+        ascending target id. For :class:`~jupedsim.SqliteTrajectoryWriter`."""
         changes = dict(sorted(self._travel_time_changes.items()))
         self._travel_time_changes.clear()
         return changes

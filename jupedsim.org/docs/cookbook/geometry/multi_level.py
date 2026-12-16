@@ -51,8 +51,8 @@ geo_builder.connect_regions(
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("multi_level.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("multi_level.sqlite")
     ),
 )
 # Targets and agents name the region they are in.

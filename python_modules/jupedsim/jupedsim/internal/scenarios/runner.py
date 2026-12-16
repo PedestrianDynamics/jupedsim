@@ -1613,7 +1613,7 @@ class ScenarioResult:
         recorded frame, in file order (by frame). ``frame / frame_rate`` is
         the time in seconds.
 
-        The HDF5 trajectory stores no orientation, so ``ori_x``/``ori_y``
+        The SQLite trajectory stores no orientation, so ``ori_x``/``ori_y``
         are derived from the positions: the unit direction of the
         displacement since the agent's previous recorded frame (its first
         movement for frames before it), kept while the agent stands still,
@@ -1629,9 +1629,9 @@ class ScenarioResult:
         pd = require("pandas")
 
         if not self.trajectory_file or not os.path.exists(self.trajectory_file):
-            raise FileNotFoundError("No HDF5 trajectory file available")
+            raise FileNotFoundError("No SQLite trajectory file available")
 
-        with jps.Hdf5TrajectoryLoader(
+        with jps.SqliteTrajectoryLoader(
             pathlib.Path(self.trajectory_file)
         ) as loader:
             frames = [
@@ -1670,7 +1670,7 @@ class ScenarioResult:
         )
 
     def cleanup(self) -> int:
-        """Delete the temporary HDF5 trajectory file.
+        """Delete the temporary SQLite trajectory file.
 
         Returns the number of files removed (0 or 1) so callers and
         ``SweepResult.cleanup`` can report totals without re-checking.
@@ -2267,7 +2267,7 @@ class ScenarioRunner:
             result = runner.result()
 
     Outside a context manager you can call ``close()`` directly; the
-    HDF5 trajectory file survives ``close()`` so the returned
+    SQLite trajectory file survives ``close()`` so the returned
     ``ScenarioResult`` keeps working.
     """
 
@@ -2298,7 +2298,7 @@ class ScenarioRunner:
 
         if output_path is None:
             trajectory_tmp = tempfile.NamedTemporaryFile(
-                suffix=".h5", delete=False
+                suffix=".sqlite", delete=False
             )
             self._output_file: str = trajectory_tmp.name
             trajectory_tmp.close()
@@ -2314,7 +2314,7 @@ class ScenarioRunner:
         # the writer, the config tempfile, and the runner-owned
         # trajectory tempfile so __init__ never leaks resources.
         try:
-            self._writer = jps.Hdf5TrajectoryWriter(
+            self._writer = jps.SqliteTrajectoryWriter(
                 output_file=pathlib.Path(self._output_file),
                 every_nth_frame=every_nth_frame,
             )
@@ -2506,7 +2506,7 @@ class ScenarioRunner:
 
         Safe to call multiple times; each call snapshots the live metrics.
         ``result()`` does not close the writer, so later ``step()`` /
-        ``run_until`` calls keep appending to the same HDF5 file. The
+        ``run_until`` calls keep appending to the same SQLite file. The
         trajectory file is complete only after :meth:`close` (the end of
         the ``with`` block): ``trajectory_dataframe()`` and
         ``as_pedpy_trajectory()`` raise ``RuntimeError`` before that.
@@ -2589,8 +2589,8 @@ class ScenarioRunner:
     def close(self) -> None:
         """Close the trajectory writer and clean up the config tempfile.
 
-        Idempotent. Completes the HDF5 trajectory file (the writer buffers
-        rows and writes the frame index on close) but does not remove it;
+        Idempotent. Completes the SQLite trajectory file (the writer buffers
+        frames and writes the last ones on close) but does not remove it;
         call ``ScenarioResult.cleanup()`` for that.
 
         Raises:

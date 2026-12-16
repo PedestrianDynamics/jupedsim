@@ -13,13 +13,13 @@ kernelspec:
 A simulation keeps no history: it only knows where the agents are right now.
 When {ref}`creating a simulation <creating-a-simulation>`, you can pass a
 **trajectory writer** which records the agents while the simulation runs.
-*JuPedSim* ships a writer for HDF5 files.
-{class}`~jupedsim.Hdf5TrajectoryLoader` can read those back, for example for an
+*JuPedSim* ships a writer for SQLite files.
+{class}`~jupedsim.SqliteTrajectoryLoader` can read those back, for example for an
 analysis with [PedPy](https://pedpy.readthedocs.io). For other formats, you
 can write your own writer.
 
 This page covers:
-- how to write trajectories to an HDF5 file
+- how to write trajectories to a SQLite file
 - how to read them back, region by region
 - how to store and read the travel times of the floor fields
 - how to write trajectories in your own format
@@ -75,8 +75,8 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geometry,
     dt=0.01,
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("two_floors.h5"),
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("two_floors.sqlite"),
         every_nth_frame=10,
         write_travel_times=True,
     ),
@@ -107,17 +107,18 @@ The writer records every n-th iteration, not every n-th second: with a time
 step `dt=0.01` seconds and `every_nth_frame=10`, the file stores 10 frames per
 second. A change of `dt` changes the frame rate: see {ref}`output-rate`.
 
-The writer buffers what it records. Make sure to always
-{ref}`close the simulation <Closing the simulation>`:
+The writer buffers what it records and writes it in blocks. If the process is
+killed, the file still holds everything up to the last complete block. Make
+sure to always {ref}`close the simulation <Closing the simulation>`:
 This also closes the writer, which writes the rest of the trajectories and
 completes the file. You can also explicitly
 {meth}`close the trajectory writer <jupedsim.TrajectoryWriter.close>`.
 
-Recipe: {ref}`Write trajectories to HDF5 and read them back`.
+Recipe: {ref}`Write trajectories to SQLite and read them back`.
 
 ## Reading trajectories
 
-{class}`~jupedsim.Hdf5TrajectoryLoader` reads the file one region at a time.
+{class}`~jupedsim.SqliteTrajectoryLoader` reads the file one region at a time.
 Each row of a trajectory describes one agent in one frame: the agent's `id`,
 the `frame` and the agent's position `x`, `y`. The trajectory of a region
 holds the rows recorded while the agent was in that region. Therefore an agent
@@ -125,20 +126,20 @@ walking down the stairs appears in the trajectories of the upper floor, the
 stairs and the ground floor.
 
 ```{code-cell} python
-with jps.Hdf5TrajectoryLoader(pathlib.Path("two_floors.h5")) as loader:
+with jps.SqliteTrajectoryLoader(pathlib.Path("two_floors.sqlite")) as loader:
     for region_id in loader.load_region_ids():
         rows = loader.load_region_trajectory(region_id)["frame"]["data"]
         print(geometry.region(region_id), len(rows), "rows")
 ```
 
-The result of {meth}`~jupedsim.Hdf5TrajectoryLoader.load_region_trajectory`
+The result of {meth}`~jupedsim.SqliteTrajectoryLoader.load_region_trajectory`
 can be fed directly into PedPy:
 
 ```{code-cell} python
 import pandas
 import pedpy
 
-with jps.Hdf5TrajectoryLoader(pathlib.Path("two_floors.h5")) as loader:
+with jps.SqliteTrajectoryLoader(pathlib.Path("two_floors.sqlite")) as loader:
     result = loader.load_region_trajectory(ground.id)
 
 trajectories = pedpy.TrajectoryData(
@@ -156,8 +157,19 @@ pedpy.plot_trajectories(
 ).set_aspect("equal")
 ```
 
-Please note that the trajectory holds only `x` and `y`, not the height, as
-this information is stored within the region.
+To replay a recording, read it frame by frame with
+{meth}`~jupedsim.SqliteTrajectoryLoader.load_frame`. This works for files of any
+size, as the loader only keeps a small part of the file in memory:
+
+```{code-cell} python
+with jps.SqliteTrajectoryLoader(pathlib.Path("two_floors.sqlite")) as loader:
+    for frame in range(0, loader.load_frame_count(), 50):
+        agents = loader.load_frame(frame)
+        print(f"frame {frame}: {len(agents)} agents")
+```
+
+Please note that the trajectory of a region holds only `x` and `y`, not the
+height, as this information is stored within the region.
 
 ## Travel times
 
@@ -173,7 +185,7 @@ floor travel times increasing from the exit in the east towards the west.
 import matplotlib.pyplot as plt
 import numpy as np
 
-with jps.Hdf5TrajectoryLoader(pathlib.Path("two_floors.h5")) as loader:
+with jps.SqliteTrajectoryLoader(pathlib.Path("two_floors.sqlite")) as loader:
     grid = loader.load_travel_times(exit_target.id)[ground.id]
 
 fig, ax = plt.subplots()
@@ -186,17 +198,18 @@ fig.colorbar(image, label="travel time to the exit / s", shrink=0.6);
 
 ## File format
 
-The file is plain HDF5. To read it with your own code, `import hdf5plugin`
-before opening it with `h5py`, as some of the datasets are compressed.
-This is the layout, from the documentation of
-`jupedsim.hdf5_serialization`:
+The file is a SQLite database. Every SQLite tool can open it, but the
+trajectories, the mesh and the travel times are stored as compressed arrays,
+which your own code has to decode. This is the layout and how to decode an
+array, from the documentation of
+`jupedsim.sqlite_serialization`:
 
 ```{code-cell} python
 :tags: [hide-input]
 
-import jupedsim.hdf5_serialization
+import jupedsim.sqlite_serialization
 
-layout = jupedsim.hdf5_serialization.__doc__.split("```txt")[1].split("```")[0]
+layout = jupedsim.sqlite_serialization.__doc__.split("```txt")[1].split("```")[0]
 print(layout.strip("\n"))
 ```
 

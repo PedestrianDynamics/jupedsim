@@ -32,8 +32,10 @@ simulation = jps.Simulation(
         range_geometry_repulsion=0.02,  # m
     ),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("models_collision_free_speed_tordeux2016.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path(
+            "models_collision_free_speed_tordeux2016.sqlite"
+        )
     ),
 )
 exit_ = simulation.add_target(jps.Exit([(shapely.box(13, 4, 14, 6), region)]))

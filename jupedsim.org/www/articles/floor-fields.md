@@ -118,15 +118,15 @@ demand if no agent has yet.
 
 ### Saving them with the trajectory
 
-The HDF5 writer can store the travel times of every waypoint and exit next to the
+The SQLite writer can store the travel times of every waypoint and exit next to the
 trajectory, and the loader reads them back in the same form as `travel_times`:
 
 ```python
-writer = jps.Hdf5TrajectoryWriter(output_file=path, write_travel_times=True)
+writer = jps.SqliteTrajectoryWriter(output_file=path, write_travel_times=True)
 # ... run the simulation with trajectory_writer=writer, then
 writer.close()
 
-with jps.Hdf5TrajectoryLoader(path) as loader:
+with jps.SqliteTrajectoryLoader(path) as loader:
     for target_id in loader.load_travel_time_target_ids():
         grids = loader.load_travel_times(target_id)  # {region_id: grid}
 ```

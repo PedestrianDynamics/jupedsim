@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""``ScenarioResult`` on HDF5 trajectories: DataFrame, frame rate, deps."""
+"""``ScenarioResult`` on SQLite trajectories: DataFrame, frame rate, deps."""
 
 from __future__ import annotations
 
@@ -56,9 +56,9 @@ def test_trajectory_dataframe_columns_and_dtypes(corridor_result):
     assert not df.duplicated(["id", "frame"]).any()
 
 
-def test_trajectory_dataframe_matches_hdf5(corridor_result):
+def test_trajectory_dataframe_matches_file(corridor_result):
     df = corridor_result.trajectory_dataframe()
-    with jps.Hdf5TrajectoryLoader(corridor_result.trajectory_file) as loader:
+    with jps.SqliteTrajectoryLoader(corridor_result.trajectory_file) as loader:
         (region,) = loader.load_region_ids()
         raw = loader.load_region_trajectory(region)["frame"]["data"]
     assert len(df) == len(raw)
@@ -87,8 +87,8 @@ def test_orientation_follows_displacement(corridor_result):
     assert (df["ori_x"] > 0).mean() > 0.9
 
 
-def test_frame_rate_matches_hdf5(corridor_result):
-    with jps.Hdf5TrajectoryLoader(corridor_result.trajectory_file) as loader:
+def test_frame_rate_matches_file(corridor_result):
+    with jps.SqliteTrajectoryLoader(corridor_result.trajectory_file) as loader:
         (region,) = loader.load_region_ids()
         fps = loader.load_region_trajectory(region)["fps"]
     assert isinstance(corridor_result.frame_rate, float)
@@ -156,7 +156,7 @@ def test_missing_vv_dependency_names_extra(tmp_path, module, call):
     # The dependency is hidden in a fresh interpreter; importing the
     # internal package works, first use raises an ImportError naming
     # the jupedsim[vv] extra.
-    f = tmp_path / "t.h5"
+    f = tmp_path / "t.sqlite"
     f.write_bytes(b"")
     code = f"""
 import sys

@@ -5,7 +5,7 @@ Scenarios: bidirectional corridor, bottleneck, crossing.
 Models: CollisionFreeSpeedModel, AnticipationVelocityModel,
         SocialForceModel, WarpDriverModel.
 
-Produces HDF5 trajectory files and a 4-column plot of trajectories.
+Produces SQLite trajectory files and a 4-column plot of trajectories.
 """
 
 from __future__ import annotations
@@ -336,8 +336,8 @@ def run_single(scenario_name, model_name):
     state_kwargs = entry["state_kwargs"]
     dt = entry.get("dt", DEFAULT_DT)
 
-    trajectory_file = f"{scenario_name}_{model_name.lower()}.h5"
-    writer = jps.Hdf5TrajectoryWriter(output_file=Path(trajectory_file))
+    trajectory_file = f"{scenario_name}_{model_name.lower()}.sqlite"
+    writer = jps.SqliteTrajectoryWriter(output_file=Path(trajectory_file))
 
     sim, geometry, region, routes = scen["setup"](model, writer, dt)
 

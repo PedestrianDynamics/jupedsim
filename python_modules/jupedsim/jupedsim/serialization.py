@@ -21,7 +21,7 @@ class TrajectoryWriter(metaclass=abc.ABCMeta):
     Writers are context managers: leaving a ``with`` block calls
     :meth:`close`, or :meth:`close_after_error` when the block raises::
 
-        with jps.Hdf5TrajectoryWriter(output_file=path) as writer:
+        with jps.SqliteTrajectoryWriter(output_file=path) as writer:
             sim = jps.Simulation(..., trajectory_writer=writer)
             while sim.agent_count() > 0:
                 sim.iterate()

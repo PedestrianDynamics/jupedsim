@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Developer viewer for JuPedSim HDF5 recordings, via pyvista + trame.
+"""Developer viewer for JuPedSim recordings, via pyvista + trame.
 
 The 3D scene is rendered *offscreen* by VTK (server side) and shown either in the browser or
 in a native desktop window (``--native``, via pywebview's WebKitGTK).
@@ -39,8 +39,8 @@ TITLE = "JuPedSim Viewer"
 
 
 @dataclass(frozen=True)
-class Hdf5Scene:
-    """What the viewer reads from a file written by jupedsim's Hdf5TrajectoryWriter."""
+class Scene:
+    """What the viewer reads from a file written by jupedsim's SqliteTrajectoryWriter."""
 
     vertices: np.ndarray  # [N, 3]
     triangles: np.ndarray  # [M, 3]
@@ -53,7 +53,7 @@ class Hdf5Scene:
 
 @dataclass(frozen=True)
 class TravelTimeSnapshots:
-    """The travel time snapshots of an HDF5 file, without their grids: a target gets one
+    """The travel time snapshots of a trajectory file, without their grids: a target gets one
     when it is added and whenever its speed fields change. load() reads one from the
     file, so a long run with many snapshots is not held in memory."""
 
@@ -72,59 +72,46 @@ class TravelTimeSnapshots:
 
     def load(
         self, target: int, snapshot: int
-    ) -> dict[int, jps.Hdf5TrajectoryLoader.TravelTimeGrid]:
+    ) -> dict[int, jps.SqliteTrajectoryLoader.TravelTimeGrid]:
         """The grid of every region by region id of one snapshot, see at()."""
-        with jps.Hdf5TrajectoryLoader(self.path) as loader:
+        with jps.SqliteTrajectoryLoader(self.path) as loader:
             return loader.load_travel_times(target, snapshot)
 
 
-def read_hdf5(path: str) -> Hdf5Scene:
-    import h5py
-    import hdf5plugin  # noqa: F401 -- registers the zstd filter the datasets use
-
-    with h5py.File(path, "r") as hf:
-        vertices = hf["mesh/vertices"][:].astype(float)
-        triangles = hf["mesh/triangles"][:].astype(np.int64)
-        face_regions = hf["mesh/regions"][:].astype(np.int64)
-        n_regions = int(hf["regions"].shape[0])
-    return Hdf5Scene(
-        vertices=vertices,
-        triangles=triangles,
-        face_regions=face_regions,
+def read_scene(path: str) -> Scene:
+    with jps.SqliteTrajectoryLoader(path) as loader:
+        mesh = loader.load_mesh()
+        n_regions = len(loader.load_region_ids())
+        travel_times = read_travel_times(path, loader)
+    return Scene(
+        vertices=mesh.vertices.astype(float),
+        triangles=mesh.triangles.astype(np.int64),
+        face_regions=mesh.region_ids.astype(np.int64),
         n_regions=n_regions,
-        travel_times=read_travel_times(path),
+        travel_times=travel_times,
     )
 
 
-def read_travel_times(path: str) -> TravelTimeSnapshots | None:
-    """The travel time snapshots in @p path, or None if it holds none.
-
-    A file the loader rejects still shows its mesh and agents, just without travel
-    times: the reason is printed.
-    """
-    try:
-        with jps.Hdf5TrajectoryLoader(path) as loader:
-            if not loader.has_travel_times():
-                return None
-            return TravelTimeSnapshots(
-                path=path,
-                iterations={
-                    target: loader.load_travel_time_iterations(target)
-                    for target in loader.load_travel_time_target_ids()
-                },
-            )
-    except jps.Hdf5TrajectoryLoader.Error as e:
-        print(f"{path}: no travel times shown: {e}")
+def read_travel_times(
+    path: str, loader: jps.SqliteTrajectoryLoader
+) -> TravelTimeSnapshots | None:
+    """The travel time snapshots in @p path, open in @p loader, or None if it holds
+    none."""
+    if not loader.has_travel_times():
         return None
+    return TravelTimeSnapshots(
+        path=path,
+        iterations={
+            target: loader.load_travel_time_iterations(target)
+            for target in loader.load_travel_time_target_ids()
+        },
+    )
 
 
 class Recording:
-    """The recorded agent positions of an HDF5 file, read one frame at a time.
+    """The recorded agent positions of a trajectory file, read one frame at a time.
 
-    Keeps the file open until close(). Frame i holds the rows
-    trajectory[frame_offsets[i]:frame_offsets[i + 1]]; a file whose run ended before the
-    writer was closed may lack the end of /frame_offsets, which is then rebuilt from the
-    rows' frame numbers.
+    Keeps the file open until close().
 
     With @p delete_on_close the recording owns the file, e.g. a temporary copy of an
     upload, and deletes it in close(): not before, as Windows cannot delete a file that is
@@ -132,43 +119,23 @@ class Recording:
     """
 
     def __init__(self, path: str, delete_on_close: bool = False):
-        import h5py
-        import hdf5plugin  # noqa: F401 -- registers the zstd filter the datasets use
-
         self.path = path
-        self._delete_on_close = False
-        self._file = h5py.File(path, "r")
-        try:
-            self._trajectory = self._file["trajectory"]
-            offsets = self._file["frame_offsets"][:]
-            n_rows = self._trajectory.shape[0]
-            if len(offsets) == 0 or offsets[-1] != n_rows:
-                frames = self._trajectory.fields("frame")[:]
-                n = int(frames[-1]) + 1 if n_rows else 0
-                offsets = np.searchsorted(frames, np.arange(n + 1))
-            self._offsets = offsets.astype(np.int64)
-            # Iterations and seconds between two recorded frames.
-            self.every_nth_frame = int(self._file.attrs["every_nth_frame"])
-            self.frame_dt = float(self._file.attrs["dt"]) * self.every_nth_frame
-        except BaseException:
-            self._file.close()
-            raise
         self._delete_on_close = delete_on_close
-
-    @property
-    def n_frames(self) -> int:
-        return len(self._offsets) - 1
+        self._loader = jps.SqliteTrajectoryLoader(path)
+        self.n_frames = self._loader.load_frame_count()
+        # Iterations and seconds between two recorded frames.
+        self.every_nth_frame = self._loader.every_nth_frame()
+        self.frame_dt = self._loader.delta_time() * self.every_nth_frame
 
     def positions(self, frame: int) -> np.ndarray:
         """[N, 3] positions of the agents in @p frame."""
-        begin, end = self._offsets[frame], self._offsets[frame + 1]
-        rows = self._trajectory.fields(["x", "y", "z"])[begin:end]
+        rows = self._loader.load_frame(frame)
         return np.column_stack([rows["x"], rows["y"], rows["z"]]).astype(float)
 
     def close(self) -> None:
         """Close the file and, if the recording owns it, delete it. Safe to call more
         than once."""
-        self._file.close()
+        self._loader.close()
         if self._delete_on_close:
             self._delete_on_close = False
             os.unlink(self.path)
@@ -184,7 +151,7 @@ def travel_time_surface(
     """One quad per walkable cell of @p grids, lying on its region's surface.
 
     @p grids holds the grid of every region by region id, for one target: as
-    Hdf5TrajectoryLoader.load_travel_times or Simulation.travel_times return them. Every
+    SqliteTrajectoryLoader.load_travel_times or Simulation.travel_times return them. Every
     region of a geometry built by a GeometryBuilder is planar - floors are flat, stairs and
     ramps are planar quads - so a cell takes its region's plane and cells on stairs and
     ramps follow the slope; @p lift raises the quads above the mesh to keep them from
@@ -304,7 +271,7 @@ def find_free_port() -> int:
         return s.getsockname()[1]
 
 
-def build_app(h5_path: str | None = None):
+def build_app(path: str | None = None):
     """Build the trame server hosting a pyvista Plotter"""
     plotter = pv.Plotter()
     plotter.set_background("white")
@@ -332,11 +299,11 @@ def build_app(h5_path: str | None = None):
         False  # False -> colour by height, True -> by region id
     )
     state.mesh_name = ""
-    state.h5_file = None
+    state.recording_file = None
     state.n_points = 0
     state.n_cells = 0
     state.n_regions = 0
-    # Travel times: floor field travel times from an HDF5 file's /travel_times, shown as an
+    # Travel times: floor field travel times from a trajectory file, shown as an
     # overlay while show_travel_times is on; a right-click then reads off the value.
     state.travel_available = False
     state.show_travel_times = False
@@ -352,7 +319,7 @@ def build_app(h5_path: str | None = None):
     state.travel_arrow_stride = (
         0  # an arrow every n-th cell; 0 picks n by cell count
     )
-    # Replay of the agents recorded in an HDF5 file.
+    # Replay of the agents recorded in a trajectory file.
     state.replay_available = False
     state.replay_n_frames = 0
     state.replay_frame = 0
@@ -370,7 +337,7 @@ def build_app(h5_path: str | None = None):
         "triangles": None,
         "face_regions": None,
     }
-    # Travel time snapshots of the loaded HDF5 file (see Hdf5Scene.travel_times); the
+    # Travel time snapshots of the loaded file (see Scene.travel_times); the
     # overlay surface and cell size of the last few shown, by (target, snapshot), built on
     # first display; and the (target, snapshot) drawn now, None if none is.
     travel: dict = {
@@ -378,7 +345,7 @@ def build_app(h5_path: str | None = None):
         "surfaces": OrderedDict(),
         "shown": None,
     }
-    # The open Recording of the loaded HDF5 file, the point set the agents actor draws
+    # The open Recording of the loaded file, the point set the agents actor draws
     # (updated in place per frame), and the running playback task.
     replay: dict = {"recording": None, "points": None, "task": None}
 
@@ -682,15 +649,15 @@ def build_app(h5_path: str | None = None):
             state.replay_time = "—"
             state.replay_agents = 0
 
-    def load_hdf5(h5_path: str, name: str, temporary: bool = False) -> None:
-        """Show @p h5_path; with @p temporary its recording deletes it once closed."""
-        scene = read_hdf5(h5_path)
+    def load_file(path: str, name: str, temporary: bool = False) -> None:
+        """Show @p path; with @p temporary its recording deletes it once closed."""
+        scene = read_scene(path)
         # Swap the data in before the mesh is drawn, and publish the targets only after, so
         # no redraw ever pairs one file's grids with another file's mesh.
         travel.update(
             snapshots=scene.travel_times, surfaces=OrderedDict(), shown=None
         )
-        _set_recording(Recording(h5_path, delete_on_close=temporary))
+        _set_recording(Recording(path, delete_on_close=temporary))
         show_scene(
             scene.vertices,
             scene.triangles,
@@ -790,16 +757,20 @@ def build_app(h5_path: str | None = None):
         if band != [float(v) for v in state.clip_range]:
             state.clip_range = band  # reassign -> _on_range redraws
 
-    @state.change("h5_file")
-    def _on_file(h5_file, **_):
-        if not h5_file:
+    @state.change("recording_file")
+    def _on_file(recording_file, **_):
+        if not recording_file:
             return
-        entry = h5_file[0] if isinstance(h5_file, (list, tuple)) else h5_file
+        entry = (
+            recording_file[0]
+            if isinstance(recording_file, (list, tuple))
+            else recording_file
+        )
         client_file = ClientFile(entry)
         if client_file.is_empty:
             return
         suffix = os.path.splitext(client_file.name)[1].lower()
-        if suffix not in (".h5", ".hdf5"):
+        if suffix != ".sqlite":
             return
         # The reader wants a real file with the right extension.
         with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
@@ -808,7 +779,7 @@ def build_app(h5_path: str | None = None):
         try:
             # The Recording reads from the file until it is closed, so it deletes the
             # file then: Windows cannot delete a file that is still open.
-            load_hdf5(tmp_path, client_file.name, temporary=True)
+            load_file(tmp_path, client_file.name, temporary=True)
         except BaseException:
             recording = replay["recording"]
             if recording is None or recording.path != tmp_path:
@@ -857,7 +828,7 @@ def build_app(h5_path: str | None = None):
         w, h = plotter.window_size
         return _pick_world(int(fx * w), int(fy * h))
 
-    # -- travel times from an HDF5 file ---------------------------------
+    # -- travel times from a trajectory file ---------------------------------
 
     @ctrl.trigger("travel_click")
     def _travel_click(fx, fy):
@@ -1037,9 +1008,9 @@ def build_app(h5_path: str | None = None):
                     # file dialog. (A JS handler touching `document` fails -- Vue evaluates
                     # event expressions in a sandbox without the global `document`.)
                     v3.VFileInput(
-                        v_model=("h5_file", None),
-                        accept=".h5,.hdf5",
-                        label="Load HDF5…",
+                        v_model=("recording_file", None),
+                        accept=".sqlite",
+                        label="Load recording…",
                         prepend_icon="mdi-folder-open",
                         density="comfortable",
                         hide_details=True,
@@ -1112,9 +1083,9 @@ def build_app(h5_path: str | None = None):
                 ctrl.view_update = view.update
 
     # No initial file: start with an empty scene and let the user pick one via the
-    # toolbar's "File -> Load HDF5…" dialog.
-    if h5_path:
-        load_hdf5(h5_path, os.path.basename(h5_path))
+    # toolbar's "File -> Load recording…" dialog.
+    if path:
+        load_file(path, os.path.basename(path))
     return server
 
 
@@ -1131,7 +1102,7 @@ def _wait_until_serving(port: int, timeout: float = 20.0) -> bool:
     return False
 
 
-def run_native(h5_path: str | None, port: int) -> None:
+def run_native(path: str | None, port: int) -> None:
     """Show the trame app in a native pywebview (WebKitGTK) window.
 
     The trame/aiohttp server installs SIGINT handlers that only work on the main thread, and
@@ -1148,7 +1119,7 @@ def run_native(h5_path: str | None, port: int) -> None:
             sys.executable,
             "-m",
             "jupedsim_viewer",
-            *(["--h5", h5_path] if h5_path else []),
+            *(["--file", path] if path else []),
             "--port",
             str(port),
             "--no-browser",
@@ -1170,9 +1141,9 @@ def run_native(h5_path: str | None, port: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument(
-        "--h5",
+        "--file",
         default=None,
-        help="HDF5 file written by jupedsim's Hdf5TrajectoryWriter to load on startup",
+        help="file written by jupedsim's SqliteTrajectoryWriter to load on startup",
     )
     parser.add_argument(
         "--native",
@@ -1195,10 +1166,10 @@ def main() -> None:
     port = args.port or find_free_port()
 
     if args.native:
-        run_native(args.h5, port)
+        run_native(args.file, port)
         return
 
-    server = build_app(args.h5)
+    server = build_app(args.file)
     if not args.no_browser:
         print(f"Serving on http://localhost:{port}  (Ctrl-C to stop)")
     server.start(

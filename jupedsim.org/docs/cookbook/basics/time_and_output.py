@@ -23,8 +23,8 @@ simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
     dt=0.01,  # the default
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("time_and_output.h5"),
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("time_and_output.sqlite"),
         every_nth_frame=10,  # write 10 frames per simulated second
     ),
 )

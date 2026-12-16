@@ -23,7 +23,7 @@ The page shows the code that matters for the task and the result to expect; the 
     * - :doc:`Movement models <models>`
       - Your own movement model in Python.
     * - :doc:`Output <output>`
-      - Trajectories in HDF5 and in your own format.
+      - Trajectories in SQLite and in your own format.
 
 .. toctree::
     :maxdepth: 1

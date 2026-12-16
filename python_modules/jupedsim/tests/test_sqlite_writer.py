@@ -1,13 +1,38 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Round-trip tests for Hdf5TrajectoryWriter."""
+"""Round-trip tests for SqliteTrajectoryWriter."""
 
+import contextlib
 import pathlib
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
 
-import h5py
 import jupedsim as jps
+import jupedsim.sqlite_serialization as sqlite_serialization
 import numpy as np
 import pytest
 import shapely
+
+
+def query(path, sql):
+    """All rows @p sql returns from the file, read without the loader."""
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        return db.execute(sql).fetchall()
+
+
+def frame_count(path):
+    with jps.SqliteTrajectoryLoader(path) as loader:
+        return loader.load_frame_count()
+
+
+def snapshot_iterations(path):
+    """The iteration of every travel time grid in the file."""
+    return [
+        i
+        for (i,) in query(path, "SELECT iteration FROM travel_times ORDER BY 1")
+    ]
 
 
 @pytest.fixture
@@ -17,8 +42,8 @@ def square_simulation(tmp_path: pathlib.Path):
         polygon=shapely.Polygon([(0, 0), (10, 0), (10, 10), (0, 10)]),
         height=0.0,
     )
-    out_filename = tmp_path / "traj.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out_filename = tmp_path / "traj.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out_filename,
         every_nth_frame=1,
     )
@@ -47,46 +72,36 @@ def square_simulation(tmp_path: pathlib.Path):
 
 
 def test_payload_shape_and_values(square_simulation):
-    with h5py.File(square_simulation, "r") as hf:
-        data = hf["trajectory"][:]
-        offsets = hf["frame_offsets"][:]
+    with jps.SqliteTrajectoryLoader(square_simulation) as loader:
+        # Iteration 0 plus 50 iterations, each recorded (every_nth_frame=1),
+        # with all 3 agents still on their way to the exit.
+        assert loader.load_frame_count() == 51
+        frames = [loader.load_frame(frame) for frame in range(51)]
 
-    assert data.dtype.names == ("frame", "id", "x", "y", "z", "region_id")
-    assert [data.dtype[name].str for name in data.dtype.names] == [
-        "<u8",
-        "<u8",
-        "<f4",
-        "<f4",
-        "<f4",
-        "<u8",
-    ]
-
-    # Iteration 0 plus 50 iterations, each recorded (every_nth_frame=1),
-    # with all 3 agents still on their way to the exit.
-    frame_count = 51
-    assert data.shape == (frame_count * 3,)
-
-    # frame_offsets holds the start row of every frame plus a final end marker.
-    assert offsets.shape == (frame_count + 1,)
-    assert offsets[0] == 0
-    assert offsets[-1] == data.shape[0]
-    for frame in range(frame_count):
-        rows = data[offsets[frame] : offsets[frame + 1]]
-        assert (rows["frame"] == frame).all()
-        assert sorted(rows["id"]) == sorted(data[:3]["id"])
-
-    assert (data["id"] > 0).all()
-    assert (0 <= data["x"]).all() and (data["x"] <= 10).all()
-    assert (0 <= data["y"]).all() and (data["y"] <= 10).all()
-    assert (data["z"] == 0.0).all()
-    assert (data["region_id"] == 0).all()
+    for data in frames:
+        assert [(name, data.dtype[name].str) for name in data.dtype.names] == [
+            ("id", "<u8"),
+            ("x", "<f4"),
+            ("y", "<f4"),
+            ("z", "<f4"),
+            ("region_id", "<u8"),
+        ]
+        assert data.shape == (3,)
+        assert sorted(data["id"]) == sorted(frames[0]["id"])
+        assert (data["id"] > 0).all()
+        assert (0 <= data["x"]).all() and (data["x"] <= 10).all()
+        assert (0 <= data["y"]).all() and (data["y"] <= 10).all()
+        assert (data["z"] == 0.0).all()
+        assert (data["region_id"] == 0).all()
 
 
-def test_rows_match_the_agents_across_buffer_flushes(
-    tmp_path, u_stair_geometry
+def test_rows_match_the_agents_across_blocks(
+    tmp_path, u_stair_geometry, monkeypatch
 ):
-    out_filename = tmp_path / "traj.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    # Blocks end after the frame that fills them: 3 frames of 4 agents.
+    monkeypatch.setattr(sqlite_serialization, "_ROWS_PER_BLOCK", 10)
+    out_filename = tmp_path / "traj.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out_filename, every_nth_frame=1
     )
     sim = jps.Simulation(
@@ -109,44 +124,173 @@ def test_rows_match_the_agents_across_buffer_flushes(
     ]:
         sim.add_agent(region.at(x, y), route=route)
 
-    def rows(frame):
-        return [
-            (frame, a.id, *a.location.xy, a.location.z, a.location.region_id)
+    def agents():
+        return sorted(
+            (
+                a.id,
+                *np.float32([*a.location.xy, a.location.z]),
+                a.location.region_id,
+            )
             for a in sim.agents()
-        ]
+        )
 
-    # 4 agents do not divide the buffer, so frames straddle its flushes.
-    assert writer._records_to_cache % 4 != 0
-    frame_count = writer._records_to_cache // 4 + 10
-    expected = rows(0)
-    for frame in range(1, frame_count):
+    expected = [agents()]
+    for _ in range(19):
         sim.iterate()
-        expected += rows(frame)
+        expected.append(agents())
     writer.close()
 
-    with h5py.File(out_filename, "r") as hf:
-        data = hf["trajectory"][:]
-    assert data.shape == (frame_count * 4,)
-    expected = np.array(expected, dtype=writer.trajectory_dtype())
-    by_frame_and_id = ["frame", "id"]
-    assert (
-        np.sort(data, order=by_frame_and_id)
-        == np.sort(expected, order=by_frame_and_id)
-    ).all()
+    assert query(
+        out_filename, "SELECT first_frame, frame_count FROM trajectory"
+    ) == [(0, 3), (3, 3), (6, 3), (9, 3), (12, 3), (15, 3), (18, 2)]
+    with jps.SqliteTrajectoryLoader(out_filename) as loader:
+        assert loader.load_frame_count() == 20
+        # Backwards as well: the loader keeps the last block.
+        for frame in [*range(20), *reversed(range(20))]:
+            assert sorted(loader.load_frame(frame).tolist()) == expected[frame]
+        by_region = {
+            region_id: loader.load_region_trajectory(region_id)["frame"]["data"]
+            for region_id in loader.load_region_ids()
+        }
+    for region_id, data in by_region.items():
+        assert sorted(data.tolist()) == sorted(
+            (agent_id, frame, x, y)
+            for frame, rows in enumerate(expected)
+            for agent_id, x, y, _, region in rows
+            if region == region_id
+        )
 
 
-def test_metadata_attributes(square_simulation):
-    with h5py.File(square_simulation, "r") as hf:
-        for key in (
-            "schema_version",
-            "producer",
-            "dt",
-            "every_nth_frame",
-            "created",
-        ):
-            assert key in hf.attrs, f"missing root attribute '{key}'"
-        assert hf.attrs["producer"] == "JuPedSim"
-        assert hf.attrs["schema_version"] == 2
+def test_frames_without_agents(tmp_path, monkeypatch):
+    monkeypatch.setattr(sqlite_serialization, "_FRAMES_PER_BLOCK", 4)
+    out = tmp_path / "empty.sqlite"
+    with jps.SqliteTrajectoryWriter(
+        output_file=out, every_nth_frame=2
+    ) as writer:
+        _square_simulation(writer).iterate(10)
+    assert query(out, "SELECT first_frame, frame_count FROM trajectory") == [
+        (0, 4),
+        (4, 2),
+    ]
+    with jps.SqliteTrajectoryLoader(out) as loader:
+        assert loader.load_frame_count() == 6
+        assert len(loader.load_frame(5)) == 0
+        assert len(loader.load_region_trajectory(0)["frame"]["data"]) == 0
+
+
+def test_an_existing_file_and_its_journal_are_replaced(tmp_path):
+    out = tmp_path / "again.sqlite"
+    journal = tmp_path / "again.sqlite-journal"
+    out.write_bytes(b"something else")
+    journal.write_bytes(b"left by a killed process")
+    for _ in range(2):
+        with jps.SqliteTrajectoryWriter(
+            output_file=out, every_nth_frame=1
+        ) as writer:
+            _square_simulation(writer).iterate(3)
+        assert frame_count(out) == 4
+    assert [p.name for p in tmp_path.iterdir()] == [out.name]
+
+
+def test_a_failing_header_leaves_no_file(tmp_path, monkeypatch):
+    out = tmp_path / "header.sqlite"
+    writer = jps.SqliteTrajectoryWriter(output_file=out)
+    sim = _square_simulation(writer)
+
+    def fail():
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(sqlite_serialization, "get_build_info", fail)
+    with pytest.raises(RuntimeError, match="boom"):
+        sim.iterate()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_file_can_be_read_while_it_is_written(tmp_path, monkeypatch):
+    monkeypatch.setattr(sqlite_serialization, "_FRAMES_PER_BLOCK", 2)
+    out = tmp_path / "live.sqlite"
+    with jps.SqliteTrajectoryWriter(
+        output_file=out, every_nth_frame=1
+    ) as writer:
+        sim = _square_simulation(writer)
+        sim.iterate(4)
+        with jps.SqliteTrajectoryLoader(out) as loader:
+            assert loader.load_frame_count() == 4  # frame 4 is buffered
+            sim.iterate()
+            assert loader.load_frame_count() == 6
+            assert len(loader.load_frame(5)) == 0
+
+
+def test_a_failed_write_leaves_no_gap(tmp_path, monkeypatch):
+    monkeypatch.setattr(sqlite_serialization, "_FRAMES_PER_BLOCK", 2)
+    out = tmp_path / "full.sqlite"
+    with jps.SqliteTrajectoryWriter(
+        output_file=out, every_nth_frame=1
+    ) as writer:
+        sim = _square_simulation(writer)
+        sim.iterate(2)
+        writer._db.execute("PRAGMA query_only = ON")
+        with pytest.raises(sqlite3.OperationalError):
+            sim.iterate()
+        writer._db.execute("PRAGMA query_only = OFF")
+        sim.iterate()
+    assert query(out, "SELECT first_frame, frame_count FROM trajectory") == [
+        (0, 2),
+        (2, 3),
+    ]
+
+
+def test_a_killed_process_leaves_a_loadable_file(tmp_path):
+    out = tmp_path / "killed.sqlite"
+    script = """
+import pathlib, sys
+import jupedsim as jps, shapely
+import jupedsim.sqlite_serialization as s
+s._FRAMES_PER_BLOCK = 2
+geo = jps.GeometryBuilder()
+geo.add_region(polygon=shapely.box(0, 0, 5, 5), height=0.0)
+sim = jps.Simulation(
+    model=jps.CollisionFreeSpeedModel(),
+    geometry=geo.build(),
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path(sys.argv[1]), every_nth_frame=1
+    ),
+)
+while True:
+    sim.iterate()
+    if sim.iteration_count() == 20:
+        print("running", flush=True)
+"""
+    process = subprocess.Popen(
+        [sys.executable, "-c", script, str(out)], stdout=subprocess.PIPE
+    )
+    try:
+        assert process.stdout.readline().strip() == b"running"
+        time.sleep(0.1)
+    finally:
+        process.kill()
+        process.communicate()
+    if sys.platform != "win32":
+        assert process.returncode == -signal.SIGKILL
+    count = frame_count(out)
+    assert count >= 20 and count % 2 == 0
+    assert query(out, "PRAGMA integrity_check") == [("ok",)]
+
+
+def test_metadata(square_simulation):
+    meta = dict(query(square_simulation, "SELECT key, value FROM meta"))
+    assert meta.keys() == {
+        "schema_version",
+        "producer",
+        "producer_version",
+        "dt",
+        "every_nth_frame",
+        "created",
+    }
+    assert meta["producer"] == "JuPedSim"
+    assert meta["schema_version"] == 3
+    assert meta["dt"] == 0.01
+    assert meta["every_nth_frame"] == 1
 
 
 def test_close_is_idempotent(tmp_path):
@@ -154,8 +298,8 @@ def test_close_is_idempotent(tmp_path):
     surface.add_region(
         polygon=shapely.Polygon([(0, 0), (5, 0), (5, 5), (0, 5)]), height=0.0
     )
-    out = tmp_path / "empty.h5"
-    writer = jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=1)
+    out = tmp_path / "empty.sqlite"
+    writer = jps.SqliteTrajectoryWriter(output_file=out, every_nth_frame=1)
     sim = jps.Simulation(
         model=jps.CollisionFreeSpeedModel(),
         geometry=surface.build(),
@@ -169,24 +313,27 @@ def test_close_is_idempotent(tmp_path):
 
 
 def test_close_without_begin_writing(tmp_path):
-    """Closing an unused writer must not raise (no /trajectory dataset)."""
-    out = tmp_path / "untouched.h5"
-    writer = jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=1)
+    """Closing an unused writer must not raise (no file is open)."""
+    out = tmp_path / "untouched.sqlite"
+    writer = jps.SqliteTrajectoryWriter(output_file=out, every_nth_frame=1)
     writer.close()
     assert not out.exists()
 
 
 def test_mesh(square_simulation):
     # The 10x10 square is triangulated into 2 triangles over its 4 corners.
-    with h5py.File(square_simulation, "r") as hf:
-        assert hf["mesh/vertices"].shape == (4, 3)
-        assert hf["mesh/triangles"].shape == (2, 3)
-        assert hf["mesh/regions"].shape == (2,)
-        assert (hf["mesh/regions"][:] == 0).all()
+    with jps.SqliteTrajectoryLoader(square_simulation) as loader:
+        mesh = loader.load_mesh()
+    corners = {tuple(vertex) for vertex in mesh.vertices.tolist()}
+    assert corners == {(0, 0, 0), (10, 0, 0), (10, 10, 0), (0, 10, 0)}
+    assert mesh.vertices.shape == (4, 3)
+    assert mesh.triangles.shape == (2, 3)
+    assert set(mesh.triangles.flat) == {0, 1, 2, 3}
+    assert mesh.region_ids.tolist() == [0, 0]
 
 
 def test_regions_round_trip(tmp_path):
-    """Two floors joined by stairs are written to /regions and read back."""
+    """Two floors joined by stairs are written to the file and read back."""
 
     def rectangle(p1, p2):
         return [p1, (p1[0], p2[1]), p2, (p2[0], p1[1])]
@@ -210,8 +357,8 @@ def test_regions_round_trip(tmp_path):
         stairs.id: shapely.box(5, 0, 10, 5),
     }
 
-    out = tmp_path / "regions.h5"
-    writer = jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=1)
+    out = tmp_path / "regions.sqlite"
+    writer = jps.SqliteTrajectoryWriter(output_file=out, every_nth_frame=1)
     sim = jps.Simulation(
         model=jps.CollisionFreeSpeedModel(),
         geometry=surface.build(),
@@ -221,14 +368,12 @@ def test_regions_round_trip(tmp_path):
     sim.iterate()
     writer.close()
 
-    with h5py.File(out, "r") as hf:
-        regions = hf["regions"][:]
-        triangle_regions = hf["mesh/regions"][:]
-
-    assert regions.dtype.names == ("id", "wkt")
     read = {
-        int(row["id"]): shapely.from_wkt(row["wkt"].decode()) for row in regions
+        region_id: shapely.from_wkt(wkt)
+        for region_id, wkt in query(out, "SELECT id, wkt FROM regions")
     }
+    with jps.SqliteTrajectoryLoader(out) as loader:
+        triangle_regions = loader.load_mesh().region_ids
     assert read.keys() == expected.keys()
     for region_id, polygon in expected.items():
         assert read[region_id].equals(polygon), region_id
@@ -255,31 +400,31 @@ def _square_simulation(writer):
 
 
 def test_with_block_closes_writer(tmp_path):
-    out = tmp_path / "with.h5"
-    with jps.Hdf5TrajectoryWriter(output_file=out, every_nth_frame=1) as writer:
-        assert isinstance(writer, jps.Hdf5TrajectoryWriter)
+    out = tmp_path / "with.sqlite"
+    with jps.SqliteTrajectoryWriter(
+        output_file=out, every_nth_frame=1
+    ) as writer:
+        assert isinstance(writer, jps.SqliteTrajectoryWriter)
         sim = _square_simulation(writer)
         for _ in range(3):
             sim.iterate()
 
-    # The frame index is only written on close: frames 0..3 plus end marker.
-    with h5py.File(out, "r") as hf:
-        assert hf["frame_offsets"].shape == (5,)
+    # The frames are only written on close: 0..3.
+    assert frame_count(out) == 4
     writer.close()  # closing again after the block must not raise
 
 
 def test_with_block_closes_writer_on_exception(tmp_path):
-    out = tmp_path / "raised.h5"
+    out = tmp_path / "raised.sqlite"
     with pytest.raises(RuntimeError, match="boom"):
-        with jps.Hdf5TrajectoryWriter(
+        with jps.SqliteTrajectoryWriter(
             output_file=out, every_nth_frame=1
         ) as writer:
             sim = _square_simulation(writer)
             sim.iterate()
             raise RuntimeError("boom")
 
-    with h5py.File(out, "r") as hf:
-        assert hf["frame_offsets"].shape == (3,)
+    assert frame_count(out) == 2
 
 
 def test_travel_times_round_trip(tmp_path):
@@ -302,8 +447,8 @@ def test_travel_times_round_trip(tmp_path):
         to_edge=((10, 0), (10, 5)),
     )
 
-    out = tmp_path / "travel_times.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "travel_times.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     )
     sim = jps.Simulation(
@@ -322,76 +467,51 @@ def test_travel_times_round_trip(tmp_path):
     )
     writer.close()
 
-    with h5py.File(out, "r") as hf:
-        grids = hf["travel_times/grids"][:]
-        values = hf["travel_times/values"][:]
-        directions = hf["travel_times/directions"][:]
-
-    assert grids.dtype.names == (
-        "iteration",
-        "target_id",
-        "region_id",
-        "origin_x",
-        "origin_y",
-        "width",
-        "height",
-        "cell_size",
-        "offset",
-    )
-    region_count = sim.geometry.region_count()
     # The exit was added before the first iteration, the waypoint after it.
-    assert [
-        (int(g["iteration"]), int(g["target_id"]), int(g["region_id"]))
-        for g in grids
-    ] == [
+    assert query(
+        out,
+        "SELECT iteration, target_id, region_id FROM travel_times ORDER BY 1, 2, 3",
+    ) == [
         (iteration, target, region)
         for iteration, target in [(0, exit_.id), (1, waypoint.id)]
-        for region in range(region_count)
+        for region in range(sim.geometry.region_count())
     ]
-    assert values.dtype.str == "<f4"
-    assert values.shape == ((grids["width"] * grids["height"]).sum(),)
-    assert directions.dtype.str == "<f4"
-    assert directions.shape == (values.shape[0], 2)
-
-    for g in grids:
-        expected = sim.travel_times(sim.target(int(g["target_id"])))[
-            sim.geometry.region(int(g["region_id"]))
-        ]
-        assert (g["origin_x"], g["origin_y"]) == expected.origin
-        assert (g["width"], g["height"]) == (expected.width, expected.height)
-        assert g["cell_size"] == expected.cell_size
-        stored = values[g["offset"] : g["offset"] + g["width"] * g["height"]]
-        np.testing.assert_array_equal(
-            stored.reshape(g["height"], g["width"]),
-            expected.values.astype("<f4"),
-        )
-        stored_directions = directions[
-            g["offset"] : g["offset"] + g["width"] * g["height"]
-        ]
-        np.testing.assert_array_equal(
-            stored_directions.reshape(g["height"], g["width"], 2),
-            expected.directions.astype("<f4"),
-        )
+    with jps.SqliteTrajectoryLoader(out) as loader:
+        for target in (exit_, waypoint):
+            stored = loader.load_travel_times(target.id)
+            for region, expected in sim.travel_times(target).items():
+                grid = stored[region.id]
+                assert grid.origin == expected.origin
+                assert (grid.width, grid.height) == (
+                    expected.width,
+                    expected.height,
+                )
+                assert grid.cell_size == expected.cell_size
+                np.testing.assert_array_equal(
+                    grid.values, expected.values.astype("<f4")
+                )
+                np.testing.assert_array_equal(
+                    grid.directions, expected.directions.astype("<f4")
+                )
 
 
 def test_travel_times_are_not_written_by_default(square_simulation):
-    with h5py.File(square_simulation, "r") as hf:
-        assert "travel_times" not in hf
+    with jps.SqliteTrajectoryLoader(square_simulation) as loader:
+        assert not loader.has_travel_times()
 
 
 def test_travel_times_without_targets(tmp_path):
-    out = tmp_path / "no_targets.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "no_targets.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     )
     sim = _square_simulation(writer)
     sim.iterate()
     writer.close()
 
-    with h5py.File(out, "r") as hf:
-        assert hf["travel_times/grids"].shape == (0,)
-        assert hf["travel_times/values"].shape == (0,)
-        assert hf["travel_times/directions"].shape == (0, 2)
+    with jps.SqliteTrajectoryLoader(out) as loader:
+        assert loader.has_travel_times()
+        assert loader.load_travel_time_target_ids() == []
 
 
 def _travel_time_simulation(writer):
@@ -403,9 +523,9 @@ def _travel_time_simulation(writer):
 def test_changes_after_the_last_iteration_are_skipped_when_the_with_block_fails(
     tmp_path,
 ):
-    out = tmp_path / "failed.h5"
+    out = tmp_path / "failed.sqlite"
     with pytest.raises(RuntimeError, match="boom"):
-        with jps.Hdf5TrajectoryWriter(
+        with jps.SqliteTrajectoryWriter(
             output_file=out, every_nth_frame=1, write_travel_times=True
         ) as writer:
             sim = _travel_time_simulation(writer)
@@ -413,33 +533,31 @@ def test_changes_after_the_last_iteration_are_skipped_when_the_with_block_fails(
             _halve_default_speed(sim)
             raise RuntimeError("boom")
 
-    with h5py.File(out, "r") as hf:
-        # Only the snapshot from the start: the change came after iteration 1.
-        assert hf["travel_times/grids"]["iteration"].tolist() == [0]
-        # The trajectory is complete: frames 0 and 1 plus the end marker.
-        assert hf["frame_offsets"].shape == (3,)
+    # Only the snapshot from the start: the change came after iteration 1.
+    assert snapshot_iterations(out) == [0]
+    # The trajectory is complete: frames 0 and 1.
+    assert frame_count(out) == 2
 
 
 def test_closing_the_simulation_writes_travel_times_before_freeing_them(
     tmp_path,
 ):
-    out = tmp_path / "nested.h5"
-    with jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "nested.sqlite"
+    with jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     ) as writer:
         with _travel_time_simulation(writer) as sim:
             sim.iterate()
             _halve_default_speed(sim)
 
-    with h5py.File(out, "r") as hf:
-        assert hf["travel_times/grids"]["iteration"].tolist() == [0, 1]
+    assert snapshot_iterations(out) == [0, 1]
 
 
 def test_changes_after_the_last_iteration_are_skipped_when_the_simulation_with_block_fails(
     tmp_path,
 ):
-    out = tmp_path / "nested_failed.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "nested_failed.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     )
     with pytest.raises(RuntimeError, match="boom"):
@@ -448,14 +566,13 @@ def test_changes_after_the_last_iteration_are_skipped_when_the_simulation_with_b
             _halve_default_speed(sim)
             raise RuntimeError("boom")
 
-    with h5py.File(out, "r") as hf:
-        assert hf["travel_times/grids"]["iteration"].tolist() == [0]
-        assert hf["frame_offsets"].shape == (3,)
+    assert snapshot_iterations(out) == [0]
+    assert frame_count(out) == 2
 
 
 def test_an_interrupted_snapshot_leaves_a_loadable_file(tmp_path, monkeypatch):
-    out = tmp_path / "partial.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "partial.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     )
     sim = _travel_time_simulation(writer)
@@ -477,11 +594,10 @@ def test_an_interrupted_snapshot_leaves_a_loadable_file(tmp_path, monkeypatch):
         writer.close()
     first, second = calls
 
-    with jps.Hdf5TrajectoryLoader(out) as loader:
+    with jps.SqliteTrajectoryLoader(out) as loader:
         assert loader.load_travel_time_iterations(first.id) == [0, 1]
         assert loader.load_travel_time_iterations(second.id) == [0]
-    with h5py.File(out, "r") as hf:
-        assert hf["frame_offsets"].shape == (3,)
+    assert frame_count(out) == 2
 
 
 def _halve_default_speed(sim):
@@ -490,13 +606,13 @@ def _halve_default_speed(sim):
 
 
 def _iterations(path, target):
-    with jps.Hdf5TrajectoryLoader(path) as loader:
+    with jps.SqliteTrajectoryLoader(path) as loader:
         return loader.load_travel_time_iterations(target.id)
 
 
 def test_travel_times_are_recorded_when_speed_fields_change(tmp_path):
-    out = tmp_path / "dynamic.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "dynamic.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=4, write_travel_times=True
     )
     sim = _square_simulation(writer)
@@ -523,7 +639,7 @@ def test_travel_times_are_recorded_when_speed_fields_change(tmp_path):
 
     assert _iterations(out, left) == [0, 3, 6]
     assert _iterations(out, right) == [0]
-    with jps.Hdf5TrajectoryLoader(out) as loader:
+    with jps.SqliteTrajectoryLoader(out) as loader:
         for (target, iteration), values in expected.items():
             np.testing.assert_array_equal(
                 loader.load_travel_times(target.id, iteration)[0].values,
@@ -545,8 +661,8 @@ def test_travel_times_are_recorded_when_speed_fields_change(tmp_path):
 
 
 def test_a_default_speed_change_skips_targets_with_their_own_field(tmp_path):
-    out = tmp_path / "default.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "default.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     )
     sim = _square_simulation(writer)
@@ -572,23 +688,22 @@ def test_a_default_speed_change_skips_targets_with_their_own_field(tmp_path):
 
 
 def test_without_changes_no_snapshots_are_added(tmp_path):
-    out = tmp_path / "static.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "static.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out, every_nth_frame=1, write_travel_times=True
     )
     sim = _travel_time_simulation(writer)
     sim.iterate(5)
     writer.close()
 
-    with h5py.File(out, "r") as hf:
-        assert hf["travel_times/grids"].shape == (1,)
+    assert snapshot_iterations(out) == [0]
 
 
 def test_every_nth_travel_time_field_keeps_the_first_and_every_nth_change(
     tmp_path,
 ):
-    out = tmp_path / "every_nth.h5"
-    writer = jps.Hdf5TrajectoryWriter(
+    out = tmp_path / "every_nth.sqlite"
+    writer = jps.SqliteTrajectoryWriter(
         output_file=out,
         every_nth_frame=1,
         write_travel_times=True,
@@ -611,9 +726,7 @@ def test_every_nth_travel_time_field_keeps_the_first_and_every_nth_change(
 
     assert _iterations(out, exit_) == [0, 2, 4]
     assert _iterations(out, later) == [1, 3, 5]
-    with h5py.File(out, "r") as hf:
-        assert hf["travel_times"].attrs["every_nth_travel_time_field"] == 2
-    with jps.Hdf5TrajectoryLoader(out) as loader:
+    with jps.SqliteTrajectoryLoader(out) as loader:
         assert loader.load_every_nth_travel_time_field() == 2
 
 
@@ -621,6 +734,6 @@ def test_every_nth_travel_time_field_has_to_be_positive(tmp_path):
     with pytest.raises(
         jps.TrajectoryWriter.Error, match="every_nth_travel_time_field"
     ):
-        jps.Hdf5TrajectoryWriter(
-            output_file=tmp_path / "x.h5", every_nth_travel_time_field=0
+        jps.SqliteTrajectoryWriter(
+            output_file=tmp_path / "x.sqlite", every_nth_travel_time_field=0
         )

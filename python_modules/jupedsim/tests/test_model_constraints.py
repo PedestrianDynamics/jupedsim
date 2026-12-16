@@ -1680,8 +1680,8 @@ def test_a_rejected_iterate_or_close_leaves_the_writer_and_the_records_alone(
     sim = jps.Simulation(
         model=model,
         geometry=surface.build(),
-        trajectory_writer=jps.Hdf5TrajectoryWriter(
-            output_file=tmp_path / "trajectory.h5"
+        trajectory_writer=jps.SqliteTrajectoryWriter(
+            output_file=tmp_path / "trajectory.sqlite"
         ),
     )
     exit_ = sim.add_target(

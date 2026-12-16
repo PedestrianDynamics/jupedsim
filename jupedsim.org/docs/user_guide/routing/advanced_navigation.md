@@ -111,16 +111,16 @@ display_plot(ax)
 ### Save travel-time fields with a trajectory
 
 Set `write_travel_times=True` on the
-{class}`~jupedsim.Hdf5TrajectoryWriter` to save a snapshot for each target
+{class}`~jupedsim.SqliteTrajectoryWriter` to save a snapshot for each target
 and record changes to its field. After closing the simulation, open the
-file with {class}`~jupedsim.Hdf5TrajectoryLoader` and use
-{meth}`~jupedsim.Hdf5TrajectoryLoader.load_travel_times` to read a snapshot
+file with {class}`~jupedsim.SqliteTrajectoryLoader` and use
+{meth}`~jupedsim.SqliteTrajectoryLoader.load_travel_times` to read a snapshot
 by target ID. This example uses a temporary file.
 
 ```{code-cell} python
 with TemporaryDirectory() as directory:
-    output_file = Path(directory) / "travel_times.h5"
-    writer = jps.Hdf5TrajectoryWriter(output_file=output_file, write_travel_times=True)
+    output_file = Path(directory) / "travel_times.sqlite"
+    writer = jps.SqliteTrajectoryWriter(output_file=output_file, write_travel_times=True)
     with jps.Simulation(
         model=jps.CollisionFreeSpeedModel(), geometry=geometry,
         floorfield_options=options, trajectory_writer=writer,
@@ -131,7 +131,7 @@ with TemporaryDirectory() as directory:
         target_id = east_exit.id
         simulation.iterate(count=100)
 
-    with jps.Hdf5TrajectoryLoader(output_file) as loader:
+    with jps.SqliteTrajectoryLoader(output_file) as loader:
         saved_grid = loader.load_travel_times(target_id)[room.id]
 
 print(f"Saved grid matches the live grid: {np.allclose(saved_grid.values, travel_grid.values, equal_nan=True)}")

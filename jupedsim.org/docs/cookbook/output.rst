@@ -4,20 +4,20 @@ Output
 
 These recipes write the trajectories of a simulation to a file and read them back.
 
-Write trajectories to HDF5 and read them back
-=============================================
+Write trajectories to SQLite and read them back
+===============================================
 
-:class:`~jupedsim.Hdf5TrajectoryWriter` writes the trajectories while the simulation runs, and :class:`~jupedsim.Hdf5TrajectoryLoader` reads them back.
+:class:`~jupedsim.SqliteTrajectoryWriter` writes the trajectories while the simulation runs, and :class:`~jupedsim.SqliteTrajectoryLoader` reads them back.
 Here the trajectories are plotted on top of the walkable area:
 
-.. literalinclude:: output/hdf5_write_and_load.py
+.. literalinclude:: output/sqlite_write_and_load.py
     :language: python
     :start-at: import
 
 With ``every_nth_frame=4`` and ``dt=0.01``, the file holds 25 frames per second.
-The script writes ``hdf5_write_and_load.h5`` and ``hdf5_write_and_load.png``.
+The script writes ``sqlite_write_and_load.sqlite`` and ``sqlite_write_and_load.png``.
 
-Full script: :download:`hdf5_write_and_load.py <output/hdf5_write_and_load.py>`
+Full script: :download:`sqlite_write_and_load.py <output/sqlite_write_and_load.py>`
 
 Write trajectories in your own format
 =====================================

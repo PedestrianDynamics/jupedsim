@@ -19,8 +19,8 @@ room = geo_builder.add_region(polygon=shapely.box(0, 0, 10, 10), height=0.0)
 simulation = jps.Simulation(
     model=jps.CollisionFreeSpeedModel(),
     geometry=geo_builder.build(),
-    trajectory_writer=jps.Hdf5TrajectoryWriter(
-        output_file=pathlib.Path("round_robin.h5")
+    trajectory_writer=jps.SqliteTrajectoryWriter(
+        output_file=pathlib.Path("round_robin.sqlite")
     ),
 )
 # [recipe-start]
