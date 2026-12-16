@@ -8,14 +8,14 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Change an agent's navigation during the simulation
+# Update an agent's navigation during the simulation
 
-During a simulation, you can change the route an agent follows, steer it
+During a simulation, you can update the route an agent follows, steer it
 to a location, or update the speed field that guides it toward its
 current route target. See {doc}`index` for how routes, floor fields, and
 direct steering work together.
 
-## Change an agent's route or current target
+## Update an agent's route or current target
 
 Use {meth}`~jupedsim.Agent.update_navigation` to change where an agent is heading
 between calls to {meth}`~jupedsim.Simulation.iterate`. The agent’s
@@ -155,7 +155,7 @@ for agent_id, exit_name in exits_used:
     print(f"Agent {agent_id} left through the {exit_name}.")
 ```
 
-Recipe: {ref}`Change an agent's route during the run`.
+Recipe: {ref}`Update an agent's route during the run`.
 
 ### Choose the next target on a route
 

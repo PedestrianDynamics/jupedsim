@@ -1147,7 +1147,7 @@ def _build_fallback_checkpoint_chain(
     Callers pass only checkpoints that carry behavior
     (`_checkpoint_carries_behavior`). An inert checkpoint — no waiting time,
     no speed factor, no effective throttling — is not a mandatory waypoint:
-    chaining it would reroute the entire population through a stage that
+    chaining it would send the entire population through a stage that
     exists only as drawn geometry (jupedsim-scenarios#76). Note this is a
     value test, not a declared intent: a checkpoint deliberately placed as a
     pure waypoint is indistinguishable from a forgotten one in the current

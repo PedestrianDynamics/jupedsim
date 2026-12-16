@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Shows: how to change an agent's route while the simulation runs.
+"""Shows: how to update an agent's route while the simulation runs.
 
 All agents start on the route to the east exit. At t = 3 s the east exit is
 declared blocked and ``agent.update_navigation()`` puts every agent on the

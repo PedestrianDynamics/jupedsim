@@ -19,7 +19,7 @@ The page shows the code that matters for the task and the result to expect; the 
     * - :doc:`Agents <agents>`
       - Start positions, desired speeds, changing parameters during the run, adding and removing agents, and finding them.
     * - :doc:`Routing <routing>`
-      - Waypoints, splitting agents between exits, rerouting, direct steering, speed fields, travel times and shortest paths.
+      - Waypoints, splitting agents between exits, navigation updates, direct steering, speed fields, travel times and shortest paths.
     * - :doc:`Movement models <models>`
       - Your own movement model in Python.
     * - :doc:`Output <output>`

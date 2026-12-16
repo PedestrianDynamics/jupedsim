@@ -416,9 +416,9 @@
           "slug": "nist-4-1",
           "id": "Verif.4.1",
           "name": "Dynamic availability of exits",
-          "criterion": "Agents reroute when an exit closes at runtime",
+          "criterion": "Agents switch to another exit when an exit closes at runtime",
           "status": "not-supported",
-          "note": "Not run (pytest marker run=False). The public API cannot make an exit unavailable at runtime (jupedsim-scenarios 0.7.3, the locked version, removes exits only before a run and has no runtime exit closure); the test forces the reroute through private runner state and is not run.",
+          "note": "Not run (pytest marker run=False). The public API cannot make an exit unavailable at runtime (jupedsim-scenarios 0.7.3, the locked version, removes exits only before a run and has no runtime exit closure); the test forces the switch to another exit through private runner state and is not run.",
           "notebook": "notebooks/nist/nist-4-1.ipynb"
         },
         {
@@ -518,9 +518,9 @@
           "slug": "iso-9",
           "id": "Test 9",
           "name": "Dynamic availability of exits",
-          "criterion": "An occupant reroutes when its initially selected exit becomes unavailable",
+          "criterion": "An occupant switches to another exit when its initially selected exit becomes unavailable",
           "status": "not-supported",
-          "note": "Not run (pytest marker run=False). The public API cannot make an exit unavailable at runtime (jupedsim-scenarios 0.7.3, the locked version, removes exits only before a run and has no runtime exit closure); the test forces the reroute through private runner state and is not run.",
+          "note": "Not run (pytest marker run=False). The public API cannot make an exit unavailable at runtime (jupedsim-scenarios 0.7.3, the locked version, removes exits only before a run and has no runtime exit closure); the test forces the switch to another exit through private runner state and is not run.",
           "notebook": "notebooks/iso/iso-9.ipynb"
         },
         {

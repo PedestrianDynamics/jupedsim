@@ -14,7 +14,7 @@ The occupant does not use Exit 1.
 
 ## Deviations
 
-- Not run. The scenario harness (jupedsim-scenarios 0.7.3, the locked version) removes exits only before a run and has no runtime exit closure. The test forces a reroute by writing the runner's private agent state, so it would not exercise any public closure feature; it is marked not to run.
+- Not run. The scenario harness (jupedsim-scenarios 0.7.3, the locked version) removes exits only before a run and has no runtime exit closure. The test forces the switch to Exit 2 by writing the runner's private agent state, so it would not exercise any public closure feature; it is marked not to run.
 - In the scenario file the occupant's initial exit is set by two journeys with equal weights, so the premise that it first heads for Exit 1 is not fixed by the scenario.
 
 ## Scenario

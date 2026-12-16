@@ -68,7 +68,7 @@ The two agents on the left leave through the west door, the two on the right thr
 
 Full script: :download:`nearest_area.py <routing/nearest_area.py>`
 
-Change an agent's route during the run
+Update an agent's route during the run
 ======================================
 
 :meth:`Agent.update_navigation() <jupedsim.Agent.update_navigation>` puts an agent on another route while the simulation runs.

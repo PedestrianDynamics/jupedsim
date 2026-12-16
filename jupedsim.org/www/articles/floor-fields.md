@@ -10,7 +10,7 @@ description: "How floor fields guide agents towards waypoints and exits, and how
 
 In JuPedSim 2.0, agents use floor fields to reach their targets. A floor field assigns an estimated travel time to each grid cell, based on a prescribed speed field. Agents follow decreasing travel times towards their destination, around obstacles and through connected regions and stairs. Their actual movement is determined by the operational model.
 
-In this article, we will cover how to look at the fields, and how to change them, for example to reroute agents
+In this article, we will cover how to look at the fields, and how to change them, for example to guide agents
 around congestion. It ends with what we chose not to do (yet) and what comes next.
 
 ```{note}
@@ -134,7 +134,7 @@ with jps.Hdf5TrajectoryLoader(path) as loader:
 The travel times are written when the writer is closed, so destinations added during the
 run are included. They are stored as 32-bit floats.
 
-## Rerouting around congestion: speed fields
+## Navigating around congestion: speed fields
 
 Travel times are computed from a *speed field*, which assigns a walking speed to each grid cell. The default speed is 1 m/s away from walls and decreases near them, without accounting for other agents. To include congestion, you can periodically estimate local density from agent positions, convert it into a speed using a fundamental diagram, and update the speed field. This increases the estimated travel time through crowded areas, allowing agents to take a longer route to a less congested exit. The speed field affects route choice; the operational model still determines how fast agents move.
 
