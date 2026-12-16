@@ -36,24 +36,29 @@ File Layout:
     │        x, y      <f4 position [m], x/y forms the ground plane
     │        z         <f4 position [m], z is up
     │        region_id <u8 region the agent is in, see regions
-    └── travel_times(iteration, target_id, region_id, origin_x, origin_y,
-                     width, height, cell_size, times, directions)
+    └── travel_times(iteration, target_id, region_id, first_row, row_count,
+                     origin_x, origin_y, width, height, cell_size, times,
+                     directions)
            Only with write_travel_times=True. Floor field travel times to every
-           target (waypoint or exit), one row per region in every snapshot of a
+           target (waypoint or exit), one grid per region in every snapshot of a
            target. A target gets a snapshot when it is added and whenever its
            speed fields change, written after the next iteration (or on close);
-           after the first, only every n-th change is kept.
+           after the first, only every n-th change is kept. A large grid is
+           split into blocks of consecutive grid rows, one table row each: SQLite
+           limits a table row to 1 GB.
              iteration          iteration from which on agents are routed with
                                 these travel times
              target_id          target the travel times lead to
              region_id          region the grid covers, see regions
-             origin_x, origin_y lower-left corner of cell (0, 0) [m]
-             width, height      cells along x and y
+             first_row          first grid row in this block, 0 is the lowest
+             row_count          number of grid rows in this block
+             origin_x, origin_y lower-left corner of cell (0, 0) of the grid [m]
+             width, height      cells of the whole grid along x and y
              cell_size          edge length of a cell [m]
-             times              encoded <f4 [height, width], lowest row first:
+             times              encoded <f4 [row_count, width], lowest row first:
                                 travel times [s], zero inside the target's area,
                                 inf where a cell is not walkable
-             directions         encoded <f4 [height, width, 2]: walking
+             directions         encoded <f4 [row_count, width, 2]: walking
                                 direction (x, y) at each cell's centre, the unit
                                 vector an agent there is sent along. Zero inside
                                 the target's area, nan where a cell is not
@@ -105,6 +110,10 @@ _COMPRESSION_LEVEL: Final = 3
 _ROWS_PER_BLOCK: Final = 2**13
 _FRAMES_PER_BLOCK: Final = 2**10
 
+# A travel time grid is split into blocks of at most this many cells, but at least
+# one grid row: 12 MB before compression, far below the 1 GB SQLite allows.
+_CELLS_PER_BLOCK: Final = 2**20
+
 _TABLES: Final = {
     "meta": "key TEXT PRIMARY KEY, value",
     "regions": "id INTEGER PRIMARY KEY, wkt TEXT NOT NULL",
@@ -119,11 +128,12 @@ _TABLES: Final = {
     ),
     "travel_times": (
         "iteration INTEGER NOT NULL, target_id INTEGER NOT NULL, "
-        "region_id INTEGER NOT NULL, origin_x REAL NOT NULL, "
+        "region_id INTEGER NOT NULL, first_row INTEGER NOT NULL, "
+        "row_count INTEGER NOT NULL, origin_x REAL NOT NULL, "
         "origin_y REAL NOT NULL, width INTEGER NOT NULL, "
         "height INTEGER NOT NULL, cell_size REAL NOT NULL, "
         "times BLOB NOT NULL, directions BLOB NOT NULL, "
-        "PRIMARY KEY (target_id, iteration, region_id)"
+        "PRIMARY KEY (target_id, iteration, region_id, first_row)"
     ),
 }
 
@@ -391,23 +401,35 @@ class SqliteTrajectoryWriter(TrajectoryWriter):
                 continue
             grids = simulation.travel_times(simulation.target(target_id))
             with self._db:
-                self._db.executemany(
-                    "INSERT INTO travel_times VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
+                for region, grid in grids.items():
+                    # Each access to these copies the whole grid.
+                    values, directions = grid.values, grid.directions
+                    step = max(1, _CELLS_PER_BLOCK // grid.width)
+                    self._db.executemany(
+                        "INSERT INTO travel_times VALUES "
+                        "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (
-                            iteration,
-                            target_id,
-                            region.id,
-                            *grid.origin,
-                            grid.width,
-                            grid.height,
-                            grid.cell_size,
-                            _encode(grid.values, "<f4"),
-                            _encode(grid.directions, "<f4"),
-                        )
-                        for region, grid in grids.items()
-                    ),
-                )
+                            (
+                                iteration,
+                                target_id,
+                                region.id,
+                                first_row,
+                                min(step, grid.height - first_row),
+                                *grid.origin,
+                                grid.width,
+                                grid.height,
+                                grid.cell_size,
+                                _encode(
+                                    values[first_row : first_row + step], "<f4"
+                                ),
+                                _encode(
+                                    directions[first_row : first_row + step],
+                                    "<f4",
+                                ),
+                            )
+                            for first_row in range(0, grid.height, step)
+                        ),
+                    )
 
 
 class SqliteTrajectoryLoader:
@@ -834,31 +856,40 @@ class SqliteTrajectoryLoader:
             )
         else:
             snapshot = max(i for i in iterations if i <= iteration)
-        return {
-            region_id: SqliteTrajectoryLoader.TravelTimeGrid(
-                origin=(origin_x, origin_y),
-                width=width,
-                height=height,
-                cell_size=cell_size,
-                values=_decode(times, "<f4", (height, width)),
-                directions=_decode(directions, "<f4", (height, width, 2)),
+        grids: dict[int, SqliteTrajectoryLoader.TravelTimeGrid] = {}
+        for (
+            region_id,
+            first_row,
+            row_count,
+            origin_x,
+            origin_y,
+            width,
+            height,
+            cell_size,
+            times,
+            directions,
+        ) in self._db.execute(
+            "SELECT region_id, first_row, row_count, origin_x, origin_y, width, "
+            "height, cell_size, times, directions FROM travel_times "
+            "WHERE target_id = ? AND iteration = ? ORDER BY region_id, first_row",
+            (target_id, snapshot),
+        ):
+            if region_id not in grids:
+                grids[region_id] = SqliteTrajectoryLoader.TravelTimeGrid(
+                    origin=(origin_x, origin_y),
+                    width=width,
+                    height=height,
+                    cell_size=cell_size,
+                    values=np.empty((height, width), dtype="<f4"),
+                    directions=np.empty((height, width, 2), dtype="<f4"),
+                )
+            grid = grids[region_id]
+            rows = slice(first_row, first_row + row_count)
+            grid.values[rows] = _decode(times, "<f4", (row_count, width))
+            grid.directions[rows] = _decode(
+                directions, "<f4", (row_count, width, 2)
             )
-            for (
-                region_id,
-                origin_x,
-                origin_y,
-                width,
-                height,
-                cell_size,
-                times,
-                directions,
-            ) in self._db.execute(
-                "SELECT region_id, origin_x, origin_y, width, height, cell_size, "
-                "times, directions FROM travel_times "
-                "WHERE target_id = ? AND iteration = ? ORDER BY region_id",
-                (target_id, snapshot),
-            )
-        }
+        return grids
 
     def _require_travel_times(self) -> None:
         if not self._has_travel_times:
