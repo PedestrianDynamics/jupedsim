@@ -33,7 +33,7 @@ depends on the agent’s movement model and interactions.
 
 In this example, a wall forces agents to go around its upper end to
 reach the east exit. Set {class}`~jupedsim.FloorfieldOptions` when creating
-the simulation. `cell_size` sets the grid resolution in metres.
+the simulation. `cell_size` sets the grid resolution in meters.
 `wall_influence_radius` sets how far from a wall the initial speed field
 reduces the assumed walking speed. For their effects on routing, accuracy
 and cost, and guidance on choosing values, see {ref}`choosing-the-cell-size`
@@ -192,8 +192,8 @@ change avoids unnecessary recomputations.
 In this example, 20 agents wait in the lower passage while another agent
 heads for the east exit. Once per simulated second, we count the agents
 inside the passage and divide by its area to estimate density. At the first
-check, the density is about 1.19 agents per square metre. This exceeds the
-example threshold of 1 agent per square metre, so the assumed speed in
+check, the density is about 1.19 agents per square meter. This exceeds the
+example threshold of 1 agent per square meter, so the assumed speed in
 the passage drops to 20% of its original value. Each update starts from the
 original speeds so repeated checks do not compound the reduction.
 

@@ -67,7 +67,7 @@ def _floor_geometry(y0: float):
     Build the walkable polygon and room distribution polygons for one floor.
 
     Rooms open into the central corridor through 1 m doors.
-    Inter-room walls and corridor-room walls are modelled as thin obstacle
+    Inter-room walls and corridor-room walls are modeled as thin obstacle
     rectangles subtracted from the full floor rectangle.
 
     Parameters
@@ -351,7 +351,7 @@ def v0_constant(v0: float) -> np.ndarray:
 
 def v0_uniform(mean: float, half_range: float, seed: int = 0) -> np.ndarray:
     """
-    Uniformly distributed desired speeds centred on *mean*.
+    Uniformly distributed desired speeds centered on *mean*.
 
     Example: v0_uniform(0.75, 0.25) → U(0.5, 1.0)
     """

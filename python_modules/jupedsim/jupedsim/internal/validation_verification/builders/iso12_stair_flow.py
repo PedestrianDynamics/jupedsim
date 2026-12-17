@@ -40,12 +40,12 @@ JOURNEY_ID = "jps-journeys_0"
 
 
 def stair_bounds(width: float) -> tuple[float, float]:
-    """Left/right x of a centred stair of the given width."""
+    """Left/right x of a centered stair of the given width."""
     return (ROOM_WIDTH - width) / 2.0, (ROOM_WIDTH + width) / 2.0
 
 
 def build_geometry_wkt(width: float) -> str:
-    """Room (10 x 8) with a centred stair of the given width rising to y = 14."""
+    """Room (10 x 8) with a centered stair of the given width rising to y = 14."""
     xl, xr = stair_bounds(width)
     pts = [
         (0.0, 0.0),

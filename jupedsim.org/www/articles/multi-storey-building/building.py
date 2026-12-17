@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Walkable surface of a seven-storey office building, built with jps.GeometryBuilder.
+"""Walkable surface of a seven-story office building, built with jps.GeometryBuilder.
 
 The building is inspired by and simplified from the Pathfinder fundamentals example
 (https://www.thunderheadeng.com/docs/2026-2/pathfinder/examples/fundamentals/); it has
@@ -15,7 +15,7 @@ the two regions it joins.
 import jupedsim as jps
 
 # fmt: off
-# Outlines as (boundary, holes); storeys with the same outline share one.
+# Outlines as (boundary, holes); stories with the same outline share one.
 SHAPES = {
     "floor_0": (
         [

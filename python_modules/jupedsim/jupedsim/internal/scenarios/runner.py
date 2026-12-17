@@ -716,7 +716,7 @@ class Scenario:
             show_journeys: Draw the journey arrows.
 
         Returns:
-            The matplotlib Axes, for further customisation.
+            The matplotlib Axes, for further customization.
 
         Raises:
             ImportError: matplotlib is not installed (names the
@@ -908,7 +908,7 @@ class Scenario:
 
         Old exports keep routes under ``journeys`` (key ``stages``); newer
         ones under ``journeys_v2`` (key ``sequence``). The runtime routes via
-        ``journeys_v2``, so the plot honours both or it silently shows no
+        ``journeys_v2``, so the plot honors both or it silently shows no
         journeys for current exports.
         """
         routes: list[list[str]] = []
@@ -2618,7 +2618,7 @@ class ScenarioRunner:
         finally:
             # On exception inside the with block, remove the runner-owned
             # trajectory tempfile so failed runs don't leak. Matches the
-            # previous run_scenario behaviour.
+            # previous run_scenario behavior.
             if exc is not None and self._owns_output:
                 try:
                     os.unlink(self._output_file)

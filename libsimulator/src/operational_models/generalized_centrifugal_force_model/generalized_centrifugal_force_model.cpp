@@ -177,9 +177,9 @@ void GeneralizedCentrifugalForceModel::check_model_constraint(
 
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
-        const auto contanct_dist = agent_to_agent_spacing(current_state, neighbor);
+        const auto contact_dist = agent_to_agent_spacing(current_state, neighbor);
         const auto distance = neighbor.relative_position.norm();
-        if(contanct_dist >= distance) {
+        if(contact_dist >= distance) {
             throw InvalidValueError(
                 "Model constraint violation: Agent at {} too close to agent at {}: distance {}, "
                 "contactDist {}, "
@@ -187,8 +187,8 @@ void GeneralizedCentrifugalForceModel::check_model_constraint(
                 agent.location.xy(),
                 agent.location.xy() + neighbor.relative_position,
                 distance,
-                contanct_dist,
-                distance - contanct_dist);
+                contact_dist,
+                distance - contact_dist);
         }
     }
 
@@ -263,7 +263,7 @@ Vector GeneralizedCentrifugalForceModel::force_rep_ped(
         _max_neighbor_interaction_distance -
         _max_neighbor_interpolation_distance; // upper cut-off for Frep (modCFM)
     const double smax = mindist - _max_neighbor_interpolation_distance; // max overlapping
-    double f = 0.0f; // fuction value
+    double f = 0.0f; // function value
     double f1 = 0.0f; // derivative of function value
 
     // todo: runtime normsquare?
@@ -275,7 +275,7 @@ Vector GeneralizedCentrifugalForceModel::force_rep_ped(
             "Distance between two pedestrians is small ({}<{}). Force can not be calculated.",
             distp12.norm(),
             j_eps);
-        return f_rep; // Parameter values are not chosen wisely --> unrealistic overlaping ...
+        return f_rep; // Parameter values are not chosen wisely --> unrealistic overlapping ...
                       // ignore.
     }
     tmp = (vp1 - vp2).scalar_product(ep12); // < v_ij , e_ij >
@@ -359,7 +359,7 @@ inline Vector GeneralizedCentrifugalForceModel::force_rep_wall(
  * Parameters:
  *   - current_state: state of the agent the force acts on
  *   - p: the point, relative to the agent
- *   - l: distance the near-field interpolation is centred on (see force_interpolation)
+ *   - l: distance the near-field interpolation is centered on (see force_interpolation)
  *   - vn: normal component of the agent's velocity towards the obstacle
  * Returns the repulsive force.
  */
@@ -375,7 +375,7 @@ Vector GeneralizedCentrifugalForceModel::force_rep_stat_point(
     // I think the code can be rewritten to account for orientation and speed separately
     const Vector v = current_state.orientation * current_state.speed;
     Vector dist = p; // p is relative to the agent, so it already is the distance vector
-    double d = dist.norm(); // distance between the centre of ped and point p
+    double d = dist.norm(); // distance between the center of ped and point p
     Vector e_ij; // x- and y-coordinate of the normalized vector between ped and p
 
     double tmp;
@@ -396,7 +396,7 @@ Vector GeneralizedCentrifugalForceModel::force_rep_stat_point(
         return Vector(0.0, 0.0);
     double k_ij;
     k_ij = 0.5 * bla / v.norm();
-    // p is relative to the agent, the centre of its ellipse, so only the rotation remains.
+    // p is relative to the agent, the center of its ellipse, so only the rotation remains.
     pin_e = p.rotate(current_state.orientation.x(), -current_state.orientation.y());
     const auto v0 = current_state.v0;
     r = e.point_on_ellipse(
@@ -446,12 +446,12 @@ Vector GeneralizedCentrifugalForceModel::force_interpolation(
 
     if(dist_eff > tmp2) { // 2
         f = -nominator / dist_intpol_right;
-        f1 = -f / dist_intpol_right; // nominator / (dist_intpol_right^2) = derivativ of f
+        f1 = -f / dist_intpol_right; // nominator / (dist_intpol_right^2) = derivative of f
         px = hermite_interp(
             dist_eff, dist_intpol_right, _max_geometry_interaction_distance, f, 0, f1, 0);
         f_rep = e * px;
     } else if(dist_eff >= tmp3) { // 3
-        f = -nominator / fabs(dist_eff); // devided by abs f the effective distance
+        f = -nominator / fabs(dist_eff); // divided by abs f the effective distance
         f_rep = e * f;
     } else { // 4 d > smax FIXME
         f = -nominator / dist_intpol_left;

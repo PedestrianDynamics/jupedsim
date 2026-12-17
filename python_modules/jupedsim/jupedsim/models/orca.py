@@ -32,8 +32,8 @@ class ORCAState:
             ``None`` (default) uses the paper's cut-off
             ``2 * max_speed * time_horizon``: agents farther away cannot
             collide within ``time_horizon``.
-        max_neighbors: Number of nearest neighbours taken into account.
-            ``None`` (default) takes every neighbour in range, as the paper
+        max_neighbors: Number of nearest neighbors taken into account.
+            ``None`` (default) takes every neighbor in range, as the paper
             does; the authors' RVO2 library uses a cap.
         stop_at_goal: Stop once the route orientation reverses, see the
             class docstring. Set it to ``False`` for routes with sharp turns,
@@ -131,7 +131,7 @@ def _linear_program2(points, dirs, radius, opt, direction_opt):
 
 
 def _linear_program3(points, dirs, n_obst, begin, radius, result):
-    """Section 5.3: minimise the maximum signed distance to the agent
+    """Section 5.3: minimize the maximum signed distance to the agent
     half-planes (the 3-D LP projected to 2-D), keeping obstacle half-planes
     hard. Port of RVO2's linearProgram3."""
     distance = 0.0
@@ -173,11 +173,11 @@ class ORCAModel(CustomOperationalModel):
     in Advanced Robotics 70, pp. 3-19, 2011. DOI 10.1007/978-3-642-19457-3_1.
 
     Every step each agent ``i`` constrains its new velocity by one half-plane
-    per neighbour and per wall, and picks the permitted velocity closest to
+    per neighbor and per wall, and picks the permitted velocity closest to
     its preferred velocity ``v_pref = pref_speed * e`` (``e`` the route
     orientation).
 
-    Neighbour ``j`` (relative position ``p = p_j - p_i``, combined radius
+    Neighbor ``j`` (relative position ``p = p_j - p_i``, combined radius
     ``R = r_i + r_j``) defines the truncated velocity obstacle (Eq. 5)::
 
         VO_ij = { v | |t v - p| < R for some t in [0, tau] }
@@ -189,7 +189,7 @@ class ORCAModel(CustomOperationalModel):
         ORCA_ij = { v | (v - (v_i + u / 2)) . n >= 0 }
 
     A wall at distance ``d`` in direction ``c`` (unit vector to its closest
-    point) gives the half-plane of Section 5.4, with optimisation velocity
+    point) gives the half-plane of Section 5.4, with optimization velocity
     0::
 
         ORCA_iO = { v | v . c <= (d - r_i) / tau_obst }
@@ -199,7 +199,7 @@ class ORCAModel(CustomOperationalModel):
         v_new = argmin |v - v_pref|  over v in all half-planes, |v| <= v_max
 
     If no velocity satisfies every half-plane (dense crowds), the velocity
-    that minimises the largest violation of the agent half-planes is taken
+    that minimizes the largest violation of the agent half-planes is taken
     instead, keeping the wall half-planes hard (Eq. 10, Section 5.3). The
     agent moves by ``v_new * dt``.
 
@@ -228,7 +228,7 @@ class ORCAModel(CustomOperationalModel):
     * Stopping at a point goal (``stop_at_goal``). An agent steered to a
       location keeps being pointed at it after it arrives, so a pure
       ``v_pref = pref_speed * e`` agent overshoots and turns back forever at
-      full speed, and its neighbours reciprocate against that velocity. The
+      full speed, and its neighbors reciprocate against that velocity. The
       step does not give the distance to the goal, so the overshoot is
       detected instead (the route orientation reverses between two steps)
       and ``v_pref`` is 0 from then on.
@@ -248,7 +248,7 @@ class ORCAModel(CustomOperationalModel):
       the agents start at rest, even with ``pref_noise``; they resolve when
       the agents start walking.
     * In dense crowds (1000 agents crossing a circle) the program is
-      infeasible for many agents, and overlaps of up to a few centimetres
+      infeasible for many agents, and overlaps of up to a few centimeters
       appear; they shrink with ``dt``.
     * The callback runs in Python, once per agent and step, on one core:
       tens of times slower than the paper's timings.
@@ -283,16 +283,16 @@ class ORCAModel(CustomOperationalModel):
 
     @staticmethod
     def agent_lines(state, v, rel_pos, vel_other, rad_other, dt):
-        """ORCA half-planes (point, direction) for each neighbour, vectorized.
+        """ORCA half-planes (point, direction) for each neighbor, vectorized.
 
         A half-plane is the set left of `direction` through `point`.
 
         Args:
             state: State of the agent the half-planes are built for.
             v: Its current velocity, shape (2,).
-            rel_pos: Neighbour positions relative to it, shape (n, 2).
-            vel_other: Neighbour velocities, shape (n, 2).
-            rad_other: Neighbour radii, shape (n,).
+            rel_pos: Neighbor positions relative to it, shape (n, 2).
+            vel_other: Neighbor velocities, shape (n, 2).
+            rad_other: Neighbor radii, shape (n,).
             dt: Step length in s, used for overlapping pairs.
 
         Returns:
@@ -308,7 +308,7 @@ class ORCAModel(CustomOperationalModel):
         dirs = np.empty((n, 2))
         u = np.empty((n, 2))
 
-        # w: from the centre of the cut-off circle to the relative velocity.
+        # w: from the center of the cut-off circle to the relative velocity.
         w = rel_vel - inv_tau * rel_pos
         w_len_sq = np.einsum("ij,ij->i", w, w)
         dot1 = np.einsum("ij,ij->i", w, rel_pos)

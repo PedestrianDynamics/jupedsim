@@ -25,7 +25,7 @@
 # before the first run):
 # - the GitHub App behind vars.DOCS_DEPLOY_APP_CLIENT_ID and
 #   secrets.DOCS_DEPLOY_APP_PRIVATE_KEY is installed on
-#   PedestrianDynamics/testing.jupedsim.org (organisation settings ->
+#   PedestrianDynamics/testing.jupedsim.org (organization settings ->
 #   GitHub Apps -> the app -> repository access);
 # - branch main of testing.jupedsim.org exists with at least one commit:
 #   `gh api repos/PedestrianDynamics/testing.jupedsim.org/branches/main`

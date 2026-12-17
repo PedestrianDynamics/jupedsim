@@ -267,12 +267,12 @@ def measure_flow_rate(metrics: dict) -> float:
 
 
 # Exit flow limit of the maximum-flow tests (ISO 20414 Test 11, NIST TN 1822
-# Verif.5.2, IMO MSC.1/Circ.1533 Test 4), in persons per metre of exit width
+# Verif.5.2, IMO MSC.1/Circ.1533 Test 4), in persons per meter of exit width
 # per second; for a 1 m exit it equals the limiter's `max_throughput` in p/s.
 MAX_SPECIFIC_FLOW = 1.33
 # Relative slack on the cap. The exit times come from the trajectory file
-# (0.1 s sampling) and the egress span is ~75 s, so quantisation moves the
-# measured flow by well under 1 %. The limiter's tick discretisation only
+# (0.1 s sampling) and the egress span is ~75 s, so quantization moves the
+# measured flow by well under 1 %. The limiter's tick discretization only
 # lowers the flow.
 FLOW_CAP_TOLERANCE = 0.01
 
@@ -346,7 +346,7 @@ def agents_outside_polygon(
     """Check every agent body lies in the walkable area. Returns violations.
 
     Unlike agents_within_bounds, this detects cutting through an inner wall
-    of a non-convex geometry such as a corner. With ``radius`` > 0 the centre
+    of a non-convex geometry such as a corner. With ``radius`` > 0 the center
     must lie at least ``radius - tolerance`` inside the boundary, so the
     body does not overlap a wall by more than ``tolerance``. The 1 mm
     tolerance absorbs trajectory rounding and solver round-off, not

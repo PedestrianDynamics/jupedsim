@@ -21,7 +21,7 @@
 #include "stage.hpp"
 #include "stage_description.hpp"
 #include "stage_manager.hpp"
-#include "strategical_desicion_system.hpp"
+#include "strategical_decision_system.hpp"
 #include "tactical_decision_system.hpp"
 #include "timing.hpp"
 
@@ -55,7 +55,7 @@ class Simulation
     };
 
     SimulationClock _clock;
-    StrategicalDecisionSystem _stategical_decision_system{};
+    StrategicalDecisionSystem _strategical_decision_system{};
     TacticalDecisionSystem _tactical_decision_system{};
     OperationalDecisionSystem _operational_decision_system;
     AgentRemovalSystem<GenericAgent> _agent_removal_system{};

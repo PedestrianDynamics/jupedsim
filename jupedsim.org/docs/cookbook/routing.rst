@@ -176,7 +176,7 @@ It works without a simulation:
     :language: python
     :start-at: import
 
-The path keeps :meth:`~jupedsim.SurfaceMeshShortestPathRoutingEngine.wall_clearance` metres away from walls.
+The path keeps :meth:`~jupedsim.SurfaceMeshShortestPathRoutingEngine.wall_clearance` meters away from walls.
 Here it leads around the obstacle in 4 points and 19.5 m.
 
 Full script: :download:`shortest_path.py <routing/shortest_path.py>`

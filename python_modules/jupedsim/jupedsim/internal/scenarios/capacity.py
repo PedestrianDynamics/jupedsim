@@ -8,7 +8,7 @@ that would silently turn into deferred spawns is rejected up front.
     max_agents = floor(walkable_area / (pi * radius**2) * PRACTICAL_PACKING_FACTOR)
 
 ``walkable_area`` is the distribution polygon minus the obstacles (the
-holes of the walkable area), in square metres. ``radius`` is the
+holes of the walkable area), in square meters. ``radius`` is the
 distribution's ``parameters.radius`` (default 0.2 m); with a population
 mix it is the largest effective mean radius over the mix's profiles.
 
@@ -34,7 +34,7 @@ DEFAULT_AGENT_RADIUS = 0.2
 
 
 def distribution_walkable_area(scenario: Scenario, dist_id: str) -> float:
-    """Area in square metres of the distribution polygon minus obstacles."""
+    """Area in square meters of the distribution polygon minus obstacles."""
     dist = scenario.distributions[dist_id]
     polygon = Polygon(dist.get("coordinates", []))
     if polygon.is_empty:

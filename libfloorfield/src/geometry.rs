@@ -3,8 +3,8 @@
 //! and the cell arrays the eikonal solver works on.
 //!
 //! * `GridParams` places one grid in the world; `GridSpec` is a lattice shared
-//!   by several grids, so cells of neighbouring regions line up exactly.
-//! * `speed_field_on_grid` rasterises a region into a speed field: 0 outside
+//!   by several grids, so cells of neighboring regions line up exactly.
+//! * `speed_field_on_grid` rasterizes a region into a speed field: 0 outside
 //!   (obstacle), up to 1 inside, slowed within `wall_influence_radius` of a
 //!   wall. Portal edges bound the polygon but do not slow anyone down.
 //! * `cells_inside_polygon` finds the source cells of a destination polygon;
@@ -14,7 +14,7 @@
 //!
 //! Conventions shared by all functions:
 //! * Cells are row-major (`row * width + col`), row 0 at the lowest y.
-//! * A cell belongs to a polygon iff its centre lies strictly inside it. For
+//! * A cell belongs to a polygon iff its center lies strictly inside it. For
 //!   walking that is not enough: see `speed_field_on_grid`.
 //! * Rings come checked (`region_graph`): at least 3 finite points each.
 
@@ -44,7 +44,7 @@ impl GridParams {
         floor_cell(self.origin, self.cell_size, x, y)
     }
 
-    /// World centre of cell `idx` (row-major).
+    /// World center of cell `idx` (row-major).
     pub fn cell_center(&self, idx: u32) -> (f64, f64) {
         (
             self.origin[0] + (idx % self.width) as f64 * self.cell_size + self.cell_size * 0.5,
@@ -103,17 +103,17 @@ impl GridSpec {
 /// cells that cannot be reached leave agents without a direction.
 pub const MIN_SPEED: f32 = 1e-2;
 
-/// Rasterise a region onto an existing grid: 0.0 outside, between
+/// Rasterize a region onto an existing grid: 0.0 outside, between
 /// [`MIN_SPEED`] and 1 inside, slowed within `wall_influence_radius` of a wall.
 ///
 /// `portals` lists edges, as (ring, edge index), that are passages rather than
 /// walls: they still bound the polygon - cells beyond them stay 0 - but do not
 /// slow anyone down. Ring 0 is the outer boundary, ring k is hole k - 1.
 ///
-/// A cell is inside a region if its centre lies strictly inside the polygon.
-/// In addition, if a cell centre lies exactly on a seam, one region has to
+/// A cell is inside a region if its center lies strictly inside the polygon.
+/// In addition, if a cell center lies exactly on a seam, one region has to
 /// claim the cell. Otherwise the cell would be unwalkable from both sides. To
-/// solve this, such a cell is claimed by the one of the two neighbouring
+/// solve this, such a cell is claimed by the one of the two neighboring
 /// regions with the lower ID.
 ///
 /// Walls thinner than the cell size can become traversable for travel times.
@@ -151,13 +151,13 @@ pub fn speed_field_on_grid(
     speed_field
 }
 
-/// Whether a wall runs through the inside of the cell around `centre`. The cell
+/// Whether a wall runs through the inside of the cell around `center`. The cell
 /// is shrunk a little, so that a wall on its edge is not counted because of a
 /// rounding error.
-fn cut_by_wall(walls: &rstar::RTree<BoundarySeg>, centre: [f64; 2], cell_size: f64) -> bool {
+fn cut_by_wall(walls: &rstar::RTree<BoundarySeg>, center: [f64; 2], cell_size: f64) -> bool {
     let half = cell_size * (0.5 - 1e-9);
-    let min = [centre[0] - half, centre[1] - half];
-    let max = [centre[0] + half, centre[1] + half];
+    let min = [center[0] - half, center[1] - half];
+    let max = [center[0] + half, center[1] + half];
     walls
         .locate_in_envelope_intersecting(&AABB::from_corners(min, max))
         .any(|wall| segment_enters_box(wall.p0, wall.p1, min, max))
@@ -183,12 +183,12 @@ fn segment_enters_box(p0: [f64; 2], p1: [f64; 2], min: [f64; 2], max: [f64; 2]) 
 }
 
 /// Upwind gradient of a travel-time field at a cell: along each axis, taken
-/// towards the lower of the two neighbours; zero where neither is lower. If
+/// towards the lower of the two neighbors; zero where neither is lower. If
 /// both are equally low, the one at the higher index counts. If the gradient
-/// then points exactly along a diagonal and the two neighbours across it are
-/// equally low, it turns towards the upper one. Neighbours outside the grid or
+/// then points exactly along a diagonal and the two neighbors across it are
+/// equally low, it turns towards the upper one. Neighbors outside the grid or
 /// unreachable count as not lower. Computed in f64: the differences of
-/// neighbouring times are small next to the times themselves.
+/// neighboring times are small next to the times themselves.
 pub fn upwind_gradient(grid: &GridParams, row: i32, col: i32, tt: &[f32]) -> (f64, f64) {
     let w = grid.width as i32;
     let h = grid.height as i32;
@@ -232,8 +232,8 @@ pub fn upwind_gradient(grid: &GridParams, row: i32, col: i32, tt: &[f32]) -> (f6
     (gx / grid.cell_size, gy / grid.cell_size)
 }
 
-/// Cells whose centre lies inside the given polygon, as row-major indices.
-/// Empty when the polygon covers no cell centre; callers pick a fallback.
+/// Cells whose center lies inside the given polygon, as row-major indices.
+/// Empty when the polygon covers no cell center; callers pick a fallback.
 pub fn cells_inside_polygon(grid: &GridParams, polygon: &Polygon<f64>) -> Vec<u32> {
     // Only cells under the polygon's bounding box can qualify. Clamp in i64:
     // a polygon beside the grid gives an empty range, not a wrapped one.
@@ -261,7 +261,7 @@ pub fn cells_inside_polygon(grid: &GridParams, polygon: &Polygon<f64>) -> Vec<u3
 
 /// Whether `p` lies on the segment from `a` to `b`, endpoints excluded. Exact:
 /// a point is on it or not, with no tolerance, so the two regions either side
-/// of a seam always agree on which cell centres lie on it.
+/// of a seam always agree on which cell centers lie on it.
 pub fn on_segment(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> bool {
     Line::new(Coord { x: a[0], y: a[1] }, Coord { x: b[0], y: b[1] })
         .contains(&Point::new(p[0], p[1]))
@@ -280,7 +280,7 @@ fn line_string(ring: &Ring) -> LineString<f64> {
 }
 
 /// A point guaranteed to lie inside the polygon - unlike its centroid or its
-/// bounding box centre, which can fall outside an L or a ring.
+/// bounding box center, which can fall outside an L or a ring.
 pub fn interior_point(polygon: &Polygon<f64>) -> [f64; 2] {
     let p = polygon
         .interior_point()
@@ -397,7 +397,7 @@ mod tests {
     #[test]
     fn cells_inside_polygon_scans_only_the_bounding_box() {
         let grid = unit_grid();
-        // Cell centres (2.5, 3.5) and (3.5, 3.5) lie inside.
+        // Cell centers (2.5, 3.5) and (3.5, 3.5) lie inside.
         let cells = |r: Ring| cells_inside_polygon(&grid, &polygon(&r, &[]));
         assert_eq!(cells(rect(2.0, 3.0, 4.0, 4.0)), vec![32, 33]);
 
@@ -415,7 +415,7 @@ mod tests {
         let speed = speed_field_on_grid(&square(10.0), &no_portals(), &[], &grid, 2.0);
         assert_eq!(speed.len(), 100);
         let at = |r: usize, c: usize| speed[r * grid.width as usize + c];
-        assert!(at(5, 5) > 0.99, "centre should be at full speed");
+        assert!(at(5, 5) > 0.99, "center should be at full speed");
         assert!(
             at(0, 0) < at(5, 5),
             "corner cell must be slowed by the wall"
@@ -433,7 +433,7 @@ mod tests {
         let nudged = region(rect(0.0, 0.0, 10.0 + 1e-13, 10.0));
         assert!(at(&nudged).iter().all(|&v| v > 0.0));
 
-        // A wall at x = 9.8 leaves the centre (9.5, y) inside, but cuts the cell.
+        // A wall at x = 9.8 leaves the center (9.5, y) inside, but cuts the cell.
         let speed = at(&region(rect(0.0, 0.0, 9.8, 10.0)));
         assert!((0..10).all(|r| speed[r * 10 + 9] == 0.0 && speed[r * 10 + 8] > 0.0));
 
@@ -468,7 +468,7 @@ mod tests {
         room.holes
             .push(ring(&[4.0, 4.0, 4.0, 6.0, 6.0, 6.0, 6.0, 4.0]));
         let speed = speed_field_on_grid(&room, &no_portals(), &[], &grid, 0.5);
-        // Cell centre (5.5, 5.5) sits inside the hole.
+        // Cell center (5.5, 5.5) sits inside the hole.
         assert_eq!(speed[5 * grid.width as usize + 5], 0.0);
     }
 
@@ -494,9 +494,9 @@ mod tests {
         let in_ground = [cell[0] - ground_lo[0], cell[1] - ground_lo[1]];
         let in_upper = [cell[0] - upper_lo[0], cell[1] - upper_lo[1]];
         assert_eq!(in_ground[0] - in_upper[0], upper_lo[0] - ground_lo[0]);
-        let centre =
+        let center =
             |g: &GridParams, c: [i64; 2]| g.cell_center((c[1] as u32) * g.width + c[0] as u32);
-        let (a, b) = (centre(&ground, in_ground), centre(&upper, in_upper));
+        let (a, b) = (center(&ground, in_ground), center(&upper, in_upper));
         assert!((a.0 - b.0).abs() < 1e-12 && (a.1 - b.1).abs() < 1e-12);
     }
 
@@ -533,7 +533,7 @@ mod tests {
         let walls = speed_field_on_grid(&room, &no_portals(), &[], &unit_grid(), 1.5);
         let portal = speed_field_on_grid(&room, &HashSet::from([(1, 0)]), &[], &unit_grid(), 1.5);
 
-        // Cell (row 4, col 3), centre (3.5, 4.5), lies 0.5 from that edge.
+        // Cell (row 4, col 3), center (3.5, 4.5), lies 0.5 from that edge.
         let at = |f: &[f32]| f[4 * 10 + 3];
         assert!(at(&portal) > at(&walls));
         // The hole stays an obstacle either way.

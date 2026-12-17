@@ -34,7 +34,7 @@ The user guide explains how *JuPedSim* works and how to use it. The guide covers
     * - :doc:`Debugging </debugging/index>`
       - Measure and profile a simulation.
     * - :doc:`Common Problems </understanding/index>`
-      - Behaviour you may see in your own runs, and how it arises.
+      - Behavior you may see in your own runs, and how it arises.
 
 .. toctree::
     :maxdepth: 1

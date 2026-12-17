@@ -14,7 +14,7 @@ The usage of Exit 2 in Scenario 2 is higher than in Scenario 1.
 
 ## Deviations
 
-- Affiliation is represented by route weights. Scenario 1 uses weights of 50 / 50. The affiliated case uses 20 / 80 in favour of Exit 2. The result follows from these input weights and from the harness's proportional split of agents over routes. No affiliation sub-model is involved, as in NIST Verif.3.3.
+- Affiliation is represented by route weights. Scenario 1 uses weights of 50 / 50. The affiliated case uses 20 / 80 in favor of Exit 2. The result follows from these input weights and from the harness's proportional split of agents over routes. No affiliation sub-model is involved, as in NIST Verif.3.3.
 - Each scenario has two occupants instead of one. Both scenarios use the same start region.
 - The pass rule is the suite's own: with 50 / 50 weights the two exits differ in use by no more than 10 % of all arrivals, and with 20 / 80 weights Exit 2 is used more than Exit 1, over 20 fixed seeds. ISO's repeat-until-stable rule is not used.
 

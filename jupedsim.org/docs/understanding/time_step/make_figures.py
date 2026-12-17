@@ -36,7 +36,7 @@ plt.style.use(
 )
 SWEEP_CSV = HERE / "dt_sweep.csv"
 INK = "#2b2b2b"
-GREY = "C5"
+GRAY = "C5"
 ALERT = "C1"
 PATH = "C0"
 
@@ -146,7 +146,7 @@ def bottleneck_run(name, dt, seed, agents=40, max_time=120.0):
 
 
 def clearances(xy, radius):
-    """Gap of each agent to its nearest neighbour and to the nearest wall.
+    """Gap of each agent to its nearest neighbor and to the nearest wall.
 
     Agents are circles of the given radius; a negative value is an overlap.
     """
@@ -353,7 +353,7 @@ def style_axis(ax, title):
 
 
 def caption(fig, text):
-    fig.supxlabel(text, x=0.01, ha="left", fontsize=8.5, color="dimgrey")
+    fig.supxlabel(text, x=0.01, ha="left", fontsize=8.5, color="dimgray")
 
 
 def clip_low_points(ax, low):
@@ -376,7 +376,7 @@ def clip_low_points(ax, low):
 
 
 def figure_sweep(grouped):
-    colours = {
+    colors = {
         "CollisionFreeSpeedModel": "C0",
         "CollisionFreeSpeedModelTordeux2016": "C4",
         "AnticipationVelocityModel": "C2",
@@ -418,7 +418,7 @@ def figure_sweep(grouped):
                 dts,
                 means,
                 yerr=spreads if key == "flow" else None,
-                color=colours[name],
+                color=colors[name],
                 marker=markers[name],
                 ms=4.5,
                 lw=1.4,
@@ -441,7 +441,7 @@ def figure_sweep(grouped):
         0.0105,
         axes[0, 0].get_ylim()[1],
         " default",
-        color="dimgrey",
+        color="dimgray",
         fontsize=8,
         va="top",
     )
@@ -486,7 +486,7 @@ def figure_orbit():
             f"after 20 s: {100 * distance:.0f} cm off, {speed:.2f} m/s",
             transform=ax.transAxes,
             fontsize=8.5,
-            color="dimgrey",
+            color="dimgray",
         )
         ax.grid()
     fig.suptitle(
@@ -504,20 +504,20 @@ def figure_orbit():
 def figure_skipped_waypoint():
     fig, ax = plt.subplots(figsize=(8.5, 3.6), layout="constrained")
     ax.axhspan(10, 10.2, color="#f4c7c3", zorder=0)
-    ax.text(5.1, 10.25, "waypoint, 0.2 m", color="dimgrey", fontsize=8.5)
-    for dt, colour, marker in ((0.1, PATH, "o"), (0.3, ALERT, "s")):
+    ax.text(5.1, 10.25, "waypoint, 0.2 m", color="dimgray", fontsize=8.5)
+    for dt, color, marker in ((0.1, PATH, "o"), (0.3, ALERT, "s")):
         path, left, t = thin_waypoint(dt, duration=20.0)
         label = f"dt = {dt} s, step {1.2 * dt:.2f} m: " + (
             "passes" if left or path[-1, 1] > 11 else "stuck"
         )
-        ax.plot(path[:, 0], path[:, 1], color=colour, lw=0.7, alpha=0.4)
+        ax.plot(path[:, 0], path[:, 1], color=color, lw=0.7, alpha=0.4)
         ax.plot(
             path[:, 0],
             path[:, 1],
             ls="none",
             marker=marker,
             ms=5,
-            color=colour,
+            color=color,
             mec="white",
             mew=0.6,
             label=label,

@@ -71,7 +71,7 @@ intersphinx_mapping = {
 }
 
 # -- Automatic generation of API doc -----------------------------------------
-# Analyse the imported (built or installed) package, not python_modules/: the
+# Analyze the imported (built or installed) package, not python_modules/: the
 # native types exist for autoapi only as the pybind11-stubgen stubs
 # (pyjupedsim.pyi) that the build generates into the package.
 autoapi_dirs = [os.path.dirname(jupedsim.__file__)]
@@ -85,7 +85,7 @@ _DANGLING_LINKS = sorted(
 )
 if _DANGLING_LINKS:
     raise ConfigError(
-        "Dangling symlinks in the analysed jupedsim package (stale build "
+        "Dangling symlinks in the analyzed jupedsim package (stale build "
         "stage?): "
         + ", ".join(_DANGLING_LINKS)
         + ". Re-run the build (ninja re-runs CMake, which removes them) or "
@@ -128,7 +128,7 @@ def _public_name(name):
     return name
 
 
-# jupedsim.pyjupedsim must be analysed so that autoapi can resolve the
+# jupedsim.pyjupedsim must be analyzed so that autoapi can resolve the
 # re-exports in jupedsim, but its own page would duplicate every native type
 # under an internal path (and make cross-references ambiguous). It is a single
 # stub module and therefore dropped by the module rule below.

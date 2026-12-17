@@ -221,7 +221,7 @@ struct SeededRoom {
 
 } // namespace
 
-TEST(MultiStoreySimulation, RunsOnAMultiStoreySurface)
+TEST(MultiStorySimulation, RunsOnAMultiStorySurface)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};
@@ -238,7 +238,7 @@ TEST(MultiStoreySimulation, RunsOnAMultiStoreySurface)
     EXPECT_EQ(agent.location.z(), 0.0);
 }
 
-TEST(MultiStoreySimulation, AnAgentIsPutInTheRegionItNames)
+TEST(MultiStorySimulation, AnAgentIsPutInTheRegionItNames)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};
@@ -252,7 +252,7 @@ TEST(MultiStoreySimulation, AnAgentIsPutInTheRegionItNames)
     EXPECT_NEAR(sim.agent(upstairs).location.z(), 3.0, 1e-9);
 }
 
-TEST(MultiStoreySimulation, AStageIsPutInTheRegionItNames)
+TEST(MultiStorySimulation, AStageIsPutInTheRegionItNames)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};
@@ -273,7 +273,7 @@ TEST(MultiStoreySimulation, AStageIsPutInTheRegionItNames)
     EXPECT_NEAR(sim.agent(id).route_orientation.y(), straight.y(), 1e-2);
 }
 
-TEST(MultiStoreySimulation, AgentsInRangeAreTheOnesOnTheFloorOfTheLocation)
+TEST(MultiStorySimulation, AgentsInRangeAreTheOnesOnTheFloorOfTheLocation)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};
@@ -289,7 +289,7 @@ TEST(MultiStoreySimulation, AgentsInRangeAreTheOnesOnTheFloorOfTheLocation)
         std::vector<GenericAgent::ID>{upstairs});
 }
 
-TEST(MultiStoreySimulation, AgentsInAPolygonAreTheOnesInItsRegion)
+TEST(MultiStorySimulation, AgentsInAPolygonAreTheOnesInItsRegion)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};
@@ -575,7 +575,7 @@ void expect_climbed_without_stalling(const Climb& climb)
 }
 } // namespace
 
-TEST(MultiStoreySimulation, WalkingUpTheUStairToTheExitAbove)
+TEST(MultiStorySimulation, WalkingUpTheUStairToTheExitAbove)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};
@@ -596,7 +596,7 @@ TEST(MultiStoreySimulation, WalkingUpTheUStairToTheExitAbove)
     expect_climbed_without_stalling(walked);
 }
 
-TEST(MultiStoreySimulation, SteeredUpTheUStairToTheFloorAbove)
+TEST(MultiStorySimulation, SteeredUpTheUStairToTheFloorAbove)
 {
     auto stair = test_geometries::u_stair();
     Simulation sim{model(), std::move(stair.geometry), 0.01, FloorfieldOptions{}};

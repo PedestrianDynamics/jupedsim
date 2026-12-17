@@ -214,7 +214,7 @@ def test_connect_same_region(two_floors):
         )
 
 
-def test_connect_with_nonexisting_point(two_floors):
+def test_connect_with_nonexistent_point(two_floors):
     with pytest.raises(
         jps.SimulationError,
         match=f"is not an edge of region {two_floors.upper_floor.id}",

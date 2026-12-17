@@ -4,7 +4,7 @@
 
 ## Definition
 
-100 persons stand in a room of 8 m by 5 m. A 1 m wide exit sits at the centre of one of the 5 m walls. The flow rate measured over the whole evacuation must not exceed 1.33 p/s. Section 3.2.6 states the same limit as a specific flow of 1.33 p/m/s for any exit.
+100 persons stand in a room of 8 m by 5 m. A 1 m wide exit sits at the center of one of the 5 m walls. The flow rate measured over the whole evacuation must not exceed 1.33 p/s. Section 3.2.6 states the same limit as a specific flow of 1.33 p/m/s for any exit.
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 4, para. 6, p. 9; see also Section 3.2.6, p. 6. This is a paraphrase, not the text of the standard.
 

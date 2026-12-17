@@ -193,9 +193,9 @@ TEST(AgentView, AgentsOnTheSamePositionSeeEachOther)
     EXPECT_EQ(result[0].state, &env.agents[1].state);
 }
 
-// Every other test here queries from {0,0} and would not notice a centre that
+// Every other test here queries from {0,0} and would not notice a center that
 // silently defaults to the origin.
-TEST(AgentView, OtherAgentsInRangeCentresOnTheQueryingAgentNotTheOrigin)
+TEST(AgentView, OtherAgentsInRangeCentersOnTheQueryingAgentNotTheOrigin)
 {
     Environment env{};
     env.add_agent({50, 30}); // querying agent, deliberately away from the origin
@@ -306,9 +306,9 @@ TEST(AgentView, WallsAheadSeeTheWallBesideTheAgent)
     EXPECT_DOUBLE_EQ(walls[0].normal.x(), -1.0);
 }
 
-TEST(AgentView, WallsAheadSeeACornerTheCentreLineMisses)
+TEST(AgentView, WallsAheadSeeACornerTheCenterLineMisses)
 {
-    // Walking down past the block's top corner (0.9, 50), 0.15 beside it: the centre line
+    // Walking down past the block's top corner (0.9, 50), 0.15 beside it: the center line
     // stays in the walkable area, the right-hand line crosses the block's top edge.
     Environment env{};
     env.add_agent({0.75, 50.6});
@@ -325,7 +325,7 @@ TEST(AgentView, WallsAheadSeeACornerTheCentreLineMisses)
 
 TEST(AgentView, WallsAheadKeepDistinctWallsInACorner)
 {
-    // Walking along the top wall (y = 100) towards the right wall (x = 100): the centre and
+    // Walking along the top wall (y = 100) towards the right wall (x = 100): the center and
     // the right-hand line leave through x = 100, the left-hand line would start behind y = 100.
     Environment env{};
     env.add_agent({99.0, 99.8});
@@ -344,7 +344,7 @@ TEST(AgentView, WallsAheadKeepDistinctWallsInACorner)
 
 TEST(AgentView, WallsAheadReportACornerAsAPointWall)
 {
-    // The centre line leaves exactly through the corner (100, 100), 5 away; the side lines
+    // The center line leaves exactly through the corner (100, 100), 5 away; the side lines
     // leave through the two walls that meet there.
     Environment env{};
     env.add_agent({96.0, 97.0});
@@ -372,10 +372,10 @@ TEST(AgentView, WallsAheadWithoutADirectionSeeNoWall)
     EXPECT_TRUE(env.first_agent_view(q).walls_ahead(Vector{}, 0.3).empty());
 }
 
-TEST(AgentView, AgentsOnAnotherStoreyAreNotNeighbours)
+TEST(AgentView, AgentsOnAnotherStoryAreNotNeighbors)
 {
     // Two floors sharing a footprint, one agent on each, standing at the same (x, y) three
-    // metres apart in height. The neighbourhood grid searches by (x, y) and offers them to
+    // meters apart in height. The neighborhood grid searches by (x, y) and offers them to
     // each other; one is standing well above the other's head and cannot touch them.
     const auto geo = test_geometries::stacked_floors({0, 0}, {10, 10}, 3.0).geometry;
 
@@ -391,7 +391,7 @@ TEST(AgentView, AgentsOnAnotherStoreyAreNotNeighbours)
     EXPECT_TRUE(AgentView(query, agents[1]).other_agents_in_range(10.0).empty());
 }
 
-TEST(AgentView, AgentsOnTheSameStoreyStillAre)
+TEST(AgentView, AgentsOnTheSameStoryStillAre)
 {
     // The same geometry, both agents on the lower floor: the filter must not swallow those.
     const auto geo = test_geometries::stacked_floors({0, 0}, {10, 10}, 3.0).geometry;
@@ -407,7 +407,7 @@ TEST(AgentView, AgentsOnTheSameStoreyStillAre)
     EXPECT_EQ(AgentView(query, agents[0]).other_agents_in_range(10.0).size(), 1u);
 }
 
-TEST(AgentView, ANeighbourCloseEnoughToTouchCanStillBeOnAnotherStorey)
+TEST(AgentView, ANeighborCloseEnoughToTouchCanStillBeOnAnotherStory)
 {
     // A mezzanine 1.5 m up, so the height band keeps both as candidates and what has to tell
     // them apart is which sheet each stands on. Nothing is between them in plan either: no

@@ -5,11 +5,11 @@
 //! a cell on one side of a seam corresponds to a cell on the other side by an
 //! integer offset. A destination has source cells in one or more regions; its
 //! travel times are carried into the other regions across the seams: every
-//! seam cell is seeded with the real arrival time from the neighbour, and
+//! seam cell is seeded with the real arrival time from the neighbor, and
 //! regions are re-solved until no seed improves. The result matches a single
 //! grid over the whole surface.
 //!
-//! After solving, the neighbour's travel times are written into a one-cell
+//! After solving, the neighbor's travel times are written into a one-cell
 //! halo just past each portal (cells that are obstacles in the region itself).
 //! That lets the gradient point across a seam instead of flattening out
 //! against it.
@@ -32,7 +32,7 @@ use std::fmt;
 /// How a field is built from a `RegionGraph`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FieldSettings {
-    /// Grid resolution in metres, shared by every region.
+    /// Grid resolution in meters, shared by every region.
     pub cell_size: f64,
     /// Distance within which walls slow agents down (portals do not).
     pub wall_influence_radius: f64,
@@ -90,7 +90,7 @@ struct RegionGrid {
     /// Lattice cell of this grid's cell (0, 0).
     offset: [i64; 2],
     /// Which cells can be walked on: fixed by the geometry, a cell is walkable
-    /// if its centre lies inside the region's polygon. Speeds never change it.
+    /// if its center lies inside the region's polygon. Speeds never change it.
     walkable: Vec<bool>,
     /// Speed of every destination without an override in this region: the
     /// wall term until the user sets it. Positive on walkable cells, 0 on
@@ -133,11 +133,11 @@ impl RegionGrid {
     }
 }
 
-/// A seam rasterised: pairs of cells facing each other across it. The region
+/// A seam rasterized: pairs of cells facing each other across it. The region
 /// it leaves from is implied: `out_seams[from]` lists it.
 struct SeamCells {
     to: usize,
-    /// (cell in `from`, cell in `to`, distance between their centres). The
+    /// (cell in `from`, cell in `to`, distance between their centers). The
     /// time to cross depends on the speed field, see `crossing_time`.
     pairs: Vec<(u32, u32, f64)>,
 }
@@ -153,7 +153,7 @@ struct Source {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum SourceKind {
     /// A point destination, one cell. Inside that cell agents head for
-    /// `anchor`: the registered point itself, or the centre of its cell if the
+    /// `anchor`: the registered point itself, or the center of its cell if the
     /// point had to be snapped off an obstacle. Always walkable.
     Point { anchor: (f64, f64) },
     /// A piece of an area destination: inside its cells, agents are there.
@@ -181,12 +181,12 @@ impl Destination {
 
 struct Solution {
     /// Travel time per region, `None` where the destination is unreachable,
-    /// plus the halo: neighbour values written into obstacle cells just past
+    /// plus the halo: neighbor values written into obstacle cells just past
     /// the seams. What gradient descent reads. Halo cells are obstacles in
     /// their own region, so the plain field is this with them set to infinity
     /// - no second copy is kept.
     query: Vec<Option<Vec<f32>>>,
-    /// Halo cells per region: obstacles there, holding neighbour values.
+    /// Halo cells per region: obstacles there, holding neighbor values.
     halo: Vec<HashSet<u32>>,
 }
 
@@ -207,7 +207,7 @@ const MAX_CELLS_PER_REGION: u64 = 100_000_000;
 
 /// Obstacle cells around every region's grid, holding the halo. Seam cells are
 /// paired within two cells of the seam (see `nearest_walkable`), so the
-/// neighbour's cell always falls into this margin.
+/// neighbor's cell always falls into this margin.
 const HALO_PAD: i64 = 2;
 
 impl MultiRegionFloorfield {
@@ -250,7 +250,7 @@ impl MultiRegionFloorfield {
             .map(|(id, (region, &(min, max)))| {
                 let (grid, offset) = spec.cover(min, max);
                 let portals = region_graph::portals(graph, id);
-                // Cell centres on a seam belong to the region with the lower id.
+                // Cell centers on a seam belong to the region with the lower id.
                 let claimed: Vec<([f64; 2], [f64; 2])> = directed
                     .iter()
                     .filter(|s| s.from == id && s.from < s.to)
@@ -325,7 +325,7 @@ impl MultiRegionFloorfield {
             .is_ok_and(|g| nearest_walkable(&self.spec, g, [x, y], None).is_some())
     }
 
-    /// Number of cell pairs a seam was rasterised into (0: the seam is too
+    /// Number of cell pairs a seam was rasterized into (0: the seam is too
     /// narrow for the grid, or does not touch walkable cells on both sides).
     pub fn seam_pair_count(&self, seam: usize) -> usize {
         self.seams.get(seam).map_or(0, |s| s.pairs.len())
@@ -402,7 +402,7 @@ impl MultiRegionFloorfield {
     }
 
     /// One destination made of several polygons, each within one region: every
-    /// walkable cell whose centre lies inside a piece is a source. Agents head
+    /// walkable cell whose center lies inside a piece is a source. Agents head
     /// for whichever part is nearest in travel time.
     pub fn add_area_destination(&mut self, pieces: &[AreaPiece]) -> Result<usize> {
         if pieces.is_empty() {
@@ -452,7 +452,7 @@ impl MultiRegionFloorfield {
     /// vector, or the zero vector once there.
     ///
     /// * Downhill along the travel-time gradient, blended bilinearly from the
-    ///   four cell centres around the point (`interpolated_direction`). If
+    ///   four cell centers around the point (`interpolated_direction`). If
     ///   none of them counts or they cancel: taken at the point's cell or, if
     ///   that is an obstacle (next to a slanted wall), at the nearest walkable
     ///   cell within two cells.
@@ -460,7 +460,7 @@ impl MultiRegionFloorfield {
     /// * Inside the cell of a point destination: straight towards the point,
     ///   zero exactly on it.
     /// * Where the gradient vanishes outside the destination: towards the
-    ///   neighbouring cell with the steepest descent.
+    ///   neighboring cell with the steepest descent.
     ///
     /// Errors: non-finite coordinates (`InvalidInput`); unknown region or
     /// destination; a point outside the region's grid or without a walkable
@@ -493,7 +493,7 @@ impl MultiRegionFloorfield {
             .ok_or_else(|| no_descent(region, (x, y), dest))
     }
 
-    /// The direction of `direction` at the centre of every cell of `region`'s
+    /// The direction of `direction` at the center of every cell of `region`'s
     /// grid, aligned with `travel_times`: what an agent standing there is sent
     /// along. NaN where the travel time is not finite (obstacle cells).
     ///
@@ -519,7 +519,7 @@ impl MultiRegionFloorfield {
         (0u32..)
             .zip(query)
             .map(|(cell, t)| {
-                // Halo cells hold neighbour values but are obstacles here:
+                // Halo cells hold neighbor values but are obstacles here:
                 // `travel_times` reports them infinite.
                 if !(g.walkable(cell) && t.is_finite()) {
                     return Ok((f64::NAN, f64::NAN));
@@ -634,9 +634,9 @@ impl MultiRegionFloorfield {
         })
     }
 
-    /// The walkable cells inside a piece; one covering no cell centre falls
+    /// The walkable cells inside a piece; one covering no cell center falls
     /// back to the cell of a point inside the piece (not its bounding box
-    /// centre, which can lie outside an L or a ring).
+    /// center, which can lie outside an L or a ring).
     fn piece_source(&self, region: usize, outer: &Ring) -> Result<Source> {
         region_graph::check_ring(outer).map_err(|msg| {
             MultiRegionError::InvalidInput(format!("area piece in region {region}: ring {msg}"))
@@ -819,8 +819,8 @@ impl MultiRegionFloorfield {
             fields[r] = Some(field);
         }
 
-        // Halo: across every seam, the neighbour's own travel times, written
-        // in place. Reading a neighbour that already has its halo is safe: the
+        // Halo: across every seam, the neighbor's own travel times, written
+        // in place. Reading a neighbor that already has its halo is safe: the
         // values come from seam cells, which are walkable, and the halo only
         // ever writes obstacle cells.
         let mut query = fields;
@@ -849,7 +849,7 @@ impl MultiRegionFloorfield {
     }
 }
 
-/// Write a neighbour value into the halo cell at `lattice`, if the region's
+/// Write a neighbor value into the halo cell at `lattice`, if the region's
 /// grid covers it and it is an obstacle there (never overwrite walkable cells).
 fn write_halo(
     g: &RegionGrid,
@@ -868,7 +868,7 @@ fn write_halo(
     }
 }
 
-/// Rasterise a seam into facing cell pairs. Samples run along the seam at most
+/// Rasterize a seam into facing cell pairs. Samples run along the seam at most
 /// half a cell apart; at each, the nearest walkable cell on the left (in
 /// `from`) is paired with the nearest walkable cell on the right (in `to`).
 fn seam_pairs(
@@ -934,7 +934,7 @@ struct Side {
 
 /// Walkable cell for `p`: without `side`, the cell containing it if walkable,
 /// else the nearest walkable cell within two cells. With `side`, the nearest
-/// walkable cell whose centre lies strictly on that side of the line through
+/// walkable cell whose center lies strictly on that side of the line through
 /// the seam, or on the seam itself (a cell there is walkable in one of its two
 /// regions only).
 fn nearest_walkable(
@@ -943,22 +943,22 @@ fn nearest_walkable(
     p: [f64; 2],
     side: Option<Side>,
 ) -> Option<u32> {
-    let centre = spec.lattice_cell(p[0], p[1]);
+    let center = spec.lattice_cell(p[0], p[1]);
     if side.is_none() {
         // The cell containing the point wins; distance only breaks the tie
         // when it is not walkable (a point on a cell corner is equally far
-        // from four centres).
-        if let Some(cell) = g.local(centre).filter(|&c| g.walkable(c)) {
+        // from four centers).
+        if let Some(cell) = g.local(center).filter(|&c| g.walkable(c)) {
             return Some(cell);
         }
     }
     let mut best: Option<(f64, u32)> = None;
     for dr in -2..=2 {
         for dc in -2..=2 {
-            // Saturating: next to a saturated centre the neighbour stays out of
+            // Saturating: next to a saturated center the neighbor stays out of
             // every grid.
-            let neighbour = [centre[0].saturating_add(dc), centre[1].saturating_add(dr)];
-            let Some(cell) = g.local(neighbour) else {
+            let neighbor = [center[0].saturating_add(dc), center[1].saturating_add(dr)];
+            let Some(cell) = g.local(neighbor) else {
                 continue;
             };
             if !g.walkable(cell) {
@@ -996,7 +996,7 @@ fn unit(dx: f64, dy: f64) -> (f64, f64) {
 /// destination source holding `cell`, if any.
 ///
 /// `None` where there is no way down: no field for the region, an infinite
-/// time at `cell`, or no lower neighbour. `new` checked that every walkable
+/// time at `cell`, or no lower neighbor. `new` checked that every walkable
 /// cell is reachable, so that is a bug.
 fn direction_at_cell(
     g: &RegionGrid,
@@ -1022,11 +1022,11 @@ fn direction_at_cell(
     steepest_descent(g, query, cell)
 }
 
-/// The downhill directions at the four cell centres around `p`, weighted
+/// The downhill directions at the four cell centers around `p`, weighted
 /// bilinearly: at a cell border the direction changes smoothly instead of
 /// jumping from one cell's to the next's. Cells that are not walkable, have no
 /// finite time or belong to the destination are left out and the weights
-/// renormalised. `None` if no cell counts or the weighted directions cancel.
+/// renormalized. `None` if no cell counts or the weighted directions cancel.
 ///
 /// If the y-components cancel out exactly, only the row of cells holding `p`
 /// counts (on the border between the rows, the upper one); the same for x and
@@ -1063,8 +1063,8 @@ fn interpolated_direction(
         if !g.walkable(cell) || !query[cell as usize].is_finite() || in_source(cell) {
             continue;
         }
-        let centre = g.grid.cell_center(cell);
-        around[dr][dc] = direction_at_cell(g, Some(query), cell, None, centre).map(|d| (d, w));
+        let center = g.grid.cell_center(cell);
+        around[dr][dc] = direction_at_cell(g, Some(query), cell, None, center).map(|d| (d, w));
     }
     let sum = |keep: &dyn Fn(usize, usize) -> bool| {
         let (mut sx, mut sy, mut sw) = (0.0, 0.0, 0.0);
@@ -1103,9 +1103,9 @@ fn no_descent(region: usize, (x, y): (f64, f64), dest: usize) -> MultiRegionErro
     ))
 }
 
-/// Towards the neighbour of `cell` (eight-neighbourhood, halo included) whose
+/// Towards the neighbor of `cell` (eight-neighborhood, halo included) whose
 /// travel time drops fastest per distance; `None` if none is lower. A
-/// reachable cell outside the destination always has a lower neighbour: its
+/// reachable cell outside the destination always has a lower neighbor: its
 /// time came from one.
 fn steepest_descent(g: &RegionGrid, query: &[f32], cell: u32) -> Option<(f64, f64)> {
     let t = query[cell as usize];
@@ -1343,7 +1343,7 @@ mod tests {
         assert!(!ff.can_route_from(1, 2.5, 2.5), "an unknown region");
     }
 
-    /// An agent inside the polygon but in a cell whose centre lies outside it
+    /// An agent inside the polygon but in a cell whose center lies outside it
     /// (next to a slanted wall) stands on an obstacle cell, which has no
     /// gradient. It gets the direction at the nearest walkable cell, and its
     /// walk goes around the inner corner rather than through the wall.
@@ -1408,8 +1408,8 @@ mod tests {
         assert!(ay > 0.0 && ff.regions[0].walkable(cell));
     }
 
-    /// A piece covering no cell centre falls back to the cell of a point inside
-    /// it - the bounding box centre of this thin L, (10.1, 1.1), lies outside
+    /// A piece covering no cell center falls back to the cell of a point inside
+    /// it - the bounding box center of this thin L, (10.1, 1.1), lies outside
     /// it - and is still an area: zero direction there.
     #[test]
     fn tiny_l_shaped_piece_falls_back_to_a_point_inside_it() {
@@ -1496,7 +1496,7 @@ mod tests {
 
     /// Propagation around a cycle of regions: it must settle (improving
     /// seeds die out, no NotConverged) and agree with the same shape as one
-    /// region. Off-centre, one way around wins; centred, both tie at the top.
+    /// region. Off-center, one way around wins; centered, both tie at the top.
     /// This takes 5 and 4 region solves; the result is within 0.5% of the
     /// single grid.
     #[test]
@@ -1534,7 +1534,7 @@ mod tests {
     }
 
     #[test]
-    fn seams_are_rasterised_on_both_sides() {
+    fn seams_are_rasterized_on_both_sides() {
         let ff = split_corridor();
         for s in 0..2 {
             let seam = &ff.seams[s];
@@ -1593,9 +1593,9 @@ mod tests {
     }
 
     #[test]
-    fn a_seam_through_a_column_of_cell_centres_is_crossed_like_open_floor() {
-        // x = 4.625 is the centre of lattice column 18 at CS = 0.25: those
-        // centres lie strictly inside neither region. Region 0, the lower id,
+    fn a_seam_through_a_column_of_cell_centers_is_crossed_like_open_floor() {
+        // x = 4.625 is the center of lattice column 18 at CS = 0.25: those
+        // centers lie strictly inside neither region. Region 0, the lower id,
         // takes them; else the column would be walkable on neither side and
         // the gradient would flatten against the seam.
         const SEAM: f64 = 4.625;
@@ -1612,7 +1612,7 @@ mod tests {
             let (x, _) = split.regions[0]
                 .grid
                 .cell_center(split.regions[0].local(lattice).unwrap());
-            assert_eq!(x, SEAM, "column {column} is centred on the seam");
+            assert_eq!(x, SEAM, "column {column} is centered on the seam");
             let in_region = |r: usize| {
                 let g = &split.regions[r];
                 g.local(lattice).is_some_and(|c| g.walkable(c))
@@ -1739,7 +1739,7 @@ mod tests {
         for (s, seam) in ff.seams.iter().enumerate() {
             let (from, to) = (&ff.regions[seam_from(&ff, s)], &ff.regions[seam.to]);
             for &(ca, cb, _) in &seam.pairs {
-                // The neighbour's cell exists in this region's grid as an obstacle,
+                // The neighbor's cell exists in this region's grid as an obstacle,
                 // and vice versa: that is where the halo goes.
                 let there = from
                     .local(to.lattice(cb))
@@ -1764,7 +1764,7 @@ mod tests {
     }
 
     /// Two rooms in one region, 2.65 m wide, either side of a wall 0.05 m thin
-    /// with a door from `door.0` to `door.1`. No cell centre lies in the wall:
+    /// with a door from `door.0` to `door.1`. No cell center lies in the wall:
     /// those at x = 2.625 and x = 2.875 are the two closest to it.
     fn rooms_behind_a_thin_wall(door: (f64, f64)) -> Result<MultiRegionFloorfield> {
         let outer = ring(&[
@@ -1801,7 +1801,7 @@ mod tests {
     }
 
     /// Two rooms in one region, joined by a passage 0.1 m wide: narrower than
-    /// a cell, so no cell centre lies in it and the far room is cut off.
+    /// a cell, so no cell center lies in it and the far room is cut off.
     #[test]
     fn a_passage_narrower_than_a_cell_fails_construction() {
         let outer = ring(&[
@@ -1832,13 +1832,13 @@ mod tests {
     }
 
     /// Where the gradient vanishes outside the destination, the steepest
-    /// descent to a neighbour decides.
+    /// descent to a neighbor decides.
     #[test]
     fn steepest_descent_breaks_a_flat_gradient() {
         let ff = whole_corridor();
         let g = &ff.regions[0];
         let (w, cell) = (g.grid.width, 10 * g.grid.width + 40);
-        // The four edge neighbours drop by 1 per cell length; the upper-right
+        // The four edge neighbors drop by 1 per cell length; the upper-right
         // diagonal by 1.5 over sqrt(2) cell lengths, about 1.06: it wins.
         let mut query = vec![5.0; g.grid.cell_count()];
         for (c, t) in [
@@ -1854,7 +1854,7 @@ mod tests {
         let expected = unit(1.0, 1.0);
         assert!((dx - expected.0).abs() < 1e-12 && (dy - expected.1).abs() < 1e-12);
 
-        // No lower neighbour at all: nothing to follow.
+        // No lower neighbor at all: nothing to follow.
         let flat = vec![5.0; g.grid.cell_count()];
         assert_eq!(steepest_descent(g, &flat, cell), None);
     }
@@ -1863,7 +1863,7 @@ mod tests {
     /// one of them.
     #[test]
     fn between_two_equal_exits_there_is_still_a_direction() {
-        // 20.25 x 4.25 m: a cell is centred on the middle, (10.125, 2.125).
+        // 20.25 x 4.25 m: a cell is centered on the middle, (10.125, 2.125).
         let mut ff = build(vec![region(rect(0., 0., 20.25, 4.25))], vec![]).unwrap();
         let dest = ff
             .add_area_destination(&[
@@ -1911,8 +1911,8 @@ mod tests {
 
     /// From the axis of a mirror-symmetric layout in front of a pillar, where
     /// the ways round either side are equally long, the way leads round the
-    /// pillar. The axis lies on a cell border or a cell centre (cells are
-    /// centred at k * 0.25 + 0.125).
+    /// pillar. The axis lies on a cell border or a cell center (cells are
+    /// centered at k * 0.25 + 0.125).
     #[test]
     fn on_the_axis_of_a_pillar_the_way_leads_around_it() {
         for axis in [5.0, 5.125] {
@@ -1939,7 +1939,7 @@ mod tests {
         assert_arrives(&mut ff, 2., 8., dest);
     }
 
-    /// A few millimetres off the axis, close in front of the pillar, the way
+    /// A few millimeters off the axis, close in front of the pillar, the way
     /// leads round the pillar on the agent's own side.
     #[test]
     fn just_off_the_axis_of_a_pillar_the_way_keeps_to_its_side() {
@@ -1959,9 +1959,9 @@ mod tests {
     }
 
     /// In front of a pillar, too, `directions` agrees with `direction` at every
-    /// cell centre.
+    /// cell center.
     #[test]
-    fn in_front_of_a_pillar_directions_match_direction_at_every_cell_centre() {
+    fn in_front_of_a_pillar_directions_match_direction_at_every_cell_center() {
         for axis in [5.0, 5.125] {
             let (mut ff, dest) = room_with_a_pillar(
                 &settings(CS),
@@ -2208,7 +2208,7 @@ mod tests {
         );
     }
 
-    /// On the centre line of a corridor narrower than twice the wall influence
+    /// On the center line of a corridor narrower than twice the wall influence
     /// radius the cells on either side point towards each other. Blended, they
     /// lead along the corridor on both sides of the cell border.
     #[test]
@@ -2223,7 +2223,7 @@ mod tests {
         }
     }
 
-    /// `directions` agrees with `direction` at every cell centre of `region`,
+    /// `directions` agrees with `direction` at every cell center of `region`,
     /// and is NaN where the travel time is not finite.
     fn assert_directions_match_direction(
         ff: &mut MultiRegionFloorfield,
@@ -2250,10 +2250,10 @@ mod tests {
     }
 
     /// `directions` works on cells, `direction` on points: they must agree
-    /// (up to rounding, `direction` blends) at every cell centre, also next to a seam (halo cells hold finite values
+    /// (up to rounding, `direction` blends) at every cell center, also next to a seam (halo cells hold finite values
     /// but are obstacles) and inside each piece of an area destination.
     #[test]
-    fn directions_match_direction_at_every_cell_centre_across_a_seam() {
+    fn directions_match_direction_at_every_cell_center_across_a_seam() {
         let mut ff = split_corridor();
         let area = ff
             .add_area_destination(&[
@@ -2272,7 +2272,7 @@ mod tests {
     // ── Speed fields ────────────────────────────────────────────────────────
 
     /// `region`'s default speed field, each walkable cell's value mapped by
-    /// `f(x, y, speed)` at its centre.
+    /// `f(x, y, speed)` at its center.
     fn mapped_default(
         ff: &MultiRegionFloorfield,
         region: usize,

@@ -50,7 +50,7 @@ def trace_event(func=None, *, name=None):
       @trace_event(name="custom-name")
       def f(...): ...
 
-      with trace_event("initialisation"):
+      with trace_event("initialization"):
           ...
     """
 

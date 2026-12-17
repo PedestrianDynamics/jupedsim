@@ -16,7 +16,7 @@ All twenty persons navigate the corner without penetrating the walls. IMO gives 
 
 - The leg above the corridor is 8 m long (the exit strip is at y = 8 m to 10 m), not 10 m.
 - The walkable polygon has a 2 m by 2 m pocket below the corridor's end that is not in Fig. 1.
-- The pass rule is the suite's own: all twenty agents reach the exit, and every agent's centre stays at least its radius, less 1 mm, inside the walkable polygon (decision D16). Because the polygon is not convex, the check also detects cutting across the inner corner.
+- The pass rule is the suite's own: all twenty agents reach the exit, and every agent's center stays at least its radius, less 1 mm, inside the walkable polygon (decision D16). Because the polygon is not convex, the check also detects cutting across the inner corner.
 - Constant desired speed 1.2 m/s, default body radius 0.15 m; one seed (42). The scenario is built in code (tests/vv/test\_imo.py).
 
 ## Scenario

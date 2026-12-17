@@ -10,7 +10,7 @@ Source: NIST TN 1822, Verif.3.3, pp. 33-35, Fig. 10. This is a paraphrase, not t
 
 ## Expected Result
 
-The usage of Exit 2 in Scenario 2 is higher than in Scenario 1. The result is a quantitative comparison of exit usage. When exit choice is deterministic (distance only or user input), TN 1822 treats the test as an analytical verification of model assignment and not as emergent behaviour. The tester documents whether the model has an affiliation algorithm and whether its exit choice is predictive.
+The usage of Exit 2 in Scenario 2 is higher than in Scenario 1. The result is a quantitative comparison of exit usage. When exit choice is deterministic (distance only or user input), TN 1822 treats the test as an analytical verification of model assignment and not as emergent behavior. The tester documents whether the model has an affiliation algorithm and whether its exit choice is predictive.
 
 ## Deviations
 

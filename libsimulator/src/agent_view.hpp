@@ -21,7 +21,7 @@
 #include <variant>
 #include <vector>
 
-/// A neighbouring agent as seen from the agent that asked for it.
+/// A neighboring agent as seen from the agent that asked for it.
 struct NeighborView {
     Vector relative_position;
     const OperationalModelState* state;
@@ -50,7 +50,7 @@ struct WallView {
     Vector normal;
 };
 
-/// One wall at most per line: the centre line and the two shoulder lines.
+/// One wall at most per line: the center line and the two shoulder lines.
 using WallsAhead = boost::container::static_vector<WallView, 3>;
 
 inline bool intersects(const LineSegment& los, const WallView& wall)
@@ -125,7 +125,7 @@ public:
         return _world.no_geometry_between(location(), relative_position);
     }
 
-    /// Whether 'neighbor' can be seen from here. In practice whetehr the direct path to
+    /// Whether 'neighbor' can be seen from here. In practice whether the direct path to
     /// the neighbor can be walked on the surface.
     bool no_geometry_between(const NeighborView& neighbor) const
     {

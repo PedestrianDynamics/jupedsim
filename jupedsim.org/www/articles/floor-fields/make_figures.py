@@ -155,7 +155,7 @@ def style_room(ax, areas=True):
     ax.set_xticks([0, 5, 10, 15, 20])
     ax.set_yticks([0, 5, 10])
     ax.tick_params(length=0)
-    ax.add_patch(Rectangle((0, 0), 20, 10, fill=False, ec="dimgrey", lw=1.0))
+    ax.add_patch(Rectangle((0, 0), 20, 10, fill=False, ec="dimgray", lw=1.0))
     if not areas:
         return
     for y0, c, name in [(8, NORTH_C, "NE"), (0, SOUTH_C, "SE")]:
@@ -167,7 +167,7 @@ def style_room(ax, areas=True):
             ha="right",
             va="center",
             fontsize=9,
-            color="dimgrey",
+            color="dimgray",
         )
 
 
@@ -230,7 +230,7 @@ def travel_time_figure(out):
         dirs[k // 2 :: k, k // 2 :: k, 1],
     )
     ax.quiver(
-        qx, qy, qu, qv, color="dimgrey", scale=32, width=0.0028, headwidth=4
+        qx, qy, qu, qv, color="dimgray", scale=32, width=0.0028, headwidth=4
     )
     style_room(ax, areas=False)
     ax.add_patch(Rectangle((19, 8), 1, 2, fc=NORTH_C, ec=NORTH_C, alpha=0.6))
@@ -241,7 +241,7 @@ def travel_time_figure(out):
         ha="right",
         va="center",
         fontsize=9,
-        color="dimgrey",
+        color="dimgray",
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85),
     )
     ax.annotate(
@@ -249,8 +249,8 @@ def travel_time_figure(out):
         xy=(9.5, 0.3),
         xytext=(4.0, 2.2),
         fontsize=8.5,
-        color="dimgrey",
-        arrowprops=dict(arrowstyle="-", color="dimgrey", lw=0.8),
+        color="dimgray",
+        arrowprops=dict(arrowstyle="-", color="dimgray", lw=0.8),
         bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none", alpha=0.85),
     )
     cb = fig.colorbar(im, ax=ax, shrink=0.85, pad=0.02)
@@ -306,8 +306,8 @@ def congestion_figure(d, out):
         xy=(12.8, 5.6),
         xytext=(1.0, 1.4),
         fontsize=8.5,
-        color="dimgrey",
-        arrowprops=dict(arrowstyle="-", color="dimgrey", lw=0.8),
+        color="dimgray",
+        arrowprops=dict(arrowstyle="-", color="dimgray", lw=0.8),
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.8),
     )
     cb = fig.colorbar(im_tt, ax=[a, b], shrink=0.9, pad=0.015)
@@ -332,7 +332,7 @@ def congestion_figure(d, out):
     cb2.ax.tick_params(length=0)
 
     for run, color, ls, label in [
-        ("static", "dimgrey", "--", "without update"),
+        ("static", "dimgray", "--", "without update"),
         ("updated", NORTH_C, "-", "with update"),
     ]:
         rows = d[f"{run}_rows"]
@@ -415,7 +415,7 @@ def congestion_gif(d, out):
             0.4,
             "",
             fontsize=9,
-            color="dimgrey",
+            color="dimgray",
             bbox=dict(fc="white", ec="none", alpha=0.8),
         )
         ax.set_title(title)
@@ -426,7 +426,7 @@ def congestion_gif(d, out):
         "background: speed field [m/s], dark = slow     ●  leaves by NE     ▲  leaves by SE",
         ha="center",
         fontsize=8.5,
-        color="dimgrey",
+        color="dimgray",
     )
 
     def frame(i):

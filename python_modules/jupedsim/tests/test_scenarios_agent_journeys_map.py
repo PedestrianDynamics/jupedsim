@@ -4,7 +4,7 @@
 The trajectory only records positions, so the journey each agent was assigned
 at spawn (the weighted draw across a distribution's ``journey_weights``) is
 otherwise unrecoverable downstream. ``_add_agents`` records it into
-``spawning_info`` so consumers can colour dots / count by the actual journey.
+``spawning_info`` so consumers can color dots / count by the actual journey.
 """
 
 from __future__ import annotations

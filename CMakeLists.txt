@@ -30,7 +30,7 @@ check_prefix_path()
 ################################################################################
 # Optional features
 ################################################################################
-set(WERROR OFF CACHE BOOL "Build wth -Werror enabled. Not supported on Windows")
+set(WERROR OFF CACHE BOOL "Build with -Werror enabled. Not supported on Windows")
 print_var(WERROR)
 
 set(BUILD_TESTS OFF CACHE BOOL "Build tests")
@@ -87,7 +87,7 @@ endif()
 # Note: Setting global compile flags via CMAKE_CXX_FLAGS has the drawback that
 #       generator expressions cannot be used. This leads to all kind of
 #       conditional adding of flags. It is generally preferable to use generator
-#       expresssions.
+#       expressions.
 #
 # WARNING: Do not break the lines, each option has to be on its own line or
 #          CMake will enclose multiple flags in '' which the compiler then

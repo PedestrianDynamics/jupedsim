@@ -10,7 +10,7 @@ antialiasing varies by +-1 between runs):
 
 Prints ``same <name>``, ``DIFF <name> (<n> px, bbox x0,y0,x1,y1)``,
 ``SIZE <name> <wxh> vs <wxh>`` or ``MISSING <name>`` per file, writes a diff
-image (changed pixels red over the greyed baseline) to DIFFDIR for each DIFF
+image (changed pixels red over the grayed baseline) to DIFFDIR for each DIFF
 and ends with ``SHOTDIFF <same> same / <other> differ`` (exit 1 if any file
 is not the same). ``--common`` compares only names present in both
 directories. Nothing to compare (no baseline ``*.png``, or no shared name
@@ -67,10 +67,10 @@ def _diff_image(a: Path, b: Path, out: Path, tolerance: int) -> None:
     with Image.open(a) as ia, Image.open(b) as ib:
         ia, ib = ia.convert("RGB"), ib.convert("RGB")
         mask = _mask(ia, ib, tolerance)
-        grey = Image.blend(ia, Image.new("RGB", ia.size, "white"), 0.7)
-        grey.paste(Image.new("RGB", ia.size, (255, 0, 0)), mask=mask)
+        gray = Image.blend(ia, Image.new("RGB", ia.size, "white"), 0.7)
+        gray.paste(Image.new("RGB", ia.size, (255, 0, 0)), mask=mask)
         out.parent.mkdir(parents=True, exist_ok=True)
-        grey.save(out)
+        gray.save(out)
 
 
 def _size(path: Path) -> str:

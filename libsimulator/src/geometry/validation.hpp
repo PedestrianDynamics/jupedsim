@@ -51,7 +51,7 @@ bool all_faces_in_mesh_planar(const epick::Mesh& mesh);
 /// @param mesh to check
 /// @param regions face -> region map of @p mesh.
 /// @throws SimulationError with a description of the issue encountered.
-void normalise_and_validate_mesh(epick::Mesh& mesh, const RegionMap* regions = nullptr);
+void normalize_and_validate_mesh(epick::Mesh& mesh, const RegionMap* regions = nullptr);
 
 /// Validate a triangle mesh whose faces all point upwards, without modifying it.
 /// Checks that no incline exceeds 50deg, that no faces pass through each other, and that the
@@ -106,16 +106,16 @@ auto find_clearance_violation(Range&& points, double dist) -> std::optional<
     using Cell = detail::GridCell<dimension>;
 
     // Grid with cell size dist: a point closer than dist to p lies in p's cell or one of its
-    // direct neighbours. Each cell holds only a few points before two of them are too close.
+    // direct neighbors. Each cell holds only a few points before two of them are too close.
     std::unordered_map<Cell, std::vector<Point>, detail::GridCellHash<dimension>> grid{};
     if constexpr(std::ranges::sized_range<Range>) {
         grid.reserve(std::ranges::size(points));
     }
-    // Bound on cell coordinates; leaves room for the neighbour offsets.
+    // Bound on cell coordinates; leaves room for the neighbor offsets.
     constexpr double max_cell = 9.0e18;
     const double dist_sq = dist * dist;
-    // 3^dimension cells: the point's own cell and all its neighbours.
-    constexpr size_t neighbourhood = dimension == 2 ? 9 : 27;
+    // 3^dimension cells: the point's own cell and all its neighbors.
+    constexpr size_t neighborhood = dimension == 2 ? 9 : 27;
 
     for(auto&& point : points) {
         const Point p(point);
@@ -133,14 +133,14 @@ auto find_clearance_violation(Range&& points, double dist) -> std::optional<
             cell[axis] = static_cast<std::int64_t>(coordinate);
         }
 
-        for(size_t offset = 0; offset < neighbourhood; ++offset) {
-            Cell neighbour = cell;
+        for(size_t offset = 0; offset < neighborhood; ++offset) {
+            Cell neighbor = cell;
             size_t digits = offset;
             for(size_t axis = 0; axis < dimension; ++axis) {
-                neighbour[axis] += static_cast<std::int64_t>(digits % 3) - 1;
+                neighbor[axis] += static_cast<std::int64_t>(digits % 3) - 1;
                 digits /= 3;
             }
-            const auto found = grid.find(neighbour);
+            const auto found = grid.find(neighbor);
             if(found == std::end(grid)) {
                 continue;
             }

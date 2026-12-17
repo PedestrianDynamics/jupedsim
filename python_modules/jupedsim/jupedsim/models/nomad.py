@@ -102,7 +102,7 @@ class NomadModel(CustomOperationalModel):
     agent's walking direction ``v_i / |v_i|`` and ``x_w`` across it, ``j``
     acts on ``i`` only inside the half ellipses ``(x_v/ie_f)^2 +
     (x_w/r_infl)^2 <= 1`` in front and ``(x_v/ie_b)^2 + (x_w/r_infl)^2 <= 1``
-    behind. Neighbours hidden behind a wall are ignored.
+    behind. Neighbors hidden behind a wall are ignored.
 
     **Anticipation.** For ``j`` in front, both agents are moved ahead by
     ``t_a`` along their velocities; if ``j`` is still in front, ``x`` is the
@@ -130,7 +130,7 @@ class NomadModel(CustomOperationalModel):
 
     **Integration.** ``v += a dt``, ``x += v dt`` (semi-implicit Euler), with
     ``|a| <= max_accel`` and ``|v| <= max_speed``. A step that would cross a
-    wall is cancelled and the agent stops, as in the reference code.
+    wall is canceled and the agent stops, as in the reference code.
 
     **Noise.** Standard deviation ``noise (0.0056 r^2 - 0.1147 r + 1.1091)``
     with ``r = 0.1 s / dt``, the step-size correction of the reference code.
@@ -151,13 +151,13 @@ class NomadModel(CustomOperationalModel):
       point (a convex corner) act once, as NOMAD applies one force per
       obstacle; counted twice, two corners of a 0.8 m wide entrance hold
       a lone agent in front of it.
-    * Agents doing activities (waiting, queueing, seated) are not modelled;
+    * Agents doing activities (waiting, queueing, seated) are not modeled;
       use JuPedSim stages for that.
 
     Args:
         max_accel: Bound of the acceleration in m/s^2. Default 10.
         max_speed: Bound of the speed in m/s. Default 3.
-        sight_check: Ignore neighbours hidden behind walls. Default True.
+        sight_check: Ignore neighbors hidden behind walls. Default True.
         seed: Seed of the noise. Default 0.
 
     Example:
@@ -206,7 +206,7 @@ class NomadModel(CustomOperationalModel):
 
     @staticmethod
     def _anticipate(state, vel, heading, x, v_other):
-        """Use the anticipated relative position for neighbours in front."""
+        """Use the anticipated relative position for neighbors in front."""
         ahead = x @ heading > 0.0
         x_ant = x + (v_other - vel) * state.t_a
         still_ahead = ahead & (x_ant @ heading > 0.0)

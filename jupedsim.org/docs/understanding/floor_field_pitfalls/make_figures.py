@@ -9,7 +9,7 @@ Writes the figures next to this script and prints the numbers the page
 quotes:
   narrow_corridor_cells.png      a 0.35 m corridor, open and 1 cm higher closed
   slanted_corridor_cells.png     a 0.5 m corridor at 45 degrees, open and closed
-  centre_line.png                field direction and agents in a 1 m corridor
+  center_line.png                field direction and agents in a 1 m corridor
   agents_in_closed_corridor.png  how agents get into a closed corridor
 jupedsim is not on PyPI in this version; put a build on the path, e.g.
     PYTHONPATH=build/stage uv run jupedsim.org/docs/understanding/floor_field_pitfalls/make_figures.py
@@ -292,7 +292,7 @@ def placement():
 
 
 def window(grid, xlim, ylim):
-    """Index ranges of the cells whose centres lie in the window."""
+    """Index ranges of the cells whose centers lie in the window."""
     x0, y0 = grid.origin
     c = grid.cell_size
     cols = np.arange(grid.width)
@@ -319,7 +319,7 @@ def draw_cells(ax, grid, xlim, ylim):
 
 
 def draw_closed(ax, grid, polygon, xlim, ylim):
-    """Shade cells whose centre is inside the geometry but not walkable."""
+    """Shade cells whose center is inside the geometry but not walkable."""
     import shapely
 
     rows, cols = window(grid, xlim, ylim)
@@ -344,7 +344,7 @@ def draw_closed(ax, grid, polygon, xlim, ylim):
 
 
 def draw_arrows(ax, grid, xlim, ylim, color=ARROW, step=1):
-    """The field direction at every walkable cell centre."""
+    """The field direction at every walkable cell center."""
     rows, cols = window(grid, xlim, ylim)
     rows, cols = rows[::step], cols[::step]
     x0, y0 = grid.origin
@@ -383,7 +383,7 @@ def frame(ax, xlim, ylim, title):
 
 
 def caption(fig, text):
-    fig.supxlabel(text, x=0.01, ha="left", fontsize=8.5, color="dimgrey")
+    fig.supxlabel(text, x=0.01, ha="left", fontsize=8.5, color="dimgray")
 
 
 def save(fig, name):
@@ -419,7 +419,7 @@ def figure_narrow_corridor():
     )
     caption(
         fig,
-        "grey: floor field direction per 0.2 m cell     "
+        "gray: floor field direction per 0.2 m cell     "
         "red: inside the geometry, but not walkable",
     )
     save(fig, "narrow_corridor_cells.png")
@@ -428,7 +428,7 @@ def figure_narrow_corridor():
 def walkable_cells(polygon, cell_size=0.2):
     """Walkable cells by the rule of the page, on the lattice of the solver.
 
-    A cell is walkable if its centre is inside the polygon and no wall runs
+    A cell is walkable if its center is inside the polygon and no wall runs
     through it. Returns the origin and a (height, width) boolean array.
     """
     import shapely
@@ -458,7 +458,7 @@ def walkable_cells(polygon, cell_size=0.2):
 
 
 def draw_walkable(ax, origin, walkable, polygon, xlim, ylim, cell_size=0.2):
-    """Shade the cells inside the geometry: walkable grey, the others red."""
+    """Shade the cells inside the geometry: walkable gray, the others red."""
     import shapely
 
     x0, y0 = origin
@@ -493,9 +493,9 @@ def figure_slanted_corridor():
     for ax, (dy, state) in zip(axes, cases):
         polygon, exit_area = slanted_corridor(width, angle, dy)
         origin, walkable = walkable_cells(polygon)
-        centre = 10 + 3.0, 2 + dy + 3.0
-        xlim = (centre[0] - 1.1, centre[0] + 1.1)
-        ylim = (centre[1] - 1.1, centre[1] + 1.1)
+        center = 10 + 3.0, 2 + dy + 3.0
+        xlim = (center[0] - 1.1, center[0] + 1.1)
+        ylim = (center[1] - 1.1, center[1] + 1.1)
         draw_cells(
             ax, SimpleNamespace(origin=origin, cell_size=0.2), xlim, ylim
         )
@@ -517,14 +517,14 @@ def figure_slanted_corridor():
     )
     caption(
         fig,
-        "grey arrows: floor field direction     grey cells: walkable     "
+        "gray arrows: floor field direction     gray cells: walkable     "
         "red cells: inside, but a wall runs through them",
     )
     save(fig, "slanted_corridor_cells.png")
     return cases
 
 
-def figure_centre_line():
+def figure_center_line():
     xlim, ylim = (8.8, 13.2), (3.9, 6.1)
     radii = (0.5, 0.3, 0.1)
     fig, axes = plt.subplots(
@@ -563,7 +563,7 @@ def figure_centre_line():
         side.set_ylim(*ylim)
         side.set_axis_off()
     axes[0, 1].set_title(
-        "where agents\nwalk across", fontsize=9, color="dimgrey"
+        "where agents\nwalk across", fontsize=9, color="dimgray"
     )
     fig.suptitle(
         "1 m corridor: the field points away from the walls only in the "
@@ -578,7 +578,7 @@ def figure_centre_line():
         "arrows: floor field direction per 0.2 m cell     bars: share of "
         "agent positions across the corridor, 50 agents",
     )
-    save(fig, "centre_line.png")
+    save(fig, "center_line.png")
     return flows, lanes
 
 
@@ -615,8 +615,8 @@ def figure_agents_in_closed_corridor():
         end,
         xytext=(end[0] + 0.5, 7.75),
         fontsize=8.5,
-        color="dimgrey",
-        arrowprops={"arrowstyle": "-", "color": "dimgrey", "lw": 0.8},
+        color="dimgray",
+        arrowprops={"arrowstyle": "-", "color": "dimgray", "lw": 0.8},
     )
     draw_walls(ax, polygon)
     frame(ax, xlim, ylim, "Direct steering walks into the closed corridor")
@@ -783,7 +783,7 @@ def main():
     figure_narrow_corridor()
     cases = figure_slanted_corridor()
     print(f"Slanted corridor figure, offsets (dy, state): {cases}")
-    flows, lanes = figure_centre_line()
+    flows, lanes = figure_center_line()
     print("Flow through the 1 m corridor, 50 agents:", flows)
     print("Distance of agents from the nearer wall, median:", lanes)
     corridor_angles()

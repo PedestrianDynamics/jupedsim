@@ -17,7 +17,7 @@
 namespace
 {
 /// How far ahead to look for a wall. The repulsion decays with `range_geometry_repulsion`, a few
-/// centimetres by default, so a wall this far off contributes "nothing".
+/// centimeters by default, so a wall this far off contributes "nothing".
 constexpr double wall_search_radius = 4.0;
 /// How far beyond the body the side lines run, in units of `range_geometry_repulsion`. A wall
 /// just outside them pushes with at most exp(-5) of the strength at contact.
@@ -117,9 +117,9 @@ void CollisionFreeSpeedModel::check_model_constraint(
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
         const auto& neighbor_state = std::get<State>(*neighbor.state);
-        const auto contanctd_dist = r + neighbor_state.radius;
+        const auto contact_dist = r + neighbor_state.radius;
         const auto distance = neighbor.relative_position.norm();
-        if(contanctd_dist >= distance) {
+        if(contact_dist >= distance) {
             throw InvalidValueError(
                 "Model constraint violation: Agent {} too close to agent {}: distance {}",
                 agent.location.xy(),

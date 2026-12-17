@@ -856,7 +856,7 @@ class Simulation:
 
         Args:
             location: Where to search around, e.g. ``region.at(x, y)``.
-            distance: Search radius in metres, finite and at least 0.
+            distance: Search radius in meters, finite and at least 0.
 
         Raises:
             ValueError: If ``distance`` is negative or not finite.

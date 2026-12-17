@@ -29,7 +29,7 @@ it solves the eikonal equation with the fast sweeping method.
 
 Two consequences are worth knowing:
 
-- **Agents head towards the part of the destination with the lowest estimated travel time.** For a wide exit or a destination comprising several areas, this need not be its centre or the closest point.
+- **Agents head towards the part of the destination with the lowest estimated travel time.** For a wide exit or a destination comprising several areas, this need not be its center or the closest point.
 - **Routes keep some distance from walls.** Within `wall_influence_radius` of a wall
   the field assumes slower walking, so the quickest route runs a little away from
   walls and does not cut corners tightly. Doors and the openings between regions do
@@ -96,10 +96,10 @@ plt.colorbar(label="travel time to the north exit [s]")
 ```
 
 ```{figure} floor-fields/travel-time.png
-:alt: Travel time to the north exit over the 20 m by 10 m room, with white contour lines every 2 s and grey arrows for the walking direction
+:alt: Travel time to the north exit over the 20 m by 10 m room, with white contour lines every 2 s and gray arrows for the walking direction
 
 The field of the example, with contour lines every 2 s and one arrow of
-`grid.directions` per metre. The travel time grows with the distance to the
+`grid.directions` per meter. The travel time grows with the distance to the
 exit. Near the walls the field assumes slower walking, so the contour lines
 bend and the arrows point away from the wall.
 ```
@@ -107,11 +107,11 @@ bend and the arrows point away from the wall.
 - `grid.values` has shape `(height, width)`; row 0 is the lowest. It is zero inside
   the destination's area and `inf` where a cell is not walkable.
 - `grid.directions` has shape `(height, width, 2)`: the unit vector an agent at the
-  cell's centre is sent along, zero inside the destination's area, `nan` where a cell is
+  cell's center is sent along, zero inside the destination's area, `nan` where a cell is
   not walkable.
 - `grid.origin`, `grid.width`, `grid.height`, `grid.cell_size` and `grid.extent`
   describe the grid's position and dimensions. The grids of all regions share one lattice, so the
-  cells of neighbouring regions line up.
+  cells of neighboring regions line up.
 
 Fields are computed when an agent first needs them; `travel_times` computes them on
 demand if no agent has yet.
@@ -270,4 +270,4 @@ rather than every iteration: each update costs a new floor field computation.
 We are considering more accurate direction estimates, parallel computation of fields before a simulation starts, and lower memory use by storing only walkable cells. Adaptive grids or mesh-based solvers are further options.
 
 If your simulations would benefit from these changes, describe your use case in [GitHub discussions](https://github.com/PedestrianDynamics/jupedsim/discussions).
-Please also report behaviour that differs from this description.
+Please also report behavior that differs from this description.

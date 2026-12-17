@@ -75,7 +75,7 @@ LEGEND = {
     "Pass": "every check of the row passed",
     "Fail": "at least one check of the row did not pass",
     "Scripted": (
-        "every check passed, and at least one checks behaviour scripted "
+        "every check passed, and at least one checks behavior scripted "
         "with the JuPedSim API (no built-in model for it)"
     ),
     "Pending": "the standard defines the test; it is not covered yet",

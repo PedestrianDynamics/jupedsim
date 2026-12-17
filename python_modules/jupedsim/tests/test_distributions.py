@@ -34,7 +34,7 @@ def test_grid_creation():
     assert grid.cells
 
 
-def test_neighbour_determination():
+def test_neighbor_determination():
     mock = GridMock()
     mock.a_r = 1.414213562
     mock.nx, mock.ny = 15, 15
@@ -44,8 +44,8 @@ def test_neighbour_determination():
     mock.cells = {coords: None for coords in mock.coords_list}
     for i in range(15):
         mock.cells[(i, i)] = (i + 0.5, i + 0.5)
-    assert mock.has_neighbour_in_distance((7, 7), (7, 7)) is True
-    assert mock.has_neighbour_in_distance((10, 0), (10, 0)) is False
+    assert mock.has_neighbor_in_distance((7, 7), (7, 7)) is True
+    assert mock.has_neighbor_in_distance((10, 0), (10, 0)) is False
 
 
 def test_point_in_circle():

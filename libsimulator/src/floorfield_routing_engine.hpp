@@ -22,9 +22,9 @@ struct FloorfieldOptions {
 };
 
 /// Placement of one region's floor field grid. All regions share one lattice, so grids of
-/// neighbouring regions line up cell for cell.
+/// neighboring regions line up cell for cell.
 struct GridInfo {
-    /// Lower-left corner of cell (0, 0); cell (col, row) is centred at
+    /// Lower-left corner of cell (0, 0); cell (col, row) is centered at
     /// origin + ((col + 0.5), (row + 0.5)) * cell_size.
     Point origin;
     std::uint32_t width;
@@ -36,13 +36,13 @@ struct GridInfo {
 };
 
 /// Travel times and walking directions to one destination over one region's floor field grid.
-/// All regions share one lattice, so grids of neighbouring regions line up cell for cell.
+/// All regions share one lattice, so grids of neighboring regions line up cell for cell.
 struct TravelTimeGrid {
     GridInfo info;
     /// Row-major, height * width values in seconds: zero inside the destination, infinite where
     /// the cell is not walkable.
     std::vector<double> values;
-    /// Row-major, height * width unit vectors: the direction an agent at the cell's centre is
+    /// Row-major, height * width unit vectors: the direction an agent at the cell's center is
     /// sent along. Zero inside the destination, NaN where the cell is not walkable.
     std::vector<Vector> directions;
 };

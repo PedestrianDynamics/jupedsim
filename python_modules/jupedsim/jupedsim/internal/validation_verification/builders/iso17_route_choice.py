@@ -56,7 +56,7 @@ TARGET_POS = (RING_OUTER - TARGET_MARGIN, CORR_WIDTH / 2.0)
 
 
 def stair_x_bounds(center_x: float) -> tuple[float, float]:
-    """Left/right x of a stair strip centred on center_x."""
+    """Left/right x of a stair strip centered on center_x."""
     return center_x - STAIR_WIDTH / 2.0, center_x + STAIR_WIDTH / 2.0
 
 

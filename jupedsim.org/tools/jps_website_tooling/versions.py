@@ -177,7 +177,7 @@ def _write_json(docs: Path, content: list[VersionEntry]) -> bool:
 
     Args:
         docs: The ``docs/`` directory.
-        content: The entries to serialise (indent 2, trailing newline).
+        content: The entries to serialize (indent 2, trailing newline).
 
     Returns:
         True if the file was written, False if it was already current.

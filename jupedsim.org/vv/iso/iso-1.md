@@ -16,7 +16,7 @@ Each occupant starts moving at the appropriate time, and the pre-evacuation time
 
 - The pass rule is the suite's own: the start times of 6 seeded runs (60 samples per case) are compared with 10 000 draws of the assigned distribution by a two-sample Kolmogorov-Smirnov test at alpha = 0.05. The start of movement is the first frame at which an agent has moved more than 0.05 m from its spawn point.
 - Three families are tested: uniform U(10, 100) s, normal N(60, 20) s and log-normal (mu = 4.586, sigma = 0.967). The scenario harness also embeds gamma and Weibull, which the suite does not test, although ISO asks for every embedded family.
-- The test compares the population with the distribution. It does not check each occupant's realised start time against that occupant's own assigned time.
+- The test compares the population with the distribution. It does not check each occupant's realized start time against that occupant's own assigned time.
 - Occupants walk at a constant 1.2 m/s. The exit is a 1 m wide, 0.3 m deep strip on the 5 m wall.
 
 ## Scenario

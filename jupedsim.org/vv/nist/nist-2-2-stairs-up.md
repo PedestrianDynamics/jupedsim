@@ -14,7 +14,7 @@ The occupant covers the 100 m in 100 s. The result is a quantitative comparison 
 
 ## Deviations
 
-- Stairs are not modelled. The scenario is a flat corridor of 120 m by 2 m with no stair element, speed zone or speed factor, so the test repeats Verif.2.1 over a 100 m segment and exercises no stair behaviour.
+- Stairs are not modeled. The scenario is a flat corridor of 120 m by 2 m with no stair element, speed zone or speed factor, so the test repeats Verif.2.1 over a 100 m segment and exercises no stair behavior.
 - The corridor is 120 m long: a 10 m buffer at each end surrounds the 100 m measurement segment.
 - The pass rule is the suite's own: the measured speed must be within 0.05 m/s of 1.0 m/s, which equals a time of 95.2 s to 105.3 s over 100 m. TN 1822 sets no tolerance.
 - The test runs one seed (42) with the suite's default body radius of 0.15 m.

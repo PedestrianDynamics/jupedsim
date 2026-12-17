@@ -48,18 +48,18 @@ When the recipe promises a specific outcome, check that outcome.
   add the end of the printed line to `EXPECTED_OUTPUT` in that test. Leave out times and other values
   that can differ in the last digit between platforms.
 
-## Pages That Explain Simulation Behaviour
+## Pages That Explain Simulation Behavior
 
 The user guide section *Common Problems* in the
 documentation (`jupedsim.org/docs/understanding/`) collects pages that start
-from behaviour users see in their own runs. A user brings their own simulation
+from behavior users see in their own runs. A user brings their own simulation
 and wants to interpret it. A study, in contrast, follows an investigation we
 did, such as removing a column at a stair. Both need the same care
 with evidence; what the reader came to do decides where a page belongs.
 
-For each behaviour you explain, start with what the user sees, show a small
+For each behavior you explain, start with what the user sees, show a small
 example, explain the mechanism, and give the reader a check they can run. Each
-page covers several behaviours and keeps its symptom table and shared setup;
+page covers several behaviors and keeps its symptom table and shared setup;
 each example follows these steps:
 
 1. **Start with what the user sees**, in the words they would use, for example
@@ -253,7 +253,7 @@ A figure with a caption. Put images next to the article or in `jupedsim.org/www/
 
 Draw plots with the site's plot style: a script that makes figures loads
 `jupedsim.org/theme/jupedsim.mplstyle` with `plt.style.use(...)` and picks
-colours from the slots `"C0"` to `"C5"`. Notebooks in the documentation get
+colors from the slots `"C0"` to `"C5"`. Notebooks in the documentation get
 the style without loading it.
 
 ## Footnotes

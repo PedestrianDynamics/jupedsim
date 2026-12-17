@@ -139,7 +139,7 @@ struct type_caster<CGAL::Exact_predicates_inexact_constructions_kernel::Point_3>
 // Deliberately NOT using PYBIND11_TYPE_CASTER: the macro declares a default-initialized
 // `value` member, and UniqueID's default constructor draws a fresh id from the global
 // counter. Every caster instantiation would then silently consume an id. The members the
-// macro would generate are spelled out below with `value` initialised to ID::invalid.
+// macro would generate are spelled out below with `value` initialized to ID::invalid.
 template <typename Tag, typename Integer>
 struct type_caster<jps::UniqueID<Tag, Integer>> {
     using ID = jps::UniqueID<Tag, Integer>;

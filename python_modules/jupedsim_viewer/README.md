@@ -29,6 +29,6 @@ mesh. A file whose run stopped before the writer was closed plays too.
 
 Files written by `jupedsim.SqliteTrajectoryWriter(..., write_travel_times=True)`
 also hold the floor field travel times. The *Show* switch in the drawer's
-*Travel Times* section then colours the walkable surface by the travel time to
+*Travel Times* section then colors the walkable surface by the travel time to
 the selected target, in effect at the replay frame; a right-click reads off
 the value.

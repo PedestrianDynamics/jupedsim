@@ -398,24 +398,24 @@ def test_timeout_is_error(tmp_path):
 class _FakeClient:
     """Stands in for nbclient.NotebookClient; scripted per instance."""
 
-    behaviours = []
+    behaviors = []
     instances = 0
 
     def __init__(self, nb, **kwargs):
         self.nb = nb
-        self.behaviour = _FakeClient.behaviours[_FakeClient.instances]
+        self.behavior = _FakeClient.behaviors[_FakeClient.instances]
         _FakeClient.instances += 1
 
     async def async_execute(self, **kwargs):
-        if self.behaviour == "die":
+        if self.behavior == "die":
             raise RuntimeError("Kernel died before replying to kernel_info")
         self.nb.cells[0]["execution_count"] = 1
-        if self.behaviour == "crash":
+        if self.behavior == "crash":
             raise RuntimeError("Kernel died")
 
 
 @pytest.mark.parametrize(
-    ("behaviours", "instances", "failure"),
+    ("behaviors", "instances", "failure"),
     [
         (["die", "ok"], 2, None),
         (["die", "die", "ok"], 3, None),
@@ -425,9 +425,9 @@ class _FakeClient:
     ],
 )
 def test_kernel_start_is_retried(
-    notebook_dir, monkeypatch, behaviours, instances, failure
+    notebook_dir, monkeypatch, behaviors, instances, failure
 ):
-    monkeypatch.setattr(_FakeClient, "behaviours", behaviours)
+    monkeypatch.setattr(_FakeClient, "behaviors", behaviors)
     monkeypatch.setattr(_FakeClient, "instances", 0)
     nb, error = _runner._execute_notebook(
         nbformat, _FakeClient, notebook_dir / "imo" / "imo-1.ipynb", 60, {}

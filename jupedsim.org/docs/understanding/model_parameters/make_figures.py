@@ -7,8 +7,8 @@
 
 Writes the figures next to this script and prints the numbers the page
 quotes:
-  neighbour_repulsion.png  overlaps, backward steps, flow and failed runs
-                           against the strength of the neighbour repulsion
+  neighbor_repulsion.png   overlaps, backward steps, flow and failed runs
+                           against the strength of the neighbor repulsion
   wall_repulsion.png       wall overlaps, flow and failed runs against the
                            strength of the wall repulsion
   clogging.png             agents through a door over time, and where the
@@ -51,7 +51,7 @@ CLIP_DIR = HERE.parent.parent / "_static" / "model_parameters"
 INK = "#2b2b2b"
 ALERT = "C1"
 PATH = "C0"
-COLOURS = {
+COLORS = {
     "SocialForceModel": "C1",
     "GeneralizedCentrifugalForceModel": "C3",
     "CollisionFreeSpeedModel": "C0",
@@ -83,7 +83,7 @@ def room(width):
 # Defaults of the varied parameters, read from the model and its state.
 SFM_STATE = jps.SocialForceModelState()
 CFSM_STATE = jps.CollisionFreeSpeedModelState()
-GCFM_NEIGHBOUR = 0.3  # default of GeneralizedCentrifugalForceModel
+GCFM_NEIGHBOR = 0.3  # default of GeneralizedCentrifugalForceModel
 GCFM_WALL = 0.2  # default of GeneralizedCentrifugalForceModel
 
 
@@ -94,9 +94,9 @@ STATES = {
     "AnticipationVelocityModel": jps.AnticipationVelocityModelState,
 }
 VARIED = {
-    ("SocialForceModel", "neighbour"): "agent_scale",
+    ("SocialForceModel", "neighbor"): "agent_scale",
     ("SocialForceModel", "wall"): "obstacle_scale",
-    ("CollisionFreeSpeedModel", "neighbour"): "strength_neighbor_repulsion",
+    ("CollisionFreeSpeedModel", "neighbor"): "strength_neighbor_repulsion",
     ("CollisionFreeSpeedModel", "wall"): "strength_geometry_repulsion",
 }
 
@@ -112,9 +112,7 @@ def setup(case):
         overrides[key] = getattr(state_class(), key) * factor
     if name == "GeneralizedCentrifugalForceModel":
         strength = {
-            "neighbour": {
-                "strength_neighbor_repulsion": GCFM_NEIGHBOUR * factor
-            },
+            "neighbor": {"strength_neighbor_repulsion": GCFM_NEIGHBOR * factor},
             "wall": {"strength_wall_repulsion": GCFM_WALL * factor},
         }.get(parameter, {})
         model = jps.GeneralizedCentrifugalForceModel(**strength)
@@ -280,9 +278,9 @@ def cases():
             for seed in SEEDS:
                 yield dict(
                     common,
-                    sweep="neighbour",
+                    sweep="neighbor",
                     model=model,
-                    parameter="neighbour",
+                    parameter="neighbor",
                     factor=factor,
                     seed=seed,
                 )
@@ -389,7 +387,7 @@ def numbers(rows, key):
 
 def sweep_numbers(rows, sweep, factors):
     print(f"{sweep} repulsion, 30 agents, 1.2 m door, mean over seeds")
-    for model in COLOURS:
+    for model in COLORS:
         model_rows = select(rows, sweep=sweep, model=model)
         if not model_rows:
             continue
@@ -532,7 +530,7 @@ def door_numbers():
     stop = s.radius + s.force_distance * math.log(s.obstacle_scale / drive)
     print(
         f"Social force model, one agent: driving force {drive:.0f} N, "
-        f"stops {stop:.2f} m (centre) in front of a wall"
+        f"stops {stop:.2f} m (center) in front of a wall"
     )
     widths = np.linspace(0.6, 1.6, 1001)
     for factor, tested in ((1, (0.88, 0.90)), (3, (1.04, 1.08))):
@@ -594,7 +592,7 @@ def factor_axis(ax, factors):
 
 
 def plot_against_factor(ax, rows, sweep, key, factors, statistic):
-    for model in COLOURS:
+    for model in COLORS:
         model_rows = select(rows, sweep=sweep, model=model)
         if not model_rows:
             continue
@@ -609,7 +607,7 @@ def plot_against_factor(ax, rows, sweep, key, factors, statistic):
         ax.plot(
             x,
             y,
-            color=COLOURS[model],
+            color=COLORS[model],
             marker=MARKERS[model],
             ms=5,
             lw=1.4,
@@ -665,7 +663,7 @@ def figure_clogging(rows):
                     [0, *times],
                     counts,
                     where="post",
-                    color=COLOURS[model],
+                    color=COLORS[model],
                     ls=styles[width],
                     lw=1,
                     alpha=0.6,
@@ -750,7 +748,7 @@ DOOR = ((4.5, 11.5), (1.5, 6.5))
 CLIPS = [
     (
         "duality.mp4",
-        "Social force model: weak neighbour repulsion lets agents overlap",
+        "Social force model: weak neighbor repulsion lets agents overlap",
         30,
         2,
         WHOLE,
@@ -760,7 +758,7 @@ CLIPS = [
                 dict(
                     SCENE,
                     model="SocialForceModel",
-                    parameter="neighbour",
+                    parameter="neighbor",
                     factor=0.1,
                 ),
             ),
@@ -769,7 +767,7 @@ CLIPS = [
                 dict(
                     SCENE,
                     model="SocialForceModel",
-                    parameter="neighbour",
+                    parameter="neighbor",
                     factor=1,
                 ),
             ),
@@ -777,7 +775,7 @@ CLIPS = [
     ),
     (
         "strong_repulsion.mp4",
-        "Generalized centrifugal force model, neighbour repulsion 10×: "
+        "Generalized centrifugal force model, neighbor repulsion 10×: "
         "agents are pushed into the walls",
         2,
         0.2,
@@ -788,7 +786,7 @@ CLIPS = [
                 dict(
                     SCENE,
                     model="GeneralizedCentrifugalForceModel",
-                    parameter="neighbour",
+                    parameter="neighbor",
                     factor=10,
                 ),
             )
@@ -1013,14 +1011,14 @@ def main():
         print("Running the sweeps")
         sweep()
     rows = load()
-    sweep_numbers(rows, "neighbour", FACTORS)
+    sweep_numbers(rows, "neighbor", FACTORS)
     sweep_numbers(rows, "wall", WALL_FACTORS)
     clog_numbers(rows)
     door_numbers()
     overlapping_start_numbers()
     figure_factor_sweep(
         rows,
-        "neighbour",
+        "neighbor",
         FACTORS,
         [
             ("agent_overlap", mean_of, "Agents overlapping another one (%)"),
@@ -1028,9 +1026,9 @@ def main():
             ("flow", mean_of, "Flow through the door (1/s)"),
             ("error", failed_share, "Runs stopped by an error (%)"),
         ],
-        "30 agents through a 1.2 m door: weak neighbour repulsion lets agents "
+        "30 agents through a 1.2 m door: weak neighbor repulsion lets agents "
         "overlap, strong repulsion slows them down and breaks the run",
-        "neighbour_repulsion.png",
+        "neighbor_repulsion.png",
     )
     figure_factor_sweep(
         rows,

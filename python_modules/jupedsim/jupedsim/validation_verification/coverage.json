@@ -21,7 +21,7 @@
           "name": "Walking speed up stairs",
           "criterion": "1 m/s on a 10 m stair (along the incline) gives 10 s (+/- 0.5 s)",
           "status": "covered",
-          "note": "The stair is a flat speed-factor zone; the desired speed is set so that v0 * factor = 1 m/s. Up and down use the same mechanism, so direction is not modelled.",
+          "note": "The stair is a flat speed-factor zone; the desired speed is set so that v0 * factor = 1 m/s. Up and down use the same mechanism, so direction is not modeled.",
           "notebook": "notebooks/imo/imo-2.ipynb"
         },
         {
@@ -30,7 +30,7 @@
           "name": "Walking speed down stairs",
           "criterion": "1 m/s on a 10 m stair (along the incline) gives 10 s (+/- 0.5 s)",
           "status": "covered",
-          "note": "The stair is a flat speed-factor zone; the desired speed is set so that v0 * factor = 1 m/s. Up and down use the same mechanism, so direction is not modelled.",
+          "note": "The stair is a flat speed-factor zone; the desired speed is set so that v0 * factor = 1 m/s. Up and down use the same mechanism, so direction is not modeled.",
           "notebook": "notebooks/imo/imo-3.ipynb"
         },
         {
@@ -54,7 +54,7 @@
           "slug": "imo-6",
           "id": "IMO 6",
           "name": "Rounding corners",
-          "criterion": "Navigate a 90-degree corner; agent bodies stay inside the geometry (centre at least radius - 1 mm from walls)",
+          "criterion": "Navigate a 90-degree corner; agent bodies stay inside the geometry (center at least radius - 1 mm from walls)",
           "status": "covered",
           "notebook": "notebooks/imo/imo-6.ipynb"
         },
@@ -160,7 +160,7 @@
           "slug": "rimea-6",
           "id": "Test 6",
           "name": "Corner movement",
-          "criterion": "Navigate a corner; agent bodies do not overlap a wall (centre at least radius - 1 mm from walls)",
+          "criterion": "Navigate a corner; agent bodies do not overlap a wall (center at least radius - 1 mm from walls)",
           "status": "covered",
           "notebook": "notebooks/rimea/rimea-6.ipynb"
         },
@@ -253,7 +253,7 @@
           "name": "Route choice",
           "criterion": "Document short vs long route preference",
           "status": "covered",
-          "note": "RiMEA 4.1.1 asks for the route-choice behaviour to be documented. The test shows that agents follow configured waypoints (RiMEA answer: configurable). The scenario is single-level, with no stairs or floors.",
+          "note": "RiMEA 4.1.1 asks for the route-choice behavior to be documented. The test shows that agents follow configured waypoints (RiMEA answer: configurable). The scenario is single-level, with no stairs or floors.",
           "notebook": "notebooks/rimea/rimea-14.ipynb"
         },
         {
@@ -319,7 +319,7 @@
           "slug": "nist-2-3",
           "id": "Verif.2.3",
           "name": "Movement around a corner",
-          "criterion": "All 20 agents evacuate; agent bodies do not overlap the boundary (centre at least radius - 1 mm inside)",
+          "criterion": "All 20 agents evacuate; agent bodies do not overlap the boundary (center at least radius - 1 mm inside)",
           "status": "covered",
           "notebook": "notebooks/nist/nist-2-3.ipynb"
         },
@@ -475,7 +475,7 @@
           "slug": "iso-4",
           "id": "Test 4",
           "name": "Movement around a corner",
-          "criterion": "All agents evacuate; agent bodies do not overlap the boundary (centre at least radius - 1 mm inside)",
+          "criterion": "All agents evacuate; agent bodies do not overlap the boundary (center at least radius - 1 mm inside)",
           "status": "covered",
           "notebook": "notebooks/iso/iso-4.ipynb"
         },

@@ -14,7 +14,7 @@ Most persons prefer the closer exit 1 and congestion forms in front of it, but s
 
 ## Deviations
 
-- The test, not the simulator, chooses the exit. Before the run each agent draws its exit from a logistic function of the distance difference to the two exit centres (scale 3 m) with a seeded random generator, and is then routed to that exit. The assertions (more agents at exit 1 than at exit 2, and at least one at exit 2) count these draws. The simulation checks only that all agents evacuate. Congestion at exit 1 is not checked.
+- The test, not the simulator, chooses the exit. Before the run each agent draws its exit from a logistic function of the distance difference to the two exit centers (scale 3 m) with a seeded random generator, and is then routed to that exit. The assertions (more agents at exit 1 than at exit 2, and at least one at exit 2) count these draws. The simulation checks only that all agents evacuate. Congestion at exit 1 is not checked.
 - The notebook uses the same scenario file and the same choice model. It counts exit use from the last recorded positions and requires at least 55 % of the agents at exit 1.
 - The 1000 agents have a constant desired speed (1.2 m/s) and the default radius of 0.15 m. They start in an area of 16 m by 16 m at 2 to 18 m from the left and bottom walls, a density of about 3.9 persons per m². RiMEA asks for the maximum possible density and Fig. 10 dimensions only the 2 m margins. The exits are 1.1 m wide.
 

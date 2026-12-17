@@ -48,7 +48,7 @@ def test_refuses_checkout_without_remote_branch(pages_repo: PagesRepo) -> None:
 
 def test_refuses_source_checkout(pages_repo: PagesRepo, tmp_path: Path) -> None:
     # The source repository: a clean clone on a branch that exists on origin,
-    # recognisable by its layout (jupedsim.org/tools). The branch itself
+    # recognizable by its layout (jupedsim.org/tools). The branch itself
     # names nothing, so the layout is what stops a reset and clean here.
     src = tmp_path / "src"
     run_git(["clone", "-q", str(pages_repo.bare), str(src)], tmp_path)

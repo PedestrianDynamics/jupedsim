@@ -2,7 +2,7 @@
 <!--
   JuPedSim favicon: the plate of jupedsim-mark-{light,dark}.svg without the wordmark, squared.
   Crowd, the left wall and the J's foot (right wall) are the mark's geometry, clipped to the square.
-  Colours follow prefers-color-scheme: light plate #f6f7f9 / ink #16181d, dark plate #1b1e25 / ink #e6e8ec.
+  Colors follow prefers-color-scheme: light plate #f6f7f9 / ink #16181d, dark plate #1b1e25 / ink #e6e8ec.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.68311 0 171.65576 171.65576" width="64" height="64">
   <style>

@@ -154,8 +154,8 @@ TEST_F(PortalVisibility, ADoorRecessIsHiddenFromDownTheCorridor)
     //
     // What the cone does still catch is the bottom of the far jamb. The line from (1, 1) past
     // the near corner of a mouth at x = n - 1 climbs at 1/(n - 2) and so meets the jamb at
-    // x = n at y = 1 + (n - 1)/(n - 2) -- a couple of centimetres of it for the far recesses,
-    // a quarter of a metre for the nearest.
+    // x = n at y = 1 + (n - 1)/(n - 2) -- a couple of centimeters of it for the far recesses,
+    // a quarter of a meter for the nearest.
     //
     // The rest is the corridor's own outline: the near wall, the two ends, and the far wall in
     // the eight pieces the mouths cut it into, each seen whole.
@@ -207,7 +207,7 @@ TEST_F(PortalVisibility, ADoorRecessIsCutBackByTheCornerItIsSeenPast)
 TEST_F(PortalVisibility, AFoldedLevelIsNotSeenThroughItsOwnSeam)
 {
     // The lower level runs x in [0, 15] and the upper folds back over x in [5, 15], so their
-    // seam stands at x = 15 -- at the far end of both. A sight line reaching it is travelling
+    // seam stands at x = 15 -- at the far end of both. A sight line reaching it is traveling
     // away from the level it crosses into and leaves that level's footprint at once. Each
     // level therefore sees its own walls whole and nothing else, however generous the radius.
     auto sut = index_on(fixtures::two_levels_with_stair());

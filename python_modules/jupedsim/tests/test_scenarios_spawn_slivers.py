@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Spawn areas whose clip leaves slivers too thin for one agent.
 
-A start area that crosses an obstacle by a few centimetres splits into the
+A start area that crosses an obstacle by a few centimeters splits into the
 main piece plus slivers on the far side. The placer must skip pieces that
 cannot hold an agent instead of failing the whole run.
 """

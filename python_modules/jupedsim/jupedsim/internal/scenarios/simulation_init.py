@@ -544,7 +544,7 @@ def _spawn_area_polygons(geometry):
 def _placeable_spawn_polygons(geometry, distance_to_polygon):
     """Spawn polygons that can hold at least one agent.
 
-    Why: a start area that crosses an obstacle by a few centimetres leaves
+    Why: a start area that crosses an obstacle by a few centimeters leaves
     slivers on the far side, and jupedsim raises on any piece where no point
     keeps ``distance_to_polygon`` from the boundary, failing the whole run.
     """
@@ -2108,7 +2108,7 @@ def _create_journeys_v2(
     checkpoint / exit ids that already exist in ``stage_map``). Per-start-
     area weights live on each distribution's ``journey_weights`` array;
     we copy the journey's variant descriptor into ``journeys_per_distribution``
-    once per (distribution × journey) pair, with the normalised percentage.
+    once per (distribution × journey) pair, with the normalized percentage.
 
     This returns the same shape as ``_create_journeys_with_percentages`` so
     the downstream agent spawner (``_add_agents``) is unchanged.
@@ -2203,7 +2203,7 @@ def _add_agents(
     # unrecoverable downstream (dot coloring, journey-aware counts).
     agent_journeys: dict[int, str | None] = {}
     # agent_id -> population profile id it was sampled from, or None for areas
-    # without a population mix (playback colours agents by group).
+    # without a population mix (playback colors agents by group).
     agent_profiles: dict[int, str | None] = {}
 
     # Build exit_geometries keyed by exit_id for nearest-exit lookup

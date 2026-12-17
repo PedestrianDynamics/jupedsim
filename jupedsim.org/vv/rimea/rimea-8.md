@@ -1,10 +1,10 @@
-# Test 8: Parameter Study on a Three-Storey Plan
+# Test 8: Parameter Study on a Three-Story Plan
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** documentation
 
 ## Definition
 
-On the three-storey floor plan of Fig. 7, with four persons in each room, the total evacuation time is determined while one person parameter at a time is varied and the others stay at fixed standard values. Each parameter is varied twice: once equal for all persons (for example speed 0.5, 0.75 or 1.0 m/s) and once spread uniformly around a fixed mean (for example 0.5 to 1.0 m/s around 0.75 m/s). The results are recorded in graphs.
+On the three-story floor plan of Fig. 7, with four persons in each room, the total evacuation time is determined while one person parameter at a time is varied and the others stay at fixed standard values. Each parameter is varied twice: once equal for all persons (for example speed 0.5, 0.75 or 1.0 m/s) and once spread uniformly around a fixed mean (for example 0.5 to 1.0 m/s around 0.75 m/s). The results are recorded in graphs.
 
 Source: RiMEA 4.1.1, Test 8, pp. 31-32, Fig. 7 (p. 32). This is a paraphrase, not the text of the standard.
 

@@ -43,7 +43,7 @@ the installed package. It shows how to:
 - define the per-agent state as a frozen dataclass,
 - subclass `CustomOperationalModel`,
 - implement `compute_next_state(state, step)` using what the agent
-  perceives in `step` (route orientation, neighbours, walls, `dt`),
+  perceives in `step` (route orientation, neighbors, walls, `dt`),
 - return the updated state and the movement the agent wants to make.
 
 ## Where to put your model

@@ -276,7 +276,7 @@ none "$page" '(highlight-default|literal-block)[^>]*data-lang' "bare literal blo
 count "$page" 'highlight-bash notranslate"[^>]*(id="named-block"[^>]*data-lang="bash"|data-lang="bash"[^>]*id="named-block")' 1 "named code block has data-lang"
 none "$page" 'highlight-(text|none) [^>]*data-lang' "text/none blocks have no data-lang"
 count "$page" '<span class="k">' 1 "pygments token classes"
-count "$page" '<span id="kitchen"></span><h1' 1 "labelled page title (h1 not first child)"
+count "$page" '<span id="kitchen"></span><h1' 1 "labeled page title (h1 not first child)"
 count "$page" 'class="doctest highlight-default notranslate"' 1 "doctest block (class before highlight-*)"
 count "$page" 'admonition warning' 1 "warning admonition"
 count "$page" 'footnote-reference' 1 "footnote reference"
@@ -365,19 +365,19 @@ count "$api" 'headerlink' 1 "headerlink"
 count "$fs/search.html" 'searchtools\.js' 1 "search page loads searchtools.js"
 count "$fs/search.html" 'name="q" aria-labelledby="search-documentation"' 1 "search page query input"
 count "$fs/_static/pygments.css" '\.highlight \.k \{ color: #007020' 1 "friendly pygments style"
-# Dark syntax colours: generated from Pygments github-dark at build time,
+# Dark syntax colors: generated from Pygments github-dark at build time,
 # scoped to the dark theme (data-theme and no-JS), screen only.
 pd="$fs/_static/pygments-dark.css"
 for d in "$fs" "$out/www" "$out/docs"; do
     exists "$d/_static/pygments-dark.css" "pygments-dark.css written (${d#"$out"/})"
 done
-count "$pd" '\[data-theme="dark"\] \.highlight \.kn \{ color: #FF7B72; font-weight: normal; font-style: normal; background-color: transparent; border: 0 \}' 1 "dark .kn: github-dark colour, light bold reset"
+count "$pd" '\[data-theme="dark"\] \.highlight \.kn \{ color: #FF7B72; font-weight: normal; font-style: normal; background-color: transparent; border: 0 \}' 1 "dark .kn: github-dark color, light bold reset"
 block "$pd" '[data-theme="dark"] .highlight .c {' '}' dark-comment
 count "$out/blocks/dark-comment.html" 'font-style: italic' 1 "dark comment stays italic"
 none "$out/blocks/dark-comment.html" 'font-style: normal' "dark comment: no italic reset"
 if res=$(python - "$fs/_static/pygments.css" "$pd" <<'P2'
 import re, sys
-# .hll (emphasised lines) is the theme's own rule (content.css).
+# .hll (emphasized lines) is the theme's own rule (content.css).
 light = set(re.findall(r"^\.highlight \.([\w-]+) \{", open(sys.argv[1]).read(), re.M)) - {"hll"}
 dark = open(sys.argv[2]).read()
 miss = [c for c in sorted(light)
@@ -409,7 +409,7 @@ before "$page" '<head>' '_static/pygments.css' '_static/pygments-dark.css' "pygm
 # Written before the pages, so its link gets Sphinx's ?v=<crc32> cache-buster.
 crc=$(python -c 'import sys, zlib; print("%08x" % zlib.crc32(open(sys.argv[1], "rb").read().replace(b"\r", b"")))' "$pd" 2>/dev/null)
 count "$page" "_static/pygments-dark\.css\?v=${crc:-none}\"" 1 "pygments-dark.css link carries its checksum (${crc:-none})"
-# Emphasised lines (.hll) are the theme's: github-dark's grey #6e7681 leaves
+# Emphasized lines (.hll) are the theme's: github-dark's gray #6e7681 leaves
 # its tokens at 1.5-2.4:1 contrast. Every dark token rule resets what the
 # light style may set (weight, style, background, border) unless it sets it.
 none "$pd" '\.hll' "pygments-dark.css leaves .hll to the theme"
@@ -455,7 +455,7 @@ count "$fs/_static/tokens.css" '@media screen and \(min-width: 72rem\) \{ :root 
 exactly "$fs/_static/tokens.css" '--measure:' 2 "tokens.css sets --measure twice (base + wide screens)"
 cat "$fs"/_static/{tokens,content,layout,components}.css >"$out/blocks/theme-all.css" 2>/dev/null
 exactly "$out/blocks/theme-all.css" '--measure:' 2 "--measure set nowhere but tokens.css"
-count "$fs/_static/layout.css" 'grid-template-columns: var\(--book-menu-w\) minmax\(0, var\(--measure\)\) var\(--book-toc-w\);' 1 "centred three-column book on wide screens"
+count "$fs/_static/layout.css" 'grid-template-columns: var\(--book-menu-w\) minmax\(0, var\(--measure\)\) var\(--book-toc-w\);' 1 "centered three-column book on wide screens"
 
 echo "== landing"
 # template: landing -> landing.html: hero (kicker, title, lede, CTAs, figure)
@@ -572,7 +572,7 @@ exists "$theme_dir/jupedsim_book/hero-figure.svg" "hero-figure.svg in the theme"
 hf_size=$(wc -c <"$theme_dir/jupedsim_book/hero-figure.svg" 2>/dev/null | tr -d ' ')
 if [ -n "$hf_size" ] && [ "$hf_size" -le 15360 ]; then ok "hero-figure.svg <= 15360 bytes ($hf_size)"
 else bad "hero-figure.svg <= 15360 bytes (${hf_size:-missing})"; fi
-none "$theme_dir/jupedsim_book/hero-figure.svg" '(fill|stroke)="#|style=' "hero-figure.svg: colours only via classes"
+none "$theme_dir/jupedsim_book/hero-figure.svg" '(fill|stroke)="#|style=' "hero-figure.svg: colors only via classes"
 exactly "$fs/_static/tokens.css" '--alert: light-dark\(#c22f1f, #e04b30\)' 1 "--alert token (light, dark)"
 
 echo "== top bar"
@@ -670,7 +670,7 @@ count "$fs/_static/layout.css" '^body \{ display: flex; flex-direction: column; 
 count "$fs/_static/layout.css" '^\.book \{ display: grid; grid-template-columns: minmax\(0, 1fr\); flex: 1 0 auto; \}' 1 "main takes the leftover height"
 none "$fs/_static/layout.css" 'book-(menu|toc) \{[^}]* height: calc\(100vh' "sticky columns cap their height (max-height), they do not set it"
 
-echo "== colour restraint"
+echo "== color restraint"
 # The accent is kept for running-text links, focus, the bar's active item
 # and the current tree item: no shipped rule for kickers, TOC, tree links,
 # version select, post lists, rows, buttons, footer or page nav uses it
@@ -699,8 +699,8 @@ block "$fs/_static/content.css" '.report-kicker {' '}' kicker-rule
 count "$out/blocks/kicker-rule.html" 'color: var\(--ink-soft\);' 1 ".report-kicker is ink-soft"
 none "$out/blocks/kicker-rule.html" 'accent' ".report-kicker rule has no accent"
 
-echo "== colour tokens"
-# Every dark colour is written once, as the second value of a light-dark()
+echo "== color tokens"
+# Every dark color is written once, as the second value of a light-dark()
 # token in tokens.css; color-scheme (OS, data-theme, print) picks the value,
 # so no stylesheet repeats the palette for the no-JS case.
 if res=$(python - "$fs/_static" <<'P2'

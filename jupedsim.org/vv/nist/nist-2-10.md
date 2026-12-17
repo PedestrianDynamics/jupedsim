@@ -15,9 +15,9 @@ Occupants of zone 1 reach the exit later in Scenario 1 than in Scenario 2. The e
 ## Deviations
 
 - The pass rule is the suite's own (decision D8): all 25 occupants evacuate in both scenarios, and both the last and the mean exit time of the 24 zone-1 occupants are strictly later in Scenario 1. TN 1822 does not say which statistic of the zone-1 times to compare. The evacuation time of the disabled occupant itself is not used.
-- The 1 m level difference is not modelled: the rooms and the ramp are flat. The ramp is a 2 m by 1.5 m region of the floor plan.
+- The 1 m level difference is not modeled: the rooms and the ramp are flat. The ramp is a 2 m by 1.5 m region of the floor plan.
 - The disabled occupant has a body radius of 0.4 m (0.8 m wide) and desired speeds of 0.8 m/s outside the ramp and 0.4 m/s on it. The suite's builder (standards/utils/movement\_disability.py) sets this desired speed on every step from the occupant's position, because jupedsim-scenarios 0.7.3 applies a speed zone to every agent. The 24 zone-1 occupants keep 1.25 m/s everywhere and the default radius of 0.15 m.
-- The test runs one seed (42) with CollisionFreeSpeedModel set to neighbour repulsion strength 2.6 and range 0.1. The scenario is built in code rather than loaded from a scenario file.
+- The test runs one seed (42) with CollisionFreeSpeedModel set to neighbor repulsion strength 2.6 and range 0.1. The scenario is built in code rather than loaded from a scenario file.
 
 ## Scenario
 

@@ -119,11 +119,11 @@ epick::Point3D SurfaceMeshShortestPathRoutingEngine::held_off_the_wall(
 {
     const Point moved = Point{corner.x(), corner.y()} + into_the_open * wall_clearance();
     // Back onto the surface: beside a corner the floor may climb, and the route has to stay on
-    // the storey the corner belongs to. Half a metre is far more than the clearance can climb
-    // and far less than one storey.
-    constexpr double same_storey = 0.5;
+    // the story the corner belongs to. Half a meter is far more than the clearance can climb
+    // and far less than one story.
+    constexpr double same_story = 0.5;
     const auto located =
-        _geometry.get_location_near_z(moved.x(), moved.y(), corner.z(), same_storey);
+        _geometry.get_location_near_z(moved.x(), moved.y(), corner.z(), same_story);
     return located ? located->position_3d() : epick::Point3D{moved.x(), moved.y(), corner.z()};
 }
 

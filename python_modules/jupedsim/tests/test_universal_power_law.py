@@ -43,7 +43,7 @@ def test_agent_relaxes_to_its_preferred_velocity():
 
 
 def test_head_on_agents_avoid_each_other_early():
-    """Fig. 1a of the paper: the avoidance starts several metres apart."""
+    """Fig. 1a of the paper: the avoidance starts several meters apart."""
     sim, room = _simulation()
     first, second = _add_pair(
         sim,

@@ -21,10 +21,10 @@ PERFETTO_DEFINE_CATEGORIES(
 #endif
 #endif
 
-// PorfilerSingleton is a wrapper around perfetto::TracingSession to provide a simple interface
+// ProfilerSingleton is a wrapper around perfetto::TracingSession to provide a simple interface
 // for the rest of the codebase. It is implemented as a singleton to ensure that there is only
 // one instance of the profiler throughout the application. The Timer class also accesses the
-// profiler to record traces that aline with the timer entries. This allows for a unified
+// profiler to record traces that align with the timer entries. This allows for a unified
 // tracing and timing system that can be easily accessed and used throughout the codebase.
 class Profiler
 {

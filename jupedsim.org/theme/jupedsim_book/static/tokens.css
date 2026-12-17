@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
-/* tokens.css — custom properties (colours, fonts, widths), the document
+/* tokens.css — custom properties (colors, fonts, widths), the document
    base (box sizing, body type, focus ring) and the print palette. Every
    other stylesheet uses these tokens; besides them only the logo swap
    (layout.css) and the generated pygments-dark.css mention dark mode.
 
-   Colours are light-dark(<light>, <dark>) pairs, resolved by color-scheme:
+   Colors are light-dark(<light>, <dark>) pairs, resolved by color-scheme:
    "light dark" follows the OS (also for visitors without JavaScript), the
    head snippet's data-theme="light|dark" overrides it, print forces light. */
 

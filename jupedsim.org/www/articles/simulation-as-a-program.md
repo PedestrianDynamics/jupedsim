@@ -69,7 +69,7 @@ The agent varied the width in the script, repeated the runs with different rando
 ## The Expert Reads the Code
 
 However, an agent does not replace the expert.
-The scripts encode modelling choices (the operational model, its parameters, the route choice, the initial distribution of the agents), and these choices determine the result.
+The scripts encode modeling choices (the operational model, its parameters, the route choice, the initial distribution of the agents), and these choices determine the result.
 Therefore, the expert has to read the code, in the same way as a reviewer reads a report.
 The script records how the study was configured and run.
 Together with the input data, the random seeds and the software environment, it allows others to inspect and repeat the study.

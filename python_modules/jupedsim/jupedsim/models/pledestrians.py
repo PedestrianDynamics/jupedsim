@@ -2,7 +2,7 @@
 """PLEdestrians, a least-effort community model.
 
 Velocity selection of Guy et al. (2010): among the collision-free velocities,
-each agent takes the one that minimises its estimated biomechanical energy to
+each agent takes the one that minimizes its estimated biomechanical energy to
 reach its goal. See :class:`PLEdestriansModel`.
 
 Needs scipy, which JuPedSim itself does not depend on.
@@ -55,7 +55,7 @@ class PLEState:
         max_speed: Maximum speed in m/s. Default 2.0.
         neighbor_dist: Range in m within which other agents are avoided.
             Default 5.0.
-        max_neighbors: Number of nearest neighbours taken into account
+        max_neighbors: Number of nearest neighbors taken into account
             ("we may only consider the closest neighboring agents", Sec.
             4.4). Default 10.
         pv_empty: Whether no velocity was collision-free in the last step.
@@ -123,18 +123,18 @@ class PLEdestriansModel(CustomOperationalModel):
 
         P / m = e_s + e_w |v|^2
 
-    which is least per metre at the speed ``sqrt(e_s / e_w)`` (Lemma 1), and
+    which is least per meter at the speed ``sqrt(e_s / e_w)`` (Lemma 1), and
     walking a distance ``L`` costs at least ``2 L sqrt(e_s e_w)``
     (Corollary 1). Every step, agent ``A`` at position ``p_A`` with goal
     ``G_A`` picks, among its permissible velocities ``PV_A``, the one that
-    minimises the greedy effort estimate (Eq. 4, per unit mass)::
+    minimizes the greedy effort estimate (Eq. 4, per unit mass)::
 
         f(v) = tau (e_s + e_w |v|^2) + 2 sqrt(e_s e_w) |G_A - p_A - tau v|
 
     i.e. the energy of holding ``v`` for ``tau`` seconds plus the least
     energy of then walking straight to the goal. ``PV_A`` (Sec. 4.1) is the
-    ORCA set of van den Berg et al. (2011): one half-plane per neighbour, in
-    which the neighbour takes the other half of the avoidance, one per wall,
+    ORCA set of van den Berg et al. (2011): one half-plane per neighbor, in
+    which the neighbor takes the other half of the avoidance, one per wall,
     and the disc ``|v| <= max_speed``. The agent moves by ``v_new * dt``.
 
     ``f`` and ``PV_A`` are convex, so the minimum is the unconstrained
@@ -142,9 +142,9 @@ class PLEdestriansModel(CustomOperationalModel):
     tau`` once the goal is nearer than that), or it lies on the boundary of
     ``PV_A``. The boundary is searched as in the paper's Steps 1-3 (Sec.
     4.3): every constraint line is clipped to the other constraints and the
-    disc, and ``f`` is minimised on each piece. The paper solves the 1-D
+    disc, and ``f`` is minimized on each piece. The paper solves the 1-D
     problem with a quartic (Eqs. 7, 8); here its unique root is found with a
-    safeguarded Newton iteration, which gives the same minimiser.
+    safeguarded Newton iteration, which gives the same minimizer.
 
     Around obstacles the goal direction is JuPedSim's route orientation and
     the distance is the straight-line distance to the goal. In an open space
@@ -166,7 +166,7 @@ class PLEdestriansModel(CustomOperationalModel):
 
     * Empty ``PV_A``. The paper does not cover dense crowds where the
       half-planes have no common point. As ORCA does (Sec. 5.3 of van den
-      Berg et al.), the velocity that minimises the largest violation of the
+      Berg et al.), the velocity that minimizes the largest violation of the
       agent half-planes is then taken, keeping walls hard, solved as a small
       linear program (this needs scipy).
     * Symmetry breaking (``pref_noise``). In an exactly symmetric crossing
@@ -236,7 +236,7 @@ class PLEdestriansModel(CustomOperationalModel):
         dirs = np.empty((n, 2))
         u = np.empty((n, 2))
 
-        # Vector from the cut-off circle's centre (rel_pos / tau) to rel_vel.
+        # Vector from the cut-off circle's center (rel_pos / tau) to rel_vel.
         w = rel_vel - inv_tau * rel_pos
         w_sq = np.einsum("ij,ij->i", w, w)
         dot1 = np.einsum("ij,ij->i", w, rel_pos)
@@ -282,7 +282,7 @@ class PLEdestriansModel(CustomOperationalModel):
         """Walls: v . c_hat <= (d - r) / tau_obst, c_hat = unit vector to the
         segment's closest point. This is the tangent of the truncated VO of
         the segment at its point closest to the origin (vdBGLM09 Sec. 5.4
-        with optimisation velocity 0); exact for a straight wall. When
+        with optimization velocity 0); exact for a straight wall. When
         already touching (d <= r), push out within one step instead."""
         c_hat = closest / np.maximum(dist, 1e-12)[:, None]
         horizon = np.where(dist > state.radius, state.time_horizon_obst, dt)
@@ -303,7 +303,7 @@ class PLEdestriansModel(CustomOperationalModel):
 
     @staticmethod
     def unconstrained_optimum(a, state):
-        """Minimiser of Eq. 4 without constraints: v_des = sqrt(es/ew) toward
+        """Minimizer of Eq. 4 without constraints: v_des = sqrt(es/ew) toward
         the goal (paper's case 1), or a / tau once the goal is closer than
         tau * v_des (then f's kink at tau v = a is the minimum)."""
         v_des = np.sqrt(state.es / state.ew)
@@ -316,7 +316,7 @@ class PLEdestriansModel(CustomOperationalModel):
 
     @staticmethod
     def boundary_candidates(points, dirs, radius, a, state):
-        """Steps 1-2 of Sec. 4.3: minimiser of Eq. 4 on every boundary
+        """Steps 1-2 of Sec. 4.3: minimizer of Eq. 4 on every boundary
         segment of PV_A. Returns an (m, 2) array (m may be 0)."""
         # Disc clip: |p + t d| <= R.
         pd = np.einsum("ij,ij->i", points, dirs)
@@ -348,7 +348,7 @@ class PLEdestriansModel(CustomOperationalModel):
         # which is the paper's quartic (Eq. 7) before squaring. phi is
         # strictly increasing, so its root is unique and lies where the
         # bounded term k u / sqrt(.) in [-k, k] allows. g is convex along the
-        # line, so the minimiser on the segment is that root clipped to it.
+        # line, so the minimizer on the segment is that root clipped to it.
         tau, ew = state.tau, state.ew
         k = 2.0 * np.sqrt(state.es * ew)
         q = a[None, :] - tau * p
@@ -377,7 +377,7 @@ class PLEdestriansModel(CustomOperationalModel):
 
     @staticmethod
     def least_penetration(points, dirs, n_hard, radius):
-        """Beyond the paper (see class docstring): ORCA Sec. 5.3. Minimise the
+        """Beyond the paper (see class docstring): ORCA Sec. 5.3. Minimize the
         largest violation s of the agent half-planes, walls hard, inside a
         64-gon inscribed in the speed disc. Variables (vx, vy, s)."""
         # det(d, p - v) = det(d, p) - (d_x v_y - d_y v_x) <= s

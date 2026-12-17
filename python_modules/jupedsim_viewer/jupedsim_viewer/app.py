@@ -18,7 +18,7 @@ import urllib.request
 from collections import OrderedDict
 from dataclasses import dataclass
 
-# Force pyvista offscreen before it (and VTK) initialise: the frame is rendered to an FBO and
+# Force pyvista offscreen before it (and VTK) initialize: the frame is rendered to an FBO and
 # streamed to the client, never into an on-screen native window.
 os.environ.setdefault("PYVISTA_OFF_SCREEN", "true")
 
@@ -234,7 +234,7 @@ def direction_arrows(
     surface: pv.PolyData, stride: int, length: float, lift: float
 ):
     """Arrows along the "direction" of every @p stride-th cell of @p surface in both
-    lattice directions, centred on the cells and @p lift above them; None if no cell
+    lattice directions, centered on the cells and @p lift above them; None if no cell
     qualifies. Cells inside the destination (zero direction) get no arrow."""
     if "direction" not in surface.cell_data or surface.n_cells == 0:
         return None
@@ -246,9 +246,9 @@ def direction_arrows(
     )
     if not keep.any():
         return None
-    centres = surface.cell_centers().points[keep]
-    centres[:, 2] += lift
-    anchors = pv.PolyData(centres)
+    centers = surface.cell_centers().points[keep]
+    centers[:, 2] += lift
+    anchors = pv.PolyData(centers)
     anchors["direction"] = directions[keep]
     arrow = pv.Arrow(
         start=(-0.5, 0.0, 0.0),
@@ -296,7 +296,7 @@ def build_app(path: str | None = None):
     )
     state.wireframe = True
     state.color_by_region = (
-        False  # False -> colour by height, True -> by region id
+        False  # False -> color by height, True -> by region id
     )
     state.mesh_name = ""
     state.recording_file = None
@@ -382,7 +382,7 @@ def build_app(path: str | None = None):
                 pass
         by_region = bool(state.color_by_region) and current["n_regions"] > 0
         if state.show_travel_times and state.travel_target is not None:
-            # The travel time overlay carries the colour; the mesh is just the floor under it.
+            # The travel time overlay carries the color; the mesh is just the floor under it.
             plotter.add_mesh(
                 sub,
                 name="mesh",
@@ -392,7 +392,7 @@ def build_app(path: str | None = None):
             )
         elif by_region:
             n = current["n_regions"]
-            # region id is a per-cell scalar; a qualitative map + discrete colours
+            # region id is a per-cell scalar; a qualitative map + discrete colors
             # so adjacent regions stay visually distinct.
             plotter.add_mesh(
                 sub,
@@ -500,10 +500,10 @@ def build_app(path: str | None = None):
             if surface.n_cells == 0:
                 return
         times = surface.cell_data["travel_time"]
-        # A cell whose centre lies a hair inside a wall has a speed near zero and a
+        # A cell whose center lies a hair inside a wall has a speed near zero and a
         # travel time orders of magnitude above the rest; scaling to the true maximum
-        # would squeeze every other cell into the lowest colour. Cells above the
-        # percentile take the top colour; the drawer shows the true maximum.
+        # would squeeze every other cell into the lowest color. Cells above the
+        # percentile take the top color; the drawer shows the true maximum.
         state.travel_max = float(times.max())
         plotter.add_mesh(
             surface,
@@ -684,13 +684,11 @@ def build_app(path: str | None = None):
             [np.full((len(tris), 1), 3, dtype=np.int64), tris]
         ).ravel()
         mesh = pv.PolyData(verts, faces)
-        mesh["elevation"] = verts[
-            :, 2
-        ]  # colour + clip by height (point scalar)
+        mesh["elevation"] = verts[:, 2]  # color + clip by height (point scalar)
         if len(face_region_ids) == mesh.n_cells:
             # per-face region id
             mesh.cell_data["region"] = np.asarray(face_region_ids, dtype=float)
-        else:  # face-count mismatch: disable region colouring rather than mislabel
+        else:  # face-count mismatch: disable region coloring rather than mislabel
             mesh.cell_data["region"] = np.zeros(mesh.n_cells, dtype=float)
             n_regions = 0
 
@@ -997,7 +995,7 @@ def build_app(path: str | None = None):
                         )
                         v3.VListItem(
                             "{{ travel_max.toFixed(1) }} s",
-                            subtitle="Largest travel time (colours capped at the 99.9th percentile)",
+                            subtitle="Largest travel time (colors capped at the 99.9th percentile)",
                         )
         with layout.toolbar:
             with v3.VMenu(close_on_content_click=False):
@@ -1049,7 +1047,7 @@ def build_app(path: str | None = None):
                 hide_details=True,
                 classes="ml-4",
             )
-            # Toggle the surface colouring: off = height (viridis), on = region id.
+            # Toggle the surface coloring: off = height (viridis), on = region id.
             v3.VSwitch(
                 v_model=("color_by_region", False),
                 label="Regions",

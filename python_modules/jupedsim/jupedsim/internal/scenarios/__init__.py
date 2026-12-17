@@ -3,7 +3,7 @@
 
 Vendored from jupedsim-scenarios (d922baa). Wraps the
 :mod:`jupedsim` simulation primitives into a load → mutate → run →
-analyse flow for self-contained scenario JSON files.
+analyze flow for self-contained scenario JSON files.
 """
 
 from .agent_parameters import AgentParameterError, validate_agent_parameters

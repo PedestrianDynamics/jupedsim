@@ -60,7 +60,7 @@ TEST_F(StagesTests, WaypointIsReachedWithinItsArea)
 }
 
 /// Two floors over the same footprint: (x, y) alone no longer says where a stage is.
-class StagesOnTwoStoreys : public ::testing::Test
+class StagesOnTwoStories : public ::testing::Test
 {
 public:
     const test_geometries::TwoConnectedRegions rooms = test_geometries::stacked_floors_with_ramp();
@@ -84,7 +84,7 @@ public:
     }
 };
 
-TEST_F(StagesOnTwoStoreys, WaypointIsReachedOnlyFromItsOwnFloor)
+TEST_F(StagesOnTwoStories, WaypointIsReachedOnlyFromItsOwnFloor)
 {
     // Reaches further than the height between the floors.
     Waypoint waypoint(square_around({3, 3}, 3.1, rooms.room_2), {});
@@ -93,7 +93,7 @@ TEST_F(StagesOnTwoStoreys, WaypointIsReachedOnlyFromItsOwnFloor)
     EXPECT_TRUE(waypoint.is_reached_by(agent_at({3, 3}, rooms.room_2, waypoint.id())));
 }
 
-TEST_F(StagesOnTwoStoreys, PassingOverOrUnderAnExitDoesNotTakeIt)
+TEST_F(StagesOnTwoStories, PassingOverOrUnderAnExitDoesNotTakeIt)
 {
     const Polygon area{test_geometries::rectangle_points({2, 2}, {4, 4})};
     Exit lower(destination_of(engine, *rooms.geometry, area, rooms.room_1), {});

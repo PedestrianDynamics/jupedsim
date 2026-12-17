@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Figures of the article "A Multi-Storey Building in JuPedSim 2.0".
+"""Figures of the article "A Multistory Building in JuPedSim 2.0".
 
 Runs one evacuation of the building in building.py (50 occupants on each of
 the ground floor and floors 1-5) and draws the floor plan of the stair core,
@@ -155,12 +155,12 @@ def plan(geometry):
 
 
 def trajectories(geometry, samples, origin):
-    """All trajectories in 3D, coloured by the occupants' floor."""
+    """All trajectories in 3D, colored by the occupants' floor."""
     vertices, triangles, region = faces(geometry)
     flights = np.char.find(region.astype(str), "_to_") >= 0
-    centre = vertices[triangles].mean(axis=1)
-    keep = (centre[:, 0] > -21) & (centre[:, 0] < 0)
-    keep &= (centre[:, 1] > -10) & (centre[:, 1] < 17)
+    center = vertices[triangles].mean(axis=1)
+    keep = (center[:, 0] > -21) & (center[:, 0] < 0)
+    keep &= (center[:, 1] > -10) & (center[:, 1] < 17)
     fig = plt.figure(figsize=(8, 8))
     ax = fig.add_subplot(projection="3d")
     for mask, color, alpha in (

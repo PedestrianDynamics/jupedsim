@@ -163,9 +163,9 @@ void AnticipationVelocityModel::check_model_constraint(
     const auto neighbors = view.other_agents_in_range(2.0);
     for(const auto& neighbor : neighbors) {
         const auto& neighbor_model = std::get<State>(*neighbor.state);
-        const auto contanctd_dist = r + neighbor_model.radius;
+        const auto contact_dist = r + neighbor_model.radius;
         const auto distance = neighbor.relative_position.norm();
-        if(contanctd_dist >= distance) {
+        if(contact_dist >= distance) {
             throw InvalidValueError(
                 "Model constraint violation: Agent {} too close to agent {}: distance {}",
                 agent.location.xy(),

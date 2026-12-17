@@ -16,7 +16,7 @@ The occupant covers the stair in 10 s, upwards or downwards. ISO gives no numeri
 
 - The stair is a flat 10 m zone inside a 2 m wide, 30 m long corridor, with a speed factor of 0.5. The desired speed is 2.0 m/s, so the occupant crosses the zone at 1 m/s and takes 10 s, as ISO expects (decision D23). The test checks the speed-factor arithmetic, not a stair model.
 - The pass rule is the suite's own: the mean speed over the 10 m stair segment is 1.0 m/s within 0.05 m/s.
-- Up and down use the same flat zone, so the direction is not modelled and a single run stands for both. The effect of tread and width is not modelled.
+- Up and down use the same flat zone, so the direction is not modeled and a single run stands for both. The effect of tread and width is not modeled.
 
 ## Scenario
 

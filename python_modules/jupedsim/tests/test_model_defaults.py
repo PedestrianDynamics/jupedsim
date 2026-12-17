@@ -109,7 +109,7 @@ STATE_DEFAULTS = [
 # Model-level parameters that now live on the model instance instead of the
 # per-agent state, paired with the documented default value of each. The model
 # instance is opaque (it is consumed by the ``Simulation`` constructor and
-# exposes no readable attributes), so the defaults are pinned behaviourally:
+# exposes no readable attributes), so the defaults are pinned behaviorally:
 # constructing the model without arguments must yield the same trajectory as
 # constructing it with these explicit values.
 _GEOMETRY = [(-50, -50), (50, -50), (50, 50), (-50, 50)]
@@ -232,7 +232,7 @@ def test_model_defaults_match_cpp_defaults(
     """Omitting a model-level parameter must equal passing its default.
 
     The model-level parameters live on the model instance now. The instance is
-    opaque, so the defaults are verified behaviourally: the trajectory of a
+    opaque, so the defaults are verified behaviorally: the trajectory of a
     default-constructed model must be identical to one built with the
     documented default values passed explicitly.
     """

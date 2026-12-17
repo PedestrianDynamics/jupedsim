@@ -176,7 +176,7 @@ region: `shapely.from_wkt(region.polygon().as_wkt())`.
 
 If you simulated floors separately or placed them side by side in one plane,
 you can now connect them with stairs, see
-[A Multi-Storey Building in JuPedSim 2.0](multi-storey-building.md).
+[A Multistory Building in JuPedSim 2.0](multi-storey-building.md).
 :::
 
 ## Journeys Are Now Routes
@@ -212,7 +212,7 @@ Some details behave differently:
   whole passage is usually better, since agents do not have to converge on
   one point.
 - **Exits are used over their full width.** In 1.x, agents headed for the
-  centre of an exit. Now they head for the part they reach soonest. If you
+  center of an exit. Now they head for the part they reach soonest. If you
   split a wide exit into several small ones to work around this, use a single
   exit again.
 - **One target can have several areas.** With

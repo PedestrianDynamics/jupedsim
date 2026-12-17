@@ -155,7 +155,7 @@ int main(int argc, char** argv)
     }
 
     try {
-        normalise_and_validate_mesh(mesh);
+        normalize_and_validate_mesh(mesh);
     } catch(const std::exception& e) {
         std::cerr << "Mesh validation failed: " << e.what() << '\n';
         return EXIT_FAILURE;

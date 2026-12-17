@@ -6,7 +6,7 @@ description: "How a seven-level office building with a double stair core is buil
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# A Multi-Storey Building in JuPedSim 2.0
+# A Multistory Building in JuPedSim 2.0
 
 In JuPedSim 1.x, the walkable area was one polygon in the plane. JuPedSim 2.0
 builds it from flat regions at given heights, joined by inclined connectors
@@ -16,11 +16,11 @@ this article, we build a seven-level office building with one double stair
 core and simulate 300 occupants leaving it.
 
 ```{note}
-Multi-storey geometries need JuPedSim 2.0 or later.
+Multistory geometries need JuPedSim 2.0 or later.
 ```
 
 <div class="yt-facade" style="position:relative; aspect-ratio:16/9; margin:1.5rem 0;">
-<button type="button" aria-label="Play the video of 300 occupants leaving a seven-level building (loads YouTube)" onclick="this.parentElement.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/NjOlJdATyOU?autoplay=1&quot; title=&quot;Evacuating a seven-storey building in JuPedSim 2.0&quot; style=&quot;position:absolute; inset:0; width:100%; height:100%; border:0;&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'" style="position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; cursor:pointer; background:#000 url('../_static/multi-storey-building-poster.jpg') center/cover no-repeat;"><span style="display:inline-block; padding:0.6rem 1.2rem; background:rgba(0,0,0,0.75); color:#fff; font:600 1rem/1 sans-serif; border-radius:4px;">▶ Play the video</span></button>
+<button type="button" aria-label="Play the video of 300 occupants leaving a seven-level building (loads YouTube)" onclick="this.parentElement.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/NjOlJdATyOU?autoplay=1&quot; title=&quot;Evacuating a seven-story building in JuPedSim 2.0&quot; style=&quot;position:absolute; inset:0; width:100%; height:100%; border:0;&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'" style="position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; cursor:pointer; background:#000 url('../_static/multi-storey-building-poster.jpg') center/cover no-repeat;"><span style="display:inline-block; padding:0.6rem 1.2rem; background:rgba(0,0,0,0.75); color:#fff; font:600 1rem/1 sans-serif; border-radius:4px;">▶ Play the video</span></button>
 </div>
 <p style="font-size:0.85rem;">300 occupants, 50 on each of the ground floor and floors 1 to 5, leave the building through its double stair core, at 4× speed. <a href="https://youtu.be/NjOlJdATyOU">Watch on YouTube</a>.</p>
 
@@ -117,10 +117,10 @@ of each floor walk to the nearer of the two flights. On every floor below the
 fifth, they join the stream coming down from the floors above.
 
 ```{figure} multi-storey-building/trajectories.png
-:alt: Three-dimensional view of the building with the trajectories of all occupants, coloured by their floor.
+:alt: Three-dimensional view of the building with the trajectories of all occupants, colored by their floor.
 
-Trajectories of all 300 occupants, coloured by the floor they start on. The
-stair flights are dark grey.
+Trajectories of all 300 occupants, colored by the floor they start on. The
+stair flights are dark gray.
 ```
 
 All agents reach the exit. The last one leaves after 129.7 s. Since all
@@ -132,7 +132,7 @@ A flat section is time spent on a floor or a landing, walking or waiting.
 ```{figure} multi-storey-building/heights.png
 :alt: Height of every agent over time. The lines start at the height of their floor, stay flat while the agent waits and step down flight by flight to zero.
 
-Height of every agent over time, coloured by the floor it starts on. The
+Height of every agent over time, colored by the floor it starts on. The
 short steps between two floors are the mid landings.
 ```
 

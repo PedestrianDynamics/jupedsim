@@ -70,7 +70,7 @@ TEST(NeighborhoodSearch, ReturnsValuesFromDifferentInternalGridCells)
     ASSERT_EQ(item_ids_in_range(neighborhood, {0, 0}, 10), (std::set<int>{1, 0, 6}));
 }
 
-TEST(NeighborhoodSearch, RejectesValuesInGridCellsTooFarAway)
+TEST(NeighborhoodSearch, RejectsValuesInGridCellsTooFarAway)
 {
     NeighborhoodSearch<ValueWithPos<int>> neighborhood{3};
     const AgentContainer<ValueWithPos<int>> agents{
@@ -80,7 +80,7 @@ TEST(NeighborhoodSearch, RejectesValuesInGridCellsTooFarAway)
     ASSERT_EQ(item_ids_in_range(neighborhood, {0, 0}, 10), (std::set<int>{1, 0, 6}));
 }
 
-TEST(NeighborhoodSearch, RejectsValuesFromSelectedGridThatareTooFarAway)
+TEST(NeighborhoodSearch, RejectsValuesFromSelectedGridThatAreTooFarAway)
 {
     NeighborhoodSearch<ValueWithPos<int>> neighborhood{3};
     const AgentContainer<ValueWithPos<int>> agents{{{0, 0}, 1}, {{0.5, 0.5}, 2}, {{0.4, 0.4}, 3}};
