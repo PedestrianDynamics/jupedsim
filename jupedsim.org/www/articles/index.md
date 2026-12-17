@@ -16,6 +16,7 @@ description: "Longer pieces on modelling, validation and working with JuPedSim, 
 ```{toctree}
 :hidden:
 
+migrating-to-2-0
 collision-free-speed-model-defaults
 multi-storey-building
 floor-fields

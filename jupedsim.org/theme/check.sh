@@ -605,7 +605,7 @@ for p in "$fs/index.html" "$page" "$fs/notes/2026-01-02-second.html" "$fs/404.ht
 done
 # Four bracketed items; the page's section is aria-current (prefix on the
 # site, nav_section on docs pages); the landing page has none.
-nav_items='<a class="bracket-label" href="/articles/"( aria-current="page")?>\[Articles\]</a>|<a class="bracket-label" href="/notes/"( aria-current="page")?>\[Notes\]</a>|<a class="bracket-label" href="/docs/stable/"( aria-current="page")?>\[Docs\]</a>|<a class="bracket-label" href="/docs/v1x/v1\.4\.2/"( aria-current="page")?>\[Docs v1&nbsp;<span aria-hidden="true">↗</span>\]</a>'
+nav_items='<a class="bracket-label" href="/articles/"( aria-current="page")?>\[Articles\]</a>|<a class="bracket-label" href="/notes/"( aria-current="page")?>\[Notes\]</a>|<a class="bracket-label" href="/docs/stable/"( aria-current="page")?>\[Docs\]</a>|<a class="bracket-label" href="/docs/v1x/"( aria-current="page")?>\[Docs v1&nbsp;<span aria-hidden="true">↗</span>\]</a>'
 check_nav() {  # check_nav FILE NAME ACTIVE-HREF-or-empty
     local p="$1" n="$2" act="$3" l="${1#"$out"/}"
     block "$p" '<nav class="site-nav" aria-label="Site">' '</nav>' "nav-$n"
@@ -623,7 +623,7 @@ check_nav "$page" site-kitchen /articles/
 check_nav "$fs/notes/2026-01-02-second.html" site-note /notes/
 check_nav "$fd/articles/kitchen.html" docs-kitchen /docs/stable/
 check_nav "$fd/index.html" docs-index /docs/stable/
-count "$page" '<a class="bracket-label" href="/docs/v1x/v1\.4\.2/">\[Docs v1&nbsp;<span aria-hidden="true">↗</span>\]</a>' 2 "Docs v1 -> /docs/v1x/v1.4.2/ with ↗ (bar + drawer)"
+count "$page" '<a class="bracket-label" href="/docs/v1x/">\[Docs v1&nbsp;<span aria-hidden="true">↗</span>\]</a>' 2 "Docs v1 -> /docs/v1x/ with ↗ (bar + drawer)"
 for f in tokens content layout components; do exists "$fs/_static/$f.css" "$f.css shipped"; done
 for f in jupedsim-style book site sphinx; do
     if [ ! -e "$fs/_static/$f.css" ]; then ok "old $f.css gone"; else bad "old $f.css gone"; fi
@@ -648,7 +648,7 @@ echo "== footer"
 # One grid-aligned footer after </main> on every page (404, search and
 # genindex included); the old footer.book-footer inside .book-page is gone.
 footer_text='<p class="site-footer-text">© JuPedSim contributors · LGPL-3.0</p>'
-footer_links='<ul class="site-footer-links"><li><a href="https://github\.com/PedestrianDynamics/jupedsim">GitHub</a></li><li><a href="/notes/feed\.xml">RSS</a></li><li><a href="/docs/v1x/v1\.4\.2/">1\.x docs</a></li></ul>'
+footer_links='<ul class="site-footer-links"><li><a href="https://github\.com/PedestrianDynamics/jupedsim">GitHub</a></li><li><a href="/notes/feed\.xml">RSS</a></li><li><a href="/docs/v1x/">1\.x docs</a></li></ul>'
 for p in "$fs/index.html" "$page" "$fs/notes/index.html" "$fs/404.html" "$fs/search.html" \
     "$fs/genindex.html" "$fd/index.html" "$fd/articles/kitchen.html" "$fd/404.html" \
     "$fd/search.html" "$fd/genindex.html" "$out/fixture-plain/404.html"; do
@@ -661,7 +661,7 @@ for p in "$fs/index.html" "$page" "$fs/notes/index.html" "$fs/404.html" "$fs/sea
     count "$out/blocks/$b.html" '<div class="site-footer-inner">' 1 "footer inner box ($l)"
     exactly "$out/blocks/$b.html" "$footer_text" 1 "footer text ($l)"
     exactly "$out/blocks/$b.html" "$footer_links" 1 "footer links GitHub · RSS · 1.x docs ($l)"
-    count "$out/blocks/$b.html" 'href="/docs/v1x/v1\.4\.2/"' 1 "footer links the 1.x docs ($l)"
+    count "$out/blocks/$b.html" 'href="/docs/v1x/"' 1 "footer links the 1.x docs ($l)"
 done
 count "$fs/_static/layout.css" '\.site-footer' 1 "layout.css styles the footer"
 # Short pages: body is a column and main takes the leftover height, so the

@@ -116,7 +116,7 @@ def bar_nav(browser):
         ["[Dev Notes]", "/notes/"],
         ["[Docs]", "/docs/stable/"],
         ["[V+V]", "/vv/stable/"],
-        ["[Docs v1\u00a0↗]", "/docs/v1x/v1.4.2/"],
+        ["[Docs v1\u00a0↗]", "/docs/v1x/"],
     ]
     check("/ bar nav: five bracketed items", links == want, str(links))
     shown = page.eval_on_selector(
