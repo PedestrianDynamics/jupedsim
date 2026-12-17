@@ -72,8 +72,8 @@ void init_geometry(py::module_& m)
                 Look a region up by id or by name.
 
                 Raises:
-                    NotFoundError: If no region has this id or name.
-                    InvalidTypeError: If ``key`` is neither an int nor a str.
+                    KeyError: If no region has this id or name.
+                    TypeError: If ``key`` is neither an int nor a str.
             )")
                 .c_str())
         .def(

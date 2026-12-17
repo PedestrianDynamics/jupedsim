@@ -63,7 +63,7 @@ simulation.add_agent(
 ```
 
 Every model has its own state class, and the state must match the model:
-`add_agent()` raises {class}`~jupedsim.InvalidTypeError` for the state of
+`add_agent()` raises {exc}`TypeError` for the state of
 another model. If you do not pass `state`, the agent uses the model's default
 state.
 

@@ -65,7 +65,7 @@ floor:
 ```{code-cell} python
 try:
     ground.at(11.5, 7.25)
-except jps.SimulationError as error:
+except ValueError as error:
     print(error)
 ```
 

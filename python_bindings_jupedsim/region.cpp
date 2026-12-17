@@ -59,8 +59,8 @@ void init_region(py::module_& m)
                 The location ``(x, y)`` in this region.
 
                 Raises:
-                    SimulationError: If the geometry is not built yet, or ``(x, y)`` does not
-                        lie in this region.
+                    SimulationError: If the geometry is not built yet.
+                    ValueError: If ``(x, y)`` does not lie in this region.
             )")
                 .c_str())
         .def(

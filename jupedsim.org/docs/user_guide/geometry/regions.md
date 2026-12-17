@@ -168,7 +168,7 @@ try:
     jps.GeometryBuilder().add_region(
         polygon=left_room.difference(round_pillar), height=0.0
     )
-except jps.SimulationError as error:
+except ValueError as error:
     print(error)
 ```
 
