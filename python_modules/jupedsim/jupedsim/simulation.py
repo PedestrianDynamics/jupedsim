@@ -101,9 +101,9 @@ class Simulation:
             :meth:`agents_in_range` and :meth:`agents_in_polygon`.
 
     Raises:
-        InvalidTypeError: If model is not a built-in model or a
+        TypeError: If model is not a built-in model or a
             :class:`~jupedsim.CustomOperationalModel`.
-        InvalidValueError: If dt is not finite or not greater than 0.
+        ValueError: If dt is not finite or not greater than 0.
     """
 
     def __init__(
@@ -181,9 +181,9 @@ class Simulation:
             Handle to the new target.
 
         Raises:
-            InvalidTypeError: If ``description`` is neither, or ``name`` is not a
+            TypeError: If ``description`` is neither, or ``name`` is not a
                 ``str``, e.g. ``None``.
-            InvalidValueError: If an area has holes or does not overlap its region,
+            ValueError: If an area has holes or does not overlap its region,
                 a region belongs to another geometry, or the name is already used.
         """
         if not isinstance(description, Waypoint | Exit):
@@ -228,8 +228,8 @@ class Simulation:
             Handle to the new route.
 
         Raises:
-            InvalidTypeError: If ``name`` is not a ``str``, e.g. ``None``.
-            InvalidValueError: If a target belongs to another simulation, the
+            TypeError: If ``name`` is not a ``str``, e.g. ``None``.
+            ValueError: If a target belongs to another simulation, the
                 transitions do not form a route as described, or the name is
                 already used.
         """
@@ -299,9 +299,9 @@ class Simulation:
             Handle to the new agent.
 
         Raises:
-            InvalidTypeError: If ``location`` is not a :class:`~jupedsim.Location`,
+            TypeError: If ``location`` is not a :class:`~jupedsim.Location`,
                 or ``name`` is not a ``str``, e.g. ``None``.
-            InvalidValueError: If neither or both of ``route`` and ``steer_to`` are
+            ValueError: If neither or both of ``route`` and ``steer_to`` are
                 given, a handle belongs to another simulation, ``first_target`` is
                 not part of the route, a location belongs to another geometry or
                 cannot be routed (the floor field has no walkable cell within two
@@ -452,7 +452,7 @@ class Simulation:
                 walkable is fixed by the geometry.
 
         Raises:
-            InvalidValueError: If ``values`` has the wrong shape.
+            ValueError: If ``values`` has the wrong shape.
             SimulationError: If a value is not allowed.
         """
         region_id = self._region_id(region)
@@ -480,7 +480,7 @@ class Simulation:
                 :meth:`set_default_speed_field`.
 
         Raises:
-            InvalidValueError: If ``values`` has the wrong shape.
+            ValueError: If ``values`` has the wrong shape.
             SimulationError: If a value is not allowed.
         """
         target_id = self._own(target, RouteTarget, "target").id
@@ -565,7 +565,7 @@ class Simulation:
             count: Number of iterations to advance, at least 0.
 
         Raises:
-            InvalidValueError: If count is negative.
+            ValueError: If count is negative.
         """
         if count < 0:
             raise InvalidValueError(
@@ -723,8 +723,8 @@ class Simulation:
             access and stays valid across :meth:`iterate` as long as the agent exists.
 
         Raises:
-            NotFoundError: If there is no such agent.
-            InvalidTypeError: If ``key`` is neither an int nor a str.
+            KeyError: If there is no such agent.
+            TypeError: If ``key`` is neither an int nor a str.
         """
         if isinstance(key, str):
             agent_id = self._obj.agent_named(key)
@@ -745,7 +745,7 @@ class Simulation:
         """Look a target up by id or by name.
 
         Raises:
-            NotFoundError: If there is no such target.
+            KeyError: If there is no such target.
         """
         return self._lookup(key, self.targets(), "target")
 
@@ -757,7 +757,7 @@ class Simulation:
         """Look a route up by id or by name.
 
         Raises:
-            NotFoundError: If there is no such route.
+            KeyError: If there is no such route.
         """
         return self._lookup(key, self.routes(), "route")
 
@@ -859,7 +859,7 @@ class Simulation:
             distance: Search radius in metres, finite and at least 0.
 
         Raises:
-            InvalidValueError: If ``distance`` is negative or not finite.
+            ValueError: If ``distance`` is negative or not finite.
         """
         return [
             Agent(self, agent_id)
@@ -886,7 +886,7 @@ class Simulation:
             region: The region the polygon lies in.
 
         Raises:
-            InvalidValueError: If the polygon has holes or does not overlap the
+            ValueError: If the polygon has holes or does not overlap the
                 region, or the region belongs to another geometry.
         """
         return [

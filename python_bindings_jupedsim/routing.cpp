@@ -320,7 +320,7 @@ void init_routing(py::module_& m)
                     ``target``.
 
                 Raises:
-                    InvalidValueError: If a location belongs to another geometry.
+                    ValueError: If a location belongs to another geometry.
             )")
                 .c_str())
         .def(
@@ -340,7 +340,7 @@ void init_routing(py::module_& m)
                 ``(0, 0)`` once ``target`` is reached.
 
                 Raises:
-                    InvalidValueError: If a location belongs to another geometry.
+                    ValueError: If a location belongs to another geometry.
             )")
                 .c_str())
         .def(

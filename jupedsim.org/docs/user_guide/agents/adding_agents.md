@@ -93,7 +93,7 @@ Every agent's starting position must be inside the walkable area of its region.
 With the collision-free speed model, keep that position at least one agent radius
 from walls and obstacle boundaries. If the model rejects a starting position
 because it is too close to a wall or another agent, `add_agent()` raises
-{class}`~jupedsim.InvalidValueError`. Common messages look like this:
+{exc}`ValueError`. Common messages look like this:
 
 **Too close to a wall**
 
@@ -120,7 +120,7 @@ You can use helper functions to calculate distributed start positions for a grou
 Use {func}`~jupedsim.distribute_by_number` to calculate a fixed number of
 starting positions or {func}`~jupedsim.distribute_by_density` to reach a target
 density within a Shapely polygon. Both functions return a list of `(x, y)` points.
-The distribution can fail with {class}`~jupedsim.InvalidValueError` if the
+The distribution can fail with {exc}`ValueError` if the
 requested number of agents cannot be placed within the spacing constraints.
 
 To control placement within the polygon, set `distance_to_agents` for the

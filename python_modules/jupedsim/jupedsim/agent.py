@@ -170,7 +170,7 @@ class Agent:
         For built-in models this returns a state handle that resolves the
         agent on every attribute access, e.g.
         ``agent.state.desired_speed = 1.5``. A value the model does not allow
-        raises :class:`~jupedsim.InvalidValueError` and is not set. For custom
+        raises :exc:`ValueError` and is not set. For custom
         Python models this returns the user supplied state object.
         """
         sim = self._simulation
@@ -204,7 +204,7 @@ class Agent:
         in it already.
 
         Raises:
-            InvalidValueError: If the arguments do not form one of the calls above,
+            ValueError: If the arguments do not form one of the calls above,
                 a handle belongs to another simulation, ``first_target`` is not part
                 of the route, the agent has no route to jump in, or the location
                 belongs to another geometry or cannot be routed.

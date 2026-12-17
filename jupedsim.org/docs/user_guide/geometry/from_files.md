@@ -86,7 +86,7 @@ geometry close to the origin first:
 georeferenced = shapely.box(350_000, 5_600_000, 350_016, 5_600_008)
 try:
     jps.GeometryBuilder().add_region(polygon=georeferenced, height=0.0)
-except jps.SimulationError as error:
+except ValueError as error:
     print(error)
 
 min_x, min_y, _, _ = georeferenced.bounds
