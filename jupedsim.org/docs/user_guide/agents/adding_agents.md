@@ -120,7 +120,7 @@ You can use helper functions to calculate distributed start positions for a grou
 Use {func}`~jupedsim.distribute_by_number` to calculate a fixed number of
 starting positions or {func}`~jupedsim.distribute_by_density` to reach a target
 density within a Shapely polygon. Both functions return a list of `(x, y)` points.
-The distribution can fail with {class}`~jupedsim.AgentNumberError` if the
+The distribution can fail with {exc}`ValueError` if the
 requested number of agents cannot be placed within the spacing constraints.
 
 To control placement within the polygon, set `distance_to_agents` for the

@@ -72,7 +72,7 @@ _nav_items = [
     {"title": "Docs", "url": "/docs/stable/", "section": "docs"},
     {
         "title": "Docs v1",
-        "url": "/docs/v1x/v1.4.2/",
+        "url": "/docs/v1x/",
         "section": "docs-v1",
         "external": True,
     },
@@ -86,7 +86,7 @@ _footer_links = [
         "url": "https://github.com/PedestrianDynamics/jupedsim",
     },
     {"title": "RSS", "url": "/notes/feed.xml"},
-    {"title": "1.x docs", "url": "/docs/v1x/v1.4.2/"},
+    {"title": "1.x docs", "url": "/docs/v1x/"},
 ]
 
 _site_options = {

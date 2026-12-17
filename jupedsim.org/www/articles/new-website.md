@@ -21,8 +21,9 @@ now has a home for content that does not change with every release:
   `/docs/<version>/`; <a href="/docs/stable/">/docs/stable/</a> always points to the
   latest release. Until 2.0.0 is released, `/docs/stable/` forwards to the
   archived 1.x documentation.
-- **The 1.x documentation** (v1.0.0 to v1.4.2) is frozen and archived
-  unchanged at <a href="/docs/v1x/v1.4.2/">/docs/v1x/v1.4.2/</a>. Old links to pages
+- **The 1.x documentation** is frozen and archived at
+  <a href="/docs/v1x/">/docs/v1x/</a>, with the last release of each minor
+  version from 1.0 to 1.4. Old links to pages
   such as `/stable/...` or `/v1.4.2/...` keep working and redirect there.
 
 ## Intersphinx Users
@@ -32,7 +33,7 @@ mapping to the archive:
 
 ```python
 intersphinx_mapping = {
-    "jupedsim": ("https://www.jupedsim.org/docs/v1x/v1.4.2/", None),
+    "jupedsim": ("https://www.jupedsim.org/docs/v1x/v1.4.3/", None),
 }
 ```
 

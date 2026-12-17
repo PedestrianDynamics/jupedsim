@@ -242,7 +242,7 @@ html_theme_options = {
         {"title": "V+V", "url": "/vv/stable/", "section": "vv"},
         {
             "title": "Docs v1",
-            "url": "/docs/v1x/v1.4.2/",
+            "url": "/docs/v1x/",
             "section": "docs-v1",
             "external": True,
         },
@@ -271,7 +271,7 @@ html_theme_options = {
         },
         {"title": "Cite", "url": "/#cite-jupedsim"},
         {"title": "RSS", "url": "/notes/feed.xml"},
-        {"title": "1.x docs", "url": "/docs/v1x/v1.4.2/"},
+        {"title": "1.x docs", "url": "/docs/v1x/"},
     ],
 }
 
