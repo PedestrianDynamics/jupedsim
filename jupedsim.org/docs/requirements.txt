@@ -14,4 +14,4 @@ plotly>=6
 plotly-express
 numpy
 pandas
-pedpy
+pedpy~=1.6
