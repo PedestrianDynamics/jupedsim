@@ -4,7 +4,7 @@
 Exercises what check.sh cannot see in static HTML: the top bar (layout,
 stickiness, grid alignment, the "/" shortcut, search results above it,
 anchors below it), row lists (whole row clickable), the landing hero
-(layout, dark colours, links), the accent budget, the
+(layout, dark colors, links), the accent budget, the
 footer's grid alignment and visibility on short pages, the version switcher, Pagefind search, the theme toggle,
 the mobile drawers, print styles, JS console errors and external requests. Build and serve the website first
 (`ninja website`, then `python -m http.server -d <build>/website 8000`), then:
@@ -287,7 +287,7 @@ def single_hairline(browser):
 def visited_contrast(browser):
     """Visited links stay readable. Browsers hide :visited from scripts, so
     simulate it: basic.css has ``a:visited { color: #551A8B }`` (0,1,1);
-    insert ``a[href]`` (also 0,1,1) with that colour right after basic.css,
+    insert ``a[href]`` (also 0,1,1) with that color right after basic.css,
     then every link must keep >= 4.5:1 against its background."""
     sim = """() => {
       const basic = [...document.querySelectorAll('link[rel=stylesheet]')]
@@ -533,7 +533,7 @@ ACCENT_OK = (
 
 
 def accent_budget(browser):
-    """In the light theme, text in the accent colours (--accent,
+    """In the light theme, text in the accent colors (--accent,
     --accent-ink) only appears in running-text links, callouts, the bar's
     active item, the current tree item and focused elements."""
     ctx = browser.new_context(
@@ -1035,7 +1035,7 @@ def mobile(browser):
     ctx.close()
 
 
-# Dark-mode colours compared between the JS theme (data-theme="dark") and a
+# Dark-mode colors compared between the JS theme (data-theme="dark") and a
 # visitor without JavaScript (prefers-color-scheme only): (selector, computed
 # properties). A probe missing on the page is a failure, so a content change
 # cannot silently shrink the comparison.
@@ -1094,7 +1094,7 @@ def nojs_matches_js_dark(browser):
                 mismatch.append(f"{sel} {prop}: {x} vs {y}")
     check("no-JS dark: probes present", not missing, ", ".join(missing))
     check(
-        "no-JS dark: same colours as the JS dark theme",
+        "no-JS dark: same colors as the JS dark theme",
         not mismatch,
         "; ".join(mismatch),
     )
@@ -1109,7 +1109,7 @@ def nojs_matches_js_dark(browser):
         ".report-body .highlight .hll"
     )
     check(
-        "JS dark theme: emphasised line faint yellow",
+        "JS dark theme: emphasized line faint yellow",
         bool(hll) and hll[0] == "rgba(255, 255, 0, 0.12)",
         str(hll),
     )

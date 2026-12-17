@@ -11,10 +11,10 @@
 
    Breakpoints:  < 56rem  menu drawer + toc drawer, opened from the bar
                  56-72rem left track column, toc drawer (bar button)
-                 >= 72rem left track + text + toc columns, centred        */
+                 >= 72rem left track + text + toc columns, centered        */
 
 /* Bracketed monospace labels: bar/drawer items, theme toggle, landing.
-   Link colours are element-qualified (a.class, specificity 0,1,1, later in
+   Link colors are element-qualified (a.class, specificity 0,1,1, later in
    the cascade) so basic.css's a:visited { color: #551A8B } cannot repaint
    visited links: the theme has no visited style. */
 .bracket-label,
@@ -256,8 +256,8 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
   .book.book--no-tree { grid-template-columns: minmax(0, 1fr); }
   .book--no-tree > .book-menu { display: none; }
 }
-/* Centred book: from 72rem up the three columns keep their widths and the
-   group is centred, so spare width ends up outside the sidebars instead of
+/* Centered book: from 72rem up the three columns keep their widths and the
+   group is centered, so spare width ends up outside the sidebars instead of
    between them and the text. Pages without a TOC keep the (empty) TOC track,
    so the text column sits in the same place on every page. */
 @media (min-width: 72rem) {
@@ -267,7 +267,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
   }
   .book-overlay, #toc-control { display: none !important; }
   .book-toc { position: sticky; top: var(--bar-h); max-height: calc(100vh - var(--bar-h)); overflow-y: auto; }
-  /* The bar's contents: same width as the centred grid; same padding as
+  /* The bar's contents: same width as the centered grid; same padding as
      .book-menu / .book-toc. */
   .site-bar-inner {
     max-width: calc(var(--book-menu-w) + var(--measure) + var(--book-toc-w));

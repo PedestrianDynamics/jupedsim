@@ -4,7 +4,7 @@
 
 ## Definition
 
-A room of 10 m by 15 m has two 1 m exits on the 15 m walls, centred 12 m from the short end wall. In Scenario 1 one occupant (occupant 1), with no preferred exit, no pre-evacuation time and a speed of 1 m/s, starts 1 m from the bottom wall at a position equidistant from both exits. The run is repeated until the exit usage changes by less than 1 % with an additional run. In Scenario 2 a second occupant starts 2 m from the bottom wall and is deterministically assigned to Exit 2. The runs are again repeated until usage is stable. Exit usage is recorded. A model whose exit choice is user-defined, so that occupants always take the closest exit, documents that limitation.
+A room of 10 m by 15 m has two 1 m exits on the 15 m walls, centered 12 m from the short end wall. In Scenario 1 one occupant (occupant 1), with no preferred exit, no pre-evacuation time and a speed of 1 m/s, starts 1 m from the bottom wall at a position equidistant from both exits. The run is repeated until the exit usage changes by less than 1 % with an additional run. In Scenario 2 a second occupant starts 2 m from the bottom wall and is deterministically assigned to Exit 2. The runs are again repeated until usage is stable. Exit usage is recorded. A model whose exit choice is user-defined, so that occupants always take the closest exit, documents that limitation.
 
 Source: ISO 20414:2020, Test 15, Table 17, pp. 26-27, Fig. 11. This is a paraphrase, not the text of the standard.
 

@@ -10,7 +10,7 @@ Source: RiMEA 4.1.1, Test 9, p. 34, Fig. 8, footnotes 7 and 8. This is a paraphr
 
 ## Expected Result
 
-RiMEA expects the time to leave the room to roughly double with two doors locked. Footnote 7 (p. 34) says denser queues in front of the doors may raise the flow, so the test is not to be used as an exclusion criterion and only documents model behaviour. RiMEA sets no pass limit.
+RiMEA expects the time to leave the room to roughly double with two doors locked. Footnote 7 (p. 34) says denser queues in front of the doors may raise the flow, so the test is not to be used as an exclusion criterion and only documents model behavior. RiMEA sets no pass limit.
 
 ## Deviations
 

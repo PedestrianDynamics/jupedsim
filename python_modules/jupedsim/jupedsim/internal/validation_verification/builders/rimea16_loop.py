@@ -287,7 +287,7 @@ def build_loop_scenario(
         }
         # Each agent rides its own journey that walks the checkpoint ring
         # in order from its starting position. No exit — Rimea 16 measures
-        # behaviour on a closed loop within the time budget.
+        # behavior on a closed loop within the time budget.
         journeys_v2.append(
             {
                 "id": journey_id,

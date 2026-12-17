@@ -274,7 +274,7 @@ inline TwoConnectedRegions straight_stair_to_a_landing()
 /// near end.
 ///
 /// The flights lie beside each other in plan and overlap nowhere -- and still the far wall of
-/// the stairwell stands 3 m up and climbs to 6, one metre in plan from someone at the foot of
+/// the stairwell stands 3 m up and climbs to 6, one meter in plan from someone at the foot of
 /// the first flight.
 inline TwoConnectedRegionsWithLanding stair_turning_on_a_landing()
 {

@@ -27,7 +27,7 @@ The floor field options are set once per simulation with :class:`~jupedsim.Floor
 
 The grid follows three rules:
 
-- A cell is **walkable** only if its centre lies inside the walkable area **and** no wall runs through the cell.
+- A cell is **walkable** only if its center lies inside the walkable area **and** no wall runs through the cell.
   A wall that only touches the edge of a cell does not count.
 - Each walkable cell holds the travel time to the target.
   Agents follow decreasing travel times.
@@ -81,7 +81,7 @@ Whether that happens depends on the width of the passage **and** on where it lie
   With ``cell_size=0.2``, 8 m long corridors at 15°, 30°, 45° and 60° stayed open at 0.6 m wide in all 15 tested positions.
   At 0.5 m wide, they closed at 30° and 60° in all positions, and at 45° in about half of them.
 - Below these widths, the result depends on the position of the passage.
-  Moving it by a centimetre can open or close it.
+  Moving it by a centimeter can open or close it.
 
 The first figure shows a 0.35 m corridor with the default cell size of 0.2 m.
 Starting at y = 7.0 m, one row of cells fits between the walls and the corridor is open.
@@ -106,7 +106,7 @@ Cells that touch only at a corner are not connected, so this corridor is closed.
     :align: center
 
     A 0.5 m corridor (2.5 cells) at 45°, with ``cell_size=0.2``.
-    Grey: walkable cells. Red: cells inside the geometry that a wall runs through.
+    Gray: walkable cells. Red: cells inside the geometry that a wall runs through.
     Left: shifted up by 6 cm, open. Right: closed.
 
 The same applies to doors.
@@ -171,11 +171,11 @@ Within ``wall_influence_radius`` (default 0.3 m) of a wall, the field is slowed 
 In the 1 m corridor of the figure, only the cells next to the walls point away from them: 48° off the corridor axis with the default radius and 60° with 0.5 m.
 The cells in between point along the corridor, and with 0.1 m all cells do.
 Agents walk in two lanes along the walls and rarely in the middle.
-A small radius moves these lanes towards the walls: the median distance of an agent's centre from the nearer wall was 0.32 m with 0.5 m, 0.34 m with the default and 0.28 m with 0.1 m, where agents with the default radius of 0.119 m keep 16 cm between body and wall.
+A small radius moves these lanes towards the walls: the median distance of an agent's center from the nearer wall was 0.32 m with 0.5 m, 0.34 m with the default and 0.28 m with 0.1 m, where agents with the default radius of 0.119 m keep 16 cm between body and wall.
 In the run of the figure, the flow of 50 agents through the corridor was 1.56 /s with a radius of 0.5 m, 1.65 /s with the default and 1.63 /s with 0.1 m; with one run each, these differences are within the scatter between seeds.
 Discussion `#1756 <https://github.com/PedestrianDynamics/jupedsim/discussions/1756>`__ reports the flow of 100 agents through such a corridor.
 
-.. figure:: floor_field_pitfalls/centre_line.png
+.. figure:: floor_field_pitfalls/center_line.png
     :width: 100%
     :align: center
 
@@ -258,7 +258,7 @@ Check the Floor Field
 For the methods and an example of inspecting live travel-time fields, see
 :ref:`inspecting-travel-times` in Advanced Navigation Control.
 Cells that are not walkable hold ``inf``.
-Plot them over the geometry and check that every passage agents should use is coloured along its whole length:
+Plot them over the geometry and check that every passage agents should use is colored along its whole length:
 
 .. code:: python
 

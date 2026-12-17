@@ -4,7 +4,7 @@
 
 ## Definition
 
-One occupant stands in the centre of a room of 10 m by 10 m by 3 m with no fire. A pre-evacuation time above 10,000,000 s keeps the occupant in place. Hazardous conditions, such as CO, HCN, CO2, irritants, heat or radiation, are applied according to the incapacitation sub-model of the evacuation model. The time at which the model's Fractional Effective Dose (FED) reaches 1 is compared with the same time from a hand calculation or an independent fire model that uses the same FED equations at the occupant's position. The test is a modified version of a test of Korhonen and Hostikka (2009).
+One occupant stands in the center of a room of 10 m by 10 m by 3 m with no fire. A pre-evacuation time above 10,000,000 s keeps the occupant in place. Hazardous conditions, such as CO, HCN, CO2, irritants, heat or radiation, are applied according to the incapacitation sub-model of the evacuation model. The time at which the model's Fractional Effective Dose (FED) reaches 1 is compared with the same time from a hand calculation or an independent fire model that uses the same FED equations at the occupant's position. The test is a modified version of a test of Korhonen and Hostikka (2009).
 
 Source: NIST TN 1822, Verif.2.6, pp. 23-24, Fig. 2. This is a paraphrase, not the text of the standard.
 

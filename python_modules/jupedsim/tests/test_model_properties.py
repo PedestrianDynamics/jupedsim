@@ -822,7 +822,7 @@ def test_agent_steered_at_a_wall_stays_out_of_it(
     model, state_cls, state_kwargs, start_y, target_x
 ):
     """An agent steered at a point 2 cm in front of the wall y = 0 walks
-    obliquely towards the wall. The wall keeps its body out: its centre
+    obliquely towards the wall. The wall keeps its body out: its center
     never comes closer than its radius."""
     surface = jps.GeometryBuilder()
     room = surface.add_region(

@@ -674,7 +674,7 @@ Vector WarpDriverModel::compute_next_state(
             // FIXME: this drops the displacement *including* this step's movement, while the
             // progress reset below drops it *excluding* it. The two resets therefore disagree
             // by one step, so the progress window starts later after a detour than after
-            // normal progress. Kept as it was to keep the behaviour unchanged.
+            // normal progress. Kept as it was to keep the behavior unchanged.
             displacement = Vector{};
         }
         next_data.orientation = detour_dir;

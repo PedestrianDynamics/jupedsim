@@ -40,8 +40,8 @@ bool sees_part_of(const std::vector<LineSegment>& answer, const LineSegment& wal
     });
 }
 
-/// How many answered pieces run along the horizontal line at @p y. Where two storeys carry a
-/// wall on the same line in plan, counting is what tells one storey's answer from two.
+/// How many answered pieces run along the horizontal line at @p y. Where two stories carry a
+/// wall on the same line in plan, counting is what tells one story's answer from two.
 std::ptrdiff_t pieces_along(const std::vector<LineSegment>& answer, double y)
 {
     return std::count_if(answer.begin(), answer.end(), [y](const LineSegment& piece) {
@@ -264,7 +264,7 @@ TEST(GeometryVisibility, LeavingTheSurfaceOverASeamBlocksTheView)
 {
     const auto stair = test_geometries::u_stair();
 
-    // On the first flight, two metres short of the landing at x = 13.
+    // On the first flight, two meters short of the landing at x = 13.
     const auto who = stair.geometry->get_location_near_z(11.0, 7.5, 0.9, 0.5);
     ASSERT_TRUE(who.has_value());
 
@@ -312,14 +312,14 @@ TEST(GeometryModelQueries, AWallBorderingTwoRegionsIsDeliveredOnce)
     EXPECT_EQ(delivered.size(), distinct.size()) << "the same wall came back more than once";
 }
 
-TEST(GeometryModelQueries, AWallOfTheStoreyAboveIsNotInTheAnswer)
+TEST(GeometryModelQueries, AWallOfTheStoryAboveIsNotInTheAnswer)
 {
     const auto floors = test_geometries::switchback_stair();
 
     // The far side at y = 8 carries two walls, one above the other: the ground floor's, which
     // ends at x = 10, and the upper floor's, which runs on to the landing at x = 18. In plan
     // they fall on the same line, so what tells them apart is how many answers come back from
-    // it -- the one the agent stands under, and not the one three metres over his head.
+    // it -- the one the agent stands under, and not the one three meters over his head.
     const auto who = floors.geometry->get_location_near_z(5.0, 6.0, 0.0, 0.5);
     ASSERT_TRUE(who.has_value());
 
@@ -366,21 +366,21 @@ TEST(GeometryModelQueries, AWallRisingFromTheAgentsLevelStaysInTheAnswer)
     EXPECT_TRUE(sees_part_of(walls, LineSegment{{0, 0}, {18, 0}}));
 }
 
-TEST(GeometryModelQueries, AWallOfTheStoreyBelowIsNotInTheAnswer)
+TEST(GeometryModelQueries, AWallOfTheStoryBelowIsNotInTheAnswer)
 {
     const auto floors = test_geometries::switchback_stair();
 
-    // Upstairs, over the ground floor. Its east wall (10,4)-(10,8) stands three metres below and
+    // Upstairs, over the ground floor. Its east wall (10,4)-(10,8) stands three meters below and
     // comes within reach over the seam -- and it is what the upper floor's own floor rests on, so
     // it cannot reach up here.
     const auto who = floors.geometry->get_location_near_z(10.5, 6.0, 3.0, 0.5);
     ASSERT_TRUE(who.has_value());
 
     const auto walls = floors.geometry->line_segments_in_range(*who, 4.0);
-    EXPECT_TRUE(sees_part_of(walls, LineSegment{{0, 4}, {14, 4}})) << "its own storey's wall";
+    EXPECT_TRUE(sees_part_of(walls, LineSegment{{0, 4}, {14, 4}})) << "its own story's wall";
     EXPECT_FALSE(sees_part_of(walls, LineSegment{{10, 4}, {10, 8}}))
-        << "the ground floor's wall, three metres below";
-    // The ground floor's far wall lies on y = 8 just as this storey's own does.
+        << "the ground floor's wall, three meters below";
+    // The ground floor's far wall lies on y = 8 just as this story's own does.
     EXPECT_EQ(pieces_along(walls, 8.0), 1) << "the ground floor's wall answered as well";
 }
 
@@ -388,8 +388,8 @@ TEST(GeometryModelQueries, AWallOfTheFlightBelowIsNotInTheAnswerEither)
 {
     const auto floors = test_geometries::stair_turning_on_a_landing();
 
-    // At the top of the second flight, six metres up. The floor at the foot of the first flight
-    // lies two metres away in plan, its end wall on the same line x = -1 as the top floor's.
+    // At the top of the second flight, six meters up. The floor at the foot of the first flight
+    // lies two meters away in plan, its end wall on the same line x = -1 as the top floor's.
     // The radius takes in the whole stair, so the query looks on through the seam at x = 6 onto
     // the landing -- but the way down from there turns back through a second seam on that same
     // line x = 6, and no straight sight line passes both.

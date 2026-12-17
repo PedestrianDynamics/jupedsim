@@ -4,13 +4,13 @@
 
 ## Definition
 
-A room of 8 m by 5 m has a 1 m exit, centred on a 5 m wall. 100 occupants are placed in the room and assigned to the exit. The test is based on IMO Test 4. The test sets a conservative upper limit on the flow through the exit.
+A room of 8 m by 5 m has a 1 m exit, centered on a 5 m wall. 100 occupants are placed in the room and assigned to the exit. The test is based on IMO Test 4. The test sets a conservative upper limit on the flow through the exit.
 
 Source: NIST TN 1822, Verif.5.2, pp. 38-39. This is a paraphrase, not the text of the standard.
 
 ## Expected Result
 
-The flow at the exit over the whole period does not exceed a predefined maximum. TN 1822 gives 1.33 persons/m/s of IMO MSC/Circ.1238 as an example. A model that restricts door flows makes this a verification. A model with emergent flows makes it an external validation requirement. The tester documents the assumptions made for the flow, and for network models shows the sensitivity to the discretisation.
+The flow at the exit over the whole period does not exceed a predefined maximum. TN 1822 gives 1.33 persons/m/s of IMO MSC/Circ.1238 as an example. A model that restricts door flows makes this a verification. A model with emergent flows makes it an external validation requirement. The tester documents the assumptions made for the flow, and for network models shows the sensitivity to the discretization.
 
 ## Deviations
 

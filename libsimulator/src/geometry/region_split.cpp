@@ -31,7 +31,7 @@ constexpr auto unassigned = std::numeric_limits<std::size_t>::max();
 // scale) far below, real geometry (>= ~2 m layer separation, slope changes of degrees)
 // far above. Mis-tuning costs performance only -- the certificate below catches any patch
 // the tolerance would break, never an invalid region.
-constexpr double plane_distance_tolerance = 1e-4; // metres
+constexpr double plane_distance_tolerance = 1e-4; // meters
 constexpr double plane_normal_min_cos = 0.99996192306417; // cos(0.5 deg), fixed literal
 
 namespace pmp = CGAL::Polygon_mesh_processing;

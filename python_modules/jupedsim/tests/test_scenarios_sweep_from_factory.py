@@ -2,7 +2,7 @@
 """Tests for run_sweep_from_factory (#11).
 
 Pure-logic cases run without jupedsim — they exercise the factory-return
-normalisation, axis reconstruction, error paths, and Trial.extras
+normalization, axis reconstruction, error paths, and Trial.extras
 plumbing using a stub Scenario. The one end-to-end test loads the
 corridor fixture, builds a tiny per-trial mutator-via-factory pattern,
 and confirms the run completes.

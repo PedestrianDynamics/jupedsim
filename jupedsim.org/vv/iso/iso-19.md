@@ -4,7 +4,7 @@
 
 ## Definition
 
-A 10 m by 10 m room, 3 m high, has no fire source. In step 1 one occupant stands in the centre, held in place by a very large pre-evacuation time. Hazardous conditions, such as toxic gases, irritants, heat or radiation, are imposed according to the incapacitation sub-model in use, and the time at which the occupant's fractional effective dose (FED) reaches 1 is determined. In step 2 the same FED is computed at the same location by hand calculation or by an independent validated fire model using the same FED formulation. The test is repeated for each hazard the sub-model contains. Moving occupants may be added as an extension. A model without such a sub-model documents the limitation.
+A 10 m by 10 m room, 3 m high, has no fire source. In step 1 one occupant stands in the center, held in place by a very large pre-evacuation time. Hazardous conditions, such as toxic gases, irritants, heat or radiation, are imposed according to the incapacitation sub-model in use, and the time at which the occupant's fractional effective dose (FED) reaches 1 is determined. In step 2 the same FED is computed at the same location by hand calculation or by an independent validated fire model using the same FED formulation. The test is repeated for each hazard the sub-model contains. Moving occupants may be added as an extension. A model without such a sub-model documents the limitation.
 
 Source: ISO 20414:2020, Test 19, Table 22, pp. 30-31, Fig. 14. This is a paraphrase, not the text of the standard.
 

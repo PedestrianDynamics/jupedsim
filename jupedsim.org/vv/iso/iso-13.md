@@ -4,7 +4,7 @@
 
 ## Definition
 
-A corridor of 60 m by 2 m is split into three zones of 20 m, with line A between zones 1 and 2 and line B between zones 2 and 3. Occupants with no pre-evacuation time and a speed of 1 m/s are spread uniformly over the whole corridor and walk to the exit on the right. The runs use 60, 120, 240, 360 and 480 occupants (initial densities 0.5, 1, 2, 3 and 4 persons per square metre). The last occupant in zone 2 is placed near line A, and the time it needs from A to B gives its walking speed. The flow at line B is averaged from the start until that occupant reaches B. The density in zone 2 is recorded when that occupant reaches the centre of the zone. The tester may vary the averaging intervals.
+A corridor of 60 m by 2 m is split into three zones of 20 m, with line A between zones 1 and 2 and line B between zones 2 and 3. Occupants with no pre-evacuation time and a speed of 1 m/s are spread uniformly over the whole corridor and walk to the exit on the right. The runs use 60, 120, 240, 360 and 480 occupants (initial densities 0.5, 1, 2, 3 and 4 persons per square meter). The last occupant in zone 2 is placed near line A, and the time it needs from A to B gives its walking speed. The flow at line B is averaged from the start until that occupant reaches B. The density in zone 2 is recorded when that occupant reaches the center of the zone. The tester may vary the averaging intervals.
 
 Source: ISO 20414:2020, Test 13, Table 14, pp. 23-24, Fig. 9. This is a paraphrase, not the text of the standard.
 

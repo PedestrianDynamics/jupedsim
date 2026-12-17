@@ -4,7 +4,7 @@
 
 ## Definition
 
-A room of 15 m by 20 m has a 1 m exit. Group 1 is five adults at the top of the room with no response time. Four walk at 1.25 m/s and the fifth at 0.5 m/s. Group 2 is ten slower adults at 0.2 m/s, spread uniformly in the central part of the room. Group 1 must reach the exit. The test asks whether a group sub-model keeps the group together, as proximity only, when its members differ in speed. A model without group behaviour documents that limitation.
+A room of 15 m by 20 m has a 1 m exit. Group 1 is five adults at the top of the room with no response time. Four walk at 1.25 m/s and the fifth at 0.5 m/s. Group 2 is ten slower adults at 0.2 m/s, spread uniformly in the central part of the room. Group 1 must reach the exit. The test asks whether a group sub-model keeps the group together, as proximity only, when its members differ in speed. A model without group behavior documents that limitation.
 
 Source: ISO 20414:2020, Test 14, Table 16, pp. 25-26, Fig. 10. This is a paraphrase, not the text of the standard.
 

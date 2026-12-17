@@ -61,8 +61,8 @@ class ReciprocalVelocityObstacleModel(CustomOperationalModel):
     Robotics and Automation (ICRA), 2008. DOI 10.1109/ROBOT.2008.4543489.
 
     Every step each agent picks the velocity closest to its preferred
-    velocity that stays out of the velocity obstacles of its neighbours. For
-    agent ``i`` and neighbour ``j`` (relative position ``p_ij = p_j - p_i``,
+    velocity that stays out of the velocity obstacles of its neighbors. For
+    agent ``i`` and neighbor ``j`` (relative position ``p_ij = p_j - p_i``,
     combined radius ``R = r_i + r_j``) the velocity obstacle is the cone::
 
         VO_ij(v_j) = { v | |t (v - v_j) - p_ij| < R for some t > 0 }
@@ -100,7 +100,7 @@ class ReciprocalVelocityObstacleModel(CustomOperationalModel):
       computing the same cone. The velocities along the edges of every
       active cone are therefore added to the candidates.
     * Restricting the choice to safe candidates whenever one exists (the
-      paper always uses the penalty). With several neighbours the penalty
+      paper always uses the penalty). With several neighbors the penalty
       alone sometimes preferred a slightly unsafe, more direct velocity.
     * Overlapping pairs. When two disks already overlap no cone is defined;
       the candidates are then rewarded for moving apart instead.

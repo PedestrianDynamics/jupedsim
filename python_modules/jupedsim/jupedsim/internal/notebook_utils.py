@@ -3,7 +3,7 @@
 """This code is used in examples on jupedsim.org.
 
 We make no promises about the functions from this file w.r.t. API stability. We
-reservere us the right to change the code here w.o. warning. Do not use the
+reserve us the right to change the code here w.o. warning. Do not use the
 code here. Use it at your own peril.
 """
 
@@ -56,7 +56,7 @@ logging.getLogger("matplotlib.animation").setLevel(logging.WARNING)
 
 
 def plot_geometry(geometry, ax=None):
-    """Draw the regions of a geometry from above; named regions are labelled.
+    """Draw the regions of a geometry from above; named regions are labeled.
 
     Args:
         geometry: The :class:`~jupedsim.Geometry` to draw.
@@ -93,8 +93,8 @@ def plot_geometry(geometry, ax=None):
 def plot_simulation(simulation, ax=None):
     """Draw the regions, targets and agents of a simulation as they are now.
 
-    Waypoints are drawn in the first colour of the plot style, exits in the
-    second; targets with a name are labelled.
+    Waypoints are drawn in the first color of the plot style, exits in the
+    second; targets with a name are labeled.
 
     Args:
         simulation: The :class:`~jupedsim.Simulation` to draw.

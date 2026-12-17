@@ -223,7 +223,7 @@ TEST(RegionSplit, AFlightCoincidingWithTheStairwellWallsSplitsOff)
 
 TEST(RegionSplit, AForeignPointContactSplits)
 {
-    // The wing touches the floor's border edge in exactly one (x, y) point, one metre up and
+    // The wing touches the floor's border edge in exactly one (x, y) point, one meter up and
     // welded to nothing there. Distinct surface points may not share a projection, so the
     // wing cannot stay in the floor's region. The wing IS coplanar with and welded to the
     // upper floor, so it rides in that region -- the cut falls at the floor/upper seam.

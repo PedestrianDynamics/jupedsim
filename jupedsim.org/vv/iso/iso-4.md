@@ -15,7 +15,7 @@ The occupants navigate the corner without penetrating the boundaries. ISO accept
 ## Deviations
 
 - Both legs are 2 m shorter than in Figure 2: the horizontal leg is 8 m before the 2 m corner square and the vertical leg 8 m above it.
-- The pass rule is the suite's own: all 20 agents evacuate and the centre of every agent stays at least its radius, less 1 mm, inside the walkable area (decision D16).
+- The pass rule is the suite's own: all 20 agents evacuate and the center of every agent stays at least its radius, less 1 mm, inside the walkable area (decision D16).
 - The flow entering and leaving the corner is not measured, and corners of other angles are not run.
 
 ## Scenario

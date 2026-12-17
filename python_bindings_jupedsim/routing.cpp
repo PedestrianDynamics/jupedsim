@@ -55,7 +55,7 @@ void def_placement(py::class_<Grid>& grid)
     grid.def_property_readonly(
             "origin",
             [](const Grid& g) { return std::tuple{g.info.origin.x(), g.info.origin.y()}; },
-            "Lower-left corner of cell (0, 0) in metres.")
+            "Lower-left corner of cell (0, 0) in meters.")
         .def_property_readonly(
             "width", [](const Grid& g) { return g.info.width; }, "Number of cells along x.")
         .def_property_readonly(
@@ -63,7 +63,7 @@ void def_placement(py::class_<Grid>& grid)
         .def_property_readonly(
             "cell_size",
             [](const Grid& g) { return g.info.cell_size; },
-            "Edge length of a cell in metres.")
+            "Edge length of a cell in meters.")
         .def_property_readonly(
             "extent",
             [](const Grid& g) {
@@ -123,7 +123,7 @@ void init_routing(py::module_& m)
         region.
 
         Get one from :meth:`~jupedsim.Simulation.travel_times`. All regions share one
-        lattice, so the grids of neighbouring regions line up cell for cell. Plot one
+        lattice, so the grids of neighboring regions line up cell for cell. Plot one
         with matplotlib:
 
         .. code:: python
@@ -168,7 +168,7 @@ void init_routing(py::module_& m)
             },
             "Walking directions as unit vectors ``(x, y)`` in an array of shape "
             "``(height, width, 2)``, laid out like :attr:`values`: the direction an agent at "
-            "a cell's centre is sent along. Zero inside the target's area, ``nan`` where a "
+            "a cell's center is sent along. Zero inside the target's area, ``nan`` where a "
             "cell is not walkable. Each access returns a new copy.");
 
     py::class_<SpeedGrid> speed_grid(m, "SpeedGrid");
@@ -229,7 +229,7 @@ void init_routing(py::module_& m)
                 }
                 return std::tuple{x, y};
             },
-            "``(x, y)``: the coordinates of every cell's centre in metres, two arrays laid "
+            "``(x, y)``: the coordinates of every cell's center in meters, two arrays laid "
             "out like :attr:`values`.");
 
     py::class_<Location> location(m, "Location");
@@ -251,17 +251,17 @@ void init_routing(py::module_& m)
         .def_property_readonly(
             "x",
             [](const Location& l) { return l.xy().x(); },
-            clean_doc("x coordinate in metres.").c_str())
+            clean_doc("x coordinate in meters.").c_str())
         .def_property_readonly(
             "y",
             [](const Location& l) { return l.xy().y(); },
-            clean_doc("y coordinate in metres.").c_str())
+            clean_doc("y coordinate in meters.").c_str())
         .def_property_readonly(
             "xy",
             [](const Location& l) { return into_tuple(l.xy()); },
-            clean_doc("``(x, y)`` in metres.").c_str())
+            clean_doc("``(x, y)`` in meters.").c_str())
         .def_property_readonly(
-            "z", &Location::z, clean_doc("Height of the surface here, in metres.").c_str())
+            "z", &Location::z, clean_doc("Height of the surface here, in meters.").c_str())
         .def_property_readonly(
             "region_id",
             &Location::region,
@@ -346,5 +346,5 @@ void init_routing(py::module_& m)
         .def(
             "wall_clearance",
             &SurfaceMeshShortestPathRoutingEngine::wall_clearance,
-            clean_doc("Distance in metres that paths keep from wall corners.").c_str());
+            clean_doc("Distance in meters that paths keep from wall corners.").c_str());
 }

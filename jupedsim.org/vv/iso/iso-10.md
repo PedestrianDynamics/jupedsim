@@ -15,7 +15,7 @@ Congestion forms at the exit of the room, a steady flow follows in the corridor,
 ## Deviations
 
 - The stair is a flat zone with a speed factor of 0.5 that the test adds at y = 14 m to 20 m. The corridor is 15 m long in total, so the flat part is 9 m instead of 12 m. Congestion at the stair base is therefore driven by the input speed factor.
-- The pass rule is the suite's own: the peak density over the run in a 2 square metre window at the room exit and in one at the stair base must each exceed the peak density in a window in the middle of the corridor.
+- The pass rule is the suite's own: the peak density over the run in a 2 square meter window at the room exit and in one at the stair base must each exceed the peak density in a window in the middle of the corridor.
 - Desired speeds follow a Gaussian with mean 1.2 m/s and standard deviation 0.2 m/s, the suite's choice. One seed (42) is run.
 
 ## Scenario

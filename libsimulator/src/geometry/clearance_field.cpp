@@ -15,7 +15,7 @@
 namespace
 {
 /// Taken off every stored bound. Covers float storage (relative error ~6e-8 on values of a few
-/// metres) and points that round into a neighbouring cell on lookup.
+/// meters) and points that round into a neighboring cell on lookup.
 constexpr double safety_margin = 1e-5;
 } // namespace
 
@@ -25,8 +25,8 @@ ClearanceField::ClearanceField(
     double max_clearance)
     : _cell_size(cell_size)
 {
-    // Any point of a cell is at most half the cell diagonal away from the cell centre, so the
-    // distance from the centre minus that is a bound for the whole cell.
+    // Any point of a cell is at most half the cell diagonal away from the cell center, so the
+    // distance from the center minus that is a bound for the whole cell.
     const double half_diagonal = cell_size * std::sqrt(0.5);
     const double reach = max_clearance + half_diagonal;
 
@@ -58,7 +58,7 @@ ClearanceField::ClearanceField(
             const auto i = static_cast<std::int64_t>(std::floor((v - origin) / cell_size));
             return std::clamp<std::int64_t>(i, 0, size - 1);
         };
-        // Only cells whose centre lies within 'reach' of a segment can be closer than
+        // Only cells whose center lies within 'reach' of a segment can be closer than
         // 'max_clearance' to it, and all of those lie in the segment's box grown by 'reach'.
         for(const auto& s : segments) {
             const auto x0 = to_index(std::min(s.p1.x(), s.p2.x()) - reach, xmin, raster.width);
@@ -67,10 +67,10 @@ ClearanceField::ClearanceField(
             const auto y1 = to_index(std::max(s.p1.y(), s.p2.y()) + reach, ymin, raster.height);
             for(auto y = y0; y <= y1; ++y) {
                 for(auto x = x0; x <= x1; ++x) {
-                    const Point centre{
+                    const Point center{
                         xmin + (static_cast<double>(x) + 0.5) * cell_size,
                         ymin + (static_cast<double>(y) + 0.5) * cell_size};
-                    const double bound = s.dist_to(centre) - half_diagonal - safety_margin;
+                    const double bound = s.dist_to(center) - half_diagonal - safety_margin;
                     auto& value = raster.values[static_cast<std::size_t>(y * raster.width + x)];
                     value = std::min(value, static_cast<float>(std::max(bound, 0.0)));
                 }

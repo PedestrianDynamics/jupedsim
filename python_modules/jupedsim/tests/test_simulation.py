@@ -185,7 +185,7 @@ def test_an_agent_is_steered_to_a_location():
     assert agent.location.region == upper
 
 
-# The models that carry a whole storey change today. The two force models
+# The models that carry a whole story change today. The two force models
 # (SocialForceModel, GeneralizedCentrifugalForceModel) stall at the stair's
 # turn and are deliberately absent.
 WALK_UP_MODELS = [

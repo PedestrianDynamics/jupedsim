@@ -66,7 +66,7 @@ target_sources(simulator PRIVATE
     src/stage.hpp
     src/stage_description.hpp
     src/stage_manager.hpp
-    src/strategical_desicion_system.hpp
+    src/strategical_decision_system.hpp
     src/surface_mesh_shortest_path_routing_engine.cpp
     src/surface_mesh_shortest_path_routing_engine.hpp
     src/tactical_decision_system.hpp

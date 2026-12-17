@@ -51,7 +51,7 @@ def _as_bool(value):
 
 
 def _nav_items(value, option="nav_items"):
-    """Normalise ``nav_items``, ``footer_links`` or ``bar_links`` to dicts.
+    """Normalize ``nav_items``, ``footer_links`` or ``bar_links`` to dicts.
 
     Accepts a list of dicts or a single dict, as set in ``conf.py``; empty
     (``None``, ``""``: the ``theme.conf`` default) is ``[]``. Anything else,
@@ -141,7 +141,7 @@ def add_code_langs(body: str) -> str:
     ``python``. Further attributes after ``class`` (e.g. the ``id`` of a
     ``:name:``d block) are kept. Idempotent: tags that already carry
     ``data-lang`` are left alone. Blocks with extra classes before
-    ``highlight-*`` (``:class:``) are not labelled.
+    ``highlight-*`` (``:class:``) are not labeled.
     """
     return _CODE_BLOCK_RE.sub(_tag_code_block, body)
 
@@ -518,15 +518,15 @@ def _reset_light_props(rule):
 
 
 def dark_pygments_css(style: str = "github-dark") -> str:
-    """Return dark-theme syntax colours for the Pygments style ``style``.
+    """Return dark-theme syntax colors for the Pygments style ``style``.
 
     The token rules are scoped to the dark theme twice: ``data-theme="dark"``
     (set by the head snippet) and, for visitors without JavaScript, a dark
     ``prefers-color-scheme`` without ``data-theme``; both screen-only, so
-    print keeps the light colours. Rules reset the font weight and style,
+    print keeps the light colors. Rules reset the font weight and style,
     background and border they do not set, so nothing of the light style
     (bold, italic, ``.cs`` background, ``.err`` border) carries over.
-    Emphasised lines (``.hll``) are left to the theme (content.css).
+    Emphasized lines (``.hll``) are left to the theme (content.css).
 
     Args:
         style: Name of a Pygments style.

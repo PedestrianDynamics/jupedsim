@@ -49,7 +49,7 @@ def _add_exit_if_missing(scenario):
     )
 
 
-# The whole parametrisation takes about half an hour (core iterate time).
+# The whole parametrization takes about half an hour (core iterate time).
 @pytest.mark.slow
 @pytest.mark.parametrize("path", [pytest.param(p, id=p.stem) for p in _FILES])
 def test_scenario_file_runs(path):

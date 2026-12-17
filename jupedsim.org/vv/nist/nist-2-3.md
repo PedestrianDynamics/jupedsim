@@ -10,12 +10,12 @@ Source: NIST TN 1822, Verif.2.3, pp. 19-20, Fig. 1. This is a paraphrase, not th
 
 ## Expected Result
 
-The occupants navigate the corner without penetrating the boundaries. The evaluation is qualitative: the tester inspects the paths of the occupants, with the model's visualisation or the recorded coordinates. TN 1822 states that the test checks the boundaries only and does not check the movement pattern in the corner.
+The occupants navigate the corner without penetrating the boundaries. The evaluation is qualitative: the tester inspects the paths of the occupants, with the model's visualization or the recorded coordinates. TN 1822 states that the test checks the boundaries only and does not check the movement pattern in the corner.
 
 ## Deviations
 
 - The legs are 2 m shorter than in Fig. 1: the geometry is 10 m by 10 m overall, so the horizontal leg is 8 m plus the 2 m width of the vertical leg, and the vertical leg rises 8 m above the horizontal one. The population area (4 m by 2 m), the hallway width and the exit at the top of the vertical leg follow the figure.
-- The pass rule is the suite's own: all 20 occupants evacuate, the evacuation time is below 60 s, and the centre of every occupant stays at least its radius (0.15 m) minus 1 mm inside the walkable area, so a body does not overlap a wall. TN 1822 asks for a visual check and names no limit.
+- The pass rule is the suite's own: all 20 occupants evacuate, the evacuation time is below 60 s, and the center of every occupant stays at least its radius (0.15 m) minus 1 mm inside the walkable area, so a body does not overlap a wall. TN 1822 asks for a visual check and names no limit.
 - The test runs one seed (42).
 
 ## Scenario

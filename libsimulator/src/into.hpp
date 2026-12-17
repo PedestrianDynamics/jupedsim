@@ -4,7 +4,7 @@
 #include <concepts>
 
 /// Conversion from @p From to @p To, used by into().
-/// Specialise to enable a conversion, e.g.
+/// Specialize to enable a conversion, e.g.
 /// ```
 ///     template <>
 ///     struct Convert<Point, epick::Point2D> {
@@ -26,7 +26,7 @@ concept ConvertibleInto = requires(const From& from) {
     { Convert<From, To>::from(from) } -> std::same_as<To>;
 };
 
-/// Convert @p from to @p To, if `Convert<From, To>` is specialised.
+/// Convert @p from to @p To, if `Convert<From, To>` is specialized.
 /// @tparam To type to convert to
 /// @tparam From type to convert from, deduced from @p from
 /// @param from value to convert

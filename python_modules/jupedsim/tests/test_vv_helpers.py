@@ -321,7 +321,7 @@ def test_trajectory_and_agent_radius():
 # premovement
 # ---------------------------------------------------------------------------
 
-# Support and mean of each preset (numpy parametrisation, a and b as in
+# Support and mean of each preset (numpy parametrization, a and b as in
 # PREMOVEMENT_PRESETS): gamma(shape a, scale b), lognormal(mu a, sigma b),
 # normal(mean a, sd b), b * weibull(shape a)... see the means below.
 _PRESET_MEANS = {
@@ -727,7 +727,7 @@ def test_exit_steering_removes_like_a_1_4_exit_stage():
     import shapely
     from jupedsim.internal.validation_verification import _exit_steering
 
-    # 1.4: an agent whose centre is inside its exit after iteration K is
+    # 1.4: an agent whose center is inside its exit after iteration K is
     # flagged during K + 1 (it still moves) and removed at the start of
     # K + 2.
     simulation = _exit_steering.ExitSteeringSimulation(
@@ -757,7 +757,7 @@ def test_exit_steering_removes_like_a_1_4_exit_stage():
     assert simulation.agent_count() == 0
 
 
-def test_exit_steering_uninitialised_attribute_lookup():
+def test_exit_steering_uninitialized_attribute_lookup():
     from jupedsim.internal.validation_verification import _exit_steering
 
     cls = _exit_steering.ExitSteeringSimulation

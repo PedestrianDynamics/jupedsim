@@ -168,12 +168,12 @@
 .report-body .highlight button.copybtn:active { background-color: var(--rule); }
 .report-body button.copybtn.success { border-color: var(--tip); color: var(--tip); }
 .report-body button.copybtn:focus-visible { opacity: 1; }
-/* Emphasised lines (:emphasize-lines:): a faint wash in both palettes, so
+/* Emphasized lines (:emphasize-lines:): a faint wash in both palettes, so
    the tokens on it keep their contrast (pygments-dark.css leaves .hll out). */
 .report-body .highlight .hll { background-color: light-dark(#ffffcc, rgba(255, 255, 0, 0.12)); }
 
 /* admonitions ---------------------------------------------------------- */
-/* div.admonition.<kind> > p.admonition-title: panel with a coloured left rule. */
+/* div.admonition.<kind> > p.admonition-title: panel with a colored left rule. */
 .report-body div.admonition,
 .report-body div.deprecated,
 .report-body div.versionremoved,
@@ -218,7 +218,7 @@
 
 /* tables --------------------------------------------------------------- */
 /* table.docutils (+ .longtable/.autosummary). basic.css
-   sets `table.docutils td/th` (0,1,2) with #aaa rules and 1px padding, and centres
+   sets `table.docutils td/th` (0,1,2) with #aaa rules and 1px padding, and centers
    .align-default; out-specify it. Stock markup has no .table-wrap, so the table
    itself is the scroll box (display:block): wide tables scroll inside the column,
    narrow ones keep their content width. */

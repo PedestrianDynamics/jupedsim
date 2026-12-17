@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-TEST(NormaliseAndValidateMesh, TriangulatesNonTriangleFaces)
+TEST(NormalizeAndValidateMesh, TriangulatesNonTriangleFaces)
 {
     epick::Mesh mesh{};
     const auto v0 = mesh.add_vertex(epick::Point3D{0, 0, 0});
@@ -28,7 +28,7 @@ TEST(NormaliseAndValidateMesh, TriangulatesNonTriangleFaces)
     const auto v3 = mesh.add_vertex(epick::Point3D{0, 10, 0});
     mesh.add_face(v0, v1, v2, v3);
 
-    normalise_and_validate_mesh(mesh);
+    normalize_and_validate_mesh(mesh);
 
     EXPECT_TRUE(CGAL::is_triangle_mesh(mesh));
     EXPECT_EQ(mesh.number_of_faces(), 2u);
@@ -80,7 +80,7 @@ INSTANTIATE_TEST_SUITE_P(
         ),
     [](const auto& info) { return info.param.name; });
 
-TEST(TestCheckMinClerance, ThrowsOnInvalidDist)
+TEST(TestCheckMinClearance, ThrowsOnInvalidDist)
 {
     ASSERT_THROW(check_min_clearance(std::vector<epick::Point2D>{}, 0), JupedsimInternalError);
     ASSERT_THROW(check_min_clearance(std::vector<epick::Point2D>{}, -1), JupedsimInternalError);
@@ -133,7 +133,7 @@ TEST(TestCheckMinClearance, ThrowsOnNonFiniteCoordinates)
 
 TEST(TestCheckMinClearance, NegativeCoordinatesAcrossCellBorders)
 {
-    // Cells are floor(c / dist): -0.1 and 0.1 lie in neighbouring cells.
+    // Cells are floor(c / dist): -0.1 and 0.1 lie in neighboring cells.
     const std::vector<epick::Point2D> points{{-0.1, -0.1}, {0.1, 0.1}};
     EXPECT_FALSE(check_min_clearance(points, 1));
     EXPECT_TRUE(check_min_clearance(points, 0.2));

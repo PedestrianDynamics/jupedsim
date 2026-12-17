@@ -98,7 +98,7 @@ class _Scrubber:
         )
 
     def text(self, text: str) -> str:
-        # Tracebacks colour paths with ANSI escapes: a path starts right
+        # Tracebacks color paths with ANSI escapes: a path starts right
         # after an escape sequence, so every segment is scrubbed alone.
         parts = _ANSI.split(text)
         return "".join(

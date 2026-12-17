@@ -36,7 +36,7 @@ public:
     /// of it, crossing no wall on the way and staying strictly shorter than @p maximum_distance.
     /// Sight lines leave the region the agent stands in through seams -- the portals between
     /// regions -- so what comes back is what can be seen across the surface and not merely
-    /// what happens to lie nearby in plan: a floor folded back overhead is centimetres away in
+    /// what happens to lie nearby in plan: a floor folded back overhead is centimeters away in
     /// projection and out of sight. What is returned are the visible pieces themselves, each a
     /// maximal stretch of a wall the sight lines reach, clipped to the radius; a wall hidden
     /// in the middle comes back as two pieces, a wall no sight line reaches not at all, and no
@@ -55,7 +55,7 @@ public:
 // PortalBoundaryIndex
 //==================================================================================================
 /// The regions of the surface and how they hang together: a vertex carries the walls of one
-/// region, an edge the seam leading into a neighbour. Seams are stored once per direction.
+/// region, an edge the seam leading into a neighbor. Seams are stored once per direction.
 using RegionGraph = boost::adjacency_list<
     boost::vecS,
     boost::vecS,

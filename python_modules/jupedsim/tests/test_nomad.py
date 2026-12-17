@@ -78,7 +78,7 @@ def test_influence_area_is_anisotropic(offset, acts):
 
 
 def test_opposing_neighbor_pushes_sideways():
-    """Only an opposing neighbour adds the lateral term a_1."""
+    """Only an opposing neighbor adds the lateral term a_1."""
     offset = (1.5, 0.3)
     same = _acceleration([_Neighbor(offset, NomadState(velocity=(1.0, 0.0)))])
     opposing = _acceleration(

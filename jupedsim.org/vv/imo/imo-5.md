@@ -4,7 +4,7 @@
 
 ## Definition
 
-Ten persons stand in a room of 8 m by 5 m with a 1 m exit at the centre of one 5 m wall. Their response durations are uniformly distributed between 10 s and 100 s. The test verifies that each person starts to move at the time assigned to that person.
+Ten persons stand in a room of 8 m by 5 m with a 1 m exit at the center of one 5 m wall. Their response durations are uniformly distributed between 10 s and 100 s. The test verifies that each person starts to move at the time assigned to that person.
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 5, para. 7, p. 9. This is a paraphrase, not the text of the standard.
 

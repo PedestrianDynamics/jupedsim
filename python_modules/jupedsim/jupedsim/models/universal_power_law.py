@@ -173,9 +173,9 @@ class UniversalPowerLawModel(CustomOperationalModel):
     # ------------------------------------------------------------ agents
     @staticmethod
     def _ttc_agent_force(state, w, v_rel, radii):
-        """Eq. S2, vectorized over neighbours.
+        """Eq. S2, vectorized over neighbors.
 
-        w: (n, 2) positions of neighbours relative to the agent (x_j - x_i),
+        w: (n, 2) positions of neighbors relative to the agent (x_j - x_i),
         v_rel: (n, 2) relative velocities v_i - v_j, radii: (n,) r_i + r_j.
         Written with w = -x as in the reference code, so that b = w.v.
         """
@@ -233,7 +233,7 @@ class UniversalPowerLawModel(CustomOperationalModel):
         """
         d = np.linalg.norm(w, axis=1)
         d = np.maximum(d, 1e-6)
-        n = -w / d[:, None]  # from neighbour to agent
+        n = -w / d[:, None]  # from neighbor to agent
         overlap = np.clip(radii - d, 0.0, None)
         f_n = (
             state.sfm_a * np.exp((radii - d) / state.sfm_b)

@@ -70,7 +70,7 @@ def check_pages_checkout(checkout: Path) -> str:
     """Refuse anything that is not a clean checkout of a published branch.
 
     The branch to publish to is the one checked out; nothing else names it.
-    The source repository is recognised by its layout (``jupedsim.org/tools``
+    The source repository is recognized by its layout (``jupedsim.org/tools``
     at the root) and refused whatever branch it is on: it is never a
     publishing target, and the loop would wipe it.
 

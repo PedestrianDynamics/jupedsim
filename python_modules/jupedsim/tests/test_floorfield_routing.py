@@ -32,11 +32,11 @@ def _slow_area():
 
 
 # Mirror-symmetric about the agent's line of sight. The default floor-field
-# cells are 0.2 m, centred at k * 0.2 + 0.1: y = 5.0 is a cell border,
-# y = 5.1 a cell centre.
+# cells are 0.2 m, centered at k * 0.2 + 0.1: y = 5.0 is a cell border,
+# y = 5.1 a cell center.
 LAYOUTS = {
     "pillar_axis_on_cell_border": lambda: _pillar(5.0),
-    "pillar_axis_on_cell_centre": lambda: _pillar(5.1),
+    "pillar_axis_on_cell_center": lambda: _pillar(5.1),
     "pillar_on_a_diagonal_axis": _diagonal,
     "slow_area_of_a_speed_field": _slow_area,
 }
@@ -101,9 +101,9 @@ def test_the_way_around_a_symmetric_obstacle_is_deterministic():
     np.testing.assert_array_equal(first, second)
 
 
-def test_an_agent_in_a_narrow_corridor_keeps_to_its_centre_line():
+def test_an_agent_in_a_narrow_corridor_keeps_to_its_center_line():
     # Within the wall influence radius of both walls, the way runs along the
-    # centre line.
+    # center line.
     corridor = shapely.box(0, 0, 20, 0.6)
     layout = corridor, shapely.box(19, 0, 20, 0.6), (1, 0.3), None
     remaining, track = _run(jps.CollisionFreeSpeedModel(), layout)

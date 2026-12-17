@@ -37,12 +37,12 @@
 //==================================================================================================
 namespace
 {
-/// Shorter than this a clipped piece is an artefact of the clip, not something an agent can
+/// Shorter than this a clipped piece is an artifact of the clip, not something an agent can
 /// see, let alone be pushed away from.
 constexpr double min_part_length = 1e-9;
 
 /// How close to an end of a wall, as a fraction of its length, a cut has to land to count as
-/// being that end. On anything of a building's size this is well under a micrometre.
+/// being that end. On anything of a building's size this is well under a micrometer.
 constexpr double snap_eps = 1e-9;
 
 /// A seam as a sight ray needs it: where it stands and where crossing it leads.
@@ -184,7 +184,7 @@ std::vector<LineSegment> assemble_answer(
         const auto& wall = candidates.walls[id];
         // The disc is cut against the WHOLE wall, not against each piece: where the disc only
         // grazes a wall the cut is decided by the last bits of a discriminant, and feeding it
-        // re-derived piece endpoints turns the same tangency into an answer a few nanometres
+        // re-derived piece endpoints turns the same tangency into an answer a few nanometers
         // long.
         const auto within_disc = clip_to_disc(wall, p, maximum_distance);
         if(!within_disc) {
@@ -234,7 +234,7 @@ using VisArrangement = CGAL::Arrangement_2<CGAL::Arr_segment_traits_2<epeck::Ker
 /// promise faces whose every edge separates two faces. Rotational_sweep_visibility_2 walks
 /// the query face's boundary circulators instead, which leaves the same question to how the
 /// arrangement happens to file those segments -- as inner boundaries of the face -- so the
-/// engine whose correctness is visible in its own code wins. The regularized flavour drops
+/// engine whose correctness is visible in its own code wins. The regularized flavor drops
 /// zero-width needles, which the query() contract allows to be omitted anyway. Both
 /// engines want the query point in a BOUNDED face; the box below provides one.
 using VisEngine = CGAL::Triangular_expansion_visibility_2<VisArrangement, CGAL::Tag_true>;
@@ -359,7 +359,7 @@ void process_window_job(
     // crosses the seam's line exactly once -- at the window -- so everything of this region a
     // window ray can meet lies strictly beyond that line. What lies on the agent's side is
     // the region folding back over ground the ray already covered in other regions (the floor
-    // below an upper storey, say), and left in it would throw phantom shadows.
+    // below an upper story, say), and left in it would throw phantom shadows.
     //
     // Pruning is safe here for the same reason the candidate pruning itself is exact: every
     // segment pruned from
@@ -489,7 +489,7 @@ void process_window_job(
         // SAME region on the same (x, y) segment the piece is credited to the SEAM: a seam
         // says the surface continues there, and crediting the wall instead would silently
         // delete everything behind it.
-        // Two coincident seams of one region leading to DIFFERENT neighbours would have no
+        // Two coincident seams of one region leading to DIFFERENT neighbors would have no
         // defensible winner at all; create_region_graph does not produce that for a manifold
         // mesh, and the assert keeps the assumption visible.
         const JobSegment* on = nullptr;

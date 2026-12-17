@@ -144,7 +144,7 @@ public:
     // If the timer probe does not exist, this function does nothing.
     // Upon stopping the timer probe, the duration of the timer entry is updated with the time
     // elapsed since it was started.
-    // If tracing is enabled a trace with the same name will also be poped from the
+    // If tracing is enabled a trace with the same name will also be popped from the
     // ProfilerSingleton instance.
     void pop_timer_probe(const std::string_view name);
     // Returns the duration of the timer entry in microseconds. If the timer is still running, it

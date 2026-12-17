@@ -24,8 +24,8 @@ is its only consumer.
 **Out of scope (for now)**
 
 - Only FSM is currently implemented. Other Eikonal solvers should be considered for repeatedly updating dynamic fields, particularly to support parallel computation.
-- Higher-resolution update kernels: currently a 4-neighbour update stencil is used. This inherently leads to inaccuracies for a wave that expands diagonally.
-- Cells that the wave can only reach via a diagonal neighbour (for example, due to the geometry) cannot be reached by the current setup, leading to an error. Another stencil can partially help; moving to meshes might be a better solution for this issue.
+- Higher-resolution update kernels: currently a 4-neighbor update stencil is used. This inherently leads to inaccuracies for a wave that expands diagonally.
+- Cells that the wave can only reach via a diagonal neighbor (for example, due to the geometry) cannot be reached by the current setup, leading to an error. Another stencil can partially help; moving to meshes might be a better solution for this issue.
 
 ---
 
@@ -35,7 +35,7 @@ is its only consumer.
 |---|---|
 | `lib.rs` | `cxx` bridge: plain input structs shared with C++, and the exposed API |
 | `region_graph.rs` | Checks the unchecked C++ input once; reads seam segments and portals off the rings |
-| `geometry.rs` | Grid placement on a shared lattice, speed-field rasterisation, destination cells, upwind gradient |
+| `geometry.rs` | Grid placement on a shared lattice, speed-field rasterization, destination cells, upwind gradient |
 | `fsm.rs` | Fast Sweeping Method eikonal solver; can be seeded and can start warm |
 | `multi_region.rs` | One grid per region, propagation across seams, halo, destinations, queries |
 
@@ -72,7 +72,7 @@ Each decision uses the same layout: **Decision**, **Why**, **Trade-off**, and an
   - Contributors need a Rust toolchain (`rust-version = 1.88`). Errors have to cross the FFI as `Result` and come out as `rust::Error`, which C++ rewraps as `SimulationError`.
   - Another language adds complexity to the build, tests and CI.
 - **Alternatives considered:** 
-  - We considered C++, but favoured Rust for this new functionality.
+  - We considered C++, but favored Rust for this new functionality.
 
 ### 3.2 Input is plain structs, checked once
 - **Decision:** 
@@ -94,7 +94,7 @@ Each decision uses the same layout: **Decision**, **Why**, **Trade-off**, and an
   lattice = local + offset_R          local in region R = lattice - offset_R
   ```
 
-  The same world point therefore lands in the same lattice cell in every grid. A grid's cells are walkable only where their centre lies inside that region's polygon. Everything else, including the part of the grid that overhangs into a neighbouring region, is an obstacle (speed 0).
+  The same world point therefore lands in the same lattice cell in every grid. A grid's cells are walkable only where their center lies inside that region's polygon. Everything else, including the part of the grid that overhangs into a neighboring region, is an obstacle (speed 0).
 - **What happens at a seam** (figure 1, one row of cells, `cell_size = 1`):
 
   ```
@@ -113,21 +113,21 @@ Each decision uses the same layout: **Decision**, **Why**, **Trade-off**, and an
 
   ·  walkable cell of the region          ▒  obstacle: padding, or outside the polygon
   a  b  a facing pair from seam_pairs     h  halo cell: an obstacle in its own grid that holds
-                                             the neighbour's travel time once solved
+                                             the neighbor's travel time once solved
   ```
 
   _Figure 1: two regions joined at x = 4. Each grid is padded two cells past its bounding box. Facing cells `a` and `b` exchange seeds during propagation, and after solving each side writes its value into the other grid's halo cell `h`._
 
-  - **Pairing:** `seam_pairs` samples the seam at most half a cell apart. At each sample it takes the nearest walkable cell strictly on the `from` side (`a`) and the nearest strictly on the `to` side (`b`), searching within two cells. Each pair stores a crossing cost: the distance between the two cell centres divided by their mean speed. Every seam is given in both directions, so A→B and B→A each get their own pairs (see 3.4.1 for details).
+  - **Pairing:** `seam_pairs` samples the seam at most half a cell apart. At each sample it takes the nearest walkable cell strictly on the `from` side (`a`) and the nearest strictly on the `to` side (`b`), searching within two cells. Each pair stores a crossing cost: the distance between the two cell centers divided by their mean speed. Every seam is given in both directions, so A→B and B→A each get their own pairs (see 3.4.1 for details).
   - **Propagation:** once A is solved, `T_A(a) + cost` becomes a seed for `b` in B (see 3.5). Both are whole cells on the same lattice, so the value is copied cell to cell without interpolation.
   - **Halo:** after solving, A's travel time at `a` is written into B's grid at the same lattice cell, the `h` left of the seam, and vice versa. That cell exists in B's grid only because of the padding. This lets B's gradient look across the seam (see 3.7).
   - **Seams off the lattice lines:** these work the same way. Sampling and the side-of-line test do not assume the seam lines up with the grid. See 3.4.1 for a worked example.
 - **Why:**
-    - Cells of neighbouring regions coincide exactly, so seeds and halo values move between regions without resampling. The multi-region result equals what a single grid over the whole surface would give.
-    - Regions whose bounding boxes overlap (an L next to its neighbour) or that share the same x/y (stacked floors joined by stairs) still get separate fields. Each grid only knows its own polygon, so one region's walkable cells never leak into another's.
+    - Cells of neighboring regions coincide exactly, so seeds and halo values move between regions without resampling. The multi-region result equals what a single grid over the whole surface would give.
+    - Regions whose bounding boxes overlap (an L next to its neighbor) or that share the same x/y (stacked floors joined by stairs) still get separate fields. Each grid only knows its own polygon, so one region's walkable cells never leak into another's.
     - Each region is solved independently by the plain single-grid FSM (`fsm.rs`). Seams only show up as seeds.
-    - A regular grid allows a simple direction function: the difference to the lower neighbour along each axis, as in the solver (see 7.7).
-    - With a regular grid, no graph is needed in the solver to determine the neighbours; the solver can directly traverse the array, as its neighbours are encoded by the index.
+    - A regular grid allows a simple direction function: the difference to the lower neighbor along each axis, as in the solver (see 7.7).
+    - With a regular grid, no graph is needed in the solver to determine the neighbors; the solver can directly traverse the array, as its neighbors are encoded by the index.
 - **Trade-off:**
     - *Memory:* one `f32` array per region per solved destination, over the whole padded bounding box (see 7.5). Cells outside an L-shaped or slanted polygon are still stored, and where grids overlap, the same lattice cell is stored once per grid. A grid is capped at `MAX_CELLS_PER_REGION = 1e8` cells, which is about 400 MB per region per destination. Exceeding this limit results in an error at construction.
     - *One resolution everywhere:* the lattice forces one `cell_size` on every region, so one region cannot be refined on its own. This matters for passages narrower than a cell (see 6.6).
@@ -161,16 +161,16 @@ Figure 1 is the easy case, where the seam lies on a lattice line and every cell 
             x=2      3       4       5       6       7
                 col 2   col 3   col 4   col 5   col 6
 
-  A / B  the region whose polygon holds the cell centre: walkable in that region's grid,
+  A / B  the region whose polygon holds the cell center: walkable in that region's grid,
          an obstacle in the other
   /      the seam
 ```
 
-_Figure 2: a slanted seam cuts through column 4. Each cut cell belongs to the region that holds its centre, so cell (4, 0) is in B but cells (4, 1) and (4, 2) are in A._
+_Figure 2: a slanted seam cuts through column 4. Each cut cell belongs to the region that holds its center, so cell (4, 0) is in B but cells (4, 1) and (4, 2) are in A._
 
-**Step 1: ownership is decided by cell centres, not by the seam.** A cell is walkable in a region only if its centre lies strictly inside that region's polygon (`speed_field_on_grid`). Cell (4, 0) has its centre at x = 4.5, and the seam crosses that row's centre height at x ≈ 4.47, so the cell belongs to B. In row 1 the seam is at x = 4.8, so cell (4, 1), centre at 4.5, belongs to A. The walkable cells on the two sides therefore meet along a staircase that follows the seam to within half a cell. No cell is walkable in both grids.
+**Step 1: ownership is decided by cell centers, not by the seam.** A cell is walkable in a region only if its center lies strictly inside that region's polygon (`speed_field_on_grid`). Cell (4, 0) has its center at x = 4.5, and the seam crosses that row's center height at x ≈ 4.47, so the cell belongs to B. In row 1 the seam is at x = 4.8, so cell (4, 1), center at 4.5, belongs to A. The walkable cells on the two sides therefore meet along a staircase that follows the seam to within half a cell. No cell is walkable in both grids.
 
-**Step 2: sample the seam.** The seam has length √10 ≈ 3.16, so `samples = ceil(len / (cell_size / 2)) = 7`. The samples sit at the midpoints of 7 equal steps, `t = (k + 0.5) / 7`. For each sample `p`, `nearest_walkable` searches the 5 × 5 block of cells around `p`'s cell. On each side it picks the walkable cell nearest to `p` whose centre lies strictly on that side of the infinite line through the seam: the left side in A, the right side in B.
+**Step 2: sample the seam.** The seam has length √10 ≈ 3.16, so `samples = ceil(len / (cell_size / 2)) = 7`. The samples sit at the midpoints of 7 equal steps, `t = (k + 0.5) / 7`. For each sample `p`, `nearest_walkable` searches the 5 × 5 block of cells around `p`'s cell. On each side it picks the walkable cell nearest to `p` whose center lies strictly on that side of the infinite line through the seam: the left side in A, the right side in B.
 
 | k | sample `p` | cell holding `p` | nearest A cell (left) | nearest B cell (right) | pair |
 |---|---|---|---|---|---|
@@ -190,7 +190,7 @@ These are the pairs `seam_pairs` actually returns for this geometry, listed as (
 
 The B→A direction is the same set mirrored, because it is sampled from B's own edge.
 
-**Step 3: the crossing cost.** Each pair stores `|centre_a − centre_b| / mean(speed_a, speed_b)`. Here all four pairs are unit neighbours and every cell has speed 1, so each costs 1.0. In general a pair can be diagonal (√2 · `cell_size`) or one or two cells apart, and the cost is the actual distance between the two centres. The seam point itself does not enter the cost.
+**Step 3: the crossing cost.** Each pair stores `|center_a − center_b| / mean(speed_a, speed_b)`. Here all four pairs are unit neighbors and every cell has speed 1, so each costs 1.0. In general a pair can be diagonal (√2 · `cell_size`) or one or two cells apart, and the cost is the actual distance between the two centers. The seam point itself does not enter the cost.
 
 **What the example shows:**
 - **Pairs are not only horizontal.** (4, 1) → (4, 0) crosses the seam vertically, because the staircase puts A's cell directly above B's. Pairs follow whichever cells actually face each other across the staircase.
@@ -198,7 +198,7 @@ The B→A direction is the same set mirrored, because it is sampled from B's own
 - **Sampling every half cell means no cell along the seam is missed.** Consecutive samples often find the same pair, and the `seen` set drops the duplicates.
 - **The side test keeps the two sides apart.** In a non-convex region, a walkable cell of A could lie close to the sample but beyond the seam line, behind a corner for example. The strict test against the seam line rejects it, so a pair always crosses the seam.
 
-**Edge case: a seam through cell centres.** If the seam is the vertical line x = 4.5, the centres of column 4 lie on the boundary of both polygons, strictly inside neither. Originally column 4 was then an obstacle in both grids: pairing skipped over it (`(3, r) → (5, r)`, cost 2.0), and the halo was written at (5, r), so column 4 stayed infinite on both sides and the gradient flattened against the seam. Since `49f41a20a` the region with the lower id claims cell centres lying on a seam (`speed_field_on_grid`, `claimed`), so column 4 is walkable in exactly one region and the seam behaves like any other (see 7.4).
+**Edge case: a seam through cell centers.** If the seam is the vertical line x = 4.5, the centers of column 4 lie on the boundary of both polygons, strictly inside neither. Originally column 4 was then an obstacle in both grids: pairing skipped over it (`(3, r) → (5, r)`, cost 2.0), and the halo was written at (5, r), so column 4 stayed infinite on both sides and the gradient flattened against the seam. Since `49f41a20a` the region with the lower id claims cell centers lying on a seam (`speed_field_on_grid`, `claimed`), so column 4 is walkable in exactly one region and the seam behaves like any other (see 7.4).
 
 **When pairing yields nothing.** If, within two cells of a sample, there is no walkable cell on one side, that sample is skipped. A seam that is short compared with `cell_size`, or that sits in a gap narrower than a cell, can end up with `seam_pair_count == 0`. The regions are then disconnected, and `new` fails the reachability check (see 3.11 and 6.6).
 
@@ -210,24 +210,24 @@ The B→A direction is the same set mirrored, because it is sampled from B's own
   - We model an all-knowing agent that knows about all regions it traverses to its destination and can find the globally shortest path.
 
 ### 3.6 Fast Sweeping Method with warm starts
-- **Decision:** Use FSM (Zhao 2005) with a first-order 4-neighbour Godunov stencil. Values only ever decrease, so a previous solution is a valid upper bound for a warm start.
+- **Decision:** Use FSM (Zhao 2005) with a first-order 4-neighbor Godunov stencil. Values only ever decrease, so a previous solution is a valid upper bound for a warm start.
 
 - **Why:** The method is simple and has no priority queue. It costs O(k·N), and a re-solve after a seed improves only relaxes the cells that change. The warm result is equal to a cold one, which a test checks.
 - **Trade-off:** It is first order. Diagonal distances are overestimated by about 7%. Around a point source the gradient's direction is off by at most about 7° and about 2° on average (tested bounds). k grows with how often the shortest paths turn, so a maze takes many rounds.
 - **Alternatives considered:** 
   - None at this point.
   - Viable alternatives are FMM and FIM (especially for GPU).
-  - 8-neighbour stencils could help as well, but come with a performance cost.
+  - 8-neighbor stencils could help as well, but come with a performance cost.
 
 ### 3.7 Halo cells past each portal
-- **Decision:** After solving, the neighbour's travel times are written into a one-cell halo just past each portal. These cells are obstacles in the region's own grid, padded by `HALO_PAD = 2`.
+- **Decision:** After solving, the neighbor's travel times are written into a one-cell halo just past each portal. These cells are obstacles in the region's own grid, padded by `HALO_PAD = 2`.
 - **Why:** Without the halo, the gradient flattens out against a seam instead of pointing across it.
 - **Trade-off:** None in memory: the plain field is the same array with the halo cells set to infinity, so no second copy is kept.
 
 ### 3.8 Speed field: walls slow agents down, portals don't
 - **Decision:** Speed is `clamp(dist_to_nearest_wall / wall_influence_radius, MIN_SPEED, 1)` inside the polygon and 0 outside, with `MIN_SPEED = 0.01 m/s`. A cell that a wall runs through is not walkable (see 7.4). The nearest wall is found with an R-tree (`rstar`). This is the region's *default* speed field; users can replace it (see 7.3).
 - **Why:** It keeps routes off walls without blocking narrow doors, and a door is not treated as a wall.
-- **Parameters:** `cell_size` (default 0.2 m) and `wall_influence_radius` (default 0.3 m), set per simulation through `FloorfieldOptions`. In a passage narrower than twice the radius the field leads to the centre line, which lowers the flow through it; a smaller radius costs wall distance at corners (discussion #1756).
+- **Parameters:** `cell_size` (default 0.2 m) and `wall_influence_radius` (default 0.3 m), set per simulation through `FloorfieldOptions`. In a passage narrower than twice the radius the field leads to the center line, which lowers the flow through it; a smaller radius costs wall distance at corners (discussion #1756).
 
 ### 3.9 Destinations are registered up front and solved lazily
 - **Decision:** `add_point_destination` snaps to the nearest walkable cell within two cells. `add_area_destination` takes one or more pieces, each inside one region, and agents head for the nearest piece. A destination is solved on first query and then kept.
@@ -235,9 +235,9 @@ The B→A direction is the same set mirrored, because it is sampled from B's own
 - **Trade-off:** The first query for a destination pays the full solve inside a simulation step.
 
 ### 3.10 Query semantics of `direction()`
-- Returns a unit vector downhill along the upwind gradient. The field holds one value per cell; the direction at a point is blended bilinearly from the four cell centres around it, so it changes smoothly (why: see 7.6). Cells that are not walkable, have no finite time or belong to the destination are left out. If none counts or the blended directions cancel, the direction of the point's cell is used; if that cell is an obstacle, which happens next to a slanted wall, the nearest walkable cell within two cells.
+- Returns a unit vector downhill along the upwind gradient. The field holds one value per cell; the direction at a point is blended bilinearly from the four cell centers around it, so it changes smoothly (why: see 7.6). Cells that are not walkable, have no finite time or belong to the destination are left out. If none counts or the blended directions cancel, the direction of the point's cell is used; if that cell is an obstacle, which happens next to a slanted wall, the nearest walkable cell within two cells.
 - Inside an area destination it returns zero. Inside a point destination's cell it points towards the point, and returns zero exactly on it.
-- If both neighbours along an axis are equally low, the one at the higher index counts. If the y-components of the two rows cancel out exactly in the interpolation, only the row holding the point counts; the same for x and the columns. If the gradient points exactly along a diagonal and the two neighbours across it are equally low, it turns towards the upper one. Where no neighbour along an axis is lower, the steepest-descent neighbour decides.
+- If both neighbors along an axis are equally low, the one at the higher index counts. If the y-components of the two rows cancel out exactly in the interpolation, only the row holding the point counts; the same for x and the columns. If the gradient points exactly along a diagonal and the two neighbors across it are equally low, it turns towards the upper one. Where no neighbor along an axis is lower, the steepest-descent neighbor decides.
 - `can_route_from` tells whether a point gets an answer: it is covered by the region's grid and a walkable cell lies within two cells. `direction` and `travel_time` fail as not routable where it is false, and only there. The point is not tested against the polygon: the caller knows it lies in the region.
 
 ### 3.11 Fail loudly at construction, never panic across the FFI
@@ -255,7 +255,7 @@ Broken internal invariants come back as an `Internal` error instead of a panic, 
 - **Exactness where it matters.** The multi-region result equals the single-grid result, a warm start equals a cold start, and the point-in-region test is exact.
 - **Validation at the edges.** Bad input is rejected before allocation, and nothing panics across the FFI.
 - **Tests encode the numerics.** 69 Rust tests cover the expected first-order error (distance and gradient angle), seeding, warm starts, walls with gaps and seams with holes, speed fields and their invalidation, seam-cell ownership and thin walls. C++ coverage is in `libsimulator/test/test_floorfield.cpp`.
-- **Doc comments state contracts, not mechanics.** Preconditions, error cases and conventions (row-major, row 0 at the lowest y, a cell belongs to a polygon if its centre is strictly inside) are written down.
+- **Doc comments state contracts, not mechanics.** Preconditions, error cases and conventions (row-major, row 0 at the lowest y, a cell belongs to a polygon if its center is strictly inside) are written down.
 
 <!-- Add or adjust from team experience. -->
 
@@ -275,7 +275,7 @@ Broken internal invariants come back as an `Internal` error instead of a panic, 
 ## 6. Next areas to extend
 
 ### 6.1 Better accuracy
-Options include a second-order FSM or an 8-neighbour stencil.
+Options include a second-order FSM or an 8-neighbor stencil.
 - **How to measure:** Tighten the bounds in `gradient_direction_open_space` and `gradient_direction_behind_wall_corner`, and compare trajectories with `run_scenarios.py`.
 
 ### 6.2 Eager and/or parallel solving
@@ -286,7 +286,7 @@ Optionally solve all destinations at setup, in parallel across destinations (the
 Travel times and speeds are `f32` now (see 7.5), and regions a destination never reaches keep no field. What is left: not storing obstacle cells alongside walkable ones in a regular array. CSR or similar formats could be considered.
 
 ### 6.4 Richer speed fields
-Per-region and per-stage speed fields set by the user are in place (see 7.3), so slow zones, smoke or stairs can be modelled by changing cell values. What is left: anisotropic or direction-dependent costs, and convenience helpers (for example setting a speed for a polygon instead of a raster).
+Per-region and per-stage speed fields set by the user are in place (see 7.3), so slow zones, smoke or stairs can be modeled by changing cell values. What is left: anisotropic or direction-dependent costs, and convenience helpers (for example setting a speed for a polygon instead of a raster).
 
 ### 6.5 Dynamic floor fields
 Invalidation is in place: changing a speed field drops the solutions that use it (see 7.3). What is left: a density-dependent component computed by the simulation itself, and warm-starting a re-solve from the previous field instead of solving from scratch after every change. A warm restart will be a challenge as the solver relies on only updating to lower values.
@@ -309,7 +309,7 @@ Items that were on the list above and are now done, with how they were done.
 `cell_size` and `wall_influence_radius` were constants in `floorfield_routing_engine.cpp`. They are now a `FloorfieldOptions` struct (defaults 0.2 m and 0.5 m at the time; the radius is now 0.3 m, see 3.8) passed to `Simulation`, and in Python as `jps.Simulation(..., floorfield_options=jps.FloorfieldOptions(cell_size=..., wall_influence_radius=...))`. The options apply to the whole simulation, not per region. The only check is the existing one in `validate_settings`: both must be positive and finite.
 
 ### 7.2 Travel times and directions exposed to Python (`428715586`)
-The grids go through C++, not straight from Rust to Python. The bridge got `region_directions` next to `region_travel_times` and `region_grid`; `FloorfieldRoutingEngine::travel_times` builds a `TravelTimeGrid` from them, and `Simulation.travel_times(stage_id)` returns one per region (`origin`, `width`, `height`, `cell_size`, `extent`, `values`, `directions`). `directions()` works on cells directly instead of calling the point-based `direction()` once per cell: the solution and the destination's cells are looked up once, and both share `direction_at_cell`, so the results agree at cell centres (up to rounding, since `direction()` blends). `SqliteTrajectoryWriter(write_travel_times=True)` stores all grids in the table `travel_times`, `SqliteTrajectoryLoader.load_travel_times()` reads them back in the same form, and the trame viewer draws them (`d44e903a0`, `babca8b5f`).
+The grids go through C++, not straight from Rust to Python. The bridge got `region_directions` next to `region_travel_times` and `region_grid`; `FloorfieldRoutingEngine::travel_times` builds a `TravelTimeGrid` from them, and `Simulation.travel_times(stage_id)` returns one per region (`origin`, `width`, `height`, `cell_size`, `extent`, `values`, `directions`). `directions()` works on cells directly instead of calling the point-based `direction()` once per cell: the solution and the destination's cells are looked up once, and both share `direction_at_cell`, so the results agree at cell centers (up to rounding, since `direction()` blends). `SqliteTrajectoryWriter(write_travel_times=True)` stores all grids in the table `travel_times`, `SqliteTrajectoryLoader.load_travel_times()` reads them back in the same form, and the trame viewer draws them (`d44e903a0`, `babca8b5f`).
 
 ### 7.3 User-defined speed fields (`0d9323ab7`)
 Every region has a *default* speed field (the wall-distance rule of 3.8), and every destination can *override* it per region. In Python:
@@ -319,17 +319,17 @@ Every region has a *default* speed field (the wall-distance rule of 3.8), and ev
 Values are a `(height, width)` raster on the region's grid. `checked_speed` requires one value per cell, and on walkable cells a finite speed of at least `MIN_SPEED = 0.01 m/s`: lower speeds would make travel times overflow, and a zero would change which cells are walkable, which is the geometry's to decide. Values on non-walkable cells are ignored and come out as 0. Setting or clearing a field invalidates exactly the solutions that use it (`d.solution = None`), and they are solved again from scratch on their next query. The speeds only change routes, not how fast agents walk.
 
 ### 7.4 Seam cells and thin walls (`49f41a20a`)
-- *Cell centres on a seam* used to be walkable in neither region, which flattened the gradient there (3.4.1). Now the region with the lower id claims them: `speed_field_on_grid` gets the seam segments the region owns (`claimed`) and treats a centre on one of them as inside.
-- *Walls thinner than a cell* could hold no cell centre, so the cells on either side became neighbours and the field leaked through the wall. Now a cell that a wall segment runs through is not walkable (`cut_by_wall`, a Liang-Barsky clip against the cell shrunk by a hair, so walls along a cell edge and portals do not count). As a consequence, only a passage at least two cells wide is sure to stay open (see 5 and 6.6).
+- *Cell centers on a seam* used to be walkable in neither region, which flattened the gradient there (3.4.1). Now the region with the lower id claims them: `speed_field_on_grid` gets the seam segments the region owns (`claimed`) and treats a center on one of them as inside.
+- *Walls thinner than a cell* could hold no cell center, so the cells on either side became neighbors and the field leaked through the wall. Now a cell that a wall segment runs through is not walkable (`cut_by_wall`, a Liang-Barsky clip against the cell shrunk by a hair, so walls along a cell edge and portals do not count). As a consequence, only a passage at least two cells wide is sure to stay open (see 5 and 6.6).
 
 ### 7.5 `f32` storage (`75fdf5f43`)
 The fast sweeping solver, speed fields, seam seeds and solved travel times are `f32`, halving the memory per destination and region. Geometry stays `f64` (coordinates, cell size, seam distances, wall tolerances), and gradients are taken in `f64` from the `f32` values. The cxx bridge keeps its `f64` signatures and converts at the boundary, so C++ and Python are unchanged. The seam propagation tolerance `EPS` went from `1e-9` to 1 ms, since an `f32` step at realistic travel times is far larger than `1e-9`. On the 5-floor office example, travel times differ from `f64` by at most 0.26 ms (relative 4e-6).
 
 ### 7.6 Interpolated direction (discussion #1756)
-`direction()` took the direction of the cell the point lies in, so it jumped at cell borders. An agent alone on the centre line of a 1 m corridor changed direction by about 80° on every step and walked at 0.91 m/s instead of 1.2 m/s. It now blends the directions of the four cell centres around the point bilinearly (`interpolated_direction`, see 3.10). `directions()` still reports the per-cell direction, which is what the blend gives at a cell centre.
+`direction()` took the direction of the cell the point lies in, so it jumped at cell borders. An agent alone on the center line of a 1 m corridor changed direction by about 80° on every step and walked at 0.91 m/s instead of 1.2 m/s. It now blends the directions of the four cell centers around the point bilinearly (`interpolated_direction`, see 3.10). `directions()` still reports the per-cell direction, which is what the blend gives at a cell center.
 
 ### 7.7 Upwind gradient
-The direction used to come from a Sobel kernel, which compares the cells on both sides of a cell. On the axis of a mirror-symmetric layout, e.g. straight in front of a pillar, both sides are equally far from the exit. Where the axis ran through cell centres, the sideways part was therefore exactly zero: an agent on the axis walked into the pillar and stopped there. Where it ran along cell borders, the interpolation cancelled the sideways part the same way, and on a diagonal through cell centres the gradient pointed exactly along it. Now the gradient is taken towards the lower neighbour along each axis, a tie going to the higher index; where the interpolation cancels the sideways part exactly, the row holding the point counts; and a gradient exactly along a diagonal turns towards the upper of the two equally low neighbours across it. Around a point source the direction is off by at most 7.3° and 2.0° on average, against 11.2° and 2.6° with Sobel.
+The direction used to come from a Sobel kernel, which compares the cells on both sides of a cell. On the axis of a mirror-symmetric layout, e.g. straight in front of a pillar, both sides are equally far from the exit. Where the axis ran through cell centers, the sideways part was therefore exactly zero: an agent on the axis walked into the pillar and stopped there. Where it ran along cell borders, the interpolation canceled the sideways part the same way, and on a diagonal through cell centers the gradient pointed exactly along it. Now the gradient is taken towards the lower neighbor along each axis, a tie going to the higher index; where the interpolation cancels the sideways part exactly, the row holding the point counts; and a gradient exactly along a diagonal turns towards the upper of the two equally low neighbors across it. Around a point source the direction is off by at most 7.3° and 2.0° on average, against 11.2° and 2.6° with Sobel.
 
 ---
 

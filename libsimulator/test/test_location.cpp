@@ -13,7 +13,7 @@
 
 namespace
 {
-/// A flat square split into four triangles by a centre vertex (1,1), so a
+/// A flat square split into four triangles by a center vertex (1,1), so a
 /// straight move can pass exactly *through* that vertex from one triangle to a
 /// non-adjacent one -- the hits-vertex / start-on-vertex case.
 epick::Mesh fan_square()
@@ -212,7 +212,7 @@ TEST(LocationMove, HitsVertexWhileWalking)
     Geometry geo{fan_square()};
 
     // Target (1,1.7) sits in the top triangle, touching the start (bottom)
-    // triangle only at the centre vertex (1,1); the move hits that vertex.
+    // triangle only at the center vertex (1,1); the move hits that vertex.
     auto loc = location_at(geo, 1, 0.3);
     loc.move_on_surface(Vector{0, 1.4}); // -> (1,1.7)
     EXPECT_DOUBLE_EQ(loc.xy().x(), 1.0);
@@ -220,11 +220,11 @@ TEST(LocationMove, HitsVertexWhileWalking)
     EXPECT_NEAR(loc.z(), 0.0, 1e-9);
 }
 
-TEST(LocationMove, StartingExactlyOnVertexResolvesToNeighbour)
+TEST(LocationMove, StartingExactlyOnVertexResolvesToNeighbor)
 {
     Geometry geo{fan_square()};
 
-    // The Location sits exactly on the centre vertex (1,1); its cached face is an
+    // The Location sits exactly on the center vertex (1,1); its cached face is an
     // arbitrary incident one. A move into any of the four fan triangles must
     // resolve to the correct one.
     const std::array<Point, 4> targets{

@@ -311,7 +311,7 @@ def test_real_sphinx_build(tmp_path: Path) -> None:
         what="test build",
     )
     assert (out / "index.html").is_file()
-    # Real Sphinx honours -d: no .doctrees in the output, doctrees in dt.
+    # Real Sphinx honors -d: no .doctrees in the output, doctrees in dt.
     assert not (out / ".doctrees").exists()
     assert (tmp_path / "dt" / "environment.pickle").is_file()
     (project / "index.rst").write_text("Broken\n==\n\n:unknownrole:`x`\n")

@@ -86,7 +86,7 @@ bool all_faces_in_mesh_planar(const epick::Mesh& mesh)
         });
 }
 
-void normalise_and_validate_mesh(epick::Mesh& mesh, const RegionMap* regions)
+void normalize_and_validate_mesh(epick::Mesh& mesh, const RegionMap* regions)
 {
     namespace pmp = CGAL::Polygon_mesh_processing;
     if(!CGAL::is_triangle_mesh(mesh)) {

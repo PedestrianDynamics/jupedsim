@@ -5,7 +5,7 @@ A spawn area may carry ``parameters.population_mix``, a list of
 ``{"profile": id, "share": int}`` entries referencing the top-level
 ``population_profiles`` map. Resolved groups are attached to each area's
 parameters under :data:`GROUPS_KEY`, which is derived state and is rebuilt
-on every initialisation.
+on every initialization.
 """
 
 from __future__ import annotations

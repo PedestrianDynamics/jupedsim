@@ -169,7 +169,7 @@ TEST(Floorfield, DirectionIsAUnitVectorTowardsTheTarget)
     EXPECT_GT(dir.x, 0.99);
 }
 
-/// A doorway narrower than a cell holds no cell centre: the grid cannot pass it, so the room
+/// A doorway narrower than a cell holds no cell center: the grid cannot pass it, so the room
 /// behind it is unreachable and building the field throws.
 TEST(Floorfield, RoomBehindADoorwayNarrowerThanACellThrows)
 {

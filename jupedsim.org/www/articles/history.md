@@ -134,7 +134,7 @@ planners and authorities) as part of the [SISAME/SISAME
 2.0](https://www.sisame.de/) project. In interdisciplinary workshops, we have
 worked out how simulations can help in planning events and have accordingly
 advanced the development of JuPedSim. Another goal of SISAME is the coupling
-with [SUMO](https://sumo.dlr.de), a simulation software for modelling urban
+with [SUMO](https://sumo.dlr.de), a simulation software for modeling urban
 traffic (private and public transport). One of our main goals is to enable,
 together with SUMO, a holistic simulation that combines a wide variety of
 transport modes and pedestrian streams. In the current project

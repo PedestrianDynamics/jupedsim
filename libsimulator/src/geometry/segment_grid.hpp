@@ -78,7 +78,7 @@ public:
 };
 
 /// Encodes a cell in the geometry grid.
-/// Cells are defined on the intervalls [min.x, min.x + extend), [min.y, min.y + extend)
+/// Cells are defined on the intervals [min.x, min.x + extend), [min.y, min.y + extend)
 const int cell_extend = 4;
 using Cell = Point;
 
@@ -86,7 +86,7 @@ using Cell = Point;
 bool is_n4_adjacent(const Cell& a, const Cell& b);
 
 /// Creates a cell from a position.
-/// Cells are always alligned to multiples of cell_extend. Cells are defined in worldcoordinates NOT
+/// Cells are always aligned to multiples of cell_extend. Cells are defined in worldcoordinates NOT
 /// indices.
 Cell make_cell(Point p);
 
@@ -99,7 +99,7 @@ struct std::hash<Cell> {
     }
 };
 
-/// Creates all cells that are trouched by the linesegment
+/// Creates all cells that are touched by the linesegment
 std::set<Cell> cells_from_line_segment(LineSegment ls);
 
 /// Spatial grid over a set of line segments (like walls or seams).

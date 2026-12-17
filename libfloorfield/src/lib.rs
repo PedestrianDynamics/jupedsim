@@ -160,7 +160,7 @@ mod ffi {
             p: Point2d,
         ) -> Result<usize>;
         /// One destination made of several polygons, each within one region:
-        /// every walkable cell whose centre lies in a piece is part of it.
+        /// every walkable cell whose center lies in a piece is part of it.
         /// Agents head for whichever piece is nearest in travel time.
         fn add_area_destination(
             self: &mut MultiRegionFloorfield,
@@ -197,7 +197,7 @@ mod ffi {
             region: usize,
             dest: usize,
         ) -> Result<Vec<f64>>;
-        /// The walking direction to `dest` at the centre of every cell of
+        /// The walking direction to `dest` at the center of every cell of
         /// `region`'s grid, as `region_direction` gives it there; NaN where
         /// `region_travel_times` is infinite. Solves the destination on first
         /// use.
@@ -448,7 +448,7 @@ mod tests {
     }
 
     #[test]
-    fn region_directions_match_the_direction_at_each_cell_centre() {
+    fn region_directions_match_the_direction_at_each_cell_center() {
         let mut ff = room();
         let exit = ff.add_point_destination(0, 0.5, 5.0).unwrap();
         let tt = ff.region_travel_times(0, exit).unwrap();

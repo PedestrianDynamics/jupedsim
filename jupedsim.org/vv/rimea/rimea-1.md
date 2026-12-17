@@ -15,7 +15,7 @@ The travel time at 1.33 m/s lies between 26 and 34 s. This is the only test in t
 ## Deviations
 
 - The agent starts within the first 0.4 m of the corridor and is removed on entering a 0.1 m exit strip at 39.9 to 40 m, so it walks slightly less than 40 m. The window is applied to the simulated travel time without adjustment.
-- The suite adds a second check that RiMEA does not ask for: on every sample the agent's centre stays at least its radius, less 1 mm, inside the corridor walls (decision D16).
+- The suite adds a second check that RiMEA does not ask for: on every sample the agent's center stays at least its radius, less 1 mm, inside the corridor walls (decision D16).
 
 ## Scenario
 

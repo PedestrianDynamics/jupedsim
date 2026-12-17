@@ -207,7 +207,7 @@ class SPHCrowdModel(CustomOperationalModel):
     JuPedSim computes every agent's update from the same snapshot of all
     states, so the SPH order "every density and pressure before any force"
     holds exactly: agent ``i`` recomputes the density and rest density of
-    each neighbour within ``h`` from its own neighbourhood within ``2 h``.
+    each neighbor within ``h`` from its own neighborhood within ``2 h``.
 
     Args:
         seed: Seed of the random generator of the RVO candidates. Default 0.
@@ -235,7 +235,7 @@ class SPHCrowdModel(CustomOperationalModel):
     * The paper leaves the RVO details open: the random sampling, the
       sample count and the treatment of overlapping agents are our choices.
       The social force's field of view uses the direction towards the
-      neighbour.
+      neighbor.
 
     Known limitations, from a validation against the paper's scenarios
     (https://github.com/ThoChat/A_bunch_of_models/tree/main/SPH_Crowds):
@@ -243,7 +243,7 @@ class SPHCrowdModel(CustomOperationalModel):
     * Reproduced in absolute numbers: the density set by ``rho0_max``
       (within 0.03 agents/m^2 in the room evacuation), the evacuation flows
       of the SPH profiles, and the concert shockwave with its speed, its
-      dependence on ``k_gas`` and the stabilising effect of ``mu`` and the
+      dependence on ``k_gas`` and the stabilizing effect of ``mu`` and the
       rest density.
     * The RVO profiles reach lower densities than the paper's (about 2.5
       against 3.2 agents/m^2). In the paper, SF agents that cross a flow
@@ -336,9 +336,9 @@ class SPHCrowdModel(CustomOperationalModel):
 
     # ------------------------------------------------------------------ SPH
     def _sph(self, state, dt, x, m, v_nb, rho_hat_nb, seg_a, seg_b):
-        """SPH density of i and of its neighbours within h, and i's SPH force.
+        """SPH density of i and of its neighbors within h, and i's SPH force.
 
-        x: (M, 2) neighbour positions relative to i (within 2h), m: masses.
+        x: (M, 2) neighbor positions relative to i (within 2h), m: masses.
         Returns (rho_i, rho0_i, rho_hat_i_new, acc_sph (2,), mask_h, rho_h, p_h).
         """
         h = state.h
@@ -563,7 +563,7 @@ class SPHCrowdModel(CustomOperationalModel):
         profile = state.profile
         h = state.h
 
-        # --- neighbourhood for SPH (2h) and contacts
+        # --- neighborhood for SPH (2h) and contacts
         nbs = step.other_agents_in_range(2.0 * h)
         n_nb = len(nbs)
         if n_nb:

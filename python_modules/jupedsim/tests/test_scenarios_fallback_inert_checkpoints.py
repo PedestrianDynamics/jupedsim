@@ -4,7 +4,7 @@
 A scenario with no ``journeys_v2`` used to route the whole population through
 every declared checkpoint, in JSON insertion order, before the nearest exit.
 Drawing a stage in the editor and not wiring it into a journey therefore
-rewrote all routing silently: a 0.49 m circle serialises the crowd and the
+rewrote all routing silently: a 0.49 m circle serializes the crowd and the
 chain can cross the geometry several times.
 
 The chain now only carries checkpoints that do something —

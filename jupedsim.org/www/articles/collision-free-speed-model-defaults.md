@@ -45,7 +45,7 @@ you pass replaces the default for that agent.
 ## The Model
 
 In each time step, agent $i$ first chooses a direction $\mathbf{e}_i$ and then a
-speed along it. The direction is the normalised sum of the desired direction
+speed along it. The direction is the normalized sum of the desired direction
 $\mathbf{e}_0$, given by the route, and the repulsion from neighbors and walls:
 
 ```{math}
@@ -65,7 +65,7 @@ distance:
 \mathbf{R}_{iw} = k_w \exp\left(\frac{r_i - d_{iw}}{D_w}\right) \mathbf{n}_{iw},
 ```
 
-where $d_{ij}$ is the distance between the centres of $i$ and $j$,
+where $d_{ij}$ is the distance between the centers of $i$ and $j$,
 $\mathbf{e}_{ij}$ the unit vector from $i$ to $j$, $\ell_{ij} = r_i + r_j$ the
 sum of the radii, $d_{iw}$ the distance from $i$ to wall $w$, and
 $\mathbf{n}_{iw}$ the unit vector from the wall to the agent. Neighbors count
@@ -84,7 +84,7 @@ s_i = \min_{j \in J_i} \left(d_{ij} - \ell_{ij}\right).
 ```
 
 $J_i$ contains the neighbors in front of $i$ (with
-$\mathbf{e}_i \cdot \mathbf{e}_{ij} \geq 0$) whose centre lies at most
+$\mathbf{e}_i \cdot \mathbf{e}_{ij} \geq 0$) whose center lies at most
 $\ell_{ij}$ to the side of the line through $i$ in direction $\mathbf{e}_i$.
 Without such a neighbor, the agent walks at $v_0$. Since the speed is never
 larger than $s_i / T$, an agent never steps into the neighbor in front.
@@ -157,7 +157,7 @@ experiments from the Pedestrian Dynamics Data Archive (see the references):
 - the CrowdQueue experiment (Wuppertal 2018), a 0.5 m gate in corridors of
   1.2 to 5.6 m, seven runs with normal motivation.
 
-Experiment and simulation are analysed with the same code
+Experiment and simulation are analyzed with the same code
 ([PedPy](https://pedpy.readthedocs.io)). The objective is the sum of the squared
 differences of flow, density and speed, each divided by a tolerance of 6 % (flow)
 or 10 % (density, speed) of the measured value. A run in which nobody passes for

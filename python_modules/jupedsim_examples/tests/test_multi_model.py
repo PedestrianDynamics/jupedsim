@@ -30,7 +30,7 @@ class MultiModel(jps.CustomOperationalModel):
 
     A sub-model must never see a ``MultiModelState``, so every neighbor is
     mapped to the state type the sub-model reads. The mappings are the
-    modelling decision this class makes: they say what an agent of one model
+    modeling decision this class makes: they say what an agent of one model
     looks like to an agent of the other.
     """
 

@@ -192,7 +192,7 @@ def __catch_wrong_inputs(
     for i, c_s_radius in enumerate(circle_segment_radii):
         if c_s_radius[0] < 0 or c_s_radius[1] < 0:
             raise InvalidValueError(
-                f"Circle segment {c_s_radius[0]} : {c_s_radius[1]} is expected to be positiv"
+                f"Circle segment {c_s_radius[0]} : {c_s_radius[1]} is expected to be positive"
             )
         if c_s_radius[0] >= c_s_radius[1]:
             raise InvalidValueError(
@@ -467,7 +467,7 @@ def distribute_until_filled(
         )
 
     # One sample per cell is sufficient with this cell size, so distance checks
-    # only need to inspect a fixed neighbourhood around the candidate cell.
+    # only need to inspect a fixed neighborhood around the candidate cell.
     cell_size = distance_to_agents / np.sqrt(2.0)
     xmin, ymin, xmax, ymax = polygon_buffered.bounds
     grid = {}
@@ -526,10 +526,10 @@ def distribute_until_filled(
             conflict = False
             for di in range(-2, 3):
                 for dj in range(-2, 3):
-                    neighbour = grid.get((i_cell + di, j_cell + dj))
-                    if neighbour is not None:
-                        dx = neighbour[0] - pt[0]
-                        dy = neighbour[1] - pt[1]
+                    neighbor = grid.get((i_cell + di, j_cell + dj))
+                    if neighbor is not None:
+                        dx = neighbor[0] - pt[0]
+                        dy = neighbor[1] - pt[1]
                         if dx * dx + dy * dy < r2_min:
                             conflict = True
                             break
@@ -611,7 +611,7 @@ def distribute_by_percentage(
 
 def __check_distance_constraints(pt, wall_distance, grid, polygon):
     """Determines if a point has enough distance to other points and to the walls
-     Uses a Grid to determine neighbours
+     Uses a Grid to determine neighbors
     :param grid: the grid of the polygon
     :param pt: point that is being checked
     :param wall_distance: minimal distance between point and the polygon
@@ -621,7 +621,7 @@ def __check_distance_constraints(pt, wall_distance, grid, polygon):
         return False
     if __min_distance_to_polygon(pt, polygon) < wall_distance:
         return False
-    return grid.no_neighbours_in_distance(pt)
+    return grid.no_neighbors_in_distance(pt)
 
 
 def __box_of_intersection(polygon, center_point, outer_radius):

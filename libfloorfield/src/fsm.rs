@@ -4,7 +4,7 @@
 //! of sweeping rounds. k grows with the number of times the shortest paths
 //! turn: open space settles in a round or two, a maze takes many.
 
-/// Initialises `out` to INFINITY, pins every source cell to zero, and sweeps
+/// Initializes `out` to INFINITY, pins every source cell to zero, and sweeps
 /// to convergence. `sources` are row-major cell indices (`row * width + col`).
 pub fn solve_into(
     out: &mut [f32],
@@ -59,7 +59,7 @@ pub fn solve_into_seeded(
         out[s as usize] = out[s as usize].min(t);
     }
     // One round sweeps in all four orderings of rows and columns, so a wave
-    // travelling in any direction is carried across the grid in one pass.
+    // traveling in any direction is carried across the grid in one pass.
     // Rounds repeat until one changes nothing.
     loop {
         let c0 = sweep(out, speed_field, width, height, cell_size, false, false);
@@ -122,7 +122,7 @@ fn godunov_update(a: f32, b: f32, cost: f32) -> f32 {
     (a + b + disc.sqrt()) / 2.0
 }
 
-/// The lower of the left and right neighbours; infinite beyond the grid.
+/// The lower of the left and right neighbors; infinite beyond the grid.
 fn min_neighbor_x(u: &[f32], i: usize, j: usize, width: usize) -> f32 {
     let left = if j > 0 {
         u[i * width + j - 1]
@@ -137,7 +137,7 @@ fn min_neighbor_x(u: &[f32], i: usize, j: usize, width: usize) -> f32 {
     left.min(right)
 }
 
-/// The lower of the neighbours above and below; infinite beyond the grid.
+/// The lower of the neighbors above and below; infinite beyond the grid.
 fn min_neighbor_y(u: &[f32], i: usize, j: usize, width: usize, height: usize) -> f32 {
     let up = if i > 0 {
         u[(i - 1) * width + j]
@@ -194,7 +194,7 @@ mod tests {
         let mut u = vec![0.0; w * h];
         solve_into(&mut u, &speed, &[(cy * w + cx) as u32], w, h, 1.0);
 
-        // The 4-neighbour Godunov stencil is first order: axis-aligned
+        // The 4-neighbor Godunov stencil is first order: axis-aligned
         // distances are nearly exact, diagonals are overestimated by a few
         // percent. The looser diagonal tolerance reflects that, not a bug.
 
@@ -409,7 +409,7 @@ mod tests {
         let grid = unit_grid(w, h);
 
         // The shortest path to a shadow cell bends at the wall's top-right
-        // corner, so the exact direction points away from it. Cell centres
+        // corner, so the exact direction points away from it. Cell centers
         // sit at +0.5.
         let corner = (31.0, 40.0);
         let (mut max, mut sum, mut n) = (0.0f64, 0.0, 0);

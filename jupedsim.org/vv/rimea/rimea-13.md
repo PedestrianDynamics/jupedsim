@@ -15,7 +15,7 @@ The speeds lie within the spread of the field data in Fig. 16 and are higher on 
 ## Deviations
 
 - The stair is a flat zone of 5 m by 2 m in the corridor with speed factors of 0.5 (up) and 0.7 (down), not a stair object. That the downward speed exceeds the upward speed is largely set by these input factors.
-- The 100 agents form seven groups with desired speeds from 0.96 to 1.34 m/s, labelled after the groups of Table 3. This is not the RiMEA standard population (section 3.2.4, p. 16: 50 % men and 50 % women, age normally distributed with mean 50 and standard deviation 20 years, 10 to 85 years). Agents have the default radius of 0.15 m.
+- The 100 agents form seven groups with desired speeds from 0.96 to 1.34 m/s, labeled after the groups of Table 3. This is not the RiMEA standard population (section 3.2.4, p. 16: 50 % men and 50 % women, age normally distributed with mean 50 and standard deviation 20 years, 10 to 85 years). Agents have the default radius of 0.15 m.
 - The spread of Fig. 16 is replaced by a coded envelope (mean plus or minus one standard deviation of a fast and a slow sub-population, function corbetta\_envelope\_bounds in standards/rimea/scenario\_builders/rimea13\_stairs.py). Its coefficients are not yet checked against Fig. 16.
 - The pass rule is the suite's own (decision D13): at least 25 % of the speed samples of each direction lie inside the coded envelope, at least 70 % of the shared density bins (0.6 to 1.5 persons per m²) show a higher speed downwards, and the mean over those bins is higher downwards. The test publishes the fraction inside the envelope for each direction. RiMEA asks for all speeds to lie within the spread.
 

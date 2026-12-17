@@ -4,11 +4,11 @@
 The movement-disability study and the RiMEA 8 builder drove jupedsim 1.4
 directly: ``add_exit_stage(polygon)`` plus a one-stage journey. A 1.4
 agent walked the shortest path to the exit polygon's centroid and was
-flagged by the exit stage in the iteration after its centre entered the
+flagged by the exit stage in the iteration after its center entered the
 polygon (it still moved in that iteration) and removed at the beginning
 of the one after that. :class:`ExitSteeringSimulation` keeps exactly that
 on the current API: agents are steered (``steer_to``, the
-walkable-surface shortest path) to the centroid; an agent whose centre is
+walkable-surface shortest path) to the centroid; an agent whose center is
 inside its exit polygon before iteration K + 1 is marked for removal
 before iteration K + 2, whose first step removes it.
 
@@ -89,9 +89,9 @@ class ExitSteeringSimulation:
     def iterate(self, count: int = 1) -> None:
         """Advance ``count`` iterations, removing agents that left.
 
-        As in 1.4: an agent whose centre is inside its exit after
+        As in 1.4: an agent whose center is inside its exit after
         iteration K is flagged during K + 1 (it still moves and counts as
-        a neighbour) and removed at the beginning of K + 2.
+        a neighbor) and removed at the beginning of K + 2.
         """
         for _ in range(count):
             flagged = self._collect_exited()

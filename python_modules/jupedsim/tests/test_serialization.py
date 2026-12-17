@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Context manager behaviour of the TrajectoryWriter interface."""
+"""Context manager behavior of the TrajectoryWriter interface."""
 
 import jupedsim as jps
 import shapely

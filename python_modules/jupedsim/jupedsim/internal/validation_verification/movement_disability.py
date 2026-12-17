@@ -8,8 +8,8 @@ NIST TN 1822 Verif.2.10 and Figure 7) and differ only in the ramp length:
 - Room 1: 5 m x 4 m. Zone 1 holds 24 occupants at 1.25 m/s with the model's
   default body size. Zone 2 is the last 1 m of room 1 at the ramp entrance and
   holds one occupant.
-- Ramp: 1.5 m wide, centred on the rooms.
-- Room 2: 5 m x 4 m, with a 1 m exit opening centred on its far wall. The
+- Ramp: 1.5 m wide, centered on the rooms.
+- Room 2: 5 m x 4 m, with a 1 m exit opening centered on its far wall. The
   opening leads into a short doorway; agents leave the simulation there.
 
 Scenario 1: the zone-2 occupant is disabled. It walks at 0.8 m/s on
@@ -104,7 +104,7 @@ class Layout:
 
     @property
     def exit(self) -> Polygon:
-        # An agent leaves once its centre passes the door line.
+        # An agent leaves once its center passes the door line.
         return self.doorway
 
 

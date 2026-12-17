@@ -42,7 +42,7 @@ FRUIN_STAIR_SPEEDS = {
     ],
 }
 
-RIEMA_STANDARD_DEMOGRAPHIC = [
+RIMEA_STANDARD_DEMOGRAPHIC = [
     {"label": "under_30_internal", "count": 15, "v0": 1.34},
     {"label": "under_30_external", "count": 15, "v0": 1.30},
     {"label": "age_30_50_internal", "count": 15, "v0": 1.24},
@@ -66,7 +66,7 @@ def build_distribution_specs(direction: str) -> list[dict]:
 
     specs = []
     index = 0
-    for group in RIEMA_STANDARD_DEMOGRAPHIC:
+    for group in RIMEA_STANDARD_DEMOGRAPHIC:
         for _ in range(group["count"]):
             x0, y0 = cells[index]
             specs.append(

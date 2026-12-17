@@ -220,7 +220,7 @@ inline epick::Mesh straight_stair_to_a_landing()
 /// the flights the stair well, open at the near end.
 ///
 /// The flights lie beside each other in plan and overlap nowhere, so this is a single region --
-/// and still the far wall of the well stands 3 m up and climbs to 6, one metre in plan from
+/// and still the far wall of the well stands 3 m up and climbs to 6, one meter in plan from
 /// someone at the foot of the first flight.
 ///
 /// The landing is cut into strips matching the flights: sharing a vertex is not sharing an
@@ -264,7 +264,7 @@ inline epick::Mesh wavy_terrain()
 /// by clipping ears off it.
 ///
 /// That is what the other fixtures cannot show. Ear clipping is not Delaunay, so the corridor
-/// ends up carrying triangles that span its whole length on a couple of square metres, and
+/// ends up carrying triangles that span its whole length on a couple of square meters, and
 /// locating a point on one of those loses three orders of magnitude more than the coordinates
 /// themselves carry. Every hand-meshed fixture here is small and well shaped, and neither is a
 /// property of real input.

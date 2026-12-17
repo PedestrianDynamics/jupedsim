@@ -59,7 +59,7 @@ File Layout:
                                 travel times [s], zero inside the target's area,
                                 inf where a cell is not walkable
              directions         encoded <f4 [row_count, width, 2]: walking
-                                direction (x, y) at each cell's centre, the unit
+                                direction (x, y) at each cell's center, the unit
                                 vector an agent there is sent along. Zero inside
                                 the target's area, nan where a cell is not
                                 walkable
@@ -450,7 +450,7 @@ class SqliteTrajectoryLoader:
         """Triangle mesh of the geometry."""
 
         vertices: npt.NDArray[np.float32]
-        """Vertex positions in metres, shape ``(n, 3)``."""
+        """Vertex positions in meters, shape ``(n, 3)``."""
         triangles: npt.NDArray[np.uint64]
         """Vertex indices of each triangle, shape ``(m, 3)``."""
         region_ids: npt.NDArray[np.uint64]
@@ -467,24 +467,24 @@ class SqliteTrajectoryLoader:
         """
 
         origin: tuple[float, float]
-        """Lower-left corner of cell (0, 0) in metres."""
+        """Lower-left corner of cell (0, 0) in meters."""
         width: int
         """Number of cells along x."""
         height: int
         """Number of cells along y."""
         cell_size: float
-        """Edge length of a cell in metres."""
+        """Edge length of a cell in meters."""
         values: npt.NDArray[np.float32]
         """Travel times in seconds, shape ``(height, width)``; row 0 is the
         lowest. Zero inside the target's area, ``inf`` where a cell is not
         walkable."""
         directions: npt.NDArray[np.float32]
-        """Walking direction at each cell's centre, shape ``(height, width, 2)``.
+        """Walking direction at each cell's center, shape ``(height, width, 2)``.
         Zero inside the target's area, ``nan`` where a cell is not walkable."""
 
         @property
         def extent(self) -> tuple[float, float, float, float]:
-            """``(x_min, x_max, y_min, y_max)`` of the grid in metres, as
+            """``(x_min, x_max, y_min, y_max)`` of the grid in meters, as
             matplotlib's ``extent`` expects it."""
             x, y = self.origin
             return (

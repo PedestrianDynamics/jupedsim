@@ -6,7 +6,7 @@ Every operational model has parameters that set how strongly agents repel each o
 The defaults give plausible motion in simple scenarios.
 However, values far from the defaults can give motion that is plainly wrong, and *JuPedSim* rejects only values outside wide limits.
 In this page, we show the three problems users report most often: agents that overlap, agents that leave the walkable area, and agents that clog at a door.
-For each, we give the cause, how to recognise it and what to change.
+For each, we give the cause, how to recognize it and what to change.
 
 All results come from one scenario: agents leave an 8 m × 8 m room through a door 2 m long into a second room, as in the clips below.
 Unless stated otherwise, 30 agents start at least 1 m apart, the door is 1.2 m wide, ``dt`` is 0.01 s, and each value is the mean over 5 seeds.
@@ -23,14 +23,14 @@ Symptoms
       - Likely cause
       - Section
     * - Agents overlap each other.
-      - The neighbour repulsion is too weak, or the generalized centrifugal force model runs with its defaults.
-      - :ref:`neighbour-repulsion`
+      - The neighbor repulsion is too weak, or the generalized centrifugal force model runs with its defaults.
+      - :ref:`neighbor-repulsion`
     * - Agents move back and forth, the flow is low.
-      - The neighbour repulsion is too strong.
-      - :ref:`neighbour-repulsion`
+      - The neighbor repulsion is too strong.
+      - :ref:`neighbor-repulsion`
     * - ``iterate()`` fails with ``move_on_surface(): path hit a wall``.
-      - A force model with too strong neighbour repulsion, or a speed model without wall repulsion.
-      - :ref:`neighbour-repulsion`, :ref:`wall-repulsion`
+      - A force model with too strong neighbor repulsion, or a speed model without wall repulsion.
+      - :ref:`neighbor-repulsion`, :ref:`wall-repulsion`
     * - Agents overlap walls.
       - The wall repulsion is too weak.
       - :ref:`wall-repulsion`
@@ -54,17 +54,17 @@ The figures use these measures:
 - **Flow**: number of agents that passed the middle of the door, minus one, divided by the time between the first and the last passage.
 - **Failed run**: ``iterate()`` raised a :class:`~jupedsim.SimulationError`.
 
-.. _neighbour-repulsion:
+.. _neighbor-repulsion:
 
-Neighbour Repulsion: Overlaps and Oscillations
+Neighbor Repulsion: Overlaps and Oscillations
 ==============================================
 
 We vary ``agent_scale`` of the :class:`~jupedsim.SocialForceModel` (default 2000 N), ``strength_neighbor_repulsion`` of the :class:`~jupedsim.GeneralizedCentrifugalForceModel` (default 0.3) and ``strength_neighbor_repulsion`` of the :class:`~jupedsim.CollisionFreeSpeedModel` (default 3.34).
 
-.. figure:: model_parameters/neighbour_repulsion.png
-    :alt: Four panels against the strength of the neighbour repulsion, from 0.1 to 30 times the default, for three models: share of overlapping agents, share of backward steps, flow through the door and share of failed runs.
+.. figure:: model_parameters/neighbor_repulsion.png
+    :alt: Four panels against the strength of the neighbor repulsion, from 0.1 to 30 times the default, for three models: share of overlapping agents, share of backward steps, flow through the door and share of failed runs.
 
-    Overlaps, backward steps, flow and failed runs against the strength of the neighbour repulsion.
+    Overlaps, backward steps, flow and failed runs against the strength of the neighbor repulsion.
     Mean over 5 seeds; overlaps, backward steps and flow only over runs without an error.
 
 In a force-based model the repulsion has to do two things.
@@ -95,7 +95,7 @@ The repulsion between the starting positions throws agents against the walls, as
     <video controls muted playsinline preload="metadata" width="100%" src="../_static/model_parameters/strong_repulsion.mp4"></video>
 
 In *JuPedSim* 1.x such agents crossed the walls and left the walkable area.
-Since 2.0, an agent's centre cannot cross a wall.
+Since 2.0, an agent's center cannot cross a wall.
 Instead, the run stops with ``move_on_surface(): path hit a wall``.
 However, the body of an agent can still overlap a wall, see :ref:`wall-repulsion`.
 
@@ -158,7 +158,7 @@ Why Does a Single Agent Stop in Front of an Open Door?
 Try the same door with one agent.
 In the social force model, repulsion from the two corners can stop the agent before it enters the opening.
 This happens even with the default values.
-The wall force is ``obstacle_scale`` × exp((``radius`` − *d*) / ``force_distance``), with *d* the distance of the agent's centre from the wall.
+The wall force is ``obstacle_scale`` × exp((``radius`` − *d*) / ``force_distance``), with *d* the distance of the agent's center from the wall.
 It reaches beyond the body.
 An agent walking towards a wall stops where this force equals its driving force ``mass`` × ``desired_speed`` / ``reaction_time``, i.e. 128 N with the defaults.
 That is 0.52 m from the wall, 0.22 m in front of its body.
@@ -240,10 +240,10 @@ When an agent is added, :meth:`~jupedsim.Simulation.add_agent` checks its state 
 It raises a :class:`~jupedsim.SimulationError` when the agent starts too close to another agent or to a wall, or when a parameter is outside the limits of its model.
 The start checks differ between the models:
 
-- the collision-free speed models and the anticipation velocity model reject an agent whose body overlaps another body, or whose centre is closer to a wall than its radius;
-- the social force model and the WarpDriver model reject an agent whose centre is closer to another centre than its own radius, or closer to a wall than half its radius.
+- the collision-free speed models and the anticipation velocity model reject an agent whose body overlaps another body, or whose center is closer to a wall than its radius;
+- the social force model and the WarpDriver model reject an agent whose center is closer to another center than its own radius, or closer to a wall than half its radius.
   Therefore, they accept agents whose bodies overlap each other or a wall;
-- the generalized centrifugal force model rejects overlapping ellipses, and centres closer to a wall than half of the larger of ``a_min`` and ``b_max``.
+- the generalized centrifugal force model rejects overlapping ellipses, and centers closer to a wall than half of the larger of ``a_min`` and ``b_max``.
 
 The parameter limits are, for example:
 

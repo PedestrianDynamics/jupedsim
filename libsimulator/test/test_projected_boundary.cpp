@@ -86,7 +86,7 @@ TEST(ProjectedBoundary, CollinearContinuationIsStrictlySimple)
 TEST(ProjectedBoundary, PinchAtSharedVertexIsRejected)
 {
     // Keep only the two diagonal cells of a 2x2 grid: their union touches itself at the
-    // grid's centre vertex. The boundary visits that vertex twice (degree 4) -- under the
+    // grid's center vertex. The boundary visits that vertex twice (degree 4) -- under the
     // strict certificate a pinch is a violation even though the vertex is genuinely shared.
     const auto mesh = flat_two_by_two_grid();
     const auto keep = [](epick::Mesh::Face_index f) {

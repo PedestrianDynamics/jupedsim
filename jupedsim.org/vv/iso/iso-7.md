@@ -10,14 +10,14 @@ Source: ISO 20414:2020, Test 7, Table 8, pp. 16-18, Fig. 4. This is a paraphrase
 
 ## Expected Result
 
-The zone-1 occupants reach the exit later in Scenario 1 than in Scenario 2. ISO calls the test a qualitative verification of emergent behaviour and sets no numeric limit.
+The zone-1 occupants reach the exit later in Scenario 1 than in Scenario 2. ISO calls the test a qualitative verification of emergent behavior and sets no numeric limit.
 
 ## Deviations
 
 - The pass rule is the suite's own (decision D8): both the last and the mean exit time of the 24 zone-1 occupants are later in Scenario 1 than in Scenario 2. The disabled occupant is not part of either measure.
 - The scenario is built in code (standards/utils/movement\_disability.py) rather than loaded from a scenario file. The builder sets the disabled occupant's desired speed at every step from its position, because the scenario harness applies speed zones to all agents.
 - The disabled occupant has a radius of 0.4 m (0.8 m wide) and a desired speed of 0.8 m/s on the flat and 0.4 m/s on the ramp. The other 24 occupants walk at 1.25 m/s everywhere, including on the ramp, with the suite's default radius of 0.15 m.
-- The ramp is flat. The 1 m height difference between the rooms is not modelled. One seed (42) is run.
+- The ramp is flat. The 1 m height difference between the rooms is not modeled. One seed (42) is run.
 
 ## Scenario
 
