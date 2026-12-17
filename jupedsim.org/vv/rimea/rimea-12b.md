@@ -1,4 +1,4 @@
-# Test 12b: Length of a bottleneck
+# Test 12b: Length of a Bottleneck
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Two geometries each consist of two rooms of 10 m by 10 m joined by a bottleneck 
 
 Source: RiMEA 4.1.1, Test 12b, pp. 38-39, Figs. 12 and 13. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The room-1 clearance time is larger for the long bottleneck than for the short one. RiMEA states the direction only and sets no pass limit (p. 28).
 

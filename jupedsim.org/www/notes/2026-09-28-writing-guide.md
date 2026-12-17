@@ -14,7 +14,7 @@ live in `jupedsim.org/www/articles/`, dev notes in `jupedsim.org/www/notes/`. Bo
 Jupyter notebooks for articles). This page is itself a dev note and shows every
 piece of markup the website supports, so you can compare source and rendering.
 
-## Articles and dev notes
+## Articles and Dev Notes
 
 **Articles** are for everyone who uses JuPedSim: longer, curated pieces and
 release announcements. Add the file to `jupedsim.org/www/articles/` and
@@ -27,7 +27,7 @@ first.
 newest first, and the note appears in the RSS feed at `/notes/feed.xml` and on
 the landing page.
 
-## Cookbook recipes
+## Cookbook Recipes
 
 The cookbook in the documentation (`jupedsim.org/docs/cookbook/`) answers
 questions of the form *How do I ...?*. Each recipe solves one task with a
@@ -48,9 +48,9 @@ When the recipe promises a specific outcome, check that outcome.
   add the end of the printed line to `EXPECTED_OUTPUT` in that test. Leave out times and other values
   that can differ in the last digit between platforms.
 
-## Pages that explain simulation behaviour
+## Pages That Explain Simulation Behaviour
 
-The user guide section *Common problems* in the
+The user guide section *Common Problems* in the
 documentation (`jupedsim.org/docs/understanding/`) collects pages that start
 from behaviour users see in their own runs. A user brings their own simulation
 and wants to interpret it. A study, in contrast, follows an investigation we
@@ -73,11 +73,11 @@ each example follows these steps:
 Keep figures, clips and parameter sweeps where they help with the check.
 A remedy without the mechanism ("try a smaller `dt`") can hide the cause and
 leave the reader with a simulation they still misunderstand. Add each new
-symptom as a row to the table *What did you observe?* on the landing page
+symptom as a row to the table *What Did You Observe?* on the landing page
 `understanding/index.rst`, and put the script that reproduces the figures and
 numbers next to the page.
 
-## Front matter
+## Front Matter
 
 Every Markdown article and note starts with YAML front matter. All three keys are
 required and are plain strings:
@@ -94,7 +94,7 @@ The first heading of the document is its title. Keep exactly one top-level
 heading per page. A missing or invalid `date` fails the build.
 
 
-## Notebook articles
+## Notebook Articles
 
 An article can also be a Jupyter notebook (`.ipynb`). Its front matter goes
 into the notebook metadata instead of a Markdown cell, as top-level keys:
@@ -122,7 +122,7 @@ instead.
 Use `##` for sections and `###` for subsections; they appear in the
 "On this page" table of contents.
 
-### A subsection
+### A Subsection
 
 Deeper levels work too, but rarely help the reader.
 

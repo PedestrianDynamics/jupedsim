@@ -6,14 +6,14 @@ description: "jupedsim.org now has articles and notes; the documentation moves t
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# A new jupedsim.org
+# A New jupedsim.org
 
 jupedsim.org used to be the versioned documentation and nothing else. The site
 now has a home for content that does not change with every release:
 [articles](index.md) like this one and notes, with an
 <a href="/notes/feed.xml">RSS feed</a>.
 
-## What moved where
+## What Moved Where
 
 - **Landing page, articles and notes** are at the root: `/`, `/articles/`,
   `/notes/`. They are built from the `master` branch.
@@ -25,7 +25,7 @@ now has a home for content that does not change with every release:
   unchanged at <a href="/docs/v1x/v1.4.2/">/docs/v1x/v1.4.2/</a>. Old links to pages
   such as `/stable/...` or `/v1.4.2/...` keep working and redirect there.
 
-## Intersphinx users
+## Intersphinx Users
 
 If your project links to the 1.x API with `sphinx.ext.intersphinx`, point the
 mapping to the archive:

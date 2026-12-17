@@ -1,4 +1,4 @@
-# Test 13: Fundamental diagram on stairs
+# Test 13: Fundamental Diagram on Stairs
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Two geometries differ only in the direction of the stair (Fig. 17): a room of 10
 
 Source: RiMEA 4.1.1, Test 13, pp. 42-43, Figs. 16 and 17; stair speeds: Table 3, p. 15. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The speeds lie within the spread of the field data in Fig. 16 and are higher on the way down than on the way up. RiMEA sets no further pass limit (p. 28).
 

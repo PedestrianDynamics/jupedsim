@@ -35,7 +35,7 @@ regions with {meth}`~jupedsim.GeometryBuilder.add_region` and connect them
 which returns the {class}`~jupedsim.Geometry` for the simulation. A builder builds
 one geometry; after `build()`, it cannot be used anymore.
 
-## Adding a region
+## Adding a Region
 
 A region is a single polygon at a certain height. You can define it as a
 {class}`shapely polygon <shapely.Polygon>`, or as a list of boundary points with
@@ -57,7 +57,7 @@ or left out.
 
 A region can get a `name`, which must be unique within the geometry. If provided,
 it will be shown in error messages and you can look up the region using it, see
-{ref}`Region handles`:
+{ref}`Region Handles`:
 
 ```python
 geo_builder.add_region(
@@ -79,7 +79,7 @@ left_room = shapely.box(0, 0, 8, 8)
 plot_geometry(ground_floor(left_room));
 ```
 
-## Joining polygons
+## Joining Polygons
 
 You can extend a polygon by using `shapely.union_all`. Here we will add a
 second room to the right. We will add the wall between the rooms below.
@@ -120,7 +120,7 @@ plot_geometry(ground_floor(floor));
   `difference` has two parts and is no longer one polygon.
 ```
 
-Recipe: {ref}`Build a walkable area with obstacles`.
+Recipe: {ref}`Build a Walkable Area with Obstacles`.
 
 ## Walls
 
@@ -135,7 +135,7 @@ agents can get stuck or cannot even enter those areas; see
 {ref}`narrow-passages-close`.
 ```
 
-## Regions at different heights
+## Regions at Different Heights
 
 Regions at the same height must not touch. Typically, a building
 with several levels has one region per floor, each at its own `height`.
@@ -143,7 +143,7 @@ Regions above each other may overlap, but they need a headroom of at least
 1.5 m where they do. To allow agents to walk from one floor to another, you
 need to {doc}`connect the regions <connecting_regions>`.
 
-## Rules for a region
+## Rules for a Region
 
 {meth}`~jupedsim.GeometryBuilder.add_region` rejects a region if
 
@@ -175,7 +175,7 @@ except jps.SimulationError as error:
 Fewer segments, for example `buffer(0.2, quad_segs=4)`, avoid this.
 {doc}`from_files` shows how to clean up polygons from other sources.
 
-## Region handles
+## Region Handles
 
 {meth}`~jupedsim.GeometryBuilder.add_region` returns a
 {class}`~jupedsim.Region`: a handle to the region. Internally, it has

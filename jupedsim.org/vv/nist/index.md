@@ -6,31 +6,31 @@ Reference: Ronchi, E., Kuligowski, E. D., Reneke, P. A., Peacock, R. D., Nilsson
 
 > Verification only; no validation comparisons have been run (\#165).
 
-## Pre-evacuation time
+## Pre-Evacuation Time
 
 ```{vv-standard-table} nist
 :rows: nist-1-1
 ```
 
-## Movement and navigation
+## Movement and Navigation
 
 ```{vv-standard-table} nist
 :rows: nist-2-1 nist-2-2-stairs-up nist-2-2-stairs-down nist-2-3 nist-2-4 nist-2-5 nist-2-6 nist-2-7 nist-2-8 nist-2-9 nist-2-10
 ```
 
-## Exit usage
+## Exit Usage
 
 ```{vv-standard-table} nist
 :rows: nist-3-1 nist-3-2 nist-3-3
 ```
 
-## Route availability
+## Route Availability
 
 ```{vv-standard-table} nist
 :rows: nist-4-1
 ```
 
-## Flow conditions and constraints
+## Flow Conditions and Constraints
 
 ```{vv-standard-table} nist
 :rows: nist-5-1 nist-5-2

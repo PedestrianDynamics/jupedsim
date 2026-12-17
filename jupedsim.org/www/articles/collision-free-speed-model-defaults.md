@@ -6,7 +6,7 @@ description: "Where the default parameters of the CollisionFreeSpeedModel come f
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# How the CollisionFreeSpeedModel defaults were calibrated
+# How the CollisionFreeSpeedModel Defaults Were Calibrated
 
 A default parameter set is what you get when you set nothing. In this article, we
 explain where the defaults of the `CollisionFreeSpeedModel` in JuPedSim 2.0 come
@@ -20,7 +20,7 @@ second time after a change of the routing made the first set clog. This is
 described below.
 ```
 
-## The defaults
+## The Defaults
 
 Until JuPedSim 1.4, the parameters of the collision-free speed model (there
 `CollisionFreeSpeedModelV2`) were chosen by hand. In 2.0, they come from a calibration against two open experiments, and
@@ -42,7 +42,7 @@ JuPedSim 2.0 by the set on the right.
 All of them are per-agent parameters of `CollisionFreeSpeedModelState`. Any value
 you pass replaces the default for that agent.
 
-## The model
+## The Model
 
 In each time step, agent $i$ first chooses a direction $\mathbf{e}_i$ and then a
 speed along it. The direction is the normalised sum of the desired direction
@@ -105,7 +105,7 @@ Equations {eq}`cfsm-direction` to {eq}`cfsm-speed` are the model of Tordeux et
 al. (2016) with per-agent parameters, except for the weight $w_{ij}$, new in
 JuPedSim 2.0.
 
-## The vision factor
+## The Vision Factor
 
 In the published model, every neighbor within range repels the agent, i.e.
 $w_{ij} = 1$, whether the neighbor is in front or behind. In front of a narrow
@@ -137,7 +137,7 @@ Weight $w_{ij}$ of a neighbor's repulsion, Eq. {eq}`cfsm-vision`, against the
 angle $\theta$ between the desired direction and the direction to the neighbor.
 ```
 
-## Stuck agents
+## Stuck Agents
 
 The vision factor makes a lock less likely, but it cannot undo one. Two
 agents in contact, each in the other's corridor, both have $s_i = 0$ and
@@ -147,7 +147,7 @@ of the getting-started notebook, the first 2.0 defaults locked in this way for
 radii from 0.115 m on. The 2.0 defaults avoid this through their forces, but
 JuPedSim 2.0 has no mechanism that frees agents once they are locked.
 
-## How the values were found
+## How the Values Were Found
 
 We calibrated the model with [Dakota](https://dakota.sandia.gov) against two
 experiments from the Pedestrian Dynamics Data Archive (see the references):
@@ -201,7 +201,7 @@ How close the defaults come to the calibration data (five seeds):
 | Hermes, w = 2.4, 3.6, 5.0 m | 7 to 20 % too low | 11 % too low to 21 % too high | 19 to 27 % too low |
 | CrowdQueue gate, seven runs | 10 to 39 % too high | 20 % too low to 17 % too high | 16 % too low to 26 % too high |
 
-## What the defaults reproduce
+## What the Defaults Reproduce
 
 The following results come from data that were not used in the calibration.
 
@@ -231,7 +231,7 @@ mean of the runs that emptied the room. (b) Agents through the entrance of the
 the defaults.
 ```
 
-## What this means for your simulations
+## What This Means for Your Simulations
 
 - **The defaults are a compromise.** No parameter set we found matches both
   experiments within the tolerances. The defaults clog in none of our tests
@@ -264,7 +264,7 @@ the defaults.
 - **The desired speed is yours to set.** The default of 1.2 m/s is a common
   value for normal walking. Set it per agent if you know the population.
 
-## Further reading
+## Further Reading
 
 The calibration is described step by step in three notes on
 pedestriandynamics.org:

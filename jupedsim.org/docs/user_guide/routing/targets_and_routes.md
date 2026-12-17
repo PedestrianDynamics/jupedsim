@@ -8,13 +8,13 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Targets and transitions
+# Targets and Transitions
 
 A route tells an agent which targets to visit. This page shows how to
 create targets, connect them with fixed transitions, and inspect which
 targets have been reached during a simulation.
 
-## Create and assign a route
+## Create and Assign a Route
 
 The following example uses a 20 m × 10 m room. We add two agents that follow
 different routes. Agent A moves directly to the exit. Agent B takes a
@@ -56,7 +56,7 @@ waypoint = simulation.add_target(
 )
 ```
 
-A target area must overlap with its region. JuPedSim uses the part inside the
+A target area must overlap with its region. *JuPedSim* uses the part inside the
 walkable area.
 
 ```{important}
@@ -181,7 +181,7 @@ plot_agent_paths(ax, paths, route_labels=route_labels)
 display_plot(ax)
 ```
 
-## Set an agent's first target
+## Set an Agent's First Target
 
 Agents can follow the same route and enter it at different targets.
 We adapt the previous example so that both agents share one route.
@@ -237,9 +237,9 @@ plot_agent_paths(ax, paths, route_labels=route_labels)
 display_plot(ax)
 ```
 
-Recipe: {ref}`Start an agent in the middle of a route`.
+Recipe: {ref}`Start an Agent in the Middle of a Route`.
 
-## Create transitions
+## Create Transitions
 
 A {class}`~jupedsim.FixedTransition` has a source and a target.
 It sends every agent reaching its source to the same next target. A source
@@ -255,7 +255,7 @@ agent enters the route.
   agent stays in the simulation. An exit ends the route and removes the
   agent at the start of the next iteration.
 
-### Reuse a target in transitions
+### Reuse a Target in Transitions
 
 Targets can be reused in several routes in the same simulation.
 Each route defines its own outgoing transition from the target.
@@ -301,7 +301,7 @@ plot_agent_paths(ax, paths, route_labels=route_labels)
 display_plot(ax)
 ```
 
-### Create a loop
+### Create a Loop
 
 A route can return an agent to a waypoint it has already visited. In this
 example, one agent follows a narrow corridor through four waypoints. The
@@ -381,7 +381,7 @@ specific time or manually reroute the agents to their next target.
 Otherwise, the agents will keep following the loop.
 ```
 
-## Create multi-area targets
+## Create Multi-Area Targets
 
 Both waypoints and exits can contain several areas. Areas can be grouped
 into one target when they are interchangeable for the route. Wayfinding
@@ -390,7 +390,7 @@ soon as it reaches any of its areas. The floor field guides each agent
 toward the area with the lowest estimated travel time from its current
 location.
 
-### Use multi-area exit target
+### Use Multi-Area Exit Target
 
 In the following example, agents can leave the room through the west or
 east exit. You can pass both `(area, region)` pairs to one
@@ -427,9 +427,9 @@ plot_agent_paths(ax, paths, alpha=0.7)
 display_plot(ax)
 ```
 
-Recipe: {ref}`Let agents take the nearest of several doors`.
+Recipe: {ref}`Let Agents Take the Nearest of Several Doors`.
 
-### Use multi-area waypoint target
+### Use Multi-Area Waypoint Target
 
 In this example, we place two areas halfway across the room, one near the
 top and one near the bottom. Add both to one {class}`~jupedsim.Waypoint`.
@@ -474,7 +474,7 @@ plot_agent_paths(ax, paths, alpha=0.7)
 display_plot(ax)
 ```
 
-### Identify which area an agent reached
+### Identify Which Area an Agent Reached
 
 In the waypoint example above, both areas produce arrival records for the
 same target. Use the location reported by
@@ -532,7 +532,7 @@ for area, agent_ids in agents_by_area.items():
     print(f"Agents {ids} reached the {area} area.")
 ```
 
-## Query targets and routes during a simulation
+## Query Targets and Routes during a Simulation
 
 You can use {attr}`~jupedsim.Agent.route` and {attr}`~jupedsim.Agent.current_target`
 to check an agent's route and where it is heading. Look up a registered
@@ -570,7 +570,7 @@ of the iteration after it has reached the exit.
 ```{code-cell} python
 agent_names = {agent.id: agent.name for agent in (agent_a, agent_b)}
 target_names = {target: target.name for target in simulation.targets()}
-# Reuse the helper from "Identify which area an agent reached".
+# Reuse the helper from "Identify Which Area an Agent Reached".
 with simulation:
     arrivals, removals = run_and_record_targets(
         simulation, max_iterations=3000, record_removals=True

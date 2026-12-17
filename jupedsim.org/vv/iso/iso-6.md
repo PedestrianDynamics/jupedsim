@@ -1,4 +1,4 @@
-# Test 6: Horizontal counter-flows (rooms)
+# Test 6: Horizontal Counter-Flows (Rooms)
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Two rooms of 10 m by 10 m are joined by a corridor 10 m long and 2 m wide, which
 
 Source: ISO 20414:2020, Test 6, Table 7, pp. 15-16, Fig. 3. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The recorded time increases with the number of occupants in counter-flow. ISO calls the evaluation qualitative and sets no numeric limit.
 

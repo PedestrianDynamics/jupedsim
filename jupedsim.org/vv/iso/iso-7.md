@@ -1,4 +1,4 @@
-# Test 7: Overtaking people with movement disabilities
+# Test 7: Overtaking People with Movement Disabilities
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Room 1 (5 m by 4 m) and room 2 (5 m by 4 m) are joined by a ramp 12 m long and 1
 
 Source: ISO 20414:2020, Test 7, Table 8, pp. 16-18, Fig. 4. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The zone-1 occupants reach the exit later in Scenario 1 than in Scenario 2. ISO calls the test a qualitative verification of emergent behaviour and sets no numeric limit.
 

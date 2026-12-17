@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Agents
+# Agents and Models
 
 An {class}`~jupedsim.Agent` represents one pedestrian in a
 {class}`~jupedsim.Simulation`. Each agent starts at a location, heads toward a
@@ -10,7 +10,7 @@ neighbors and walls. All agents in a simulation use the same model. Each agent
 has its own **model state**, which holds settings such as its desired speed and
 radius.
 
-## Pages in this section
+## Pages in This Section
 
 | Page | What it covers | Read it if |
 |---|---|---|

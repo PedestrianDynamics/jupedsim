@@ -12,9 +12,9 @@ hero_caption: "Fig. 1 — Trajectories through a bottleneck"
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Pedestrian dynamics for research
+# Pedestrian Dynamics for Research
 
-## Research software from Jülich
+## Research Software from Jülich
 
 JuPedSim began in 2010 at the Institute for Civil Safety (IAS-7) of
 Forschungszentrum Jülich, where we run experiments on pedestrian dynamics and
@@ -40,7 +40,7 @@ Even a coding agent can write such a script from your description, and you read 
 :style: rows
 ```
 
-## [Dev notes](notes/index.md)
+## [Dev Notes](notes/index.md)
 
 ```{notes-list}
 :dirs: notes

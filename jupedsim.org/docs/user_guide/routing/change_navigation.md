@@ -8,21 +8,21 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Change an agent's navigation during the simulation
+# Change an Agent's Navigation during the Simulation
 
 During a simulation, you can change the route an agent follows, steer it
 to a location, or update the speed field that guides it toward its
 current route target. See {doc}`index` for how routes, floor fields, and
 direct steering work together.
 
-## Change an agent's route or current target
+## Change an Agent's Route or Current Target
 
 Use {meth}`~jupedsim.Agent.reroute` to change where an agent is heading
 between calls to {meth}`~jupedsim.Simulation.iterate`. The agent’s
 {attr}`~jupedsim.Agent.current_target` updates immediately. The simulation
 uses the new target in the next iteration.
 
-### Switch to another route
+### Switch to Another Route
 
 Pass `route=` to switch to a registered route. Its transition from
 {data}`~jupedsim.AGENT_LOCATION` chooses the first target.
@@ -155,9 +155,9 @@ for agent_id, exit_name in exits_used:
     print(f"Agent {agent_id} left through the {exit_name}.")
 ```
 
-Recipe: {ref}`Change an agent's route during the run`.
+Recipe: {ref}`Change an Agent's Route during the Run`.
 
-### Choose the next target on a route
+### Choose the Next Target on a Route
 
 When switching routes, pass `route=` and `first_target=` to join the new
 route at a specific target. Pass `first_target=` on its own to jump to
@@ -244,7 +244,7 @@ Reroute an agent before it reaches its exit. Once
 and can no longer be rerouted.
 ```
 
-## Steer an agent to a location
+## Steer an Agent to a Location
 
 Pass `steer_to=` with a {class}`~jupedsim.Location` to send an agent to a
 specific point on the walkable surface. You can set it in
@@ -324,10 +324,10 @@ An agent steered to a location stays in the simulation after arrival.
 Use {meth}`~jupedsim.Simulation.mark_agent_for_removal` to remove it at the
 start of the next iteration, or assign a route that leads to the next target.
 
-Recipe: {ref}`Steer an agent to a location without a route`.
+Recipe: {ref}`Steer an Agent to a Location without a Route`.
 
 (changing-wayfinding)=
-## Change wayfinding with a speed field
+## Change Wayfinding with a Speed Field
 
 For agents following a route, the speed field sets the assumed walking
 speeds used to calculate the floor field. Reducing the assumed speed in an
@@ -411,4 +411,4 @@ print(f"Estimated travel time after the update: {time_after:.1f} s")
 See {doc}`advanced_navigation` for inspecting floor fields, setting speeds for a
 single target, and updating speeds for congestion.
 
-Recipe: {ref}`Make agents walk around a slow area`.
+Recipe: {ref}`Make Agents Walk around a Slow Area`.

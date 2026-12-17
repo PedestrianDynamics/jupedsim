@@ -1,4 +1,4 @@
-# Verif.2.5: Reduced visibility vs walking speed
+# Verif.2.5: Reduced Visibility vs Walking Speed
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A corridor of 2 m by 100 m has a 1 m wide exit at the end. One occupant has an u
 
 Source: NIST TN 1822, Verif.2.5, pp. 21-23, Eqs. 1-5. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The travel time equals the time that the tester calculates by hand with the correlation of the model, that is, with the model's own speed reduction factor. The result is a quantitative comparison of times. TN 1822 asks to repeat the test for other combinations of clear-air speed (1.0, 0.75, 0.5 and 0.25 m/s) and extinction coefficient (10, 7.5, 3.0 and 0.5 /m). A model without a smoke-speed sub-model should describe that limitation, including that it cannot follow visibility changing over time.
 

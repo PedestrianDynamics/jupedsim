@@ -1,5 +1,5 @@
 =====================================
-Model parameters: what to watch for
+Model Parameters: What to Watch For
 =====================================
 
 Every operational model has parameters that set how strongly agents repel each other and the walls, how far this repulsion reaches, and how much space an agent keeps in front of it.
@@ -56,7 +56,7 @@ The figures use these measures:
 
 .. _neighbour-repulsion:
 
-Neighbour repulsion: overlaps and oscillations
+Neighbour Repulsion: Overlaps and Oscillations
 ==============================================
 
 We vary ``agent_scale`` of the :class:`~jupedsim.SocialForceModel` (default 2000 N), ``strength_neighbor_repulsion`` of the :class:`~jupedsim.GeneralizedCentrifugalForceModel` (default 0.3) and ``strength_neighbor_repulsion`` of the :class:`~jupedsim.CollisionFreeSpeedModel` (default 3.34).
@@ -125,7 +125,7 @@ At 0.1 times the default, agents stop in front of the door for good in 4 of 5 ru
 
 .. _wall-repulsion:
 
-Wall repulsion: agents leave the area or get stuck
+Wall Repulsion: Agents Leave the Area or Get Stuck
 ==================================================
 
 We vary ``obstacle_scale`` of the social force model (default 2000 N), ``strength_wall_repulsion`` of the generalized centrifugal force model (default 0.2) and ``strength_geometry_repulsion`` of the collision-free speed model (default 5.77).
@@ -152,7 +152,7 @@ At 10 times the default, only 24 of 30 agents of the social force model pass wit
 
 .. _single-agent-door:
 
-Why does a single agent stop in front of an open door?
+Why Does a Single Agent Stop in Front of an Open Door?
 ------------------------------------------------------
 
 Try the same door with one agent.
@@ -181,7 +181,7 @@ With the default ``cell_size`` of 0.2 m, the floor field already closes doors na
 
 .. _clogging:
 
-Clogging at narrow doors
+Clogging at Narrow Doors
 ========================
 
 Xu et al. [#xu2021]_ studied prolonged clogs in bottleneck simulations with a velocity-based model.
@@ -220,7 +220,7 @@ Since clogs are random, check several seeds: at the 0.8 m door between 4 and 54 
 
 .. _silent-parameters:
 
-Parameters that change the result without a symptom
+Parameters That Change the Result without a Symptom
 ===================================================
 
 Most parameters change the result without any visible problem.
@@ -233,7 +233,7 @@ For that, compare with data not used for the calibration.
 
 .. _model-checks:
 
-What *JuPedSim* checks
+What *JuPedSim* Checks
 ======================
 
 When an agent is added, :meth:`~jupedsim.Simulation.add_agent` checks its state once.

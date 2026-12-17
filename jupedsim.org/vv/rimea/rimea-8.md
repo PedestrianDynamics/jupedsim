@@ -1,4 +1,4 @@
-# Test 8: Parameter study on a three-storey plan
+# Test 8: Parameter Study on a Three-Storey Plan
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** documentation
 
@@ -8,7 +8,7 @@ On the three-storey floor plan of Fig. 7, with four persons in each room, the to
 
 Source: RiMEA 4.1.1, Test 8, pp. 31-32, Fig. 7 (p. 32). This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 RiMEA gives no expected values: it asks for graphs of the total evacuation time against each parameter, to be published on the RiMEA homepage. RiMEA sets no fixed pass limit (p. 28).
 

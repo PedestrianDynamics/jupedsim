@@ -1,4 +1,4 @@
-# Test 10: Congestion in front of a flight of stairs
+# Test 10: Congestion in Front of a Flight of Stairs
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A room 8 m wide and 5 m deep opens through a 2 m wide corridor, 12 m long, to a 
 
 Source: ISO 20414:2020, Test 10, Table 11, pp. 20-21, Fig. 7. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Congestion forms at the exit of the room, a steady flow follows in the corridor, and congestion forms at the base of the stairs because corridor and stair have different flow characteristics. ISO calls the evaluation qualitative.
 

@@ -1,4 +1,4 @@
-# Test 3: Walking speed on stairs
+# Test 3: Walking Speed on Stairs
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A stair 2 m wide and 10 m long, measured along the incline, is walked by one occ
 
 Source: ISO 20414:2020, Test 3, Table 4, pp. 12-13. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant covers the stair in 10 s, upwards or downwards. ISO gives no numeric tolerance.
 

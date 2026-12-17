@@ -1,4 +1,4 @@
-# IMO 7: Assignment of population demographics
+# IMO 7: Assignment of Population Demographics
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A panel of males aged 30 to 50 is taken from Table 3.4, whose walking speed on f
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 7, para. 9, p. 10; Table 3.4, p. 5. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The assigned speeds follow the uniform distribution of Table 3.4 (0.97 m/s to 1.62 m/s). IMO gives no statistical test or tolerance.
 

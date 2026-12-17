@@ -1,4 +1,4 @@
-# Test 15: Large crowd around a corner
+# Test 15: Large Crowd around a Corner
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Three geometries, each 20 m wide with a start area of 20 m by 6 m, hold 500 pers
 
 Source: RiMEA 4.1.1, Test 15, pp. 45-46, Fig. 19. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Ideally the time for the corner geometry lies between the times for the 44 m and the 75.4 m straight routes. RiMEA sets no fixed pass limit (p. 28).
 

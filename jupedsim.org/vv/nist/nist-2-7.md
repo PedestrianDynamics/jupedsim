@@ -1,4 +1,4 @@
-# Verif.2.7: Elevator usage
+# Verif.2.7: Elevator Usage
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ Two rooms lie on different floors, 3.5 m apart, and are joined only by an elevat
 
 Source: NIST TN 1822, Verif.2.7, pp. 24-25, Figs. 3-4. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant first enters the elevator in room 2, is then discharged in room 1, and reaches the exit of room 1. A model without an elevator sub-model should document this limitation.
 

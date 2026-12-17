@@ -14,7 +14,7 @@
 
 Runs the congestion example of the article with and without the speed-field
 update, prints the numbers the article quotes, and writes
-  travel-time.png   the field of "Looking at the fields"
+  travel-time.png   the field of "Looking at the Fields"
   congestion.png    why agents switch exit areas
   congestion.gif    both runs side by side
 jupedsim is not on PyPI in this version; put a build on the path, e.g.

@@ -1,4 +1,4 @@
-# Verif.2.6: Occupant incapacitation
+# Verif.2.6: Occupant Incapacitation
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One occupant stands in the centre of a room of 10 m by 10 m by 3 m with no fire.
 
 Source: NIST TN 1822, Verif.2.6, pp. 23-24, Fig. 2. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The time to FED = 1 in the evacuation model equals the time in the hand calculation or fire model. The result is a quantitative comparison of the two times. TN 1822 asks to repeat the test for each hazardous condition of the sub-model, and states that a model without a toxicity or hazard sub-model should describe that limitation. The test is static, and testers may extend it to a moving occupant.
 

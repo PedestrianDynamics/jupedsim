@@ -6,7 +6,7 @@ These recipes send agents to targets: through waypoints, to one of several exits
 How routes and floor fields work is explained in :doc:`/user_guide/routing/index`.
 Each recipe shows the code that matters for its task; the full script runs on its own.
 
-Send agents through waypoints
+Send Agents through Waypoints
 =============================
 
 A route is a list of transitions between targets.
@@ -23,7 +23,7 @@ Each of the three agents reaches A, B and the exit, in this order.
 
 Full script: :download:`waypoints.py <routing/waypoints.py>`
 
-Split agents between exits in a fixed ratio
+Split Agents between Exits in a Fixed Ratio
 ===========================================
 
 A :class:`~jupedsim.RoundRobinTransition` sends the agents in turn to its targets, in proportion to their weights.
@@ -38,7 +38,7 @@ Of the 12 agents, 8 leave through the east exit and 4 through the north exit.
 
 Full script: :download:`round_robin.py <routing/round_robin.py>`
 
-Send each agent to the exit fewest agents head for
+Send Each Agent to the Exit Fewest Agents Head For
 ==================================================
 
 A :class:`~jupedsim.LeastTargetedTransition` picks a target when an agent joins the route: the one with the fewest agents walking to it at that moment.
@@ -52,7 +52,7 @@ All 12 agents start close to the east exit, yet 6 leave through the east exit an
 
 Full script: :download:`least_targeted.py <routing/least_targeted.py>`
 
-Let agents take the nearest of several doors
+Let Agents Take the Nearest of Several Doors
 ============================================
 
 A waypoint or an exit can have more than one area.
@@ -68,7 +68,7 @@ The two agents on the left leave through the west door, the two on the right thr
 
 Full script: :download:`nearest_area.py <routing/nearest_area.py>`
 
-Change an agent's route during the run
+Change an Agent's Route during the Run
 ======================================
 
 :meth:`Agent.reroute() <jupedsim.Agent.reroute>` puts an agent on another route while the simulation runs.
@@ -84,7 +84,7 @@ All three agents leave through the west exit.
 
 Full script: :download:`reroute.py <routing/reroute.py>`
 
-Start an agent in the middle of a route
+Start an Agent in the Middle of a Route
 =======================================
 
 ``first_target=`` lets an agent join a route at a later target, here at waypoint B instead of A.
@@ -100,7 +100,7 @@ In the full script, ``jumper.reroute(first_target=exit_)`` sends the third agent
 
 Full script: :download:`first_target.py <routing/first_target.py>`
 
-Steer an agent to a location without a route
+Steer an Agent to a Location without a Route
 ============================================
 
 ``steer_to=`` sends an agent along the shortest path to a location, without a route (see :doc:`/user_guide/routing/index`).
@@ -116,7 +116,7 @@ A steered agent never leaves on its own; :meth:`~jupedsim.Simulation.mark_agent_
 
 Full script: :download:`direct_steering.py <routing/direct_steering.py>`
 
-Make agents walk around a slow area
+Make Agents Walk around a Slow Area
 ===================================
 
 Agents follow the travel time to their target, computed from a grid of walking speeds.
@@ -133,7 +133,7 @@ The agents start in front of the slow area and pass below it, up to 2.9 m off th
 
 Full script: :download:`speed_fields.py <routing/speed_fields.py>`
 
-Use a speed field for one target only
+Use a Speed Field for One Target Only
 =====================================
 
 :meth:`~jupedsim.Simulation.set_custom_speed_field` changes the speeds for one target; other targets keep the default speed field.
@@ -150,7 +150,7 @@ The script also sets the grid with :class:`~jupedsim.FloorfieldOptions`: its cel
 
 Full script: :download:`custom_speed_field.py <routing/custom_speed_field.py>`
 
-Plot travel times
+Plot Travel Times
 =================
 
 Every target has a floor field: for each cell of a grid, the time it takes to walk to the target.
@@ -166,7 +166,7 @@ The script writes ``travel_times.png`` and prints that the fields in the file ar
 
 Full script: :download:`travel_times.py <routing/travel_times.py>`
 
-Find the shortest path between two points
+Find the Shortest Path between Two Points
 =========================================
 
 :class:`~jupedsim.SurfaceMeshShortestPathRoutingEngine` finds the shortest path over the walkable area of a geometry, around obstacles and across floors.

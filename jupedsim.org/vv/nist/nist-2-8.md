@@ -1,4 +1,4 @@
-# Verif.2.8: Horizontal counter-flows in rooms
+# Verif.2.8: Horizontal Counter-Flows in Rooms
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Two 10 m by 10 m rooms are joined by a 10 m long, 2 m wide corridor. 100 occupan
 
 Source: NIST TN 1822, Verif.2.8, pp. 26-27, Fig. 5. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The recorded time increases with the number of people in counter-flow. The tester discusses qualitatively how large the increase is.
 

@@ -21,7 +21,7 @@ knowledge is required to use them.
 Timings
 -------
 
-How it works
+How It Works
 ============
 
 Every :class:`~jupedsim.simulation.Simulation` instance owns a
@@ -30,7 +30,7 @@ Every :class:`~jupedsim.simulation.Simulation` instance owns a
 time is accumulated in **microseconds** across all ``push`` / ``pop`` calls for
 the same name, so multiple intervals are summed together.
 
-Timer log levels
+Timer Log Levels
 ================
 
 Each timer probe carries a *probe log level*.  The simulation's *timer log
@@ -61,7 +61,7 @@ Pass ``timer_log_level`` when creating the simulation:
 
 The default is ``1`` (General).
 
-Built-in timer keys
+Built-in Timer Keys
 ===================
 
 The simulation records these timers if their level is at most the timer log level:
@@ -83,12 +83,12 @@ Debug     ``"Agents in Range"``              ``agents_in_range()``
 Debug     ``"Agents in Polygon"``            ``agents_in_polygon()``
 ========  =================================  ===============================
 
-Python timer API
+Python Timer API
 ================
 
 The timer is accessed via :attr:`simulation.timer`.
 
-Measuring a code block
+Measuring a Code Block
 ----------------------
 
 Use :meth:`~jupedsim.internal.tracing.Timer.push_timer` and
@@ -106,7 +106,7 @@ Use :meth:`~jupedsim.internal.tracing.Timer.push_timer` and
 The name is free-form; the same name can be pushed and popped multiple times
 and the durations accumulate.
 
-Decorator usage
+Decorator Usage
 ---------------
 
 Decorate a function so that every call is automatically timed:
@@ -128,7 +128,7 @@ Use ``name=`` to override the key:
     def spawn_agents():
         ...
 
-Context-manager usage
+Context-Manager Usage
 ---------------------
 
 Wrap any inline block without defining a function:
@@ -139,7 +139,7 @@ Wrap any inline block without defining a function:
         for agent_id in agent_ids:
             routing.compute_waypoints(...)
 
-Per-iteration timing
+Per-Iteration Timing
 --------------------
 
 :attr:`sim.timer.iteration_duration_us` returns the
@@ -157,7 +157,7 @@ live throughput:
 analogous per-iteration time for the Operational Decision System subsystem
 only.
 
-Reading all accumulated durations
+Reading All Accumulated Durations
 ----------------------------------
 
 Call :meth:`~jupedsim.internal.tracing.Timer.elapsed_time_us` with a key to
@@ -175,7 +175,7 @@ object:
         us = sim.timer.elapsed_time_us(key)
         print(f"{key:<35} {us / 1_000_000:.3f} s")
 
-Formatted timing report
+Formatted Timing Report
 -----------------------
 
 Converting the timer to a string prints a human-readable table.
@@ -195,7 +195,7 @@ Example output::
     -----------------------------------------------------
     Total Simulation Time         |    12.50 s
 
-Saving timing results to CSV
+Saving Timing Results to CSV
 -----------------------------
 
 .. code:: python
@@ -216,7 +216,7 @@ Saving timing results to CSV
 Tracing
 --------
 
-How it works
+How It Works
 ============
 
 The Profiler records a timeline of named events using
@@ -233,7 +233,7 @@ by loading the saved file.
    every instrumented C++ function.  Leave it disabled for production
    benchmarks.
 
-Python profiler API
+Python Profiler API
 ===================
 
 All profiler functions are available directly from ``jupedsim``:
@@ -242,7 +242,7 @@ All profiler functions are available directly from ``jupedsim``:
 
     import jupedsim as jps
 
-Enabling and disabling
+Enabling and Disabling
 ----------------------
 
 .. code:: python
@@ -253,7 +253,7 @@ Enabling and disabling
 
     jps.disable_tracing()   # discards the trace without saving
 
-Saving the trace
+Saving the Trace
 ----------------
 
 :func:`~jupedsim.dump_traces` stops the session, saves the trace, and resets
@@ -271,7 +271,7 @@ the profiler so a new session can be started:
 Open ``simulation.pftrace`` at `ui.perfetto.dev <https://ui.perfetto.dev>`_
 to view the full timeline.
 
-Checking whether tracing is active
+Checking Whether Tracing Is Active
 ------------------------------------
 
 .. code:: python
@@ -279,7 +279,7 @@ Checking whether tracing is active
     if jps.is_tracing_enabled():
         print("tracing is on")
 
-Manual event spans
+Manual Event Spans
 ------------------
 
 Bracket any code region with explicit begin/end calls:
@@ -294,7 +294,7 @@ Bracket any code region with explicit begin/end calls:
 Events nest correctly — each ``end_trace_event()`` closes the most recently
 opened event on the calling thread.
 
-Decorator usage
+Decorator Usage
 ---------------
 
 Decorate a function to wrap every call in a trace event:
@@ -316,7 +316,7 @@ Override the displayed name:
     def spawn_agents():
         ...
 
-Context-manager usage
+Context-Manager Usage
 ---------------------
 
 .. code:: python
@@ -325,7 +325,7 @@ Context-manager usage
         for agent_id in agent_ids:
             routing.compute_waypoints(...)
 
-Saving mid-run on interrupt
+Saving Mid-Run on Interrupt
 -----------------------------
 
 Use a ``try / except`` around the simulation loop so traces are always

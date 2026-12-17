@@ -1,4 +1,4 @@
-# Verif.2.3: Movement around a corner
+# Verif.2.3: Movement around a Corner
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ Twenty occupants are spread evenly over a 4 m by 2 m area at one end of an L-sha
 
 Source: NIST TN 1822, Verif.2.3, pp. 19-20, Fig. 1. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupants navigate the corner without penetrating the boundaries. The evaluation is qualitative: the tester inspects the paths of the occupants, with the model's visualisation or the recorded coordinates. TN 1822 states that the test checks the boundaries only and does not check the movement pattern in the corner.
 

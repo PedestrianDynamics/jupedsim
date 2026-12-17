@@ -1,4 +1,4 @@
-# Verif.2.9: Group behaviours
+# Verif.2.9: Group Behaviours
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A 15 m by 20 m room has a 1 m exit. Group 1 is five able-bodied adults at the to
 
 Source: NIST TN 1822, Verif.2.9, pp. 27-28, Fig. 6. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The members of Group 1 reach the exit together: their arrival times differ by no more than 10 s. TN 1822 states that the 10 s value is a chosen number to allow a quantitative comparison. A model without a group sub-model should document this limitation.
 

@@ -1,4 +1,4 @@
-# Test 12c: Influence of congestion
+# Test 12c: Influence of Congestion
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** documentation
 
@@ -8,7 +8,7 @@ Three rooms in a row, 10 m, 10 m and 5 m long and 10 m wide, are joined by two i
 
 Source: RiMEA 4.1.1, Test 12c, p. 40, Fig. 14. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 RiMEA names no values and no pass limit. It asks for the time course of the agent numbers in rooms 1 and 2 and for the flows in bottlenecks 1 and 2 to be determined and documented.
 

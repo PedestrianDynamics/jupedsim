@@ -8,7 +8,7 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Connecting regions
+# Connecting Regions
 
 {doc}`Regions <regions>` are joined by connectors. They can represent stairs
 or ramps between floors, but also a flat connector between regions at the same
@@ -27,7 +27,7 @@ pillar = shapely.box(3.6, 3.6, 4.4, 4.4)
 floor = rooms.difference(wall).difference(pillar)
 ```
 
-## Stairs and ramps
+## Stairs and Ramps
 
 {meth}`~jupedsim.GeometryBuilder.connect_regions` joins an edge of one region
 to an edge of another. If the connected regions are at different heights, the
@@ -68,9 +68,9 @@ A connector is a region as well. Consequently,
 {meth}`~jupedsim.GeometryBuilder.connect_regions` returns a handle to it.
 The polygon of a connector's handle is its outline seen from above.
 
-Recipe: {ref}`Join two floors with a stair`.
+Recipe: {ref}`Join Two Floors with a Stair`.
 
-## Rules for a connector
+## Rules for a Connector
 
 {meth}`~jupedsim.GeometryBuilder.connect_regions` rejects a connector if
 
@@ -90,21 +90,21 @@ The edges of a connector must be whole edges. You cannot use a subsection
 of a longer wall as an edge for a connector.
 ```
 
-## Defining landings and turning stairs
+## Defining Landings and Turning Stairs
 
 As you cannot use a connector region when connecting regions, you have to
 add the landing area separately via `add_region` and define connectors from
-each floor to the landing area. The recipe {ref}`Join two floors with a stair`
+each floor to the landing area. The recipe {ref}`Join Two Floors with a Stair`
 builds U-shaped stairs this way.
 
-## Connectors at the same height
+## Connectors at the Same Height
 
 You can connect regions at the same height. Such a connector is flat, and its
 two edges need not be parallel. Nevertheless it might be better to create the whole flat
 area as a single polygon than defining them separately and connecting them.
 
 (what-build-checks)=
-## What `build()` checks
+## Geometry Validation
 
 {meth}`~jupedsim.GeometryBuilder.build` checks the geometry as a whole:
 
@@ -122,7 +122,7 @@ new builder object.
 ```
 
 (walking-between-floors)=
-## Example of walking between floors
+## Example of Walking between Floors
 
 While {doc}`agents </user_guide/agents/index>`,
 {doc}`targets and routes </user_guide/routing/index>` are explained later, here is

@@ -1,4 +1,4 @@
-# Verif.2.10: People with movement disabilities
+# Verif.2.10: People with Movement Disabilities
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Room 1 (5 m by 4 m, 1 m above ground) and room 2 (5 m long, at ground level) are
 
 Source: NIST TN 1822, Verif.2.10, pp. 29-30, Fig. 7. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Occupants of zone 1 reach the exit later in Scenario 1 than in Scenario 2. The evaluation is qualitative: the tester judges whether the model can simulate disabled occupants and their effect on evacuation times. A model without this feature should describe that limitation.
 

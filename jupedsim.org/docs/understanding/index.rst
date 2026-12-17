@@ -1,12 +1,12 @@
 ===============
-Common problems
+Common Problems
 ===============
 
 Why do agents ignore an open passage, overlap in front of a door, or walk close to the centre of an empty corridor?
 These pages start with behaviour you may see in your own runs.
 Each uses a small *JuPedSim* example to explain how the behaviour arises and what you can change or measure to understand your result.
 
-What did you observe?
+What Did You Observe?
 =====================
 
 .. list-table::
@@ -34,23 +34,23 @@ What did you observe?
     * - The flow through a door stops and does not resume.
       - Plot the number of agents through the door against time, for several seeds: :ref:`clogging`.
 
-The pages
+The Pages
 =========
 
 .. list-table::
     :widths: 25 75
 
-    * - :doc:`Floor fields <floor_field_pitfalls>`
+    * - :doc:`Floor Fields <floor_field_pitfalls>`
       - How the routing grid sees the geometry: closed passages, detours, and lanes along walls.
-    * - :doc:`Time step <time_step>`
+    * - :doc:`Time Step <time_step>`
       - What a larger ``dt`` does to overlaps, flows and thin targets, and how to choose it.
-    * - :doc:`Model parameters <model_parameters>`
+    * - :doc:`Model Parameters <model_parameters>`
       - Overlaps, agents pushed into walls, single agents stuck at doors, and clogging.
 
 .. toctree::
     :maxdepth: 1
     :hidden:
 
-    Floor fields <floor_field_pitfalls>
-    Time step <time_step>
-    Model parameters <model_parameters>
+    Floor Fields <floor_field_pitfalls>
+    Time Step <time_step>
+    Model Parameters <model_parameters>

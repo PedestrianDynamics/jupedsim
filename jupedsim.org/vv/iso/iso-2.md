@@ -1,4 +1,4 @@
-# Test 2: Walking speed in a corridor
+# Test 2: Walking Speed in a Corridor
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A corridor 2 m wide and 40 m long holds one occupant with an assigned walking sp
 
 Source: ISO 20414:2020, Test 2, Table 3, p. 12. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant covers the corridor in 40 s. ISO gives no numeric tolerance; the comparison is the difference between expected and simulated result.
 

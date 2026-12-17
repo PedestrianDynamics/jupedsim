@@ -8,15 +8,15 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Python models
+# Write Your Own Models
 
-Besides the {ref}`built-in models <Built-in models>`, *JuPedSim* can run
+Besides the {ref}`built-in models <Built-in Models>`, *JuPedSim* can run
 pedestrian models written in Python. This allows you to write your own model
 without touching the *JuPedSim* source code. Please note that Python models
 are much slower than the built-in models and are meant for research or
 prototyping.
 
-## Developing a model
+## Developing a Model
 
 This section develops a simplified version of the
 {class}`~jupedsim.SocialForceModel` in four steps:
@@ -102,10 +102,10 @@ def run_and_plot(simulation, until=5.0):
     ax.set(xlabel="x / m", ylabel="y / m")
 ```
 
-### Walking towards the target
+### Walking towards the Target
 
 Like a built-in model, a Python model has a model and a model state, as
-explained in {ref}`Model and model state`. Each is a class of its own:
+explained in {ref}`Model and Model State`. Each is a class of its own:
 
 - The **model state** holds the values of one agent. While any class works,
   a frozen dataclass is a good choice, because its instances should not be
@@ -175,7 +175,7 @@ run_and_plot(simulation)
 The agents walk straight to the exit and overlap, because the model does not
 know about neighbors and walls yet. We will fix this in the next section.
 
-### Keeping distance to neighbors and walls
+### Keeping Distance to Neighbors and Walls
 
 The second model adds a repulsion from neighbors and walls that decreases
 exponentially with the gap between the agent and the other agent or wall.
@@ -228,7 +228,7 @@ the iteration. This includes the states of the neighbors. Therefore, the result
 does not depend on the order in which the agents are computed.
 ```
 
-### Adding random fluctuations
+### Adding Random Fluctuations
 
 Some models need random numbers, for example to free agents that are stuck.
 The built-in {class}`~jupedsim.AnticipationVelocityModel` and
@@ -304,7 +304,7 @@ print(np.array_equal(positions_after_3s(1), positions_after_3s(1)))
 print(np.array_equal(positions_after_3s(1), positions_after_3s(2)))
 ```
 
-### Validating new agents
+### Validating New Agents
 
 When you add an agent, the simulation calls the model's
 {meth}`~jupedsim.CustomOperationalModel.check_model_constraint`, before
@@ -356,7 +356,7 @@ except ValueError as error:
 - Do not change the simulation from within the model: adding, removing or
   rerouting agents raises {class}`~jupedsim.SimulationError`.
 
-## Community models
+## Community Models
 
 The module `jupedsim.models` contains Python models contributed by the
 community. They are not maintained or validated by the *JuPedSim* team.
@@ -365,12 +365,12 @@ The
 lists the models with their publications. The docstring of each model
 provides equations, parameters and known limitations.
 
-## Going further
+## Going Further
 
 - A complete Python social force model, with body force and friction:
   [`pysocial_force.py`](https://github.com/PedestrianDynamics/jupedsim/blob/master/python_modules/jupedsim_examples/jupedsim_examples/models/pysocial_force.py).
 - A minimal model in the Cookbook:
-  {ref}`Write your own movement model in Python`.
+  {ref}`Write Your Own Movement Model in Python`.
 - To delegate to a built-in model, see
   {meth}`~jupedsim.AgentStep.with_neighbor_state_mapping` and
   {meth}`~jupedsim.CustomOperationalModel.seed_agent_state`.

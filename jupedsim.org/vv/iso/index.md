@@ -6,25 +6,25 @@ Reference: ISO (2020). ISO 20414:2020, Fire safety engineering - Verification an
 
 > Verification only; no validation comparisons have been run (\#165).
 
-## Basic components (Table 1, Tests 1-13)
+## Basic Components (Table 1, Tests 1-13)
 
 ```{vv-standard-table} iso
 :rows: iso-1 iso-2 iso-3 iso-4 iso-5 iso-6 iso-7 iso-8 iso-9 iso-10 iso-11 iso-12 iso-13
 ```
 
-## Behavioural components (Table 15, Tests 14-17)
+## Behavioural Components (Table 15, Tests 14-17)
 
 ```{vv-standard-table} iso
 :rows: iso-14 iso-15 iso-16 iso-17
 ```
 
-## Fire-people interaction components (Table 20, Tests 18-19)
+## Fire-People Interaction Components (Table 20, Tests 18-19)
 
 ```{vv-standard-table} iso
 :rows: iso-18 iso-19
 ```
 
-## Building-specific components (Table 23, Tests 20-21)
+## Building-Specific Components (Table 23, Tests 20-21)
 
 ```{vv-standard-table} iso
 :rows: iso-20 iso-21

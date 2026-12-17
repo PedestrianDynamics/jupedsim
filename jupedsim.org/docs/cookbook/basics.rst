@@ -5,7 +5,7 @@ Basics
 These recipes cover what every simulation needs: setting it up, running it for a given time, receiving its log messages and handling its errors.
 Each recipe shows the complete script.
 
-Run a minimal simulation
+Run a Minimal Simulation
 ========================
 
 The smallest complete simulation has a room, an exit, a route to the exit and some agents.
@@ -20,7 +20,7 @@ Every other recipe changes one thing in this script.
 
 Full script: :download:`minimal_simulation.py <basics/minimal_simulation.py>`
 
-Set the time step and the output rate, and stop after a fixed time
+Set the Time Step and the Output Rate, and Stop after a Fixed Time
 ==================================================================
 
 ``dt`` is the length of one iteration in seconds; keep its default of 0.01 s unless you have a reason to change it.
@@ -36,7 +36,7 @@ With ``every_nth_frame=10`` the file holds 10 frames per simulated second.
 
 Full script: :download:`time_and_output.py <basics/time_and_output.py>`
 
-Receive log messages
+Receive Log Messages
 ====================
 
 The C++ core of *JuPedSim* reports debug, info, warning and error messages through callbacks.
@@ -48,7 +48,7 @@ Here they go to Python's :mod:`logging` module, so they appear with the rest of 
 
 Full script: :download:`log_messages.py <basics/log_messages.py>`
 
-Catch errors
+Catch Errors
 ============
 
 Invalid input raises a :class:`~jupedsim.SimulationError` with a message that says what is wrong: an agent too close to a wall, a location outside its region or a parameter out of range:

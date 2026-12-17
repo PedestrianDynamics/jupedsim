@@ -47,7 +47,7 @@ geo_builder.connect_regions(
 plot_surface(geo_builder.build());
 ```
 
-## Pages in this section
+## Pages in This Section
 
 | Page | What it covers | Read it if |
 |---|---|---|

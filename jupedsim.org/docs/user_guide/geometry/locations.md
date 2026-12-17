@@ -48,7 +48,7 @@ stairs = geo_builder.connect_regions(
 geometry = geo_builder.build()
 ```
 
-## Locations from regions
+## Locations from Regions
 
 {meth}`Region.at(x, y) <jupedsim.Region.at>` returns the
 {class}`~jupedsim.Location` of the point `(x, y)` in the region. The same
@@ -69,7 +69,7 @@ except jps.SimulationError as error:
     print(error)
 ```
 
-## Properties of a location
+## Properties of a Location
 
 A location has these properties:
 
@@ -91,7 +91,7 @@ moment it was read. It typically changes each iteration of the simulation.
 ```
 
 
-## Where locations are used
+## Where Locations Are Used
 
 - {meth}`~jupedsim.Simulation.add_agent` takes the start location of an
   agent; a steered agent gets a location to walk to.

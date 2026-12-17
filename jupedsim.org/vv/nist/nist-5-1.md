@@ -8,7 +8,7 @@ A room of 8 m by 5 m is connected through a corridor 2 m wide and 12 m long to a
 
 Source: NIST TN 1822, Verif.5.1, pp. 37-38, Fig. 12. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Congestion forms at the exit of the room. It produces a steady flow in the corridor and congestion at the base of the stair, because the corridor and the stair have different flow characteristics. The evaluation is qualitative, by visual inspection if possible.
 

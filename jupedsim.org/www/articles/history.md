@@ -19,7 +19,7 @@ version of the software that is more efficient and user-friendly. This article
 provides a brief glimpse into the process of transformation.
 
 
-## Balancing performance and Complexity with C++
+## Balancing Performance and Complexity with C++
 
 Central to the new JuPedSim is its architecture. Revising the architectural
 choices, we've transitioned from a singular focus on performance to a more

@@ -1,4 +1,4 @@
-# IMO 6: Rounding corners
+# IMO 6: Rounding Corners
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Twenty persons walk toward a left-hand corner. They start spread uniformly in a 
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 6, para. 8, p. 10, Fig. 1. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 All twenty persons navigate the corner without penetrating the walls. IMO gives no numeric limit.
 

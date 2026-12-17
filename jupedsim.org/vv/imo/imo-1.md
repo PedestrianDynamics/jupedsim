@@ -1,4 +1,4 @@
-# IMO 1: Maintaining a set walking speed in a corridor
+# IMO 1: Maintaining a Set Walking Speed in a Corridor
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One person walks along a corridor 2 m wide and 40 m long. The person's set walki
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 1, para. 3, p. 9. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The person covers the 40 m in 40 s. IMO gives no tolerance.
 

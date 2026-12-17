@@ -8,7 +8,7 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Pedestrian models
+# Pedestrian Models
 
 The pedestrian model decides how the agents move. In every iteration, it
 computes each agent's next position based on the direction to its next
@@ -17,7 +17,7 @@ one model, which you define when
 {ref}`creating the simulation <creating-a-simulation>`, so all agents in
 that simulation use it.
 
-## Model and model state
+## Model and Model State
 
 A model has parameters in two places:
 
@@ -73,7 +73,7 @@ simulations, you need to create a new model for each of them.
 ```
 
 The parameters of a model, with their units and defaults, are listed in the
-{doc}`API reference </api/jupedsim/index>` of the model and its state class.
+{doc}`API Reference </api/jupedsim/index>` of the model and its state class.
 Typical things every state describes are the agent's **desired speed** and its
 **size**. Most models represent an agent as a circle with a `radius`. The
 generalized centrifugal force model uses an ellipse whose axes depend on the
@@ -84,7 +84,7 @@ at the same starting positions, lower the maximum density you can place
 without overlap, and can affect bottleneck capacity. The appropriate size
 depends on the model. See {ref}`model-checks` for model-specific requirements.
 
-## Built-in models
+## Built-in Models
 
 *JuPedSim* ships these models. They differ in how they turn the
 surroundings of an agent into its movement:
@@ -109,7 +109,7 @@ The collision-free speed models were renamed in 2.0:
 `CollisionFreeSpeedModelV3` is now `MotivationCollisionFreeSpeedModel`.
 ```
 
-## Choosing a model
+## Choosing a Model
 
 Start with {class}`~jupedsim.CollisionFreeSpeedModel`. It is the default
 model, its parameters are calibrated on bottleneck and gate experiments,

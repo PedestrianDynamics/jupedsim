@@ -8,7 +8,7 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Changing and removing agents
+# Changing and Removing Agents
 
 The examples on this page use the hall from {doc}`adding_agents`: `agentA` and
 `agentB` head for the exit at the east end.
@@ -43,7 +43,7 @@ simulation.add_agent(
 );
 ```
 
-## Agent handles
+## Agent Handles
 
 {meth}`~jupedsim.Simulation.add_agent` returns an agent handle. Keep that
 handle or retrieve it later with {meth}`~jupedsim.Simulation.agent`, using
@@ -65,9 +65,9 @@ To inspect several agents, use {meth}`~jupedsim.Simulation.agents`, or
 {meth}`~jupedsim.Simulation.agents_in_range` and
 {meth}`~jupedsim.Simulation.agents_in_polygon` for the agents in an area.
 
-Recipe: {ref}`Find agents by position or name`.
+Recipe: {ref}`Find Agents by Position or Name`.
 
-## Changing the model state
+## Changing the Model State
 
 To adjust an agent's movement properties during the simulation, change a model
 parameter through {attr}`~jupedsim.Agent.state` between iterations. The model
@@ -80,13 +80,13 @@ print(agent_a.state.desired_speed)
 ```
 
 ```{note}
-JuPedSim checks model requirements when adding an agent. After changing its
+*JuPedSim* checks model requirements when adding an agent. After changing its
 state directly, check that the new values still meet those requirements. For
 example, a larger radius may leave too little space between the agent and a
 wall or neighbor.
 ```
 
-## Removing agents
+## Removing Agents
 
 An agent that reaches an {class}`~jupedsim.Exit` leaves at the start of the
 next iteration. To remove an agent yourself, pass its handle to
@@ -107,6 +107,6 @@ simulation.close()
 recent `iterate()` call. You can also add agents between iterations. Make sure
 there is enough room for the new agent on the walkable surface.
 
-Recipes: {ref}`Change an agent's parameters during the run`,
-{ref}`Add agents during the run and remove them without an exit`.
+Recipes: {ref}`Change an Agent's Parameters during the Run`,
+{ref}`Add Agents during the Run and Remove Them without an Exit`.
 

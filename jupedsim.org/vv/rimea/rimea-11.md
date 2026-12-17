@@ -1,4 +1,4 @@
-# Test 11: Choice of escape route
+# Test 11: Choice of Escape Route
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A public space of 30 m by 20 m has two exits, each 1 m wide, in the top wall: ex
 
 Source: RiMEA 4.1.1, Test 11, p. 36, Fig. 10. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Most persons prefer the closer exit 1 and congestion forms in front of it, but some persons also use exit 2. RiMEA sets no numeric limit for 'most' or 'some' (p. 28).
 

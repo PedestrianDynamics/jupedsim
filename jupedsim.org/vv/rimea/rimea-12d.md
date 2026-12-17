@@ -1,4 +1,4 @@
-# Test 12d: Bottleneck width and flow
+# Test 12d: Bottleneck Width and Flow
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ The lower geometry of Fig. 13 has two rooms of 10 m by 10 m joined by a bottlene
 
 Source: RiMEA 4.1.1, Test 12d, p. 41, Figs. 13 (lower geometry) and 15. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The flow increases with the bottleneck width. RiMEA names no flow values and sets no pass limit (p. 28).
 

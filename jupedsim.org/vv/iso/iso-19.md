@@ -1,4 +1,4 @@
-# Test 19: Occupant incapacitation by fire/smoke
+# Test 19: Occupant Incapacitation by Fire/Smoke
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A 10 m by 10 m room, 3 m high, has no fire source. In step 1 one occupant stands
 
 Source: ISO 20414:2020, Test 19, Table 22, pp. 30-31, Fig. 14. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The time to FED = 1 in the evacuation model equals the time to FED = 1 at the measurement point in step 2, for every hazard in the sub-model.
 

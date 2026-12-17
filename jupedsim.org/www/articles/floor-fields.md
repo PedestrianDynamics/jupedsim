@@ -6,7 +6,7 @@ description: "How floor fields guide agents towards waypoints and exits, and how
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Floor fields in JuPedSim 2.0
+# Floor Fields in JuPedSim 2.0
 
 In JuPedSim 2.0, agents use floor fields to reach their targets. A floor field assigns an estimated travel time to each grid cell, based on a prescribed speed field. Agents follow decreasing travel times towards their destination, around obstacles and through connected regions and stairs. Their actual movement is determined by the operational model.
 
@@ -17,7 +17,7 @@ around congestion. It ends with what we chose not to do (yet) and what comes nex
 Floor fields need JuPedSim 2.0 or later.
 ```
 
-## What a floor field is
+## What a Floor Field Is
 
 A destination is the area of a waypoint or an exit; in the API it is the target
 `add_target` returned. For every destination, JuPedSim covers each region of
@@ -38,7 +38,7 @@ Two consequences are worth knowing:
 Direct steering is not affected: an agent with a direct steering target
 still walks the shortest path to that single point.
 
-## Tuning the grid
+## Tuning the Grid
 
 Two parameters control the fields. Both apply to the whole simulation:
 
@@ -69,7 +69,7 @@ reducing the cell size.` Reduce `cell_size` until the narrowest passage is at le
 two cells wide.
 ```
 
-## Looking at the fields
+## Looking at the Fields
 
 `Simulation.travel_times(target)` returns one grid per region, keyed by region.
 Each grid has its travel times in seconds and the walking direction an agent would
@@ -116,7 +116,7 @@ bend and the arrows point away from the wall.
 Fields are computed when an agent first needs them; `travel_times` computes them on
 demand if no agent has yet.
 
-### Saving them with the trajectory
+### Saving Them with the Trajectory
 
 The SQLite writer can store the travel times of every waypoint and exit next to the
 trajectory, and the loader reads them back in the same form as `travel_times`:
@@ -134,7 +134,7 @@ with jps.SqliteTrajectoryLoader(path) as loader:
 The travel times are written when the writer is closed, so destinations added during the
 run are included. They are stored as 32-bit floats.
 
-## Rerouting around congestion: speed fields
+## Rerouting around Congestion: Speed Fields
 
 Travel times are computed from a *speed field*, which assigns a walking speed to each grid cell. The default speed is 1 m/s away from walls and decreases near them, without accounting for other agents. To include congestion, you can periodically estimate local density from agent positions, convert it into a speed using a fundamental diagram, and update the speed field. This increases the estimated travel time through crowded areas, allowing agents to take a longer route to a less congested exit. The speed field affects route choice; the operational model still determines how fast agents move.
 
@@ -238,7 +238,7 @@ Changing a speed field invalidates the cached travel times that depend on it; th
 again the next time they are needed, so update a speed field every few seconds
 rather than every iteration: each update costs a new floor field computation.
 
-## Implementation details
+## Implementation Details
 
 - **One grid per region, on a shared lattice.** Every region of a `WalkableSurface`
   gets its own grid, so stacked floors and overlapping regions never mix. Because all
@@ -255,7 +255,7 @@ rather than every iteration: each update costs a new floor field computation.
   core. That is invisible from Python; invalid input, such as a speed field of the
   wrong shape, comes back as an error instead of a crash.
 
-## Known limitations
+## Known Limitations
 
 - The first-order solver introduces errors in travel times and directions, particularly near corners and destinations. Reducing the cell size improves resolution.
 - **The first step that needs a field is slower.** Computing a field takes time once,
@@ -265,7 +265,7 @@ rather than every iteration: each update costs a new floor field computation.
   For large geometries with many destinations, a coarser `cell_size` helps.
 - **Narrow passages need small cells,** see the warning above.
 
-## What comes next
+## What Comes Next
 
 We are considering more accurate direction estimates, parallel computation of fields before a simulation starts, and lower memory use by storing only walkable cells. Adaptive grids or mesh-based solvers are further options.
 

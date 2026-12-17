@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Figures of the article "A multi-storey building in JuPedSim 2.0".
+"""Figures of the article "A Multi-Storey Building in JuPedSim 2.0".
 
 Runs one evacuation of the building in building.py (50 occupants on each of
 the ground floor and floors 1-5) and draws the floor plan of the stair core,

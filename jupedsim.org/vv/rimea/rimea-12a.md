@@ -1,4 +1,4 @@
-# Test 12a: Position of the goal behind a bottleneck
+# Test 12a: Position of the Goal behind a Bottleneck
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** documentation
 
@@ -8,7 +8,7 @@ Two rooms are joined by a single bottleneck. 150 agents of the RiMEA standard po
 
 Source: RiMEA 4.1.1, Test 12a, p. 37, Fig. 11. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 RiMEA describes the usual behaviour: the evacuation time is shortest when the goal sits directly behind the last bottleneck, and it grows with a until it reaches a constant value. RiMEA sets no pass limit.
 

@@ -1,4 +1,4 @@
-# Test 12: Stair flow rates
+# Test 12: Stair Flow Rates
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Two floors 3 m apart are joined by a stair at 45 degrees with a diagonal of 4.24
 
 Source: ISO 20414:2020, Test 12, Table 13, pp. 22-23, Fig. 8. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 A wider stair gives a higher flow rate. ISO sets no numeric limit.
 

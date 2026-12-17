@@ -1,4 +1,4 @@
-# Test 13: Relationship between flow rate, density and walking speeds in a corridor
+# Test 13: Relationship between Flow Rate, Density and Walking Speeds in a Corridor
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A corridor of 60 m by 2 m is split into three zones of 20 m, with line A between
 
 Source: ISO 20414:2020, Test 13, Table 14, pp. 23-24, Fig. 9. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The speed against density and the flow against density in zone 2 are plotted and compared with the assumptions built into the model. ISO calls the test qualitative and sets no pass limit.
 

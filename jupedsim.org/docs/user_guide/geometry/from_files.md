@@ -8,7 +8,7 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Floor plans from files
+# Floor Plans from Files
 
 *JuPedSim* reads no geometry files. It takes shapely polygons, or lists of
 points, so any library that produces shapely geometries can supply a floor
@@ -40,7 +40,7 @@ walkable_area = shapely.union_all(shapely.get_parts(shapely.from_wkt(wkt)))
 walkable_area
 ```
 
-Recipe: {ref}`Load a walkable area from a WKT file`.
+Recipe: {ref}`Load a Walkable Area from a WKT File`.
 
 ## DXF
 
@@ -53,10 +53,10 @@ The script `scripts/dxf2wkt.py` in the
 is an example using [ezdxf](https://ezdxf.mozman.at) to convert the drawing
 of a single floor into WKT. A conversion of several floors with their heights
 does not exist. You can add each floor as a region of its own with its `height`,
-see {ref}`Regions at different heights`. `scripts/dxf2wkt.py` is not part of
+see {ref}`Regions at Different Heights`. `scripts/dxf2wkt.py` is not part of
 the `jupedsim` package.
 
-## GIS data
+## GIS Data
 
 GeoJSON files, shapefiles and other GIS formats can be read with
 [GeoPandas](https://geopandas.org); its `geometry` column holds shapely
@@ -66,7 +66,7 @@ geometries. Please note:
   be projected first, for example with `GeoDataFrame.to_crs` into a UTM zone.
 - Projected coordinates are large, see the next section.
 
-## Units and coordinates
+## Units and Coordinates
 
 All coordinates are in meters. Drawings are often in millimeters or
 centimeters. You can e.g. use `shapely.affinity.scale` to convert them:
@@ -94,7 +94,7 @@ local = shapely.affinity.translate(georeferenced, -min_x, -min_y)
 local.bounds
 ```
 
-## Cleaning up polygons
+## Cleaning Up Polygons
 
 Sometimes you receive polygons that do not fit together exactly. Three typical
 examples and how one might fix those are shown below:

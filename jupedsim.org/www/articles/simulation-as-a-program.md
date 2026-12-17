@@ -6,7 +6,7 @@ description: "Why JuPedSim is a Python library and not a graphical interface, wh
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Simulation as a program, not as a set of buttons
+# Simulation as a Program, Not as a Set of Buttons
 
 Much of the software used to simulate evacuations follows the same pattern.
 In a normal day at the office, the user defines the geometry, sets the population and runs the simulation through a graphical interface.
@@ -20,7 +20,7 @@ For the sake of argument, let us assume that they turn around as soon as the exi
 Another engineer might want them to continue until they can see that the door is closed.
 Both assumptions are easy to state. Whether the user can study them depends on what the software (or rather its GUI) lets them change.
 
-## Programmatic access
+## Programmatic Access
 
 In our view, the largest flexibility comes from full programmatic access.
 A script can express any scenario that the underlying
@@ -48,7 +48,7 @@ That means a domain expert who knows exactly what should be evaluated (an evacua
 it. 
 They do not have to learn an interface first, only to find later that it cannot express what they had in mind.
 
-## A recorded session
+## A Recorded Session
 
 JuPedSim lets researchers express a study in Python, whether they write the script themselves or ask a coding agent to draft it.
 We recorded a session in which we asked an agent to investigate a concert-hall foyer with 1,500 visitors and three exits.
@@ -66,7 +66,7 @@ The agent varied the width in the script, repeated the runs with different rando
 </div>
 <p style="font-size:0.85rem;">The video is played from YouTube (youtube-nocookie.com) only after you press play. You can also <a href="https://youtu.be/2Dw8jNz9D8c">watch it on YouTube</a>.</p>
 
-## The expert reads the code
+## The Expert Reads the Code
 
 However, an agent does not replace the expert.
 The scripts encode modelling choices (the operational model, its parameters, the route choice, the initial distribution of the agents), and these choices determine the result.
@@ -80,7 +80,7 @@ Whether the times are optimistic would require a comparison under comparable con
 The agent also stated that it would not sign off on the candidate width before the exit choice and the door flow had been checked.
 These objections are justified. However, one session does not show that an agent checks its own results reliably, and an expert has to be able to judge such objections.
 
-## What remains open
+## What Remains Open
 
 First, a simulation result is only as reliable as the model behind it, and the validation of JuPedSim against experimental data
 is still work in progress (and probably will always be).

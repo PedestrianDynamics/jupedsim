@@ -1,4 +1,4 @@
-# Test 16: 1D fundamental diagram
+# Test 16: 1D Fundamental Diagram
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ The mean walking speed of all agents in a measuring range is determined for vary
 
 Source: RiMEA 4.1.1, Test 16, pp. 47-49, Figs. 20 to 22. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The curves for the different profiles show the influence of the parameters, with the real-life 10 % and 90 % percentiles as the reference. RiMEA sets no pass limit (p. 28). The raw data are at doi 10.5281/zenodo.8378592 and the percentile table is on rimea.de (p. 49).
 

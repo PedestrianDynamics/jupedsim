@@ -1,4 +1,4 @@
-# Verif.4.1: Dynamic availability of exits
+# Verif.4.1: Dynamic Availability of Exits
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,14 +8,14 @@ A room of 10 m by 15 m has two 1 m wide exits on the 15 m walls, equidistant fro
 
 Source: NIST TN 1822, Verif.4.1, pp. 35-36, Fig. 11. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant does not use Exit 1. A model that cannot simulate dynamic exit availability should document that limitation.
 
 ## Deviations
 
 - Not run. The public interface of jupedsim-scenarios 0.7.3 cannot make an exit unavailable during a run: it removes exits only before a run. The test code writes the private agent state of the runner to send the occupant to Exit 2 at 1 s, so it would test the redirect that the test itself makes and not a response of the model to a closed exit.
-- The scenario file holds the room, both exits and one occupant with 50/50 journey weights. No time-dependent exit state is part of it.
+- The scenario file holds the room, both exits and one occupant with 50/50 route weights. No time-dependent exit state is part of it.
 
 ## Scenario
 

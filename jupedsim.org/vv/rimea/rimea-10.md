@@ -1,4 +1,4 @@
-# Test 10: Allocation of escape routes
+# Test 10: Allocation of Escape Routes
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** analytical
 
@@ -8,14 +8,14 @@ A corridor section with 12 adjacent rooms (Fig. 9) holds 23 adults from Fig. 3 w
 
 Source: RiMEA 4.1.1, Test 10, p. 35, Fig. 9. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 All persons go to the exit they are assigned to. This is a yes/no outcome; RiMEA gives no numeric limits (p. 28).
 
 ## Deviations
 
 - Walking speeds are constant (1.3 m/s) and not drawn from the population of Fig. 3. Agents use the default radius of 0.15 m and one seed (42).
-- The pass rule is the suite's own: all agents evacuate, and each agent's last recorded position is nearest to the exit it was assigned to. Each room has its own journey fixed to its exit, so the test shows that assigned routes are followed.
+- The pass rule is the suite's own: all agents evacuate, and each agent's last recorded position is nearest to the exit it was assigned to. Each room has its own route fixed to its exit, so the test shows that assigned routes are followed.
 
 ## Scenario
 

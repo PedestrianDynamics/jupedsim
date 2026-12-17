@@ -8,7 +8,7 @@ Examples
     model-comparison
     corner
     double-bottleneck
-    journey
+    route
     lane-formation
     motivation
     routing

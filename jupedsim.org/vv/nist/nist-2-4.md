@@ -1,4 +1,4 @@
-# Verif.2.4: Assigned occupant demographics
+# Verif.2.4: Assigned Occupant Demographics
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A square room of 100 m by 100 m holds 100 occupants spread evenly. Their walking
 
 Source: NIST TN 1822, Verif.2.4, pp. 20-21. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The walking speeds used in the simulation are consistent with the distribution specified in the scenario. The tester chooses a suitable quantitative method to compare the simulated and assigned distributions.
 

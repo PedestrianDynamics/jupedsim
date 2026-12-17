@@ -44,10 +44,11 @@ nb_execution_mode = "off"
 # -- Notes -----------------------------------------------------------------
 notes_dirs = ["notes"]
 notes_feed_path = "notes/feed.xml"
-notes_feed_title = "JuPedSim dev notes"
+notes_feed_title = "JuPedSim Dev Notes"
 
 # -- HTML ------------------------------------------------------------------
 html_theme = "jupedsim_book"
+html_title = "JuPedSim Documentation"
 html_theme_path = ["../theme"]
 html_baseurl = "https://www.jupedsim.org/"
 html_static_path = ["_static"]
@@ -116,3 +117,10 @@ html_theme_options = {
 
 # This 404 page is the one GitHub Pages serves for the whole domain.
 notfound_urls_prefix = "/"
+notfound_context = {
+    "title": "Page Not Found",
+    "body": (
+        "<h1>Page Not Found</h1>\n\n"
+        "<p>Unfortunately we couldn't find the content you were looking for.</p>"
+    ),
+}
