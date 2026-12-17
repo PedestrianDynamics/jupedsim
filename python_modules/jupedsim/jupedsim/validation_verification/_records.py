@@ -10,6 +10,7 @@ import functools
 import json
 import os
 
+from jupedsim.internal.scenarios.simulation_init import MODEL_CLASSES
 from jupedsim.validation_verification._outcome import Outcome, row_slugs
 
 RESULTS_ENV = "JUPEDSIM_VV_RESULTS"
@@ -28,6 +29,15 @@ def _known_slugs() -> frozenset[str]:
 def _require_row(row: str) -> None:
     if row not in _known_slugs():
         raise KeyError(f"unknown V+V row slug: {row!r}")
+
+
+def _model_class_name(model: str | None) -> str | None:
+    """Return the name of the jupedsim class a scenario model name runs."""
+    if model is None:
+        return None
+    if model not in MODEL_CLASSES:
+        raise KeyError(f"unknown scenario model name: {model!r}")
+    return MODEL_CLASSES[model].__name__
 
 
 def _plain(value):
@@ -97,7 +107,10 @@ def check(
         n: Number of runs or agents the value is based on.
         seed: Simulation seed(s).
         premovement_seed: Seed of the premovement time distribution.
-        model: Name of the operational model.
+        model: Model name as in the scenario files (1.4 names). The record
+            holds the name of the current class that runs, e.g.
+            ``CollisionFreeSpeedModelTordeux2016`` for
+            ``CollisionFreeSpeedModel``.
         scenario_file: Scenario file name(s).
         rule: The acceptance rule in words.
         scripted: What is scripted instead of simulated; marks the row
@@ -105,7 +118,8 @@ def check(
         note: Free-text remark shown with the record.
 
     Raises:
-        KeyError: ``row`` is not a V+V row slug.
+        KeyError: ``row`` is not a V+V row slug, or ``model`` is not a
+            scenario model name.
         AssertionError: ``passed`` is false (raised after recording).
     """
     _require_row(row)
@@ -122,7 +136,7 @@ def check(
             "n": n,
             "seed": seed,
             "premovement_seed": premovement_seed,
-            "model": model,
+            "model": _model_class_name(model),
             "scenario_file": scenario_file,
             "rule": rule,
             "scripted": scripted,

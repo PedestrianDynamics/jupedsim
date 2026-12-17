@@ -55,7 +55,7 @@ def _check(row, **fields):
         "unit": "s",
         "n": 1,
         "seed": 42,
-        "model": "CollisionFreeSpeedModel",
+        "model": "CollisionFreeSpeedModelTordeux2016",
         "rule": "bound: 25.3 <= measured <= 38",
     }
     record.update(fields)
