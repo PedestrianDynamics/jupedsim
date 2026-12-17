@@ -135,10 +135,22 @@ def test_check_writes_json_line(monkeypatch, tmp_path):
         "unit": "s",
         "n": 1,
         "seed": [1, 2],
-        "model": "CollisionFreeSpeedModel",
+        "model": "CollisionFreeSpeedModelTordeux2016",
         "scenario_file": "imo-1",
         "rule": "d/v +/- 20%",
     }
+
+
+def test_check_rejects_unknown_model_name():
+    with pytest.raises(KeyError, match="CollisionFreeSpeedModelTordeux2016"):
+        vv.check(
+            "imo-1",
+            passed=True,
+            quantity="q",
+            measured=1.0,
+            model="CollisionFreeSpeedModelTordeux2016",
+        )
+    assert _records._RECORDS == []
 
 
 def test_failed_check_is_written_before_raising(monkeypatch, tmp_path):

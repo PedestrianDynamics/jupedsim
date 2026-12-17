@@ -35,7 +35,7 @@ def _scenario() -> Scenario:
 def test_repr_is_one_line_and_contains_key_facts():
     r = repr(_scenario())
     assert "\n" not in r
-    assert "CollisionFreeSpeedModel" in r
+    assert "model='CollisionFreeSpeedModelTordeux2016'" in r
     assert "seed=42" in r
     assert "agents≈25" in r
     assert "exits=2" in r
@@ -52,6 +52,13 @@ def test_repr_does_not_dump_raw_dict():
     assert "raw=" not in r
 
 
+def test_summary_names_the_class_that_runs():
+    assert (
+        "Model:         CollisionFreeSpeedModelTordeux2016\n"
+        in _scenario().summary()
+    )
+
+
 def test_repr_html_is_valid_table_markup():
     html = _scenario()._repr_html_()
     assert html.startswith("<table")
@@ -63,6 +70,6 @@ def test_repr_html_is_valid_table_markup():
 
 def test_repr_html_reflects_field_values():
     html = _scenario()._repr_html_()
-    assert "CollisionFreeSpeedModel" in html
+    assert ">CollisionFreeSpeedModelTordeux2016<" in html
     assert ">42<" in html
     assert ">~25<" in html

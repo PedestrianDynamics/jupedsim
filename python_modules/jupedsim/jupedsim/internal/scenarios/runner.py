@@ -617,12 +617,17 @@ class Scenario:
             _distribution_agent_budget(d) for d in self.distributions.values()
         )
 
+    def _model_class_name(self) -> str:
+        """Current class of ``model_type``, which is a 1.4 model name."""
+        model_class = MODEL_CLASSES.get(self.model_type)
+        return model_class.__name__ if model_class else self.model_type
+
     def __repr__(self) -> str:
         # One-line, autocomplete-friendly debug repr. The default
         # dataclass repr dumps `raw` (often a multi-kilobyte JSON dict)
         # which is unreadable in a notebook cell or a stack trace.
         return (
-            f"Scenario(model={self.model_type!r}, seed={self.seed}, "
+            f"Scenario(model={self._model_class_name()!r}, seed={self.seed}, "
             f"agents≈{self._total_agents()}, exits={len(self.exits)}, "
             f"distributions={len(self.distributions)}, "
             f"stages={len(self.stages)}, zones={len(self.zones)})"
@@ -632,7 +637,7 @@ class Scenario:
         """Notebook-friendly summary table (Jupyter calls this automatically)."""
         rows = [
             ("Source", self.source_path or "(in-memory)"),
-            ("Model", self.model_type),
+            ("Model", self._model_class_name()),
             ("Seed", self.seed),
             ("Max time", f"{self.max_simulation_time}s"),
             ("Exits", len(self.exits)),
@@ -661,7 +666,7 @@ class Scenario:
             journey_sequence = list(journeys[0].get("stages", []))
         lines = [
             f"Scenario: {self.source_path or '(in-memory)'}",
-            f"  Model:         {self.model_type}",
+            f"  Model:         {self._model_class_name()}",
             f"  Seed:          {self.seed}",
             f"  Max time:      {self.max_simulation_time}s",
             f"  Exits:         {len(self.exits)}",

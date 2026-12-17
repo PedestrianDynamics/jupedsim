@@ -4,6 +4,17 @@ Verification tests of [JuPedSim](https://www.jupedsim.org) against the test case
 
 > Verification only; no validation comparisons have been run (\#165).
 
+## Tested models
+
+The tests were run with `CollisionFreeSpeedModelTordeux2016`, the model that JuPedSim 1.x called `CollisionFreeSpeedModel`. Only RiMEA Test 4 uses another model, `WarpDriverModel` with its default parameters. **The default model of JuPedSim 2.0, `CollisionFreeSpeedModel`, is a different model and has not been tested, and neither have the other built-in models.** The outcomes do not carry over to them.
+
+- Agents have a radius of 0.15 m. The disabled occupant in NIST Verif.2.10 and ISO Test 7 has a radius of 0.4 m.
+- The neighbour repulsion of `CollisionFreeSpeedModelTordeux2016` has strength 2.6 and range 0.1 m. RiMEA Test 12c uses strength 2.5. IMO Tests 7, 11 and 12 and NIST Verif.2.6 use the default strength of the class, 8.0.
+
+The scenario files and the code in the notebooks use the 1.x model names: `CollisionFreeSpeedModel` there stands for `CollisionFreeSpeedModelTordeux2016`. The result blocks show the 2.0 names.
+
+## Outcomes
+
 ```{vv-summary}
 ```
 

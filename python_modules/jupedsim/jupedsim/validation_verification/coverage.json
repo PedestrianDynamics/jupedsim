@@ -374,7 +374,7 @@
           "name": "Group behaviours",
           "criterion": "Group 1 arrival spread <= 10 s",
           "status": "xfail",
-          "note": "CollisionFreeSpeedModel has no group-cohesion model (spread ~24 s).",
+          "note": "CollisionFreeSpeedModelTordeux2016 has no group-cohesion model (spread ~24 s).",
           "notebook": "notebooks/nist/nist-2-9.ipynb"
         },
         {
@@ -400,7 +400,7 @@
           "name": "Social influence",
           "criterion": "Exit choice shifts under social influence",
           "status": "xfail",
-          "note": "CollisionFreeSpeedModel has no social-influence model; exit-2 usage is unchanged.",
+          "note": "CollisionFreeSpeedModelTordeux2016 has no social-influence model; exit-2 usage is unchanged.",
           "notebook": "notebooks/nist/nist-3-2.ipynb"
         },
         {
@@ -493,7 +493,7 @@
           "name": "Horizontal counter-flows",
           "criterion": "Last room-1 occupant's room-2 entry time increases strictly with counterflow; blocked levels are documented and count as later than any finite level",
           "status": "covered",
-          "note": "Seed 42: 0 -> 46.6 s, 10 -> 70.0 s; counterflow 50 and 100 block (no lane formation in CollisionFreeSpeedModel), blocking documented per ISO 20414.",
+          "note": "Seed 42: 0 -> 46.6 s, 10 -> 70.0 s; counterflow 50 and 100 block (no lane formation in CollisionFreeSpeedModelTordeux2016), blocking documented per ISO 20414.",
           "notebook": "notebooks/iso/iso-6.ipynb"
         },
         {
@@ -570,7 +570,7 @@
           "name": "Social influence on exit choice",
           "criterion": "A deterministic exit-2 occupant raises free occupants' exit-2 usage",
           "status": "xfail",
-          "note": "CollisionFreeSpeedModel has no social-influence model; exit-2 usage is unchanged.",
+          "note": "CollisionFreeSpeedModelTordeux2016 has no social-influence model; exit-2 usage is unchanged.",
           "notebook": "notebooks/iso/iso-15.ipynb"
         },
         {
