@@ -153,15 +153,16 @@ def skip_rules(app, what, name, obj, skip, options):
     return skip
 
 
-# jupedsim.internal.{aabb,grid,messages,tracing} are excluded via autoapi_ignore, so
-# autoapi cannot resolve imports from them and drops the imported names. Only
-# these known imports are silenced; any other unresolved import (including
-# jupedsim.pyjupedsim, which must resolve through the stubs) fails a -W build.
+# jupedsim.internal.{aabb,grid,messages,tracing,scenarios.simulation_init} are
+# excluded via autoapi_ignore, so autoapi cannot resolve imports from them and
+# drops the imported names. Only these known imports are silenced; any other
+# unresolved import (including jupedsim.pyjupedsim, which must resolve through
+# the stubs) fails a -W build.
 # Known gap: the Python tracing helpers (Timer, trace_event from
 # jupedsim.internal.tracing) are missing from the API reference.
 _KNOWN_UNRESOLVED_IMPORT = re.compile(
     r"Cannot resolve import of unknown module "
-    r"jupedsim\.internal\.(aabb|grid|messages|tracing) in "
+    r"jupedsim\.internal\.(aabb|grid|messages|tracing|scenarios\.simulation_init) in "
 )
 
 
