@@ -1,4 +1,4 @@
-# Test 9: Dynamic availability of exit
+# Test 9: Dynamic Availability of Exit
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,14 +8,14 @@ A room of 10 m by 15 m has two 1 m wide exits, one on each 15 m wall, at equal d
 
 Source: ISO 20414:2020, Test 9, Table 10, pp. 19-20, Fig. 6. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant does not use Exit 1.
 
 ## Deviations
 
 - Not run. The scenario harness (jupedsim-scenarios 0.7.3, the locked version) removes exits only before a run and has no runtime exit closure. The test forces a reroute by writing the runner's private agent state, so it would not exercise any public closure feature; it is marked not to run.
-- In the scenario file the occupant's initial exit is set by two journeys with equal weights, so the premise that it first heads for Exit 1 is not fixed by the scenario.
+- In the scenario file the occupant's initial exit is set by two routes with equal weights, so the premise that it first heads for Exit 1 is not fixed by the scenario.
 
 ## Scenario
 

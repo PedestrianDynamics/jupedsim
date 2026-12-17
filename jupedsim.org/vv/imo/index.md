@@ -6,13 +6,13 @@ Reference: International Maritime Organization (2016). Revised guidelines on eva
 
 > Verification only; no validation comparisons have been run (\#165).
 
-## Component testing (Tests 1-7)
+## Component Testing (Tests 1-7)
 
 ```{vv-standard-table} imo
 :rows: imo-1 imo-2 imo-3 imo-4 imo-5 imo-6 imo-7
 ```
 
-## Qualitative verification (Tests 8-12)
+## Qualitative Verification (Tests 8-12)
 
 ```{vv-standard-table} imo
 :rows: imo-8 imo-9 imo-10 imo-11 imo-12

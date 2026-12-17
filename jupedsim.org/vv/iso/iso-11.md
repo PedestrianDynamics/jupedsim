@@ -1,4 +1,4 @@
-# Test 11: Maximum flow rates at an opening/exit
+# Test 11: Maximum Flow Rates at an Opening/Exit
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A room of 8 m by 5 m has a 1 m exit centred on the 5 m wall. One hundred occupan
 
 Source: ISO 20414:2020, Test 11, Table 12, pp. 21-22. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The flow at the exit does not exceed the predefined maximum. ISO gives 1.33 persons per metre per second (MSC/Circ.1238) as an example value.
 

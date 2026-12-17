@@ -1,4 +1,4 @@
-# IMO 8: Counterflow: two rooms connected by a corridor
+# IMO 8: Counterflow: Two Rooms Connected by a Corridor
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Two rooms of 10 m by 10 m are joined by a corridor 10 m long and 2 m wide. The c
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 8, paras. 12-14, p. 11, Fig. 2. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The recorded duration increases as the number of persons in counterflow increases. IMO gives no size for the increase.
 

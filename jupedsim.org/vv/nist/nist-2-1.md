@@ -1,4 +1,4 @@
-# Verif.2.1: Speed in a corridor
+# Verif.2.1: Speed in a Corridor
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One occupant with an assigned walking speed of 1 m/s walks along a corridor of 2
 
 Source: NIST TN 1822, Verif.2.1, pp. 17-18. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant covers the corridor in 40 s. The result is a quantitative comparison of the simulated and the expected time. For grid-based models TN 1822 asks for at least two orientations of the geometry (for example 0 and 45 degrees), and for a check of the sensitivity to cell size.
 

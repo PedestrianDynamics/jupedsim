@@ -1,4 +1,4 @@
-# Verif.3.2: Social influence
+# Verif.3.2: Social Influence
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** emergent
 
@@ -8,13 +8,13 @@ A room of 10 m by 15 m has two 1 m wide exits on the 15 m walls, with their cent
 
 Source: NIST TN 1822, Verif.3.2, pp. 32-33, Fig. 9. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The usage of Exit 2 by occupant 1 is higher in Scenario 2 than in Scenario 1. The result is a quantitative comparison of exit usage. A model whose exit choice is a user input or the shortest distance should document that limitation, because it then always chooses the closest exit.
 
 ## Deviations
 
-- The criterion is not met by this model. CollisionFreeSpeedModel has no social-influence mechanism, so the two free occupants draw their exit from fixed 50/50 journey weights, independent of other occupants, and the Exit 2 usage in Scenario 2 is not raised.
+- The criterion is not met by this model. CollisionFreeSpeedModel has no social-influence mechanism, so the two free occupants draw their exit from fixed 50/50 route weights, independent of other occupants, and the Exit 2 usage in Scenario 2 is not raised.
 - Scenario 1 has two free occupants instead of one. They start at random positions in a 1.3 m by 1.0 m area around x = 5 m, 0.5 m to 1.5 m from the bottom wall, instead of one fixed position. Scenario 2 adds one occupant, assigned to Exit 2, at about 2 m from the bottom wall.
 - The pass rule is the suite's own: over 40 seeds (1 to 40), the Exit 2 fraction of the two free occupants in Scenario 2 must be larger than in Scenario 1. TN 1822 asks to repeat until the usage changes by no more than 1 %, and the suite uses a fixed number of seeds.
 - Occupants use the suite's default body radius of 0.15 m.

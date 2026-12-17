@@ -1,4 +1,4 @@
-# Test 4: Movement around a corner
+# Test 4: Movement around a Corner
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A 2 m wide L-shaped hallway has a 90 degree corner. Twenty occupants with no pre
 
 Source: ISO 20414:2020, Test 4, Table 5, pp. 13-14, Fig. 2. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupants navigate the corner without penetrating the boundaries. ISO accepts a qualitative or a quantitative check of the paths.
 

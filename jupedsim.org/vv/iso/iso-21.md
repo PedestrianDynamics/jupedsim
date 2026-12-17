@@ -1,4 +1,4 @@
-# Test 21: Escalator usage
+# Test 21: Escalator Usage
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ Two floors 3 m apart are joined by an escalator 2 m wide with a diagonal of 4.24
 
 Source: ISO 20414:2020, Test 21, Table 25, p. 34, Fig. 17. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant's final speed on the escalator accounts for the speed of the escalator. ISO calls the test a quantitative check of the speeds in both directions.
 

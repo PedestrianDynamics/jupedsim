@@ -1,4 +1,4 @@
-# JuPedSim verification
+# JuPedSim Verification
 
 Verification tests of [JuPedSim](https://www.jupedsim.org) against the test cases of IMO MSC.1/Circ.1533, RiMEA 4.1.1, NIST TN 1822 and ISO 20414:2020. Each row page gives the definition, the expected result, the deviations of our test from the standard, the scenario, the outcome with the recorded values and the executed notebook. The outcomes come from the run named under {ref}`Provenance <provenance>`, not from a live check. This is verification, not validation: no comparison with experimental data has been run. The notebooks and scenarios ship with JuPedSim in `jupedsim.validation_verification`; run them with `python -m jupedsim.validation_verification`.
 

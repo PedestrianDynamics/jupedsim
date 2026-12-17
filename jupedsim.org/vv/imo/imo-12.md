@@ -1,4 +1,4 @@
-# IMO 12: Flow-density relation
+# IMO 12: Flow-Density Relation
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ The software is tested on a corridor without obstructions. The test must demonst
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 12, para. 18, p. 14. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Flow at very high density is smaller than flow at moderate density. IMO gives no density values and no numeric limits. The standard does not say how "very high" and "moderate" are defined.
 

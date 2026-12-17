@@ -1,4 +1,4 @@
-# Test 17: Route choice based on geometric layout
+# Test 17: Route Choice Based on Geometric Layout
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A two-floor structure joins a start area and a target area by two flights of sta
 
 Source: ISO 20414:2020, Test 17, Table 19, pp. 28-29, Fig. 13. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant takes the short path through the lower floor or the longer path on the upper floor, and the path matches the route-choice algorithm of the model. ISO calls the test a qualitative check of the adopted behaviour.
 

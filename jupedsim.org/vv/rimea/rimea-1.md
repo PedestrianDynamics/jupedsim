@@ -1,4 +1,4 @@
-# Test 1: Walking speed in a corridor
+# Test 1: Walking Speed in a Corridor
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One person walks along a corridor 2 m wide and 40 m long at a set walking speed.
 
 Source: RiMEA 4.1.1, Test 1, p. 29. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The travel time at 1.33 m/s lies between 26 and 34 s. This is the only test in the guideline with a fixed window; for all other tests RiMEA states that it sets no fixed pass limits (p. 28).
 

@@ -8,7 +8,7 @@ A room of 8 m by 6 m is connected by a corridor 2 m wide and 12 m long to a stai
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 11, para. 17, p. 13, Fig. 5; congestion definition Sections 3.1-3.2, p. 1. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Congestion forms at the exit from the room. This produces a steady flow in the corridor and congestion at the base of the stairs. IMO gives no numeric limits.
 

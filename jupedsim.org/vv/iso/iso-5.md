@@ -1,4 +1,4 @@
-# Test 5: Assigned occupant demographics
+# Test 5: Assigned Occupant Demographics
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A square room of 100 m by 100 m holds 100 occupants spread evenly. Walking speed
 
 Source: ISO 20414:2020, Test 5, Table 6, pp. 14-15. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The simulated walking-speed distribution is consistent with the distribution specified in the scenario.
 

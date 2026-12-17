@@ -207,6 +207,7 @@ nb_execution_raise_on_error = True
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "jupedsim_book"
+html_title = "JuPedSim Documentation"
 html_theme_path = ["../theme"]
 html_static_path = ["_static"]
 html_baseurl = "https://www.jupedsim.org/docs/stable/"
@@ -275,6 +276,13 @@ html_theme_options = {
 }
 
 notfound_urls_prefix = "/docs/stable/"
+notfound_context = {
+    "title": "Page Not Found",
+    "body": (
+        "<h1>Page Not Found</h1>\n\n"
+        "<p>Unfortunately we couldn't find the content you were looking for.</p>"
+    ),
+}
 
 # -- Options for EPUB output
 epub_show_urls = "footnote"

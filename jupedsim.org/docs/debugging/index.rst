@@ -2,7 +2,7 @@
 Tools for Debugging
 ===================
 
-The tools implemented as part of JuPedSim, that can help with debugging or profiling your simulation are presented in this section.
+The tools implemented as part of *JuPedSim*, that can help with debugging or profiling your simulation are presented in this section.
 For details have a look at:
 
 .. list-table::

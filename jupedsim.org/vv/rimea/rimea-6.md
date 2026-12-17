@@ -1,4 +1,4 @@
-# Test 6: Movement around a corner
+# Test 6: Movement around a Corner
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ Twenty persons, spread uniformly over a start area 6 m long, walk towards a corn
 
 Source: RiMEA 4.1.1, Test 6, p. 30, Fig. 6 (p. 31; the English text calls it Figure 5). This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 All 20 persons go around the corner without passing through a wall. RiMEA states this as a yes/no outcome and sets no further pass limit (p. 28).
 

@@ -920,7 +920,7 @@ if [ "$have_www" -eq 1 ]; then
     # articles and dev notes as rows.
     si="$out/www/index.html"
     exactly "$si" '<main class="book book--no-tree book--landing">' 1 "www index is the landing page"
-    exactly "$si" '<h1 class="hero-title">Pedestrian dynamics for research</h1>' 1 "www landing: hero title"
+    exactly "$si" '<h1 class="hero-title">Pedestrian Dynamics for Research</h1>' 1 "www landing: hero title"
     exactly "$si" '<a class="btn btn-solid" href="/docs/stable/notebooks/getting_started\.html">Run your first simulation →</a>' 1 "www landing: CTA -> getting started"
     exactly "$si" 'class="btn btn-icon"' 0 "www landing: no GitHub button in the hero (the bar links it)"
     for f in "$si" "$out/www/notes/2026-09-28-writing-guide.html" "$out/docs/index.html"; do

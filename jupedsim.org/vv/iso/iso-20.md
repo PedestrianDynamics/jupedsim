@@ -1,4 +1,4 @@
-# Test 20: Lift usage
+# Test 20: Lift Usage
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ Two rooms lie 3.5 m apart in height and are joined by a lift. A 1 m exit is in r
 
 Source: ISO 20414:2020, Test 20, Table 24, pp. 32-34, Figs. 15-16. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant first enters the lift in room 2, is discharged in room 1, and then reaches the exit of room 1. ISO calls the test a qualitative check of the model's assignment.
 

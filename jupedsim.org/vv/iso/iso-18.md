@@ -1,4 +1,4 @@
-# Test 18: Reduced visibility vs walking speed
+# Test 18: Reduced Visibility vs Walking Speed
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A corridor 2 m wide and 100 m long has a 1 m exit at its end. One occupant has a
 
 Source: ISO 20414:2020, Test 18, Table 21, p. 30. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The simulated travel time equals the hand-calculated time from the model's own correlation, that is, it agrees with the model's speed reduction factor.
 

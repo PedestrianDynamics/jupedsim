@@ -4,7 +4,7 @@ Output
 
 These recipes write the trajectories of a simulation to a file and read them back.
 
-Write trajectories to SQLite and read them back
+Write Trajectories to SQLite and Read Them Back
 ===============================================
 
 :class:`~jupedsim.SqliteTrajectoryWriter` writes the trajectories while the simulation runs, and :class:`~jupedsim.SqliteTrajectoryLoader` reads them back.
@@ -19,7 +19,7 @@ The script writes ``sqlite_write_and_load.sqlite`` and ``sqlite_write_and_load.p
 
 Full script: :download:`sqlite_write_and_load.py <output/sqlite_write_and_load.py>`
 
-Write trajectories in your own format
+Write Trajectories in Your Own Format
 =====================================
 
 To write another format, subclass :class:`~jupedsim.TrajectoryWriter` and pass an instance as ``trajectory_writer`` to the simulation.

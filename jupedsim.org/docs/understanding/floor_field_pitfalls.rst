@@ -1,15 +1,15 @@
 ===============================
-Floor fields: what to watch for
+Floor Fields: What to Watch For
 ===============================
 
 Agents on a route are led by floor fields (see :doc:`/user_guide/routing/index`).
-The article `Floor fields in JuPedSim 2.0 </articles/floor-fields.html>`__ explains what a floor field is, how to look at one and how to change it.
+The article `Floor Fields in JuPedSim 2.0 </articles/floor-fields.html>`__ explains what a floor field is, how to look at one and how to change it.
 A floor field is computed on a grid of square cells, not on the exact geometry.
 Most of the time this is invisible.
 In narrow passages, however, the grid can behave differently from what the geometry suggests.
 This page explains why, which symptoms to look for, and how to avoid them.
 
-How the grid sees the geometry
+How the Grid Sees the Geometry
 ==============================
 
 The floor field options are set once per simulation with :class:`~jupedsim.FloorfieldOptions`:
@@ -70,7 +70,7 @@ Symptoms
 
 .. _narrow-passages-close:
 
-Narrow passages close
+Narrow Passages Close
 =====================
 
 Because a cell that a wall runs through is not walkable, a passage stays open on the grid only if at least one row of cells fits completely inside it.
@@ -115,7 +115,7 @@ With ``cell_size=0.4``, it stayed open in all of them.
 
 .. _the-silent-case:
 
-The silent case
+The Silent Case
 ===============
 
 If the closed passage is the only way to a part of the geometry, creating the simulation fails, and the message points to the cell size.
@@ -131,7 +131,7 @@ This is easy to miss, so check the floor field of every geometry with narrow pas
 
 .. _agents-in-a-closed-passage:
 
-Agents in a closed passage
+Agents in a Closed Passage
 ==========================
 
 An agent on a route needs a walkable cell near it: the floor field takes the direction of the nearest walkable cell within about two cells.
@@ -164,7 +164,7 @@ The better fix is to avoid closed passages in the first place: choose a cell siz
 
 .. _speed-near-walls:
 
-Speed near walls
+Speed near Walls
 ================
 
 Within ``wall_influence_radius`` (default 0.3 m) of a wall, the field is slowed down, so routes keep a distance from walls.
@@ -185,7 +185,7 @@ Discussion `#1756 <https://github.com/PedestrianDynamics/jupedsim/discussions/17
 
 .. _choosing-the-cell-size:
 
-Choosing the cell size and the wall influence radius
+Choosing the Cell Size and the Wall Influence Radius
 ====================================================
 
 There is no cell size that is right for every geometry.
@@ -252,10 +252,11 @@ Recommendations:
 
 .. _check-the-floor-field:
 
-Check the floor field
+Check the Floor Field
 =====================
 
-:meth:`~jupedsim.Simulation.travel_times` returns the travel times of a target for every region.
+For the methods and an example of inspecting live travel-time fields, see
+:ref:`inspecting-travel-times` in Advanced Navigation Control.
 Cells that are not walkable hold ``inf``.
 Plot them over the geometry and check that every passage agents should use is coloured along its whole length:
 

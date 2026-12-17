@@ -1,11 +1,11 @@
 ===============
-Movement models
+Movement Models
 ===============
 
 The built-in models and their parameters are described in :doc:`/user_guide/agents/models`.
 This recipe adds a model of your own.
 
-Write your own movement model in Python
+Write Your Own Movement Model in Python
 =======================================
 
 Subclass :class:`~jupedsim.CustomOperationalModel` and implement ``compute_next_state``.

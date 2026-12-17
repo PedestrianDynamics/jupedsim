@@ -56,6 +56,7 @@ nb_execution_mode = "off"
 
 # -- HTML ------------------------------------------------------------------
 html_theme = "jupedsim_book"
+html_title = "JuPedSim Documentation"
 html_theme_path = ["../theme"]
 html_static_path = ["_static"]
 html_css_files = ["vv.css"]

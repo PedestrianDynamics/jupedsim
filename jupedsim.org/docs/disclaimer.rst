@@ -3,7 +3,7 @@
 Disclaimer
 ==========
 
-Intended use
+Intended Use
 ------------
 
 *JuPedSim* is research software for simulating pedestrian movement. It may be
@@ -20,7 +20,7 @@ lists the tests that have been run and what each one covers. Lack of accurate
 predictions by the models could lead to erroneous conclusions with regard to
 life safety. All results should be evaluated by an informed user.
 
-User responsibility
+User Responsibility
 -------------------
 
 Users assume sole responsibility for determining whether *JuPedSim* is
@@ -28,7 +28,7 @@ appropriate for their application, for the geometry, input data and
 parameters they choose, and for any actions taken or not taken as a result of
 analyses performed with it.
 
-No warranty
+No Warranty
 -----------
 
 *JuPedSim* is free software under the GNU Lesser General Public License,
@@ -38,7 +38,7 @@ implied warranties of merchantability and fitness for a particular purpose.
 Forschungszentrum Jülich GmbH and the contributors have no obligation to
 provide maintenance, support, updates, enhancements or modifications.
 
-Limitation of liability
+Limitation of Liability
 -----------------------
 
 FZJ shall not be liable for personal, material and property damage arising

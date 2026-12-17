@@ -6,7 +6,7 @@ description: "The C++ naming convention of JuPedSim, why it mirrors the Python A
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Coding style
+# Coding Style
 
 JuPedSim is a C++ core driven from a Python API. People who work on it switch between the
 two languages all day, so the C++ naming convention follows the Python one wherever C++
@@ -17,19 +17,19 @@ for both sides.
 This page is the reference. The rules are enforced by clang-format (layout) and clang-tidy
 (names) in CI, so a pull request that breaks them fails before anyone reads it.
 
-## The rules in one line
+## The Rules in One Line
 
 Types and template parameters are `PascalCase`; everything you call or read is
 `snake_case`; a leading `_` means private; macros `SHOUT`.
 
-## The full table
+## The Full Table
 
 | Identifier | Style | Example |
 |---|---|---|
 | class, struct, union, enum, concept, type alias, typedef | `PascalCase` | `SimulationClock`, `AABB` |
 | template parameter (type, value, template, pack) | `PascalCase` | `template <typename Agent>` |
 | function, method, static method, lambda bound to a variable | `snake_case` | `agents_in_range()` |
-| parameter, parameter pack, local, global, static local | `snake_case` | `journey_id` |
+| parameter, parameter pack, local, global, static local | `snake_case` | `route_id` |
 | constant at any scope (`const`, `constexpr`, `static const`) | `snake_case` | `min_part_length` |
 | non-static data member, private or protected | `_snake_case` | `_clock` |
 | non-static data member, public (struct field) | `snake_case` | `agent.position` |
@@ -43,7 +43,7 @@ Types and template parameters are `PascalCase`; everything you call or read is
 Constants are variables: there is no `k` prefix and no `UPPER_CASE` for them, those are
 reserved for macros. Operators, constructors, destructors and `main` have no name to style.
 
-## Acronyms and the exceptions
+## Acronyms and the Exceptions
 
 - In `snake_case` an acronym is one lowercase word: `get_aabb()`, `dt()`, `agent_id`.
 - In `PascalCase` an established acronym keeps its casing: `AABB`, `ID`, `CDT`. Both `AABBTree`
@@ -57,7 +57,7 @@ reserved for macros. Operators, constructors, destructors and `main` have no nam
   with a comment saying which protocol needs it.
 - File and directory names are not tool-checked.
 
-## In code
+## In Code
 
 ```cpp
 template <typename Agent>
@@ -91,7 +91,7 @@ clang-format 23 with the repository's `.clang-format`: LLVM base, four-space ind
 groups. Every file starts with `// SPDX-License-Identifier: LGPL-3.0-or-later`; headers use
 `#pragma once`.
 
-## How it is enforced
+## How It Is Enforced
 
 - `.clang-tidy` at the repository root holds the naming rules
   (`readability-identifier-naming`) and the other checks that run. It is the only place that

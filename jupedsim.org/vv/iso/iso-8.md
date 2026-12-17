@@ -1,4 +1,4 @@
-# Test 8: Exit route allocation
+# Test 8: Exit Route Allocation
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,14 +8,14 @@ Twelve rooms line a corridor section, six on each side, with a main exit and a s
 
 Source: ISO 20414:2020, Test 8, Table 9, pp. 18-19, Fig. 5. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Every occupant moves to the exit it was allocated to. ISO calls the test a qualitative verification of the model's assignment.
 
 ## Deviations
 
 - ISO's text and its figure disagree. Table 9 gives 23 agents. Figure 5 marks one person in each room except room 3, which has two, which is 13 agents. The suite follows the text: 23 agents, two in each room except one in room 3.
-- The allocation is a user-defined, deterministic journey per room. The pass rule is the suite's own: after the run every agent's nearest exit, measured from its final position, is the exit allocated to its starting room.
+- The allocation is a user-defined, deterministic route per room. The pass rule is the suite's own: after the run every agent's nearest exit, measured from its final position, is the exit allocated to its starting room.
 - All agents walk at a constant 1.3 m/s instead of a speed distribution from the building population.
 - The layout is redrawn from Figure 5 only approximately: the main exit is 0.9 m wide, and room outlines and exit positions differ in detail. One seed (42) is run.
 

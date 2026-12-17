@@ -1,4 +1,4 @@
-# Test 1: Pre-evacuation time assignment
+# Test 1: Pre-Evacuation Time Assignment
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ An 8 m by 5 m room has a 1 m exit. Ten occupants are placed at random positions 
 
 Source: ISO 20414:2020, Test 1, Table 2, pp. 11-12. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Each occupant starts moving at the appropriate time, and the pre-evacuation times of the whole population fall within the specified range. ISO sets no numeric tolerance.
 

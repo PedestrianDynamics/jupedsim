@@ -1,4 +1,4 @@
-# IMO 4: Exit flow rate
+# IMO 4: Exit Flow Rate
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 4, para. 6, p. 9; see also Section 3.2.6, p. 6. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The flow does not exceed 1.33 p/s. The text does not define the averaging period beyond "the entire period".
 

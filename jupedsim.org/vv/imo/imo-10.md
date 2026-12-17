@@ -1,4 +1,4 @@
-# IMO 10: Exit route allocation
+# IMO 10: Exit Route Allocation
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A cabin corridor section has two rows of six cabins on either side of a corridor
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 10, para. 16, p. 12; Fig. 4, p. 13. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The allocated persons move to their allocated exits. IMO gives no numeric criterion.
 
@@ -18,7 +18,7 @@ The allocated persons move to their allocated exits. IMO gives no numeric criter
 - The population, the cabin occupancy (2 per cabin, 1 in cabin 3) and the allocation match the standard.
 - The cabins are about 3.8 m deep, not 5 m, and about 2.8 m to 2.9 m wide, with cabin 3 about 1.9 m wide. The corridor is 0.9 m wide. The gap in the wall for the main exit is 1.1 m, not 1.2 m.
 - All 23 agents have a constant desired speed of 1.3 m/s instead of Table 3.4 speeds.
-- The allocation is fixed by journey weights (the standard prescribes it). An agent counts as using its allocated exit when its last recorded position is nearer to that exit than to the other one. All agents must also evacuate. Default body radius 0.15 m; one seed (42).
+- The allocation is fixed by route weights (the standard prescribes it). An agent counts as using its allocated exit when its last recorded position is nearer to that exit than to the other one. All agents must also evacuate. Default body radius 0.15 m; one seed (42).
 
 ## Scenario
 

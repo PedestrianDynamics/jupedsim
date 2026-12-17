@@ -130,8 +130,8 @@ Definitions
 Agent
    A simulated pedestrian.
 
-Journey
-   A path through stages.
+Route
+   A path through targets.
 
 Quote
 -----

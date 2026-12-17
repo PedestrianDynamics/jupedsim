@@ -8,9 +8,9 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Strategies for route branching
+# Strategies for Route Branching
 
-JuPedSim offers two ways to choose the next target for agents leaving the
+*JuPedSim* offers two ways to choose the next target for agents leaving the
 same source.
 
 - A round-robin transition distributes choices in a fixed
@@ -24,7 +24,7 @@ transition. You can also use {data}`~jupedsim.AGENT_LOCATION` as the source
 to choose the first target when an agent enters a route.
 ```
 
-## Round-robin transition
+## Round-Robin Transition
 
 Use {class}`~jupedsim.RoundRobinTransition` to distribute agents using
 smooth weighted round-robin. The ratio of the weights determines how
@@ -209,9 +209,9 @@ for record in arrivals:
         )
 ```
 
-Recipe: {ref}`Split agents between exits in a fixed ratio`.
+Recipe: {ref}`Split Agents between Exits in a Fixed Ratio`.
 
-## Least-targeted transition
+## Least-Targeted Transition
 
 A least-targeted transition distributes agents among candidate targets
 based on how many agents are already heading to each one. Agents may reach
@@ -332,4 +332,4 @@ for arrival in arrivals:
     targeting[exit_name] += 1
 ```
 
-Recipe: {ref}`Send each agent to the exit fewest agents head for`.
+Recipe: {ref}`Send Each Agent to the Exit Fewest Agents Head For`.

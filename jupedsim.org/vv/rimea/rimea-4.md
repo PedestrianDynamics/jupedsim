@@ -1,4 +1,4 @@
-# Test 4: Measurement of the fundamental diagram
+# Test 4: Measurement of the Fundamental Diagram
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A corridor 1000 m long and 10 m wide carries three measuring areas of 2 m by 2 m
 
 Source: RiMEA 4.1.1, Test 4, pp. 29-30, Fig. 5 (the English text calls it Figure 4). This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 RiMEA names no values: the speed-density and flow-density diagrams are to be created from the measurements. It notes that empirical data exist for this test (p. 22). RiMEA sets no fixed pass limit (p. 28).
 

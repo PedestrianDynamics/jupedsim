@@ -1,4 +1,4 @@
-# Verif.1.1: Pre-evacuation time distributions
+# Verif.1.1: Pre-Evacuation Time Distributions
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A room of 8 m by 5 m has a 1 m exit. Ten occupants are placed at random position
 
 Source: NIST TN 1822, Verif.1.1, pp. 16-17. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Each occupant starts moving at its assigned time, and the responses of the population fall within the specified range. The tester chooses a quantitative method to compare the simulated and the assigned distributions. TN 1822 asks for several runs of the same scenario, because the required number of runs depends on the distribution.
 

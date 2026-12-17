@@ -8,9 +8,9 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Advanced navigation control
+# Advanced Navigation Control
 
-JuPedSim uses estimated travel times to guide agents toward their targets.
+*JuPedSim* uses estimated travel times to guide agents toward their targets.
 For each target, a floor field stores the estimated travel time from each
 location. The estimates depend on the walkable geometry and on the speeds
 specified in the speed field.
@@ -22,7 +22,8 @@ speed field during a simulation. This page shows how to
 - Adjust the speed field for a specific target to influence wayfinding.
 - Update the speed field in response to congestion.
 
-## Inspecting travel times
+(inspecting-travel-times)=
+## Inspecting Travel Times
 
 During the simulation you can use {meth}`~jupedsim.Simulation.travel_time` to get the estimated travel
 time in seconds from a location to a target in a region. For the full grid for each region use
@@ -32,10 +33,11 @@ depends on the agent’s movement model and interactions.
 
 In this example, a wall forces agents to go around its upper end to
 reach the east exit. Set {class}`~jupedsim.FloorfieldOptions` when creating
-the simulation. `cell_size` sets the grid resolution in metres. Smaller
-cells capture more detail and increase the number of cells to solve.
+the simulation. `cell_size` sets the grid resolution in metres.
 `wall_influence_radius` sets how far from a wall the initial speed field
-reduces the assumed walking speed.
+reduces the assumed walking speed. For their effects on routing, accuracy
+and cost, and guidance on choosing values, see {ref}`choosing-the-cell-size`
+in Common Problems.
 
 ```{code-cell} python
 :tags: [hide-input]
@@ -108,38 +110,10 @@ ax.figure.colorbar(image, ax=ax, label="Estimated travel time / s")
 display_plot(ax)
 ```
 
-### Save travel-time fields with a trajectory
+To save travel-time fields alongside trajectories and read them back later,
+see {ref}`Output: Travel Times <output-travel-times>`.
 
-Set `write_travel_times=True` on the
-{class}`~jupedsim.SqliteTrajectoryWriter` to save a snapshot for each target
-and record changes to its field. After closing the simulation, open the
-file with {class}`~jupedsim.SqliteTrajectoryLoader` and use
-{meth}`~jupedsim.SqliteTrajectoryLoader.load_travel_times` to read a snapshot
-by target ID. This example uses a temporary file.
-
-```{code-cell} python
-with TemporaryDirectory() as directory:
-    output_file = Path(directory) / "travel_times.sqlite"
-    writer = jps.SqliteTrajectoryWriter(output_file=output_file, write_travel_times=True)
-    with jps.Simulation(
-        model=jps.CollisionFreeSpeedModel(), geometry=geometry,
-        floorfield_options=options, trajectory_writer=writer,
-    ) as simulation:
-        east_exit = simulation.add_target(jps.Exit([(exit_area, room)]))
-        route = simulation.add_route([jps.FixedTransition(jps.AGENT_LOCATION, east_exit)])
-        simulation.add_agent(start, route=route)
-        target_id = east_exit.id
-        simulation.iterate(count=100)
-
-    with jps.SqliteTrajectoryLoader(output_file) as loader:
-        saved_grid = loader.load_travel_times(target_id)[room.id]
-
-print(f"Saved grid matches the live grid: {np.allclose(saved_grid.values, travel_grid.values, equal_nan=True)}")
-```
-
-Recipe: {ref}`Plot travel times`.
-
-## Making an area costly for one target
+## Making an Area Costly for One Target
 
 You can use {meth}`~jupedsim.Simulation.set_custom_speed_field` to define a specific speed field for one target in a region. Other targets continue to use their
 existing fields. Use {meth}`~jupedsim.Simulation.clear_custom_speed_field`
@@ -204,9 +178,9 @@ print(f"Meeting point uses custom speeds during the run: {meeting_uses_custom}")
 print(f"East exit uses default speeds after clearing: {exit_uses_default}")
 ```
 
-Recipe: {ref}`Use a speed field for one target only`.
+Recipe: {ref}`Use a Speed Field for One Target Only`.
 
-## Updating a speed field based on congestion
+## Updating a Speed Field Based on Congestion
 
 To consider congestions in wayfinding, you can estimate it from the current
 agent positions and update the speed field between batches of iterations.

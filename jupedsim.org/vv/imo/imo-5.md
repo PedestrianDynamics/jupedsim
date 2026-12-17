@@ -1,4 +1,4 @@
-# IMO 5: Response duration
+# IMO 5: Response Duration
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ Ten persons stand in a room of 8 m by 5 m with a 1 m exit at the centre of one 5
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 5, para. 7, p. 9. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Every person starts moving at the person's own assigned response duration. IMO gives no tolerance. The wording "uniformly distributed in the range" can be read as random draws from a uniform distribution or as evenly spaced values.
 

@@ -1,4 +1,4 @@
-# Test 2: Walking speed up stairs
+# Test 2: Walking Speed up Stairs
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One person climbs a staircase 2 m wide and 10 m long, measured along the slope, 
 
 Source: RiMEA 4.1.1, Test 2, p. 29; stair speeds: section 3.2.2.3 and Table 3, pp. 14-15. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The person covers the 10 m in the time that follows from the defined stair speed. RiMEA names no stair speed and no time window for this test; Table 3 (p. 15) gives example stair speeds after Fruin, 0.32 to 0.58 m/s upwards. RiMEA sets no fixed pass limit (p. 28).
 

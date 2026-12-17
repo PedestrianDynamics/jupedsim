@@ -1,4 +1,4 @@
-# Test 5: Premovement time
+# Test 5: Premovement Time
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ Ten persons stand in a room of 8 m by 5 m with an exit 1 m wide in the middle of
 
 Source: RiMEA 4.1.1, Test 5, p. 30. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 Each person starts moving at a time consistent with its premovement time, which lies between 10 s and 100 s. RiMEA gives no tolerance for 'appropriate' and sets no fixed pass limit (p. 28).
 

@@ -6,7 +6,7 @@ description: "How a seven-level office building with a double stair core is buil
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# A multi-storey building in JuPedSim 2.0
+# A Multi-Storey Building in JuPedSim 2.0
 
 In JuPedSim 1.x, the walkable area was one polygon in the plane. JuPedSim 2.0
 builds it from flat regions at given heights, joined by inclined connectors
@@ -24,7 +24,7 @@ Multi-storey geometries need JuPedSim 2.0 or later.
 </div>
 <p style="font-size:0.85rem;">300 occupants, 50 on each of the ground floor and floors 1 to 5, leave the building through its double stair core, at 4× speed. <a href="https://youtu.be/NjOlJdATyOU">Watch on YouTube</a>.</p>
 
-## The building, courtesy of Thunderhead Engineering
+## The Building, Courtesy of Thunderhead Engineering
 
 The building is inspired by and simplified from the
 [Pathfinder fundamentals example](https://www.thunderheadeng.com/docs/2026-2/pathfinder/examples/fundamentals/).
@@ -39,7 +39,7 @@ From each floor, a west and an east flight lead down to a shared mid landing.
 From there, two more flights continue to the floor below. Each of the 24
 flights is 1.07 m wide and rises 1.52 m over 2.27 m, i.e. about 34°.
 
-## Regions and connectors
+## Regions and Connectors
 
 In this section, we show how the geometry is built with
 `jps.GeometryBuilder`. Each level and each mid landing is a flat region: a
@@ -76,7 +76,7 @@ railings were cut 0.5 m above a slab, like a floor plan, and became holes.
 Each stair flight became a connector. The converter needs `ifcopenshell` and
 is not part of JuPedSim.
 
-## Walking down
+## Walking Down
 
 All agents have the same target: an exit on the ground region, a strip of
 12 m × 1 m south of the core. One route leads from the agent's location to
@@ -110,7 +110,7 @@ agent moves onto or off a flight:
 We use `CollisionFreeSpeedModel` with its default parameters and a time step
 of 0.01 s.
 
-## One evacuation
+## One Evacuation
 
 The figure below shows the trajectories of all 300 occupants. The occupants
 of each floor walk to the nearer of the two flights. On every floor below the
@@ -136,7 +136,7 @@ Height of every agent over time, coloured by the floor it starts on. The
 short steps between two floors are the mid landings.
 ```
 
-## Further reading
+## Further Reading
 
 - `building.py` builds the geometry, `make_figures.py` runs the evacuation
   and draws the figures. Both are next to the source of this article.

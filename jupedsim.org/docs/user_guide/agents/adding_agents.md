@@ -8,7 +8,7 @@ kernelspec:
 
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 
-# Adding agents
+# Adding Agents
 
 ```{note}
 The following examples use {class}`~jupedsim.CollisionFreeSpeedModel` and its
@@ -19,7 +19,7 @@ intermediate targets. See {doc}`../routing/index` for how to set up routes and e
 other routing options.
 ```
 
-## Adding agents to the simulation
+## Adding Agents to the Simulation
 
 This example uses a 12 m × 6 m hall. `agentA` and `agentB` start at different
 positions and head for the exit at the east end.
@@ -107,14 +107,14 @@ InvalidValueError: Model constraint violation: Agent at (0.1, 2) too close to ge
 InvalidValueError: Model constraint violation: Agent (2.25, 2) too close to agent (2, 2): distance 0.25
 ```
 
-## Model state
+## Model State
 
 The model state holds the values the model uses for one particular agent, such
 as its desired speed and radius. Which values a state has depends on the
 model; see {doc}`models`. You typically specify an agent's desired speed when
 adding it and keep the defaults for the other values.
 
-## Distributing agents across areas and levels
+## Distributing Agents across Areas and Levels
 
 You can use helper functions to calculate distributed start positions for a group of agents within an area.
 Use {func}`~jupedsim.distribute_by_number` to calculate a fixed number of
@@ -207,11 +207,11 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-See {doc}`../geometry/connecting_regions` and the recipe {ref}`Join two floors with a stair`
-for multi-level geometry. The recipe {ref}`Place agents in an area` shows
+See {doc}`../geometry/connecting_regions` and the recipe {ref}`Join Two Floors with a Stair`
+for multi-level geometry. The recipe {ref}`Place Agents in an Area` shows
 the other placement functions.
 
-## Assigning desired speed profiles
+## Assigning Desired Speed Profiles
 
 A typical use case is to configure agents' desired speeds using a normal
 distribution. If the simulation includes other groups whose expected desired

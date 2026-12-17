@@ -4,7 +4,7 @@ Agents
 
 These recipes place agents, give them their own parameters, add and remove them while the simulation runs, and find them by position or name.
 
-Place agents in an area
+Place Agents in an Area
 =======================
 
 The ``distribute_*`` functions compute start positions: lists of ``(x, y)`` points inside a polygon that keep a minimum distance to each other and to the polygon's boundary.
@@ -20,7 +20,7 @@ Add an agent at each position with ``simulation.add_agent(region.at(*position), 
 
 Full script: :download:`distribute.py <agents/distribute.py>`
 
-Give agents different desired speeds
+Give Agents Different Desired Speeds
 ====================================
 
 Every agent has its own model state.
@@ -35,7 +35,7 @@ The two agents with 1.5 m/s leave the corridor after 12 s, the two with 0.6 m/s 
 
 Full script: :download:`desired_speed.py <agents/desired_speed.py>`
 
-Change an agent's parameters during the run
+Change an Agent's Parameters during the Run
 ===========================================
 
 :attr:`Agent.state <jupedsim.Agent.state>` gives read and write access to the model state of a running agent.
@@ -51,7 +51,7 @@ Here all agents walk at 0.5 m/s for 5 s; then, as if an alarm went off, they spe
 
 Full script: :download:`change_state.py <agents/change_state.py>`
 
-Add agents during the run and remove them without an exit
+Add Agents during the Run and Remove Them without an Exit
 =========================================================
 
 A source adds a new agent every second while nobody stands at the entrance of a corridor.
@@ -67,7 +67,7 @@ After 20 s, 5 agents have been removed and 13 are still walking.
 
 Full script: :download:`add_and_remove.py <agents/add_and_remove.py>`
 
-Find agents by position or name
+Find Agents by Position or Name
 ===============================
 
 :meth:`~jupedsim.Simulation.agent_locations` returns the ids, positions and regions of all agents as numpy arrays, the fast way to read everyone at once.

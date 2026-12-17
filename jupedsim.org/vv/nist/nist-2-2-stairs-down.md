@@ -1,4 +1,4 @@
-# Verif.2.2: Speed on stairs, downward
+# Verif.2.2: Speed on Stairs, Downward
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One occupant with a walking speed of 1 m/s walks downward along a stair that is 
 
 Source: NIST TN 1822, Verif.2.2, pp. 18-19. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The occupant covers the 100 m in 100 s. The result is a quantitative comparison of the simulated and the expected time. TN 1822 allows a model to run only one of the upward and downward tests when it uses the same input for both directions, and asks network models to show the sensitivity to the network and to the rotation of the geometry.
 

@@ -1,4 +1,4 @@
-# Test 7: Allocation of demographic parameters
+# Test 7: Allocation of Demographic Parameters
 
 **Standard:** [RiMEA 4.1.1](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ A group of adults is chosen from Fig. 3, which gives mean walking speed on level
 
 Source: RiMEA 4.1.1, Test 7, p. 31; Fig. 3, p. 13 (the English text of Test 7 cites Figure 2 and a table, the German text cites Abb. 3). This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The simulated speed distribution is consistent with Fig. 3. RiMEA gives no measure of agreement and sets no fixed pass limit (p. 28).
 

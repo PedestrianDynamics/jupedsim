@@ -409,7 +409,7 @@
           "name": "Affiliation",
           "criterion": "Agents prefer familiar exits",
           "status": "test-local",
-          "note": "Affiliation is represented by journey weights set in the input; the test checks that exit choice responds to those weights, not an affiliation model.",
+          "note": "Affiliation is represented by route weights set in the input; the test checks that exit choice responds to those weights, not an affiliation model.",
           "notebook": "notebooks/nist/nist-3-3.ipynb"
         },
         {
@@ -577,9 +577,9 @@
           "slug": "iso-16",
           "id": "Test 16",
           "name": "Affiliation to familiar exits",
-          "criterion": "Journey-weighted affiliation biases exit choice (80/20 -> exit 2 preferred)",
+          "criterion": "Route-weighted affiliation biases exit choice (80/20 -> exit 2 preferred)",
           "status": "test-local",
-          "note": "The outcome is fixed by the input journey weights and the harness's proportional split of agents over journeys, not by an affiliation model; same mechanism as NIST Verif.3.3.",
+          "note": "The outcome is fixed by the input route weights and the harness's proportional split of agents over routes, not by an affiliation model; same mechanism as NIST Verif.3.3.",
           "notebook": "notebooks/iso/iso-16.ipynb"
         },
         {

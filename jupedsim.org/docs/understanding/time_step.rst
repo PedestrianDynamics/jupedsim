@@ -1,5 +1,5 @@
 =============================
-Time step: what to watch for
+Time Step: What to Watch For
 =============================
 
 Every call of :meth:`~jupedsim.Simulation.iterate` advances the simulation by the time step ``dt``, 0.01 s by default:
@@ -13,7 +13,7 @@ That makes a larger ``dt`` tempting.
 But ``dt`` is also the resolution of the numerical method that moves the agents, and a step that is too long gives results that are wrong, sometimes without any warning.
 This page explains why, which symptoms to look for, and how to choose ``dt``.
 
-How a step works
+How a Step Works
 ================
 
 The operational models describe how agents move as differential equations.
@@ -72,7 +72,7 @@ Symptoms
 
 .. _dt-sweep:
 
-What a larger time step does
+What a Larger Time Step Does
 ============================
 
 The figure shows 40 agents walking through a 1.2 m wide bottleneck with each built-in model and its default parameters, for time steps from 0.0025 s to 0.1 s and five seeds each.
@@ -117,7 +117,7 @@ With the default of 0.01 s, no run failed and only the 2016 variant overlapped w
 At 0.02 s, the flow of the collision-free speed model was 7 % lower than at the reference, 3 % lower than at the default.
 Discussion `#1306 <https://github.com/PedestrianDynamics/jupedsim/discussions/1306>`__ found the same direction for the collision-free speed model of *JuPedSim* 1.x: 2.42/s to 2.57/s at 0.01 s against 2.31/s to 2.38/s at 0.02 s.
 
-Numerical or model?
+Numerical or Model?
 -------------------
 
 Not every problem comes from ``dt``.
@@ -131,7 +131,7 @@ From 0.05 s on, every run fails, which is numerical.
 
 For the social force model in general, Köster et al. [#koster2013]_ show that oscillations and collisions near targets come from the equations, which are not smooth there, and occur even with very small time steps.
 
-Limits from the model parameters
+Limits from the Model Parameters
 --------------------------------
 
 For some models, the parameters give an indication of the largest ``dt``:
@@ -156,7 +156,7 @@ The results can change well below them.
 
 .. _thin-targets:
 
-Targets shorter than a step
+Targets Shorter than a Step
 ===========================
 
 An agent reaches a stage, such as a waypoint or an exit, when it stands in the stage's area after a step.
@@ -186,7 +186,7 @@ Keep targets wider than a step, and keep the step short compared with the smalle
 
 .. _output-rate:
 
-Trajectory output
+Trajectory Output
 =================
 
 :class:`~jupedsim.SqliteTrajectoryWriter` records every ``every_nth_frame``-th iteration (4 by default), not a fixed time interval.
@@ -196,7 +196,7 @@ The same applies to your own loops that count iterations instead of reading :met
 
 .. _choosing-dt:
 
-Choosing the time step
+Choosing the Time Step
 ======================
 
 Recommendations:

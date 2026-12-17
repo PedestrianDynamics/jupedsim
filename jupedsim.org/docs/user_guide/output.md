@@ -60,11 +60,11 @@ stairs = geo_builder.connect_regions(
 geometry = geo_builder.build()
 ```
 
-## Writing trajectories
+## Writing Trajectories
 
 The writer is passed to the simulation, which calls it in every iteration.
 Here ten agents take the walk from the example of
-{ref}`Connecting regions <walking-between-floors>`: they start on the upper
+{ref}`Connecting Regions <walking-between-floors>`: they start on the upper
 floor and leave the building through a door in the east wall of the ground
 floor.
 
@@ -109,14 +109,14 @@ second. A change of `dt` changes the frame rate: see {ref}`output-rate`.
 
 The writer buffers what it records and writes it in blocks. If the process is
 killed, the file still holds everything up to the last complete block. Make
-sure to always {ref}`close the simulation <Closing the simulation>`:
+sure to always {ref}`close the simulation <Closing the Simulation>`:
 This also closes the writer, which writes the rest of the trajectories and
 completes the file. You can also explicitly
 {meth}`close the trajectory writer <jupedsim.TrajectoryWriter.close>`.
 
-Recipe: {ref}`Write trajectories to SQLite and read them back`.
+Recipe: {ref}`Write Trajectories to SQLite and Read Them Back`.
 
-## Reading trajectories
+## Reading Trajectories
 
 {class}`~jupedsim.SqliteTrajectoryLoader` reads the file one region at a time.
 Each row of a trajectory describes one agent in one frame: the agent's `id`,
@@ -171,11 +171,12 @@ with jps.SqliteTrajectoryLoader(pathlib.Path("two_floors.sqlite")) as loader:
 Please note that the trajectory of a region holds only `x` and `y`, not the
 height, as this information is stored within the region.
 
-## Travel times
+(output-travel-times)=
+## Travel Times
 
 With `write_travel_times=True`, the writer additionally stores the floor field
 of every target: its travel times and walking directions, see
-{doc}`routing/index`. It records a snapshot when a target is added and again when
+{ref}`Inspecting Travel Times <inspecting-travel-times>`. It records a snapshot when a target is added and again when
 its speed fields change so that simulations with changing speed fields are
 covered. The loader returns the grids per region, as
 {meth}`~jupedsim.Simulation.travel_times` does. The plot below shows the ground
@@ -196,7 +197,13 @@ ax.set_aspect("equal")
 fig.colorbar(image, label="travel time to the exit / s", shrink=0.6);
 ```
 
-## File format
+```{note}
+These are estimated travel times used for wayfinding. Actual agent travel
+times also depend on the movement model and interactions with other agents
+and walls.
+```
+
+## File Format
 
 The file is a SQLite database. Every SQLite tool can open it, but the
 trajectories, the mesh and the travel times are stored as compressed arrays,
@@ -213,7 +220,7 @@ layout = jupedsim.sqlite_serialization.__doc__.split("```txt")[1].split("```")[0
 print(layout.strip("\n"))
 ```
 
-## Writing your own format
+## Writing Your Own Format
 
 To create a writer for another format, you need to derive it from
 {class}`~jupedsim.TrajectoryWriter`. The simulation calls
@@ -232,5 +239,5 @@ For fast access to the positions of all agents, use
 positions `(x, y, z)` and the regions of all agents at once.
 
 You can find an example of a simple
-{ref}`CSV trajectory writer <Write trajectories in your own format>` in the
+{ref}`CSV trajectory writer <Write Trajectories in Your Own Format>` in the
 Cookbook.

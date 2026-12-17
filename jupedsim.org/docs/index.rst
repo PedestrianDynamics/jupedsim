@@ -6,11 +6,11 @@ Documentation
 
 .. container:: rows
 
-   - :doc:`Getting started <notebooks/getting_started>`
+   - :doc:`Getting Started <notebooks/getting_started>`
 
      New to *JuPedSim*? Install the package and run your first simulation.
 
-   - :doc:`User guide <user_guide/index>`
+   - :doc:`User Guide <user_guide/index>`
 
      Understand the concepts behind *JuPedSim*: geometry, agents, routing and
      output, and the causes of common problems.
@@ -23,7 +23,7 @@ Documentation
 
      Explore complete simulations and studies of pedestrian dynamics phenomena.
 
-   - :doc:`API reference <api/jupedsim/index>`
+   - :doc:`API Reference <api/jupedsim/index>`
 
      Look up classes, methods, parameters and return values.
 
@@ -39,11 +39,11 @@ Documentation
    :maxdepth: 1
    :hidden:
 
-   Getting started <notebooks/getting_started>
-   User guide <user_guide/index>
+   Getting Started <notebooks/getting_started>
+   User Guide <user_guide/index>
    Cookbook <cookbook/index>
    Examples <notebooks/index>
-   API reference <api/jupedsim/index>
+   API Reference <api/jupedsim/index>
 
 .. toctree::
    :maxdepth: 1

@@ -5,7 +5,7 @@ Geometry
 These recipes build the walkable area: from shapely polygons, from a WKT file, and with several floors joined by stairs.
 How *JuPedSim* represents the geometry is explained in :doc:`/user_guide/geometry/index`.
 
-Build a walkable area with obstacles
+Build a Walkable Area with Obstacles
 ====================================
 
 Any shapely polygon can be a region.
@@ -20,7 +20,7 @@ All 5 agents walk from the left room through the corridor to the exit in the rig
 
 Full script: :download:`obstacles.py <geometry/obstacles.py>`
 
-Load a walkable area from a WKT file
+Load a Walkable Area from a WKT File
 ====================================
 
 WKT (well-known text) is a plain text format for polygons, and ``scripts/dxf2wkt.py`` in the repository converts DXF drawings into it.
@@ -37,7 +37,7 @@ The script reads the WKT file from its own folder, so download both files into t
 
 Full script: :download:`from_wkt.py <geometry/from_wkt.py>`, geometry: :download:`t_shaped_room.wkt <geometry/t_shaped_room.wkt>`
 
-Join two floors with a stair
+Join Two Floors with a Stair
 ============================
 
 Every floor is a region at its own ``height``.

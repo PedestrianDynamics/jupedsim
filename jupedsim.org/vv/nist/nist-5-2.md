@@ -1,4 +1,4 @@
-# Verif.5.2: Maximum flow rates
+# Verif.5.2: Maximum Flow Rates
 
 **Standard:** [NIST TN 1822](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A room of 8 m by 5 m has a 1 m exit, centred on a 5 m wall. 100 occupants are pl
 
 Source: NIST TN 1822, Verif.5.2, pp. 38-39. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The flow at the exit over the whole period does not exceed a predefined maximum. TN 1822 gives 1.33 persons/m/s of IMO MSC/Circ.1238 as an example. A model that restricts door flows makes this a verification. A model with emergent flows makes it an external validation requirement. The tester documents the assumptions made for the flow, and for network models shows the sensitivity to the discretisation.
 

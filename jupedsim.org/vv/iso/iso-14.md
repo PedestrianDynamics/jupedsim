@@ -1,4 +1,4 @@
-# Test 14: Group behaviour
+# Test 14: Group Behaviour
 
 **Standard:** [ISO 20414:2020](index.md) · **Kind:** emergent
 
@@ -8,7 +8,7 @@ A room of 15 m by 20 m has a 1 m exit. Group 1 is five adults at the top of the 
 
 Source: ISO 20414:2020, Test 14, Table 16, pp. 25-26, Fig. 10. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The members of Group 1 reach the exit together: their arrival times differ by no more than 10 s. ISO states that 10 s is an arbitrary value chosen to allow a quantitative comparison.
 

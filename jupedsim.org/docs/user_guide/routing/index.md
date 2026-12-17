@@ -14,11 +14,11 @@ Routing answers two questions for each agent. Where should it go next, and
 how should it get there? The agent's **route** defines how its next target is
 chosen. **Wayfinding** guides it from its current position to that target.
 
-## Route planning
+## Route Planning
 
 A route is a directed network of **targets** connected by **transitions**.
 A route target is a destination consisting of one or more areas. An agent
-reaches it by entering any one of those areas. JuPedSim defines two kinds
+reaches it by entering any one of those areas. *JuPedSim* defines two kinds
 of route target:
 
 - A **waypoint** marks a place to visit. Its outgoing transition chooses the
@@ -28,7 +28,7 @@ of route target:
   an exit is removed at the start of the next simulation iteration.
 
 If you want to branch the graph at a waypoint,
-JuPedSim offers two strategies for distributing agents among the next targets.
+*JuPedSim* offers two strategies for distributing agents among the next targets.
 Round-robin uses weights to split choices in a given proportion, while
 least-targeted chooses the target with the fewest agents currently heading
 toward it.
@@ -208,9 +208,9 @@ visits a single-area waypoint, while Agent B heads straight to the
 two-area waypoint. From there, both agents follow the same transitions
 through another single-area waypoint to the three-area exit.
 
-## Wayfinding to the next target
+## Wayfinding to the Next Target
 
-For an agent following a route, JuPedSim uses a **floor field** for the
+For an agent following a route, *JuPedSim* uses a **floor field** for the
 current target. Think of estimated travel time spreading outward from the
 target, where it is zero. It increases as it spreads through the walkable
 area, around obstacles and across connections such as stairs. The
@@ -295,14 +295,14 @@ fig.colorbar(image, ax=ax, label="Estimated travel time (s)", shrink=0.8);
 ```
 
 With **direct steering**, you give an agent a specific location on the
-walkable surface. JuPedSim guides the agent along a shortest path to
+walkable surface. *JuPedSim* guides the agent along a shortest path to
 that location.
 
 A simulation can have agents following routes with floor fields and agents
 using direct steering at the same time. Each agent uses one mode at a time
 and can switch between iterations.
 
-## Pages in this section
+## Pages in This Section
 
 | Page | What it covers | Read it if |
 |---|---|---|

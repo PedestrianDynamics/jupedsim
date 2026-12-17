@@ -1,4 +1,4 @@
-# IMO 3: Maintaining a set walking speed down a staircase
+# IMO 3: Maintaining a Set Walking Speed down a Staircase
 
 **Standard:** [IMO MSC.1/Circ.1533](index.md) · **Kind:** analytical
 
@@ -8,7 +8,7 @@ One person on a stair 2 m wide and 10 m long, measured along the incline, walks 
 
 Source: IMO MSC.1/Circ.1533, Annex 3, Appendix 2, Test 3, para. 5, p. 9. This is a paraphrase, not the text of the standard.
 
-## Expected result
+## Expected Result
 
 The person covers the 10 m in 10 s. IMO gives no tolerance. The paragraph does not say how the set speed relates to the stair speeds of Table 3.5 (Annex 3, p. 6).
 
