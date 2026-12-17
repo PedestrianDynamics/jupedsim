@@ -52,4 +52,8 @@ Here a U-shaped stair leads from the ground floor up to a landing and on to the 
 Targets and agents name the region they are in, for example ``upper.at(17, 15)``.
 The agents start upstairs and leave downstairs; the script prints the heights they are at every 5 s.
 
+Agents do not slow down on a stair: they keep their desired speed, which is horizontal.
+Lower it while an agent is on a stair to get realistic evacuation times; see the article
+`A Multistory Building </articles/multi-storey-building.html>`__.
+
 Full script: :download:`multi_level.py <geometry/multi_level.py>`
