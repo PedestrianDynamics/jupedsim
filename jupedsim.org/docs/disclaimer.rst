@@ -31,8 +31,15 @@ analyses performed with it.
 No Warranty
 -----------
 
-*JuPedSim* is free software under the GNU Lesser General Public License,
-version 3 or later. To the extent permitted by applicable law, it is provided
+*JuPedSim* is free software. Its own source code is licensed under the GNU
+Lesser General Public License, version 3 or later. The packages also contain
+parts of `CGAL <https://www.cgal.org>`_ that are licensed under the GNU General
+Public License, version 3 or later. Distributing a *JuPedSim* package, also as
+part of a product, is therefore subject to the GNU General Public License. The
+file ``THIRD-PARTY-LICENSES.md`` in each package lists all bundled components
+and their licences.
+
+To the extent permitted by applicable law, *JuPedSim* is provided
 "as is", without warranty of any kind, express or implied, including the
 implied warranties of merchantability and fitness for a particular purpose.
 Forschungszentrum Jülich GmbH and the contributors have no obligation to

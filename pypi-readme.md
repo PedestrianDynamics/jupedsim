@@ -5,7 +5,7 @@
 -----------------
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.1293771.svg)](https://doi.org/10.5281/zenodo.1293771)
-[![GitHub license](https://img.shields.io/badge/license-LGPL-blue.svg)](https://raw.githubusercontent.com/PedestrianDynamics/jupedsim/master/LICENSE)
+[![GitHub license](https://img.shields.io/badge/license-LGPL%20%2B%20GPL-blue.svg)](https://raw.githubusercontent.com/PedestrianDynamics/jupedsim/master/LICENSE)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/jupedsim)
 ![PyPI - Version](https://img.shields.io/pypi/v/jupedsim)
 
@@ -51,7 +51,13 @@ For information how to build *JuPedSim* from source, visit our [GitHub repositor
 
 ## License
 
-[GNU LGPLv3](LICENSE)
+JuPedSim's own source code is licensed under the
+[GNU LGPL, version 3 or later](https://github.com/PedestrianDynamics/jupedsim/blob/master/LICENSE).
+The packages also contain parts of [CGAL](https://www.cgal.org) that are licensed
+under the GNU GPL, version 3 or later. Distributing a JuPedSim package, also as
+part of a product, is therefore subject to the GPL.
+[Third-party components](https://github.com/PedestrianDynamics/jupedsim/blob/master/THIRD-PARTY-LICENSES.md)
+lists all bundled components and their licences.
 
 ## Documentation
 

@@ -15,8 +15,16 @@ name = "jupedsim"
 dynamic = ["version"]
 description = "JuPedSim is an open source pedestrian dynamics simulator"
 readme = "pypi-readme.md"
-license = "LGPL-3.0-or-later"
-license-files = ["LICENSE"]
+# JuPedSim's own code is LGPL-3.0-or-later. The expression also covers the code
+# bundled in the wheels and the sdist, see THIRD-PARTY-LICENSES.md.
+license = "LGPL-3.0-or-later AND GPL-3.0-or-later AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND BSL-1.0 AND MIT AND Zlib"
+license-files = [
+    "LICENSE",
+    "LICENSES/*.txt",
+    "THIRD-PARTY-LICENSES.md",
+    "third-party/fmt/LICENSE",
+    "third-party/pybind11/LICENSE",
+]
 maintainers = [
     { name = "JuPedSim Development Core Team", email = "dev@jupedsim.org" },
 ]
@@ -76,6 +84,8 @@ sdist.include = [
     "/README.md",
     "/pypi-readme.md",
     "/LICENSE",
+    "/LICENSES/",
+    "/THIRD-PARTY-LICENSES.md",
     "/cmake_modules/",
     "/cmake_templates/",
     "/libcommon/",
@@ -109,6 +119,8 @@ sdist.exclude = [
     "/third-party/**/.github/",
     "/third-party/**/testbed/",
     "/third-party/**/unittest/",
+    # Unused Qt viewer, the only part of CGAL under GPL-3.0-only
+    "/third-party/cgal/GraphicsView/",
 ]
 messages.after-failure = """
 Building JuPedSim from source failed. The output above names the missing

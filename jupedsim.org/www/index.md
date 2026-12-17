@@ -20,7 +20,8 @@ JuPedSim began in 2010 at the Institute for Civil Safety (IAS-7) of
 Forschungszentrum Jülich, where we run experiments on pedestrian dynamics and
 develop the models that describe them. It grew with every project, every
 Master's and PhD thesis, and with the contributions of a lively community of researchers and practitioners. 
-It is free under the LGPL-3.0, and we have nothing to sell.
+It is free software: our own code is under the LGPL-3.0, and the packages also
+contain parts of CGAL under the GPL-3.0. We have nothing to sell.
 
 We think a simulation should be written down, not clicked together. In
 JuPedSim a scenario is a Python script: the geometry, the people, the model and
