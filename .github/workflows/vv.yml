@@ -27,8 +27,13 @@ concurrency:
 env:
   # Python of every job in this workflow.
   PYTHON_VERSION: "3.14"
-  # Every publisher writes to this branch; release day flips it to gh-pages.
-  PAGES_BRANCH: gh-pages-new
+  # Every publisher (www, docs, vv) writes to this repository and branch
+  # (private; a self-hosted server polls it every 5 minutes and serves
+  # https://jupedsim.org). The push uses the GitHub App behind
+  # vars.DOCS_DEPLOY_APP_CLIENT_ID, which must be installed on it.
+  PAGES_OWNER: PedestrianDynamics
+  PAGES_REPOSITORY_NAME: jupedsim.org
+  PAGES_BRANCH: main
 
 jobs:
   resolve:
@@ -168,9 +173,20 @@ jobs:
         with:
           ref: ${{ needs.resolve.outputs.source_sha }}
           path: jupedsim
+      - name: Create Pages repository token (write)
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DOCS_DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_DEPLOY_APP_PRIVATE_KEY }}
+          owner: ${{ env.PAGES_OWNER }}
+          repositories: ${{ env.PAGES_REPOSITORY_NAME }}
+          permission-contents: write
       - name: Checkout the Pages branch
         uses: actions/checkout@v7
         with:
+          repository: ${{ env.PAGES_OWNER }}/${{ env.PAGES_REPOSITORY_NAME }}
+          token: ${{ steps.app-token.outputs.token }}
           ref: ${{ env.PAGES_BRANCH }}
           path: pages
       - name: Download the website artifact
@@ -225,6 +241,6 @@ jobs:
             echo "## V+V report published"
             echo "- version: $VERSION ($COMMITS_SINCE commits after the release tag)"
             echo "- source: $SOURCE_SHA"
-            echo "- Pages commit ($PAGES_BRANCH): $PAGES_SHA (changed: $CHANGED)"
+            echo "- Pages commit ($PAGES_OWNER/$PAGES_REPOSITORY_NAME $PAGES_BRANCH): $PAGES_SHA (changed: $CHANGED)"
             echo "- source tag: $SOURCE_TAG"
           } >> "$GITHUB_STEP_SUMMARY"
