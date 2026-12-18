@@ -5,7 +5,6 @@
 # (the floor field's generated cxxbridge header is built first) and pytest (configure-time
 # requirement of BUILD_TESTS, which puts the tests into the compile database).
 set -ex
-mkdir build && cd build
-cmake .. -DBUILD_TESTS=ON -DWITH_TIDY=ON
-cmake --build . --target check-tidy
-cmake --build . --target check-includes
+cmake -S . -B build -DBUILD_TESTS=ON -DWITH_TIDY=ON
+cmake --build build --target check-tidy
+cmake --build build --target check-includes

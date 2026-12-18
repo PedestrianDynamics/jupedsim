@@ -1,4 +1,7 @@
-add_library(pyjupedsim MODULE
+# Adds the module with pybind11's defaults: hidden visibility, the extension
+# suffix of the interpreter, and stripping outside of debug builds. LTO follows
+# USE_IPO (see the top-level CMakeLists.txt).
+pybind11_add_module(pyjupedsim MODULE
     agent.cpp
     agent_view.cpp
     anticipation_velocity_model.cpp
@@ -35,37 +38,24 @@ target_include_directories(pyjupedsim PRIVATE
 
 target_link_libraries(pyjupedsim
     PRIVATE
-        pybind11::module
-        pybind11::windows_extras
         simulator
-        fmt::fmt
-        common
-        perfetto
+        build_info
         project_options
 )
-
-pybind11_extension(pyjupedsim)
-
-if(NOT MSVC AND NOT ${CMAKE_BUILD_TYPE} MATCHES Debug|RelWithDebInfo)
-    # Strip unnecessary sections of the binary on Linux/macOS
-    pybind11_strip(pyjupedsim)
-endif()
 
 # staging location of jupedsim python package.
 # Put this on your PYTHONPATH to use a dev version of
 # jupedsim
-set(STAGE ${CMAKE_BINARY_DIR}/stage)
+set(STAGE ${PROJECT_BINARY_DIR}/stage)
 
 # $<1:...> stops multi-config generators (Visual Studio) from appending a
 # per-configuration folder, so the module always lands in the stage.
 set_target_properties(pyjupedsim
     PROPERTIES
-        CXX_VISIBILITY_PRESET "hidden"
-        CUDA_VISIBILITY_PRESET "hidden"
         LIBRARY_OUTPUT_DIRECTORY $<1:${STAGE}/jupedsim>
 )
 
-set(PKG_SRC ${CMAKE_SOURCE_DIR}/python_modules/jupedsim/jupedsim)
+set(PKG_SRC ${PROJECT_SOURCE_DIR}/python_modules/jupedsim/jupedsim)
 
 # Mirror jupedsim python package to build tree
 # Note: package folders are created in place and individual files are symlinked
@@ -85,7 +75,8 @@ foreach(f IN LISTS STAGE_FILES)
     endif()
 endforeach()
 foreach(f IN LISTS PKG_FILES)
-    get_filename_component(d ${STAGE}/jupedsim/${f} DIRECTORY)
+    set(stage_file ${STAGE}/jupedsim/${f})
+    cmake_path(GET stage_file PARENT_PATH d)
     file(MAKE_DIRECTORY ${d})
     file(CREATE_LINK ${PKG_SRC}/${f} ${STAGE}/jupedsim/${f} COPY_ON_ERROR SYMBOLIC)
 endforeach()

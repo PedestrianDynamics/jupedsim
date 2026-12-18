@@ -8,6 +8,5 @@ if [[ "${CC}" == clang* ]]; then
     runtime_dir=$(dirname "$("${CC}" --rtlib=compiler-rt -print-libgcc-file-name)")
     export LD_LIBRARY_PATH="${runtime_dir}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 fi
-mkdir build && cd build
-cmake .. -DBUILD_TESTS=ON -DBUILD_WITH_SANITIZERS=ON -DUSE_IPO=OFF -DCMAKE_BUILD_TYPE=Debug
-cmake --build . -t unittests -- -j "$(nproc)"
+cmake -S . -B build -DBUILD_TESTS=ON -DBUILD_WITH_SANITIZERS=ON -DUSE_IPO=OFF -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --target unittests --parallel "$(nproc)"

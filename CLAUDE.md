@@ -53,8 +53,11 @@ cmake -S . -B <build-dir> -G Ninja -DBUILD_TESTS=ON
 ninja -C <build-dir>
 ```
 
-- Needs CMake >= 3.22, a C++20 compiler and a Rust toolchain (`cargo`). Default build type
+- Needs CMake >= 3.25, a C++20 compiler and a Rust toolchain (`cargo`). Default build type
   `Release`; `compile_commands.json` is exported.
+- `CMakePresets.json` holds the usual option sets: `cmake --preset <name> -B <build-dir>` with
+  `dev` (tests, tools), `sanitizers` (Debug, ASan + UBSan, no LTO) or `tidy`. Personal
+  settings go into the git-ignored `CMakeUserPresets.json`.
 - **Python targets (`ninja tests`, stubgen, pytest wrapper, website) use the interpreter found
   at configure time** (`_Python_EXECUTABLE` in `CMakeCache.txt`), not the active one. Check it
   before relying on installed packages; reconfigure with the right env active if wrong.
@@ -69,7 +72,7 @@ ninja -C <build-dir>
 | `BUILD_BENCHMARKS` | OFF | micro benchmarks |
 | `BUILD_WITH_SANITIZERS` | OFF | ASan + UBSan (Linux/macOS) |
 | `USE_IPO` | ON | LTO where supported |
-| `WERROR` | OFF | warnings as errors (not Windows) |
+| `WERROR` | OFF | warnings as errors |
 | `WITH_FORMAT` | OFF | `check-format`, `reformat` (clang-format 23) |
 | `WITH_TIDY` | OFF | `check-tidy`, `tidy-fix`, `check-includes`, `includes-fix` (clang-tidy 23); forces `BUILD_TESTS`, `BUILD_TOOLS`, `BUILD_BENCHMARKS` on |
 | `BUILD_WEBSITE` | OFF | `website`, `website-fast`, `website-vv`, `website-vv-fast` (UNIX; formerly `BUILD_SITE`) |

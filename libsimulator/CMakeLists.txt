@@ -78,22 +78,15 @@ target_sources(simulator PRIVATE
 )
 
 add_subdirectory(src/operational_models)
-target_link_libraries(simulator PRIVATE project_options)
-target_compile_definitions(simulator PUBLIC
-    JPSCORE_VERSION="${PROJECT_VERSION}"
-)
-target_link_libraries(simulator PUBLIC
-    common
-    fmt::fmt
-    CGAL::CGAL
-    build_info
-    perfetto
-    floorfield_cxx
-)
-target_link_options(simulator PUBLIC
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
-    $<$<CXX_COMPILER_ID:GNU>:-Werror=odr>  # error out if LTO finds multiple definitions
+target_link_libraries(simulator
+    PRIVATE
+        project_options
+    PUBLIC
+        common
+        fmt::fmt
+        CGAL::CGAL
+        perfetto
+        floorfield_cxx
 )
 target_include_directories(simulator PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -102,7 +95,7 @@ target_include_directories(simulator PUBLIC
 ################################################################################
 # libsimulator unit tests
 ################################################################################
-if (BUILD_TESTS)
+if(BUILD_TESTS)
     add_executable(libsimulator-tests
         test/geometry_fixtures.hpp
         test/test_agent_generations.cpp
@@ -139,18 +132,15 @@ if (BUILD_TESTS)
     target_link_libraries(libsimulator-tests PRIVATE
         GTest::gmock
         GTest::gtest_main
-        GTest::gtest
         simulator
+        project_options
     )
-
-    target_link_libraries(libsimulator-tests PRIVATE project_options)
-
 endif()
 
 ################################################################################
 # libjupedsim micro benchmarks
 ################################################################################
-if (BUILD_BENCHMARKS)
+if(BUILD_BENCHMARKS)
     add_executable(libsimulator-benchmarks
         benchmark/benchmark_main.cpp
         benchmark/benchmark_line_segment.hpp
@@ -159,8 +149,6 @@ if (BUILD_BENCHMARKS)
     target_link_libraries(libsimulator-benchmarks PRIVATE
         benchmark::benchmark
         simulator
+        project_options
     )
-
-    target_link_libraries(libsimulator-benchmarks PRIVATE project_options)
-
-endif ()
+endif()

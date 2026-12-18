@@ -1,0 +1,46 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja"
+    },
+    {
+      "name": "dev",
+      "displayName": "Development",
+      "description": "Release build with the tests and the CLI tools",
+      "inherits": "base",
+      "cacheVariables": {
+        "BUILD_TESTS": "ON",
+        "BUILD_TOOLS": "ON"
+      }
+    },
+    {
+      "name": "sanitizers",
+      "displayName": "Sanitizers",
+      "description": "Debug build with ASan and UBSan, for the unit tests",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_TESTS": "ON",
+        "BUILD_WITH_SANITIZERS": "ON",
+        "USE_IPO": "OFF"
+      }
+    },
+    {
+      "name": "tidy",
+      "displayName": "clang-tidy",
+      "description": "check-tidy, tidy-fix, check-includes and includes-fix (clang-tidy 23)",
+      "inherits": "base",
+      "cacheVariables": {
+        "WITH_TIDY": "ON"
+      }
+    }
+  ]
+}

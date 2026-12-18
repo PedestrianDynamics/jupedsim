@@ -1,31 +1,25 @@
+# The vendored projects are added as SYSTEM, so that warnings from their headers
+# do not count in project code, and with EXCLUDE_FROM_ALL, so that only the
+# targets the project links are built.
+
 ################################################################################
 # libfmt
 ################################################################################
 set(FMT_INSTALL OFF)
-add_subdirectory(fmt)
-set_target_properties(fmt PROPERTIES
-    POSITION_INDEPENDENT_CODE ON
-    SYSTEM ON
-)
+add_subdirectory(fmt SYSTEM EXCLUDE_FROM_ALL)
 
 ################################################################################
 # boost
 ################################################################################
+# GLOBAL: CGAL and the project link Boost::boost from other directories.
 find_package(Boost 1.91
     REQUIRED
-    #CONFIG
+    CONFIG
+    GLOBAL
     NO_DEFAULT_PATH
     PATHS
     ${CMAKE_CURRENT_SOURCE_DIR}/boost-1.91.0
 )
-set_target_properties(Boost::boost PROPERTIES
-	IMPORTED_GLOBAL TRUE
-	SYSTEM TRUE
-)
-################################################################################
-# threading
-################################################################################
-find_package(Threads REQUIRED)
 
 ################################################################################
 # CGAL
@@ -44,56 +38,48 @@ find_package(CGAL 6.1.2
 )
 
 ################################################################################
-# Python Interpreter / CPython
+# pybind11 (uses the Python found by the top-level CMakeLists.txt)
 ################################################################################
-set(Python_FIND_VIRTUALENV "FIRST")
-find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
 set(PYBIND11_SIMPLE_GIL_MANAGEMENT ON)
-set(PYBIND11_FINDPYTHON ON)
-add_subdirectory(pybind11)
-set(Python_EXECUTABLE ${Python_EXECUTABLE} PARENT_SCOPE)
+add_subdirectory(pybind11 SYSTEM EXCLUDE_FROM_ALL)
 
 ################################################################################
 # Googletest
 ################################################################################
 if(BUILD_TESTS)
-    add_subdirectory(googletest)
+    add_subdirectory(googletest SYSTEM EXCLUDE_FROM_ALL)
 endif()
 
 ################################################################################
 # Googlebenchmarks
 ################################################################################
-if (BUILD_BENCHMARKS)
+if(BUILD_BENCHMARKS)
     set(BENCHMARK_ENABLE_TESTING OFF)
     set(BENCHMARK_ENABLE_INSTALL OFF)
     set(BENCHMARK_ENABLE_WERROR OFF)
     set(BENCHMARK_INSTALL_DOCS OFF)
-    add_subdirectory(benchmark)
-endif ()
+    add_subdirectory(benchmark SYSTEM EXCLUDE_FROM_ALL)
+endif()
 
 ################################################################################
 # Perfetto SDK
 ################################################################################
 
 add_library(perfetto STATIC perfetto/perfetto.cc)
-target_include_directories(perfetto PUBLIC perfetto)
+target_include_directories(perfetto SYSTEM PUBLIC perfetto)
 target_compile_features(perfetto PUBLIC cxx_std_17)
-set_target_properties(perfetto PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-if (WIN32)
+if(MSVC)
     # The perfetto library contains many symbols, so it needs the big object
     # format.
-    target_compile_options(perfetto PRIVATE "/bigobj")
+    target_compile_options(perfetto PRIVATE /bigobj)
+endif()
+if(WIN32)
     # Winsock symbols (e.g. accept) are provided by ws2_32 on Windows.
     target_link_libraries(perfetto PUBLIC ws2_32)
     # Disable legacy features in windows.h.
-    target_compile_definitions(
-        perfetto 
-        PRIVATE 
-        WIN32_LEAN_AND_MEAN 
-        NOMINMAX
-    )
-endif (WIN32)
+    target_compile_definitions(perfetto PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+endif()
 
 
 ################################################################################
