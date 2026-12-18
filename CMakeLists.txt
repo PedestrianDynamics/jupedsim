@@ -149,10 +149,19 @@ endif()
 # VCS info
 ################################################################################
 find_package(Git QUIET)
-find_program(GIT_SCM git DOC "Git version control")
-mark_as_advanced(GIT_SCM)
-find_file(GITDIR NAMES .git PATHS ${PROJECT_SOURCE_DIR} NO_DEFAULT_PATH)
-if (GIT_SCM AND GITDIR)
+set(in_git_repo FALSE)
+if(Git_FOUND)
+    # Fails outside a work tree, e.g. when building from an sdist.
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" rev-parse --is-inside-work-tree
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        RESULT_VARIABLE git_status
+        OUTPUT_QUIET ERROR_QUIET)
+    if(git_status EQUAL 0)
+        set(in_git_repo TRUE)
+    endif()
+endif()
+if(in_git_repo)
     # the commit's SHA1, and whether the building workspace was dirty or not
     execute_process(COMMAND
         "${GIT_EXECUTABLE}" --no-pager describe --match=Nevermatch --tags --always --dirty
