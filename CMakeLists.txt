@@ -1,7 +1,7 @@
 ################################################################################
 # Project setup
 ################################################################################
-cmake_minimum_required(VERSION 3.22...4.2)
+cmake_minimum_required(VERSION 3.25...4.2)
 project(JuPedSim VERSION 2.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

@@ -68,7 +68,7 @@ pip install .
 
 ### Compile yourself
 
-You will need a C++20-capable compiler, CMake >= 3.22 as well as a Rust
+You will need a C++20-capable compiler, CMake >= 3.25 as well as a Rust
 toolchain (`rustc` and `cargo`, >= 1.88) installed on your system. Then install
 our Python dependencies via pip. Our Python package dependencies are listed in
 `requirements.txt` in the root of this repository. Now you can generate

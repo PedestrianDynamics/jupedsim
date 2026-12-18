@@ -53,7 +53,7 @@ cmake -S . -B <build-dir> -G Ninja -DBUILD_TESTS=ON
 ninja -C <build-dir>
 ```
 
-- Needs CMake >= 3.22, a C++20 compiler and a Rust toolchain (`cargo`). Default build type
+- Needs CMake >= 3.25, a C++20 compiler and a Rust toolchain (`cargo`). Default build type
   `Release`; `compile_commands.json` is exported.
 - **Python targets (`ninja tests`, stubgen, pytest wrapper, website) use the interpreter found
   at configure time** (`_Python_EXECUTABLE` in `CMakeCache.txt`), not the active one. Check it

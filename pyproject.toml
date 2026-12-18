@@ -65,7 +65,7 @@ Tracker = "https://github.com/PedestrianDynamics/jupedsim/issues"
 
 [tool.scikit-build]
 minimum-version = "build-system.requires"
-cmake.version = ">=3.22"
+cmake.version = ">=3.25"
 cmake.build-type = "Release"
 wheel.packages = { jupedsim = "python_modules/jupedsim/jupedsim" }
 install.components = ["python"]
