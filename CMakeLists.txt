@@ -118,6 +118,12 @@ target_compile_options(project_options INTERFACE
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize-recover=vptr>
     $<$<AND:${clang_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
 )
+# Reaches every binary: they link project_options themselves, and link options
+# also pass through the private dependency of the static simulator library.
+target_link_options(project_options INTERFACE
+    $<$<AND:${gnu_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
+    $<$<AND:${clang_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
+)
 
 # Compile the sources of each target in parallel with MSVC, for all targets
 # including the vendored dependencies. Visual Studio builds the targets

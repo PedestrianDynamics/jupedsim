@@ -88,8 +88,6 @@ target_link_libraries(simulator PUBLIC
     floorfield_cxx
 )
 target_link_options(simulator PUBLIC
-    $<$<AND:${gnu_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
-    $<$<AND:${clang_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
     $<$<CXX_COMPILER_ID:GNU>:-Werror=odr>  # error out if LTO finds multiple definitions
 )
 target_include_directories(simulator PUBLIC
