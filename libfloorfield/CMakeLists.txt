@@ -9,7 +9,3 @@ corrosion_add_cxxbridge(floorfield_cxx
     CRATE floorfield
     FILES lib.rs
 )
-set_target_properties(floorfield_cxx
-    PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
-)

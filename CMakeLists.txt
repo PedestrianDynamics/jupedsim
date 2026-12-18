@@ -9,6 +9,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake_modules")
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# Everything ends up in the Python extension module, vendored code included.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 include(helper_functions)
 
@@ -100,7 +102,6 @@ target_compile_options(project_options INTERFACE
     $<${gnu_like}:-Wall>
     $<${gnu_like}:-Wextra>
     $<${gnu_like}:-fdiagnostics-color=always>
-    $<${gnu_like}:-fPIC>
     $<${gnu_like}:-fno-omit-frame-pointer>
      # No fused multiply-add: contracting a*b+c caused CGAL's shortest paths algorithm to take
     # a wrong route at least on arm64 (Apple M processors) with all compilers. Disabling FMA
