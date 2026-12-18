@@ -22,6 +22,10 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE "${default_build_type}" CACHE
       STRING "Choose the type of build." FORCE)
 endif()
+if(DEFINED CACHE{CMAKE_BUILD_TYPE})
+  set_property(CACHE CMAKE_BUILD_TYPE PROPERTY
+      STRINGS Debug Release RelWithDebInfo MinSizeRel)
+endif()
 
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
@@ -32,41 +36,40 @@ check_prefix_path()
 ################################################################################
 # Optional features
 ################################################################################
-set(WERROR OFF CACHE BOOL "Build with -Werror enabled. Not supported on Windows")
+option(WERROR "Build with -Werror enabled. Not supported on Windows" OFF)
 print_var(WERROR)
 
-set(BUILD_TESTS OFF CACHE BOOL "Build tests")
+option(BUILD_TESTS "Build tests" OFF)
 print_var(BUILD_TESTS)
 
-set(BUILD_WITH_SANITIZERS OFF CACHE BOOL
-  "Build with address and undefined-behavior sanitizers. Linux / macOS only.")
+option(BUILD_WITH_SANITIZERS "Build with address and undefined-behavior sanitizers. Linux / macOS only." OFF)
 print_var(BUILD_WITH_SANITIZERS)
 if(BUILD_WITH_SANITIZERS AND WIN32)
     message(FATAL_ERROR "Sanitizer builds are not supported on Windows")
 endif()
 
-set(BUILD_BENCHMARKS OFF CACHE BOOL "Build micro benchmark")
+option(BUILD_BENCHMARKS "Build micro benchmark" OFF)
 print_var(BUILD_BENCHMARKS)
 
-set(BUILD_TOOLS OFF CACHE BOOL "Build CLI tools")
+option(BUILD_TOOLS "Build CLI tools" OFF)
 print_var(BUILD_TOOLS)
 
-set(USE_IPO ON CACHE BOOL "Build with interprocedural optimization (LTO) where supported")
+option(USE_IPO "Build with interprocedural optimization (LTO) where supported" ON)
 print_var(USE_IPO)
 
-set(BUILD_WEBSITE OFF CACHE BOOL "Build the website (jupedsim.org/) with Sphinx")
+option(BUILD_WEBSITE "Build the website (jupedsim.org/) with Sphinx" OFF)
 if(DEFINED BUILD_SITE)
     message(WARNING "BUILD_SITE was renamed to BUILD_WEBSITE; the website targets are off until you configure with -DBUILD_WEBSITE=ON (and -UBUILD_SITE)")
 endif()
 print_var(BUILD_WEBSITE)
 
-set(WITH_FORMAT OFF CACHE BOOL "Create format tools")
+option(WITH_FORMAT "Create format tools" OFF)
 print_var(WITH_FORMAT)
 if(WITH_FORMAT AND WIN32)
     message(FATAL_ERROR "Format target not supported on Windows")
 endif()
 
-set(WITH_TIDY OFF CACHE BOOL "Create clang-tidy targets (check-tidy, tidy-fix, check-includes, includes-fix)")
+option(WITH_TIDY "Create clang-tidy targets (check-tidy, tidy-fix, check-includes, includes-fix)" OFF)
 print_var(WITH_TIDY)
 if(WITH_TIDY AND WIN32)
     message(FATAL_ERROR "clang-tidy targets not supported on Windows")
