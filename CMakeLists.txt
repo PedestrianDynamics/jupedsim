@@ -39,7 +39,7 @@ check_prefix_path()
 ################################################################################
 # Optional features
 ################################################################################
-option(WERROR "Build with -Werror enabled. Not supported on Windows" OFF)
+option(WERROR "Treat compiler warnings as errors" OFF)
 print_var(WERROR)
 
 option(BUILD_TESTS "Build tests" OFF)
@@ -104,7 +104,6 @@ set(gnu_like "$<CXX_COMPILER_ID:Clang,AppleClang,GNU>")
 set(clang_like "$<CXX_COMPILER_ID:Clang,AppleClang>")
 add_library(project_options INTERFACE)
 target_compile_options(project_options INTERFACE
-    $<$<AND:${gnu_like},$<BOOL:${WERROR}>>:-Werror>
     $<${gnu_like}:-Wall>
     $<${gnu_like}:-Wextra>
     $<${gnu_like}:-fdiagnostics-color=always>
@@ -145,6 +144,15 @@ add_compile_options($<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/MP> $<$<COMPILE_LANG_AND_
 set(Python_FIND_VIRTUALENV "FIRST")
 find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
 add_subdirectory(third-party)
+
+################################################################################
+# Warnings as errors
+################################################################################
+# Note: Placed after add_subdirectory(third-party) so that the vendored
+# dependencies are not built with warnings as errors.
+if(WERROR)
+    set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+endif()
 
 ################################################################################
 # Interprocedural optimization

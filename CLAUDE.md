@@ -69,7 +69,7 @@ ninja -C <build-dir>
 | `BUILD_BENCHMARKS` | OFF | micro benchmarks |
 | `BUILD_WITH_SANITIZERS` | OFF | ASan + UBSan (Linux/macOS) |
 | `USE_IPO` | ON | LTO where supported |
-| `WERROR` | OFF | warnings as errors (not Windows) |
+| `WERROR` | OFF | warnings as errors |
 | `WITH_FORMAT` | OFF | `check-format`, `reformat` (clang-format 23) |
 | `WITH_TIDY` | OFF | `check-tidy`, `tidy-fix`, `check-includes`, `includes-fix` (clang-tidy 23); forces `BUILD_TESTS`, `BUILD_TOOLS`, `BUILD_BENCHMARKS` on |
 | `BUILD_WEBSITE` | OFF | `website`, `website-fast`, `website-vv`, `website-vv-fast` (UNIX; formerly `BUILD_SITE`) |
