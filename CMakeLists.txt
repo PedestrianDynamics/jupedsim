@@ -86,10 +86,10 @@ endif()
 # benchmarks must be configured, or check-tidy skips them and tidy-fix leaves them behind.
 # Normal variables shadow the cache, so turning WITH_TIDY off restores the cached choice.
 if(WITH_TIDY)
-    foreach(tidy-option BUILD_TESTS BUILD_TOOLS BUILD_BENCHMARKS)
-        if(NOT ${tidy-option})
-            message(STATUS "WITH_TIDY=ON enables ${tidy-option} so its sources are checked")
-            set(${tidy-option} ON)
+    foreach(tidy_option BUILD_TESTS BUILD_TOOLS BUILD_BENCHMARKS)
+        if(NOT ${tidy_option})
+            message(STATUS "WITH_TIDY=ON enables ${tidy_option} so its sources are checked")
+            set(${tidy_option} ON)
         endif()
     endforeach()
 endif()
@@ -218,15 +218,15 @@ endif()
 if(BUILD_TESTS)
     find_python_library(pytest)
     if(UNIX)
-        set(pytest-wrapper-in ${PROJECT_SOURCE_DIR}/cmake_templates/run-pythontests.unix.in)
-        set(pytest-wrapper-out ${PROJECT_BINARY_DIR}/run-pythontests)
+        set(pytest_wrapper_in ${PROJECT_SOURCE_DIR}/cmake_templates/run-pythontests.unix.in)
+        set(pytest_wrapper_out ${PROJECT_BINARY_DIR}/run-pythontests)
     else()
-        set(pytest-wrapper-in ${PROJECT_SOURCE_DIR}/cmake_templates/run-pythontests.windows.in)
-        set(pytest-wrapper-out ${PROJECT_BINARY_DIR}/run-pythontests.cmd)
+        set(pytest_wrapper_in ${PROJECT_SOURCE_DIR}/cmake_templates/run-pythontests.windows.in)
+        set(pytest_wrapper_out ${PROJECT_BINARY_DIR}/run-pythontests.cmd)
     endif()
     configure_file(
-        ${pytest-wrapper-in}
-        ${pytest-wrapper-out}
+        ${pytest_wrapper_in}
+        ${pytest_wrapper_out}
         @ONLY
     )
     set(tests_dependency_list pythontests unittests scripttests)
@@ -239,7 +239,7 @@ if(BUILD_TESTS)
     )
     add_custom_target(pythontests
         COMMENT "Running system tests"
-        COMMAND ${pytest-wrapper-out} -vv -s
+        COMMAND ${pytest_wrapper_out} -vv -s
                 --basetemp=${PROJECT_BINARY_DIR}/pythontests-out
                 --junit-xml=result-pythontests.xml
         DEPENDS pyjupedsim pyjupedsim_stubs
@@ -326,15 +326,15 @@ if(BUILD_WEBSITE AND UNIX)
     # outcome. The comparison with the expected outcomes is not part of the
     # report; run it on the results with
     #   python -m jupedsim.validation_verification --compare <build>/vv-run/website
-    set(vv-results ${PROJECT_BINARY_DIR}/vv-run/website)
+    set(vv_results ${PROJECT_BINARY_DIR}/vv-run/website)
     add_custom_target(website-vv
         COMMENT "Building the V+V report (all V+V notebooks executed)"
         COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${PROJECT_BINARY_DIR}/stage
             ${Python_EXECUTABLE} -m jupedsim.validation_verification
-            --out ${vv-results} --jobs 8
+            --out ${vv_results} --jobs 8
             --version v${PROJECT_VERSION}
         COMMAND ${PROJECT_BINARY_DIR}/build-website --target vv
-            --vv-results ${vv-results}
+            --vv-results ${vv_results}
         DEPENDS pyjupedsim pyjupedsim_stubs
         USES_TERMINAL
     )
@@ -384,34 +384,34 @@ endif()
 file(WRITE ${PROJECT_BINARY_DIR}/.clang-tidy "---\n# Generated code is never checked.\nChecks: '-*'\n")
 if(UNIX AND WITH_TIDY)
     block()
-        set(clang-tidy-version 23)
-        find_clang_tool(CLANG_TIDY clang-tidy ${clang-tidy-version})
-        cmake_path(GET CLANG_TIDY PARENT_PATH clang-tidy-bindir)
+        set(clang_tidy_version 23)
+        find_clang_tool(CLANG_TIDY clang-tidy ${clang_tidy_version})
+        cmake_path(GET CLANG_TIDY PARENT_PATH clang_tidy_bindir)
         # The clang-tidy wheel from PyPI names it run-clang-tidy.py. NAMES_PER_DIR so that the one
         # next to clang-tidy wins over a plain run-clang-tidy of another LLVM version on the PATH.
         find_program(RUN_CLANG_TIDY
-            NAMES run-clang-tidy-${clang-tidy-version} run-clang-tidy run-clang-tidy.py
+            NAMES run-clang-tidy-${clang_tidy_version} run-clang-tidy run-clang-tidy.py
             NAMES_PER_DIR
-            HINTS ${clang-tidy-bindir}
+            HINTS ${clang_tidy_bindir}
             REQUIRED
         )
         find_program(CLANG_APPLY_REPLACEMENTS
-            NAMES clang-apply-replacements-${clang-tidy-version} clang-apply-replacements
-            HINTS ${clang-tidy-bindir}
+            NAMES clang-apply-replacements-${clang_tidy_version} clang-apply-replacements
+            HINTS ${clang_tidy_bindir}
             REQUIRED
         )
         # Only our own translation units and headers. third-party/ and generated code are
         # excluded by the source regex and the header filter (plus the .clang-tidy files in
         # third-party/ and the build dir).
-        set(tidy-dirs "(libsimulator|libcommon|python_bindings_jupedsim|tools)")
-        set(tidy-filter "^${PROJECT_SOURCE_DIR}/${tidy-dirs}/")
-        set(tidy-common
+        set(tidy_dirs "(libsimulator|libcommon|python_bindings_jupedsim|tools)")
+        set(tidy_filter "^${PROJECT_SOURCE_DIR}/${tidy_dirs}/")
+        set(tidy_common
             ${RUN_CLANG_TIDY}
             -clang-tidy-binary ${CLANG_TIDY}
             -clang-apply-replacements-binary ${CLANG_APPLY_REPLACEMENTS}
             -p ${PROJECT_BINARY_DIR}
             -quiet
-            -header-filter ${tidy-filter}
+            -header-filter ${tidy_filter}
         )
         # A non-Apple clang-tidy (e.g. Homebrew LLVM) does not find the macOS SDK when the
         # compile database names the system compiler, which finds it implicitly. An SDK newer
@@ -420,32 +420,32 @@ if(UNIX AND WITH_TIDY)
         if(APPLE)
             set(CLANG_TIDY_SYSROOT "" CACHE PATH
                 "macOS SDK clang-tidy parses against (default: CMAKE_OSX_SYSROOT, else xcrun's SDK)")
-            set(tidy-sysroot "${CLANG_TIDY_SYSROOT}")
-            if(NOT tidy-sysroot AND IS_DIRECTORY "${CMAKE_OSX_SYSROOT}")
-                set(tidy-sysroot "${CMAKE_OSX_SYSROOT}")
+            set(tidy_sysroot "${CLANG_TIDY_SYSROOT}")
+            if(NOT tidy_sysroot AND IS_DIRECTORY "${CMAKE_OSX_SYSROOT}")
+                set(tidy_sysroot "${CMAKE_OSX_SYSROOT}")
             endif()
-            if(NOT tidy-sysroot)
+            if(NOT tidy_sysroot)
                 # CMAKE_OSX_SYSROOT may hold an SDK name (e.g. macosx) instead of a path.
-                set(tidy-xcrun-sdk)
+                set(tidy_xcrun_sdk)
                 if(CMAKE_OSX_SYSROOT)
-                    set(tidy-xcrun-sdk --sdk ${CMAKE_OSX_SYSROOT})
+                    set(tidy_xcrun_sdk --sdk ${CMAKE_OSX_SYSROOT})
                 endif()
                 execute_process(
-                    COMMAND xcrun ${tidy-xcrun-sdk} --show-sdk-path
-                    OUTPUT_VARIABLE tidy-sysroot
+                    COMMAND xcrun ${tidy_xcrun_sdk} --show-sdk-path
+                    OUTPUT_VARIABLE tidy_sysroot
                     ERROR_QUIET
                     OUTPUT_STRIP_TRAILING_WHITESPACE
                 )
             endif()
-            if(tidy-sysroot)
-                list(APPEND tidy-common -extra-arg=-isysroot${tidy-sysroot})
+            if(tidy_sysroot)
+                list(APPEND tidy_common -extra-arg=-isysroot${tidy_sysroot})
             endif()
-            message(STATUS "clang-tidy sysroot: ${tidy-sysroot} (override with CLANG_TIDY_SYSROOT)")
+            message(STATUS "clang-tidy sysroot: ${tidy_sysroot} (override with CLANG_TIDY_SYSROOT)")
         endif()
         # No check list on this command line or any other: .clang-tidy decides what is checked.
         add_custom_target(check-tidy
             COMMENT "Checking naming and the checks listed in .clang-tidy"
-            COMMAND ${tidy-common} "-warnings-as-errors=*" ${tidy-filter}
+            COMMAND ${tidy_common} "-warnings-as-errors=*" ${tidy_filter}
             DEPENDS floorfield_cxx build_info_header
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             USES_TERMINAL
@@ -454,7 +454,7 @@ if(UNIX AND WITH_TIDY)
         # Fixes apply to warnings only, so this target must not turn them into errors.
         add_custom_target(tidy-fix
             COMMENT "Applying clang-tidy fixes (run reformat afterwards)"
-            COMMAND ${tidy-common} -fix ${tidy-filter}
+            COMMAND ${tidy_common} -fix ${tidy_filter}
             DEPENDS floorfield_cxx build_info_header
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             USES_TERMINAL
@@ -462,13 +462,13 @@ if(UNIX AND WITH_TIDY)
         )
         # misc-include-cleaner only analyzes translation units; these targets cover the headers.
         find_program(CLANG_INCLUDE_CLEANER
-            NAMES clang-include-cleaner-${clang-tidy-version} clang-include-cleaner
-            HINTS ${clang-tidy-bindir}
+            NAMES clang-include-cleaner-${clang_tidy_version} clang-include-cleaner
+            HINTS ${clang_tidy_bindir}
             REQUIRED
         )
-        set(include-cleaner-extra-arg "")
-        if(tidy-sysroot)
-            set(include-cleaner-extra-arg "-isysroot${tidy-sysroot}")
+        set(include_cleaner_extra_arg "")
+        if(tidy_sysroot)
+            set(include_cleaner_extra_arg "-isysroot${tidy_sysroot}")
         endif()
         # Keep the ignore regex in step with .clang-tidy and .clangd.
         foreach(mode check fix)
@@ -481,7 +481,7 @@ if(UNIX AND WITH_TIDY)
                 COMMENT "Running clang-include-cleaner on headers (${mode})"
                 COMMAND sh ${PROJECT_SOURCE_DIR}/scripts/include_cleaner.sh ${mode}
                     ${CLANG_INCLUDE_CLEANER} ${PROJECT_BINARY_DIR} "third-party/.*"
-                    "${include-cleaner-extra-arg}"
+                    "${include_cleaner_extra_arg}"
                     libcommon libsimulator python_bindings_jupedsim tools
                 DEPENDS floorfield_cxx build_info_header
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
