@@ -61,7 +61,6 @@ set(STAGE ${CMAKE_BINARY_DIR}/stage)
 set_target_properties(pyjupedsim
     PROPERTIES
         CXX_VISIBILITY_PRESET "hidden"
-        CUDA_VISIBILITY_PRESET "hidden"
         LIBRARY_OUTPUT_DIRECTORY $<1:${STAGE}/jupedsim>
 )
 
