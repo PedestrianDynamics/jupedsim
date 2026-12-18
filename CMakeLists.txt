@@ -14,6 +14,11 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake_modules")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Everything ends up in the Python extension module, vendored code included.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+# Colored compiler output, also when Ninja captures it. Switch it off with
+# -DCMAKE_COLOR_DIAGNOSTICS=OFF or the environment variable of the same name.
+if(NOT DEFINED CMAKE_COLOR_DIAGNOSTICS)
+    set(CMAKE_COLOR_DIAGNOSTICS ON)
+endif()
 
 include(helper_functions)
 
@@ -106,7 +111,6 @@ add_library(project_options INTERFACE)
 target_compile_options(project_options INTERFACE
     $<${gnu_like}:-Wall>
     $<${gnu_like}:-Wextra>
-    $<${gnu_like}:-fdiagnostics-color=always>
     $<${gnu_like}:-fno-omit-frame-pointer>
      # No fused multiply-add: contracting a*b+c caused CGAL's shortest paths algorithm to take
     # a wrong route at least on arm64 (Apple M processors) with all compilers. Disabling FMA
