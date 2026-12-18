@@ -200,6 +200,7 @@ endif()
 # Testing
 ################################################################################
 if(BUILD_TESTS)
+    find_python_library(pytest)
     if(UNIX)
         set(pytest-wrapper-in ${PROJECT_SOURCE_DIR}/cmake_templates/run-pythontests.unix.in)
         set(pytest-wrapper-out ${PROJECT_BINARY_DIR}/run-pythontests)
@@ -534,11 +535,3 @@ if(UNIX AND WITH_TIDY)
         )
     endforeach()
 endif()
-
-################################################################################
-# Integration tests
-################################################################################
-if (BUILD_TESTS)
-  # Find libraries needed by python tests
-  find_python_library(pytest)
-endif (BUILD_TESTS)
