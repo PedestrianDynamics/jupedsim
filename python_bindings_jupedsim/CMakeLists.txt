@@ -1,4 +1,7 @@
-add_library(pyjupedsim MODULE
+# Adds the module with pybind11's defaults: hidden visibility, the extension
+# suffix of the interpreter, and stripping outside of debug builds. LTO follows
+# USE_IPO (see the top-level CMakeLists.txt).
+pybind11_add_module(pyjupedsim MODULE
     agent.cpp
     agent_view.cpp
     anticipation_velocity_model.cpp
@@ -35,23 +38,12 @@ target_include_directories(pyjupedsim PRIVATE
 
 target_link_libraries(pyjupedsim
     PRIVATE
-        pybind11::module
-        pybind11::windows_extras
         simulator
         fmt::fmt
         common
         perfetto
         project_options
 )
-
-pybind11_extension(pyjupedsim)
-
-# Strip unnecessary sections of the binary on Linux/macOS. Multi-config
-# generators have no build type at configure time and are not stripped.
-string(TOUPPER "${CMAKE_BUILD_TYPE}" build_type_upper)
-if(NOT MSVC AND NOT build_type_upper MATCHES "^(|DEBUG|RELWITHDEBINFO|NONE)$")
-    pybind11_strip(pyjupedsim)
-endif()
 
 # staging location of jupedsim python package.
 # Put this on your PYTHONPATH to use a dev version of
@@ -62,7 +54,6 @@ set(STAGE ${PROJECT_BINARY_DIR}/stage)
 # per-configuration folder, so the module always lands in the stage.
 set_target_properties(pyjupedsim
     PROPERTIES
-        CXX_VISIBILITY_PRESET "hidden"
         LIBRARY_OUTPUT_DIRECTORY $<1:${STAGE}/jupedsim>
 )
 

@@ -173,6 +173,10 @@ if(USE_IPO)
     endif()
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ${IPO_SUPPORTED})
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG OFF)
+else()
+    # Defined in either case: pybind11_add_module() adds LTO flags of its own
+    # while the variable is undefined.
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
 
 ################################################################################
