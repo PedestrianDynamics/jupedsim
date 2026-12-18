@@ -147,50 +147,32 @@ endif()
 ################################################################################
 # VCS info
 ################################################################################
+# build_info.hpp is written at build time: hash, branch and date change with
+# every commit, not with every configure. The header keeps its timestamp while
+# its content is unchanged, so only a new commit (or a change of the work
+# tree's dirty state) rebuilds what includes it.
 find_package(Git QUIET)
-set(in_git_repo FALSE)
-if(Git_FOUND)
-    # Fails outside a work tree, e.g. when building from an sdist.
-    execute_process(
-        COMMAND "${GIT_EXECUTABLE}" rev-parse --is-inside-work-tree
-        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-        RESULT_VARIABLE git_status
-        OUTPUT_QUIET ERROR_QUIET)
-    if(git_status EQUAL 0)
-        set(in_git_repo TRUE)
-    endif()
+if(NOT Git_FOUND)
+    message(STATUS "Git not found, the build info will not name a commit")
+    set(GIT_EXECUTABLE "")
 endif()
-if(in_git_repo)
-    # the commit's SHA1, and whether the building workspace was dirty or not
-    execute_process(COMMAND
-        "${GIT_EXECUTABLE}" --no-pager describe --match=Nevermatch --tags --always --dirty
-    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    OUTPUT_VARIABLE GIT_SHA1
-    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
-    execute_process(
-    COMMAND "${GIT_EXECUTABLE}" rev-parse --abbrev-ref HEAD
-    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    OUTPUT_VARIABLE GIT_BRANCH
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-
-    execute_process(COMMAND
-    "${GIT_EXECUTABLE}" log -1 --format=%ad --date=local
-    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    OUTPUT_VARIABLE GIT_DATE
-    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
-else()
-    message(STATUS "Not in a git repo")
-    set(GIT_SHA1 "UNKNOWN")
-    set(GIT_DATE "UNKNOWN")
-    set(GIT_BRANCH "UNKNOWN")
-endif()
-
-configure_file(cmake_templates/build_info.hpp.in ${PROJECT_BINARY_DIR}/generated/build_info/build_info.hpp @ONLY)
-add_library(build_info INTERFACE)
-target_include_directories(build_info INTERFACE
-    ${PROJECT_BINARY_DIR}/generated/build_info
+set(build_info_dir ${PROJECT_BINARY_DIR}/generated/build_info)
+add_custom_target(build_info_header
+    COMMAND ${CMAKE_COMMAND}
+        -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+        -DOUTPUT=${build_info_dir}/build_info.hpp
+        -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+        -DPROJECT_VERSION=${PROJECT_VERSION}
+        -DCMAKE_CXX_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}
+        -DCMAKE_CXX_COMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}
+        -P ${PROJECT_SOURCE_DIR}/cmake_modules/write_build_info.cmake
+    BYPRODUCTS ${build_info_dir}/build_info.hpp
+    COMMENT "Updating build info"
+    VERBATIM
 )
+add_library(build_info INTERFACE)
+target_include_directories(build_info INTERFACE ${build_info_dir})
+add_dependencies(build_info build_info_header)
 if(UNIX)
     configure_file(cmake_templates/unix_env.in ${PROJECT_BINARY_DIR}/environment @ONLY)
 endif()
@@ -490,7 +472,7 @@ if(UNIX AND WITH_TIDY)
     add_custom_target(check-tidy
         COMMENT "Checking naming and the checks listed in .clang-tidy"
         COMMAND ${tidy-common} "-warnings-as-errors=*" ${tidy-filter}
-        DEPENDS floorfield_cxx
+        DEPENDS floorfield_cxx build_info_header
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL
         VERBATIM
@@ -499,7 +481,7 @@ if(UNIX AND WITH_TIDY)
     add_custom_target(tidy-fix
         COMMENT "Applying clang-tidy fixes (run reformat afterwards)"
         COMMAND ${tidy-common} -fix ${tidy-filter}
-        DEPENDS floorfield_cxx
+        DEPENDS floorfield_cxx build_info_header
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL
         VERBATIM
@@ -527,7 +509,7 @@ if(UNIX AND WITH_TIDY)
                 ${CLANG_INCLUDE_CLEANER} ${PROJECT_BINARY_DIR} "third-party/.*"
                 "${include-cleaner-extra-arg}"
                 libcommon libsimulator python_bindings_jupedsim tools
-            DEPENDS floorfield_cxx
+            DEPENDS floorfield_cxx build_info_header
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             USES_TERMINAL
             VERBATIM
