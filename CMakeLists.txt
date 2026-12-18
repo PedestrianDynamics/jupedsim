@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # No C++ modules here: skip the dependency scan that CMake >= 3.28 otherwise
 # runs for every C++20 source (and the compiler flags that come with it).
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake_modules")
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake_modules")
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Everything ends up in the Python extension module, vendored code included.
