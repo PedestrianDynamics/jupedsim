@@ -346,65 +346,30 @@ endif()
 # Code formatting
 ################################################################################
 if(UNIX AND WITH_FORMAT)
-    set(clang-format-version 23)
-    if(DEFINED ENV{CLANG_FORMAT})
-        set(CLANG_FORMAT "$ENV{CLANG_FORMAT}")
-        if(NOT EXISTS "${CLANG_FORMAT}")
-            message(FATAL_ERROR "CLANG_FORMAT environment variable points to non-existent path: ${CLANG_FORMAT}")
-        endif()
-        message(STATUS "Using clang-format from CLANG_FORMAT env: ${CLANG_FORMAT}")
-    else()
-        find_program(CLANG_FORMAT
-            NAMES
-                clang-format-${clang-format-version}
-                clang-format
-            REQUIRED
+    block()
+        find_clang_tool(CLANG_FORMAT clang-format 23)
+        set(folders libcommon libsimulator python_bindings_jupedsim tools)
+        add_custom_target(check-format
+            COMMENT "Checking format with clang-format"
+            COMMAND find ${folders}
+                -name '*.cpp'
+                -o -name '*.c'
+                -o -name '*.h'
+                -o -name '*.hpp' | xargs ${CLANG_FORMAT}
+                -n -Werror --style=file
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         )
-    endif()
-    if(CLANG_FORMAT)
-        execute_process(
-            COMMAND ${CLANG_FORMAT} --version
-            OUTPUT_VARIABLE version_string
-            ERROR_QUIET
-            OUTPUT_STRIP_TRAILING_WHITESPACE
+        add_custom_target(reformat
+            COMMENT "Reformatting code with clang-format"
+            COMMAND find ${folders}
+                -name '*.cpp'
+                -o -name '*.c'
+                -o -name '*.h'
+                -o -name '*.hpp' | xargs ${CLANG_FORMAT}
+                -i --style=file
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         )
-        if(version_string MATCHES "^.*clang-format version .*")
-            string(REGEX REPLACE
-                "^.*clang-format version ([.0-9]+).*"
-                "\\1"
-                version
-                "${version_string}"
-            )
-            if(version MATCHES "^${clang-format-version}.*")
-                message(STATUS "Found clang-format ${version}, add format-check and reformat targets")
-                set(folders libcommon libsimulator python_bindings_jupedsim tools)
-                add_custom_target(check-format
-                    COMMENT "Checking format with clang-format"
-                    COMMAND find ${folders}
-                        -name '*.cpp'
-                        -o -name '*.c'
-                        -o -name '*.h'
-                        -o -name '*.hpp' | xargs ${CLANG_FORMAT}
-                        -n -Werror --style=file
-                    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-                )
-                add_custom_target(reformat
-                    COMMENT "Reformatting code with clang-format"
-                    COMMAND find ${folders}
-                        -name '*.cpp'
-                        -o -name '*.c'
-                        -o -name '*.h'
-                        -o -name '*.hpp' | xargs ${CLANG_FORMAT}
-                        -i --style=file
-                    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-                )
-            else ()
-                message(FATAL_ERROR "Could not create formatting target, clang-format version ${version} found, but ${clang-format-version} required")
-            endif()
-        else ()
-            message(FATAL_ERROR "Could not create formatting target, clang-format ${version_string} does not yield a version number")
-        endif()
-    endif()
+    endblock()
 endif()
 
 ################################################################################
@@ -414,136 +379,111 @@ endif()
 # with no checks there keeps them silent whatever filter a caller uses.
 file(WRITE ${PROJECT_BINARY_DIR}/.clang-tidy "---\n# Generated code is never checked.\nChecks: '-*'\n")
 if(UNIX AND WITH_TIDY)
-    set(clang-tidy-version 23)
-    if(DEFINED ENV{CLANG_TIDY})
-        set(CLANG_TIDY "$ENV{CLANG_TIDY}")
-        if(NOT EXISTS "${CLANG_TIDY}")
-            message(FATAL_ERROR "CLANG_TIDY environment variable points to non-existent path: ${CLANG_TIDY}")
-        endif()
-        message(STATUS "Using clang-tidy from CLANG_TIDY env: ${CLANG_TIDY}")
-    else()
-        find_program(CLANG_TIDY
-            NAMES
-                clang-tidy-${clang-tidy-version}
-                clang-tidy
+    block()
+        set(clang-tidy-version 23)
+        find_clang_tool(CLANG_TIDY clang-tidy ${clang-tidy-version})
+        cmake_path(GET CLANG_TIDY PARENT_PATH clang-tidy-bindir)
+        # The clang-tidy wheel from PyPI names it run-clang-tidy.py. NAMES_PER_DIR so that the one
+        # next to clang-tidy wins over a plain run-clang-tidy of another LLVM version on the PATH.
+        find_program(RUN_CLANG_TIDY
+            NAMES run-clang-tidy-${clang-tidy-version} run-clang-tidy run-clang-tidy.py
+            NAMES_PER_DIR
+            HINTS ${clang-tidy-bindir}
             REQUIRED
         )
-    endif()
-    execute_process(
-        COMMAND ${CLANG_TIDY} --version
-        OUTPUT_VARIABLE version_string
-        ERROR_QUIET
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    if(NOT version_string MATCHES "LLVM version ([.0-9]+)")
-        message(FATAL_ERROR "Could not create clang-tidy targets, clang-tidy ${version_string} does not yield a version number")
-    endif()
-    set(version ${CMAKE_MATCH_1})
-    if(NOT version MATCHES "^${clang-tidy-version}\\.")
-        message(FATAL_ERROR "Could not create clang-tidy targets, clang-tidy version ${version} found, but ${clang-tidy-version} required")
-    endif()
-    cmake_path(GET CLANG_TIDY PARENT_PATH clang-tidy-bindir)
-    # The clang-tidy wheel from PyPI names it run-clang-tidy.py. NAMES_PER_DIR so that the one
-    # next to clang-tidy wins over a plain run-clang-tidy of another LLVM version on the PATH.
-    find_program(RUN_CLANG_TIDY
-        NAMES run-clang-tidy-${clang-tidy-version} run-clang-tidy run-clang-tidy.py
-        NAMES_PER_DIR
-        HINTS ${clang-tidy-bindir}
-        REQUIRED
-    )
-    find_program(CLANG_APPLY_REPLACEMENTS
-        NAMES clang-apply-replacements-${clang-tidy-version} clang-apply-replacements
-        HINTS ${clang-tidy-bindir}
-        REQUIRED
-    )
-    message(STATUS "Found clang-tidy ${version}, add check-tidy and tidy-fix targets")
-    # Only our own translation units and headers. third-party/ and generated code are
-    # excluded by the source regex and the header filter (plus the .clang-tidy files in
-    # third-party/ and the build dir).
-    set(tidy-dirs "(libsimulator|libcommon|python_bindings_jupedsim|tools)")
-    set(tidy-filter "^${PROJECT_SOURCE_DIR}/${tidy-dirs}/")
-    set(tidy-common
-        ${RUN_CLANG_TIDY}
-        -clang-tidy-binary ${CLANG_TIDY}
-        -clang-apply-replacements-binary ${CLANG_APPLY_REPLACEMENTS}
-        -p ${PROJECT_BINARY_DIR}
-        -quiet
-        -header-filter ${tidy-filter}
-    )
-    # A non-Apple clang-tidy (e.g. Homebrew LLVM) does not find the macOS SDK when the
-    # compile database names the system compiler, which finds it implicitly. An SDK newer
-    # than the clang-tidy can need an older one (LLVM 21 could not parse NAN/INFINITY from
-    # the macOS 27 SDK's math.h in -std=c++20); CLANG_TIDY_SYSROOT then selects an older SDK.
-    if(APPLE)
-        set(CLANG_TIDY_SYSROOT "" CACHE PATH
-            "macOS SDK clang-tidy parses against (default: CMAKE_OSX_SYSROOT, else xcrun's SDK)")
-        set(tidy-sysroot "${CLANG_TIDY_SYSROOT}")
-        if(NOT tidy-sysroot AND IS_DIRECTORY "${CMAKE_OSX_SYSROOT}")
-            set(tidy-sysroot "${CMAKE_OSX_SYSROOT}")
-        endif()
-        if(NOT tidy-sysroot)
-            # CMAKE_OSX_SYSROOT may hold an SDK name (e.g. macosx) instead of a path.
-            set(tidy-xcrun-sdk)
-            if(CMAKE_OSX_SYSROOT)
-                set(tidy-xcrun-sdk --sdk ${CMAKE_OSX_SYSROOT})
+        find_program(CLANG_APPLY_REPLACEMENTS
+            NAMES clang-apply-replacements-${clang-tidy-version} clang-apply-replacements
+            HINTS ${clang-tidy-bindir}
+            REQUIRED
+        )
+        # Only our own translation units and headers. third-party/ and generated code are
+        # excluded by the source regex and the header filter (plus the .clang-tidy files in
+        # third-party/ and the build dir).
+        set(tidy-dirs "(libsimulator|libcommon|python_bindings_jupedsim|tools)")
+        set(tidy-filter "^${PROJECT_SOURCE_DIR}/${tidy-dirs}/")
+        set(tidy-common
+            ${RUN_CLANG_TIDY}
+            -clang-tidy-binary ${CLANG_TIDY}
+            -clang-apply-replacements-binary ${CLANG_APPLY_REPLACEMENTS}
+            -p ${PROJECT_BINARY_DIR}
+            -quiet
+            -header-filter ${tidy-filter}
+        )
+        # A non-Apple clang-tidy (e.g. Homebrew LLVM) does not find the macOS SDK when the
+        # compile database names the system compiler, which finds it implicitly. An SDK newer
+        # than the clang-tidy can need an older one (LLVM 21 could not parse NAN/INFINITY from
+        # the macOS 27 SDK's math.h in -std=c++20); CLANG_TIDY_SYSROOT then selects an older SDK.
+        if(APPLE)
+            set(CLANG_TIDY_SYSROOT "" CACHE PATH
+                "macOS SDK clang-tidy parses against (default: CMAKE_OSX_SYSROOT, else xcrun's SDK)")
+            set(tidy-sysroot "${CLANG_TIDY_SYSROOT}")
+            if(NOT tidy-sysroot AND IS_DIRECTORY "${CMAKE_OSX_SYSROOT}")
+                set(tidy-sysroot "${CMAKE_OSX_SYSROOT}")
             endif()
-            execute_process(
-                COMMAND xcrun ${tidy-xcrun-sdk} --show-sdk-path
-                OUTPUT_VARIABLE tidy-sysroot
-                ERROR_QUIET
-                OUTPUT_STRIP_TRAILING_WHITESPACE
-            )
+            if(NOT tidy-sysroot)
+                # CMAKE_OSX_SYSROOT may hold an SDK name (e.g. macosx) instead of a path.
+                set(tidy-xcrun-sdk)
+                if(CMAKE_OSX_SYSROOT)
+                    set(tidy-xcrun-sdk --sdk ${CMAKE_OSX_SYSROOT})
+                endif()
+                execute_process(
+                    COMMAND xcrun ${tidy-xcrun-sdk} --show-sdk-path
+                    OUTPUT_VARIABLE tidy-sysroot
+                    ERROR_QUIET
+                    OUTPUT_STRIP_TRAILING_WHITESPACE
+                )
+            endif()
+            if(tidy-sysroot)
+                list(APPEND tidy-common -extra-arg=-isysroot${tidy-sysroot})
+            endif()
+            message(STATUS "clang-tidy sysroot: ${tidy-sysroot} (override with CLANG_TIDY_SYSROOT)")
         endif()
-        if(tidy-sysroot)
-            list(APPEND tidy-common -extra-arg=-isysroot${tidy-sysroot})
-        endif()
-        message(STATUS "clang-tidy sysroot: ${tidy-sysroot} (override with CLANG_TIDY_SYSROOT)")
-    endif()
-    # No check list on this command line or any other: .clang-tidy decides what is checked.
-    add_custom_target(check-tidy
-        COMMENT "Checking naming and the checks listed in .clang-tidy"
-        COMMAND ${tidy-common} "-warnings-as-errors=*" ${tidy-filter}
-        DEPENDS floorfield_cxx build_info_header
-        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-        USES_TERMINAL
-        VERBATIM
-    )
-    # Fixes apply to warnings only, so this target must not turn them into errors.
-    add_custom_target(tidy-fix
-        COMMENT "Applying clang-tidy fixes (run reformat afterwards)"
-        COMMAND ${tidy-common} -fix ${tidy-filter}
-        DEPENDS floorfield_cxx build_info_header
-        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-        USES_TERMINAL
-        VERBATIM
-    )
-    # misc-include-cleaner only analyzes translation units; these targets cover the headers.
-    find_program(CLANG_INCLUDE_CLEANER
-        NAMES clang-include-cleaner-${clang-tidy-version} clang-include-cleaner
-        HINTS ${clang-tidy-bindir}
-        REQUIRED
-    )
-    set(include-cleaner-extra-arg "")
-    if(tidy-sysroot)
-        set(include-cleaner-extra-arg "-isysroot${tidy-sysroot}")
-    endif()
-    # Keep the ignore regex in step with .clang-tidy and .clangd.
-    foreach(mode check fix)
-        if(mode STREQUAL "check")
-            set(target check-includes)
-        else()
-            set(target includes-fix)
-        endif()
-        add_custom_target(${target}
-            COMMENT "Running clang-include-cleaner on headers (${mode})"
-            COMMAND sh ${PROJECT_SOURCE_DIR}/scripts/include_cleaner.sh ${mode}
-                ${CLANG_INCLUDE_CLEANER} ${PROJECT_BINARY_DIR} "third-party/.*"
-                "${include-cleaner-extra-arg}"
-                libcommon libsimulator python_bindings_jupedsim tools
+        # No check list on this command line or any other: .clang-tidy decides what is checked.
+        add_custom_target(check-tidy
+            COMMENT "Checking naming and the checks listed in .clang-tidy"
+            COMMAND ${tidy-common} "-warnings-as-errors=*" ${tidy-filter}
             DEPENDS floorfield_cxx build_info_header
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
             USES_TERMINAL
             VERBATIM
         )
-    endforeach()
+        # Fixes apply to warnings only, so this target must not turn them into errors.
+        add_custom_target(tidy-fix
+            COMMENT "Applying clang-tidy fixes (run reformat afterwards)"
+            COMMAND ${tidy-common} -fix ${tidy-filter}
+            DEPENDS floorfield_cxx build_info_header
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            USES_TERMINAL
+            VERBATIM
+        )
+        # misc-include-cleaner only analyzes translation units; these targets cover the headers.
+        find_program(CLANG_INCLUDE_CLEANER
+            NAMES clang-include-cleaner-${clang-tidy-version} clang-include-cleaner
+            HINTS ${clang-tidy-bindir}
+            REQUIRED
+        )
+        set(include-cleaner-extra-arg "")
+        if(tidy-sysroot)
+            set(include-cleaner-extra-arg "-isysroot${tidy-sysroot}")
+        endif()
+        # Keep the ignore regex in step with .clang-tidy and .clangd.
+        foreach(mode check fix)
+            if(mode STREQUAL "check")
+                set(target check-includes)
+            else()
+                set(target includes-fix)
+            endif()
+            add_custom_target(${target}
+                COMMENT "Running clang-include-cleaner on headers (${mode})"
+                COMMAND sh ${PROJECT_SOURCE_DIR}/scripts/include_cleaner.sh ${mode}
+                    ${CLANG_INCLUDE_CLEANER} ${PROJECT_BINARY_DIR} "third-party/.*"
+                    "${include-cleaner-extra-arg}"
+                    libcommon libsimulator python_bindings_jupedsim tools
+                DEPENDS floorfield_cxx build_info_header
+                WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+                USES_TERMINAL
+                VERBATIM
+            )
+        endforeach()
+    endblock()
 endif()
