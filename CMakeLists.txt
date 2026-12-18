@@ -140,6 +140,10 @@ add_compile_options($<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/MP> $<$<COMPILE_LANG_AND_
 ################################################################################
 # Dependencies
 ################################################################################
+# Found here, not in third-party/: the test, stub and website targets of this
+# directory run the interpreter as well.
+set(Python_FIND_VIRTUALENV "FIRST")
+find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
 add_subdirectory(third-party)
 
 ################################################################################
