@@ -803,6 +803,49 @@ def toc_wraps(browser):
     page.close()
 
 
+def toc_spy(browser):
+    """The right TOC marks the section in view: the page title at the top,
+    a section after a jump to it, the last entry at the end of the page;
+    exactly one entry at a time."""
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(BASE + CONCEPT)
+    page.wait_for_load_state("networkidle")
+    marked = """() => [...document.querySelectorAll(
+      '#TableOfContents a[aria-current]')].map(a => a.getAttribute('href'))"""
+    hrefs = page.eval_on_selector_all(
+        "#TableOfContents a", "as => as.map(a => a.getAttribute('href'))"
+    )
+    page.wait_for_function(f"({marked})().length === 1")
+    got = page.evaluate(marked)
+    check("toc-spy: page title entry at the top", got == ["#"], str(got))
+    page.evaluate("""() => document.getElementById('the-silent-case')
+      .scrollIntoView()""")
+    want = ["#the-silent-case"]
+    try:
+        page.wait_for_function(
+            f"w => JSON.stringify(({marked})()) === JSON.stringify(w)",
+            arg=want,
+            timeout=5000,
+        )
+    except PlaywrightTimeoutError:
+        pass
+    got = page.evaluate(marked)
+    check("toc-spy: section after a jump", got == want, str(got))
+    page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+    want = hrefs[-1:]
+    try:
+        page.wait_for_function(
+            f"w => JSON.stringify(({marked})()) === JSON.stringify(w)",
+            arg=want,
+            timeout=5000,
+        )
+    except PlaywrightTimeoutError:
+        pass
+    got = page.evaluate(marked)
+    check("toc-spy: last entry at the end of the page", got == want, str(got))
+    page.close()
+
+
 def landing_links(browser):
     """Every [DOCS] row and hero button answers 200 on the local server.
     Skipped: off-site links (GitHub) and the 1.x archive (/docs/v1x/), which
@@ -1295,6 +1338,7 @@ with sync_playwright() as p:
         hero_dark,
         muted_contrast,
         toc_wraps,
+        toc_spy,
         landing_links,
         accent_budget,
         footer_aligned,

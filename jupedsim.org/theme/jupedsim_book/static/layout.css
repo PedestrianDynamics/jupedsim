@@ -172,6 +172,8 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
 #TableOfContents ul ul { padding-left: 0.85rem; }
 #TableOfContents a { display: block; padding: 0.2rem 0; color: var(--ink-soft); text-decoration: none; line-height: 1.4; overflow-wrap: anywhere; }
 #TableOfContents a:hover { color: var(--ink); }
+/* The section in view, set by toc.js. */
+#TableOfContents a[aria-current] { color: var(--ink); font-weight: 600; }
 #TableOfContents :is(code, .pre) { white-space: normal; }
 
 /* Prev/next ------------------------------------------------------------- */
