@@ -55,6 +55,9 @@ ninja -C <build-dir>
 
 - Needs CMake >= 3.25, a C++20 compiler and a Rust toolchain (`cargo`). Default build type
   `Release`; `compile_commands.json` is exported.
+- `CMakePresets.json` holds the usual option sets: `cmake --preset <name> -B <build-dir>` with
+  `dev` (tests, tools), `sanitizers` (Debug, ASan + UBSan, no LTO) or `tidy`. Personal
+  settings go into the git-ignored `CMakeUserPresets.json`.
 - **Python targets (`ninja tests`, stubgen, pytest wrapper, website) use the interpreter found
   at configure time** (`_Python_EXECUTABLE` in `CMakeCache.txt`), not the active one. Check it
   before relying on installed packages; reconfigure with the right env active if wrong.

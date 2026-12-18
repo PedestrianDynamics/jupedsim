@@ -56,3 +56,6 @@ __pycache__/
 /jupedsim.org/tools/build/
 /jupedsim.org/tools/*.egg-info/
 /jupedsim.org/tools/.pytest_cache/
+
+# Personal CMake presets (build directory, interpreter, ...)
+CMakeUserPresets.json
