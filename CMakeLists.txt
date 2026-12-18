@@ -131,6 +131,8 @@ target_compile_options(project_options INTERFACE
 # Reaches every binary: they link project_options themselves, and link options
 # also pass through the private dependency of the static simulator library.
 target_link_options(project_options INTERFACE
+    # Error out if LTO finds differing definitions of the same entity.
+    $<$<CXX_COMPILER_ID:GNU>:-Werror=odr>
     $<$<AND:${gnu_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
     $<$<AND:${clang_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
 )

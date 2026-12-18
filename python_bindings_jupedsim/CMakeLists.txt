@@ -39,9 +39,7 @@ target_include_directories(pyjupedsim PRIVATE
 target_link_libraries(pyjupedsim
     PRIVATE
         simulator
-        fmt::fmt
-        common
-        perfetto
+        build_info
         project_options
 )
 
