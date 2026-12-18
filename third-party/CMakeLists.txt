@@ -11,17 +11,16 @@ add_subdirectory(fmt SYSTEM EXCLUDE_FROM_ALL)
 ################################################################################
 # boost
 ################################################################################
+# GLOBAL: CGAL and the project link Boost::boost from other directories.
 find_package(Boost 1.91
     REQUIRED
-    #CONFIG
+    CONFIG
+    GLOBAL
     NO_DEFAULT_PATH
     PATHS
     ${CMAKE_CURRENT_SOURCE_DIR}/boost-1.91.0
 )
-set_target_properties(Boost::boost PROPERTIES
-	IMPORTED_GLOBAL TRUE
-	SYSTEM TRUE
-)
+
 ################################################################################
 # CGAL
 ################################################################################
