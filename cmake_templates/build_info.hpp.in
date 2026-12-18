@@ -7,4 +7,4 @@ const std::string git_commit_date = "@GIT_DATE@";
 const std::string git_branch = "@GIT_BRANCH@";
 const std::string compiler = "@CMAKE_CXX_COMPILER_ID@";
 const std::string compiler_version = "@CMAKE_CXX_COMPILER_VERSION@";
-const std::string library_version = "@CMAKE_PROJECT_VERSION@";
+const std::string library_version = "@PROJECT_VERSION@";
