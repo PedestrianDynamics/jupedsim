@@ -266,7 +266,6 @@ def _mix_scenario(corridor_scenario):
         {"desired_speed": 1.0},
         {"desired_speed_std": 0.1},
         {"desired_speed_distribution": "gaussian"},
-        {"v0": 1.0},
     ],
 )
 def test_set_agent_params_rejects_owned_keys_on_mix_area(

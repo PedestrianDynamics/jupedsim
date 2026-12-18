@@ -169,7 +169,7 @@ def resolve_groups(mix: list, profiles: dict) -> list[dict]:
     return [_group(item, profiles[item["profile"]]) for item in mix]
 
 
-_OWNED_PREFIXES = ("radius", "desired_speed", "v0")
+_OWNED_PREFIXES = ("radius", "desired_speed")
 
 
 def reject_mix_owned_params(key: str, entry: dict, kwargs: dict) -> None:
