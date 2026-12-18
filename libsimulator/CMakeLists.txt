@@ -79,9 +79,6 @@ target_sources(simulator PRIVATE
 
 add_subdirectory(src/operational_models)
 target_link_libraries(simulator PRIVATE project_options)
-target_compile_definitions(simulator PUBLIC
-    JPSCORE_VERSION="${PROJECT_VERSION}"
-)
 target_link_libraries(simulator PUBLIC
     common
     fmt::fmt
