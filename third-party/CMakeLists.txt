@@ -53,13 +53,13 @@ endif()
 ################################################################################
 # Googlebenchmarks
 ################################################################################
-if (BUILD_BENCHMARKS)
+if(BUILD_BENCHMARKS)
     set(BENCHMARK_ENABLE_TESTING OFF)
     set(BENCHMARK_ENABLE_INSTALL OFF)
     set(BENCHMARK_ENABLE_WERROR OFF)
     set(BENCHMARK_INSTALL_DOCS OFF)
     add_subdirectory(benchmark)
-endif ()
+endif()
 
 ################################################################################
 # Perfetto SDK

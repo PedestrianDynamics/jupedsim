@@ -97,7 +97,7 @@ target_include_directories(simulator PUBLIC
 ################################################################################
 # libsimulator unit tests
 ################################################################################
-if (BUILD_TESTS)
+if(BUILD_TESTS)
     add_executable(libsimulator-tests
         test/geometry_fixtures.hpp
         test/test_agent_generations.cpp
@@ -145,7 +145,7 @@ endif()
 ################################################################################
 # libjupedsim micro benchmarks
 ################################################################################
-if (BUILD_BENCHMARKS)
+if(BUILD_BENCHMARKS)
     add_executable(libsimulator-benchmarks
         benchmark/benchmark_main.cpp
         benchmark/benchmark_line_segment.hpp
@@ -158,4 +158,4 @@ if (BUILD_BENCHMARKS)
 
     target_link_libraries(libsimulator-benchmarks PRIVATE project_options)
 
-endif ()
+endif()

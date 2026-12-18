@@ -252,7 +252,7 @@ if(BUILD_TESTS)
         COMMENT "Running unit tests"
         # Only takes effect in sanitizer builds with GCC, see -fsanitize-recover=vptr.
         COMMAND ${CMAKE_COMMAND} -E env
-                "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1:suppressions=${CMAKE_CURRENT_SOURCE_DIR}/libsimulator/test/ubsan-suppressions.txt"
+                "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1:suppressions=${PROJECT_SOURCE_DIR}/libsimulator/test/ubsan-suppressions.txt"
                 $<TARGET_FILE:libsimulator-tests>
                 --gtest_output=xml:result-libsimulator-unittests.xml
         DEPENDS libsimulator-tests
@@ -264,8 +264,8 @@ if(BUILD_TESTS)
         COMMENT "Running libfloorfield tests (Rust)"
         COMMAND ${CMAKE_COMMAND} -E env RUSTC=$<TARGET_FILE:Rust::Rustc>
                 $<TARGET_FILE:Rust::Cargo> test
-                --manifest-path ${CMAKE_CURRENT_SOURCE_DIR}/libfloorfield/Cargo.toml
-                --target-dir ${CMAKE_BINARY_DIR}/cargo/floorfield-tests
+                --manifest-path ${PROJECT_SOURCE_DIR}/libfloorfield/Cargo.toml
+                --target-dir ${PROJECT_BINARY_DIR}/cargo/floorfield-tests
                 --locked
         USES_TERMINAL
     )
@@ -430,7 +430,7 @@ if(UNIX AND WITH_TIDY)
     if(NOT version MATCHES "^${clang-tidy-version}\\.")
         message(FATAL_ERROR "Could not create clang-tidy targets, clang-tidy version ${version} found, but ${clang-tidy-version} required")
     endif()
-    get_filename_component(clang-tidy-bindir "${CLANG_TIDY}" DIRECTORY)
+    cmake_path(GET CLANG_TIDY PARENT_PATH clang-tidy-bindir)
     # The clang-tidy wheel from PyPI names it run-clang-tidy.py. NAMES_PER_DIR so that the one
     # next to clang-tidy wins over a plain run-clang-tidy of another LLVM version on the PATH.
     find_program(RUN_CLANG_TIDY

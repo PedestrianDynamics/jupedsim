@@ -56,7 +56,7 @@ endif()
 # staging location of jupedsim python package.
 # Put this on your PYTHONPATH to use a dev version of
 # jupedsim
-set(STAGE ${CMAKE_BINARY_DIR}/stage)
+set(STAGE ${PROJECT_BINARY_DIR}/stage)
 
 # $<1:...> stops multi-config generators (Visual Studio) from appending a
 # per-configuration folder, so the module always lands in the stage.
@@ -66,7 +66,7 @@ set_target_properties(pyjupedsim
         LIBRARY_OUTPUT_DIRECTORY $<1:${STAGE}/jupedsim>
 )
 
-set(PKG_SRC ${CMAKE_SOURCE_DIR}/python_modules/jupedsim/jupedsim)
+set(PKG_SRC ${PROJECT_SOURCE_DIR}/python_modules/jupedsim/jupedsim)
 
 # Mirror jupedsim python package to build tree
 # Note: package folders are created in place and individual files are symlinked
@@ -86,7 +86,8 @@ foreach(f IN LISTS STAGE_FILES)
     endif()
 endforeach()
 foreach(f IN LISTS PKG_FILES)
-    get_filename_component(d ${STAGE}/jupedsim/${f} DIRECTORY)
+    set(stage_file ${STAGE}/jupedsim/${f})
+    cmake_path(GET stage_file PARENT_PATH d)
     file(MAKE_DIRECTORY ${d})
     file(CREATE_LINK ${PKG_SRC}/${f} ${STAGE}/jupedsim/${f} COPY_ON_ERROR SYMBOLIC)
 endforeach()
