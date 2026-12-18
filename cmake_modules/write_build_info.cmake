@@ -12,20 +12,10 @@ set(GIT_SHA1 "UNKNOWN")
 set(GIT_DATE "UNKNOWN")
 set(GIT_BRANCH "UNKNOWN")
 
-set(in_git_repo FALSE)
-if(GIT_EXECUTABLE)
-    # Fails outside a work tree, e.g. when building from an sdist.
-    execute_process(
-        COMMAND "${GIT_EXECUTABLE}" rev-parse --is-inside-work-tree
-        WORKING_DIRECTORY "${SOURCE_DIR}"
-        RESULT_VARIABLE git_status
-        OUTPUT_QUIET ERROR_QUIET)
-    if(git_status EQUAL 0)
-        set(in_git_repo TRUE)
-    endif()
-endif()
-
-if(in_git_repo)
+# Only a .git of its own counts (clone, worktree, submodule). Otherwise git
+# would report the repository around the sources, e.g. that of a project
+# which embeds JuPedSim as a plain copy, or a checkout an sdist was unpacked in.
+if(GIT_EXECUTABLE AND EXISTS "${SOURCE_DIR}/.git")
     # the commit's SHA1, and whether the building workspace was dirty or not
     execute_process(
         COMMAND "${GIT_EXECUTABLE}" --no-pager describe --match=Nevermatch --tags --always --dirty
