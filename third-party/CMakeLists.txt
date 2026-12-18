@@ -1,11 +1,12 @@
+# The vendored projects are added as SYSTEM, so that warnings from their headers
+# do not count in project code, and with EXCLUDE_FROM_ALL, so that only the
+# targets the project links are built.
+
 ################################################################################
 # libfmt
 ################################################################################
 set(FMT_INSTALL OFF)
-add_subdirectory(fmt)
-set_target_properties(fmt PROPERTIES
-    SYSTEM ON
-)
+add_subdirectory(fmt SYSTEM EXCLUDE_FROM_ALL)
 
 ################################################################################
 # boost
@@ -41,13 +42,13 @@ find_package(CGAL 6.1.2
 # pybind11 (uses the Python found by the top-level CMakeLists.txt)
 ################################################################################
 set(PYBIND11_SIMPLE_GIL_MANAGEMENT ON)
-add_subdirectory(pybind11)
+add_subdirectory(pybind11 SYSTEM EXCLUDE_FROM_ALL)
 
 ################################################################################
 # Googletest
 ################################################################################
 if(BUILD_TESTS)
-    add_subdirectory(googletest)
+    add_subdirectory(googletest SYSTEM EXCLUDE_FROM_ALL)
 endif()
 
 ################################################################################
@@ -58,7 +59,7 @@ if(BUILD_BENCHMARKS)
     set(BENCHMARK_ENABLE_INSTALL OFF)
     set(BENCHMARK_ENABLE_WERROR OFF)
     set(BENCHMARK_INSTALL_DOCS OFF)
-    add_subdirectory(benchmark)
+    add_subdirectory(benchmark SYSTEM EXCLUDE_FROM_ALL)
 endif()
 
 ################################################################################
