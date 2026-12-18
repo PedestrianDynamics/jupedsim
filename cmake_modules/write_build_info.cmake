@@ -4,6 +4,10 @@
 #
 # Expects SOURCE_DIR, OUTPUT, GIT_EXECUTABLE (may be empty), PROJECT_VERSION,
 # CMAKE_CXX_COMPILER_ID and CMAKE_CXX_COMPILER_VERSION.
+# This runs with every build: never take the index lock (git describe --dirty
+# would refresh the index), a git command of the developer could fail on it.
+set(ENV{GIT_OPTIONAL_LOCKS} 0)
+
 set(GIT_SHA1 "UNKNOWN")
 set(GIT_DATE "UNKNOWN")
 set(GIT_BRANCH "UNKNOWN")
