@@ -46,8 +46,10 @@ target_link_libraries(pyjupedsim
 
 pybind11_extension(pyjupedsim)
 
-if(NOT MSVC AND NOT ${CMAKE_BUILD_TYPE} MATCHES Debug|RelWithDebInfo)
-    # Strip unnecessary sections of the binary on Linux/macOS
+# Strip unnecessary sections of the binary on Linux/macOS. Multi-config
+# generators have no build type at configure time and are not stripped.
+string(TOUPPER "${CMAKE_BUILD_TYPE}" build_type_upper)
+if(NOT MSVC AND NOT build_type_upper MATCHES "^(|DEBUG|RELWITHDEBINFO|NONE)$")
     pybind11_strip(pyjupedsim)
 endif()
 
