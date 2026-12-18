@@ -92,29 +92,31 @@ endif()
 # WARNING: Do not break the lines, each option has to be on its own line or
 #          CMake will enclose multiple flags in '' which the compiler then
 #          treats as a single flag and does not understand.
+set(gnu_like "$<CXX_COMPILER_ID:Clang,AppleClang,GNU>")
+set(clang_like "$<CXX_COMPILER_ID:Clang,AppleClang>")
 add_library(project_options INTERFACE)
 target_compile_options(project_options INTERFACE
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${WERROR}>>:-Werror>
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:-Wall>
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:-Wextra>
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:-fdiagnostics-color=always>
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:-fPIC>
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:-fno-omit-frame-pointer>
+    $<$<AND:${gnu_like},$<BOOL:${WERROR}>>:-Werror>
+    $<${gnu_like}:-Wall>
+    $<${gnu_like}:-Wextra>
+    $<${gnu_like}:-fdiagnostics-color=always>
+    $<${gnu_like}:-fPIC>
+    $<${gnu_like}:-fno-omit-frame-pointer>
      # No fused multiply-add: contracting a*b+c caused CGAL's shortest paths algorithm to take
     # a wrong route at least on arm64 (Apple M processors) with all compilers. Disabling FMA
     # does not show any efficiency difference on either arm64 or x86 in our limited tests.
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:-ffp-contract=off>
+    $<${gnu_like}:-ffp-contract=off>
     $<$<CXX_COMPILER_ID:MSVC>:/W2>
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fno-optimize-sibling-calls>
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fno-sanitize-recover=all>
+    $<$<AND:${gnu_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize=address,undefined>
+    $<$<AND:${gnu_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fno-optimize-sibling-calls>
+    $<$<AND:${gnu_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fno-sanitize-recover=all>
     # CGAL casts the records of its arrangements to derived classes that were never constructed,
     # which the vptr check reports. Clang leaves out the checks in CGAL's headers at compile time.
     # GCC cannot: there the check is recoverable, so that the suppressions file leaves out CGAL's
     # types at runtime, and the unittests target makes every other error fatal (halt_on_error).
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize-ignorelist=${PROJECT_SOURCE_DIR}/libsimulator/test/ubsan-ignorelist.txt>
+    $<$<AND:${clang_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize-ignorelist=${PROJECT_SOURCE_DIR}/libsimulator/test/ubsan-ignorelist.txt>
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-fsanitize-recover=vptr>
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
+    $<$<AND:${clang_like},$<BOOL:${BUILD_WITH_SANITIZERS}>>:-shared-libasan>
 )
 
 # Compile the sources of each target in parallel with MSVC, for all targets
