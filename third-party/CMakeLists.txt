@@ -66,23 +66,20 @@ endif()
 ################################################################################
 
 add_library(perfetto STATIC perfetto/perfetto.cc)
-target_include_directories(perfetto PUBLIC perfetto)
+target_include_directories(perfetto SYSTEM PUBLIC perfetto)
 target_compile_features(perfetto PUBLIC cxx_std_17)
 
-if (WIN32)
+if(MSVC)
     # The perfetto library contains many symbols, so it needs the big object
     # format.
-    target_compile_options(perfetto PRIVATE "/bigobj")
+    target_compile_options(perfetto PRIVATE /bigobj)
+endif()
+if(WIN32)
     # Winsock symbols (e.g. accept) are provided by ws2_32 on Windows.
     target_link_libraries(perfetto PUBLIC ws2_32)
     # Disable legacy features in windows.h.
-    target_compile_definitions(
-        perfetto 
-        PRIVATE 
-        WIN32_LEAN_AND_MEAN 
-        NOMINMAX
-    )
-endif (WIN32)
+    target_compile_definitions(perfetto PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+endif()
 
 
 ################################################################################
