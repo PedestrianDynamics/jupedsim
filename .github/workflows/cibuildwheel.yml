@@ -134,6 +134,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_34
+      CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_34
       CIBW_SKIP: "*musllinux*"
       MACOSX_DEPLOYMENT_TARGET: 15.4
       # Install Rust inside the build container before building the wheel
@@ -156,33 +157,30 @@ jobs:
           - os: ubuntu-latest
             cibw_archs: "x86_64"
             cibw_build: "cp315-*"
-          - os: windows-latest
-            cibw_archs: "auto64"
+          # aarch64 wheels are built natively on the arm64 runner, no emulation.
+          - os: ubuntu-24.04-arm
+            cibw_archs: "aarch64"
             cibw_build: "cp312-*"
-          - os: windows-latest
-            cibw_archs: "auto64"
+          - os: ubuntu-24.04-arm
+            cibw_archs: "aarch64"
             cibw_build: "cp313-*"
-          - os: windows-latest
-            cibw_archs: "auto64"
+          - os: ubuntu-24.04-arm
+            cibw_archs: "aarch64"
             cibw_build: "cp314-*"
-          - os: windows-latest
-            cibw_archs: "auto64"
+          - os: ubuntu-24.04-arm
+            cibw_archs: "aarch64"
             cibw_build: "cp315-*"
-          # x86_64 wheels are built natively: stub generation imports the built
-          # module, which a cross build on arm64 runners cannot do.
-          # macos-15-intel is the last x86_64 macOS image and is available
-          # until August 2027 (https://github.com/actions/runner-images/issues/13045).
-          - os: macos-15-intel
-            cibw_archs: "x86_64"
+          - os: windows-latest
+            cibw_archs: "auto64"
             cibw_build: "cp312-*"
-          - os: macos-15-intel
-            cibw_archs: "x86_64"
+          - os: windows-latest
+            cibw_archs: "auto64"
             cibw_build: "cp313-*"
-          - os: macos-15-intel
-            cibw_archs: "x86_64"
+          - os: windows-latest
+            cibw_archs: "auto64"
             cibw_build: "cp314-*"
-          - os: macos-15-intel
-            cibw_archs: "x86_64"
+          - os: windows-latest
+            cibw_archs: "auto64"
             cibw_build: "cp315-*"
           - os: macos-15
             cibw_archs: "arm64"
@@ -200,14 +198,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
-      - name: Install Rust toolchain Windows
-        if: runner.os == 'Windows'
+      # Linux installs Rust inside the build container (CIBW_BEFORE_ALL_LINUX)
+      - name: Install Rust toolchain
+        if: runner.os != 'Linux'
         uses: dtolnay/rust-toolchain@stable
-      - name: Install Rust toolchain MacOS
-        if: runner.os == 'macOS'
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-apple-darwin,aarch64-apple-darwin
       - name: Build wheels for CPython ${{ matrix.cibw_build }} on ${{ matrix.cibw_archs }}
         uses: pypa/cibuildwheel@v4.3.5
         env:
@@ -237,7 +231,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15, macos-26, macos-15-intel, macos-26-intel]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15, macos-26]
         python-version: ["3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Set up Python ${{ matrix.python-version }}
@@ -267,7 +261,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15]
+        os: [ubuntu-24.04-arm, windows-latest, macos-15]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
