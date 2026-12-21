@@ -33,9 +33,13 @@ floor = rooms.difference(wall).difference(pillar)
 to an edge of another. If the connected regions are at different heights, the
 connector is an inclined plane.
 
-```{note}
+```{important}
 *JuPedSim* does not know what a connector represents. Therefore it does not
-distinguish e.g. stairs from a ramp.
+know about stairs or ramps. Agents do not slow down on a connector:
+they keep their desired speed, which is horizontal. To realistically simulate
+agent movement on stairs, you need to lower the desired speed while an agent is
+on the corresponding connector. See the recipe
+{ref}`Join Two Floors with a Stair`.
 ```
 
 As an example, we define an upper floor 3 m above the ground floor. Both
